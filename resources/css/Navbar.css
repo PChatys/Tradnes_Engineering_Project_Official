@@ -1,0 +1,41 @@
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background-color: #1a202c; /* Ciemny kolor tła */
+    color: white;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.logo {
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px; /* Odstęp między przyciskami */
+}
+
+.nav-button {
+    background-color: transparent;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+    font-size: 1em;
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Odstęp między ikoną a tekstem */
+}
+
+.nav-button:hover {
+    background-color: #2d3748; /* Ciemniejszy kolor przy najechaniu */
+    color: #a0aec0; /* Jaśniejszy kolor tekstu przy najechaniu */
+}
+
+.nav-button:focus {
+    outline: none;
+}

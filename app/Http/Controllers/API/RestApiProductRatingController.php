@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ProductRatingRequest;
+use App\Models\Product_Rating;
+use Illuminate\Http\Request;
+use App\Models\User;
+use App\Http\Requests\UpdateProductRatingRequest;
+
+class RestApiProductRatingController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $rating_products = Product_Rating::with(['user.client'])->get();
+        return response()->json($rating_products);
+
+    // Sprawdź, czy dane są poprawnie ładowane
+   
+        
+        
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(ProductRatingRequest $request)
+    {
+        $data = $request->validated();
+
+
+        $rating_product = new Product_Rating();
+        $rating_product->product_id = $data['product_id'];
+        $rating_product->user_id = $data['user_id'];
+        $rating_product->rating = $data['rating'];
+        $rating_product->conntet = $data['conntet'];
+        $rating_product->save();
+        //return response()->json(['success' => true, 'message' => 'Opinia zostala wysawiona pomyślie'], 200);
+      return  $responseContent = json_encode(['success' => true,'message' => 'Opinia zostala wysawiona pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show($id)
+    {
+        $rating_product = Product_Rating::with(['user.client'])->find($id);
+        if($rating_product != null)
+        {
+            return response()->json($rating_product);
+        }
+        else
+        {
+            return  $responseContent = json_encode(['success' => true,'message' => 'Opinia nie została znaleziona'], JSON_UNESCAPED_UNICODE,404);
+        }
+
+    
+    }
+
+    public function show_by_id_product($id)
+    {
+        $rating_product = Product_Rating::with(['user.client'])->where('product_id',$id)->get();
+        
+        if($rating_product->isNotEmpty())
+        {
+            return response()->json($rating_product);
+        }
+        else
+        {
+            return  $responseContent = json_encode(['success' => true,'message' => 'Nie znaleziono opini dla danego produktu'], JSON_UNESCAPED_UNICODE,404);
+        }
+
+    
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update($id, UpdateProductRatingRequest $request)
+    {
+
+        $data = $request->validated();
+        $product_rating = Product_Rating::find($id);
+        if($product_rating != null)
+        {
+            $product_rating->product_id = $data['product_id'] ?? $product_rating->product_id;
+            $product_rating->user_id = $data['user_id'] ?? $product_rating->user_id;
+             $product_rating->rating = $data['rating'] ?? $product_rating->rating;
+            $product_rating->conntet = $data['conntet'] ?? $product_rating->conntet;
+             $product_rating->save();
+            return  $responseContent = json_encode(['success' => true,'message' => 'Opinia została zaktualizowana pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+            
+        }
+        else
+        {
+            return  $responseContent = json_encode(['success' => true,'message' => 'Opinia nie została zaktualizowana'], JSON_UNESCAPED_UNICODE,404);
+            
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy($id)
+    {
+        $rating_product = Product_Rating::find($id);
+        if($rating_product != null)
+        {
+            $rating_product->delete();
+            return  $responseContent = json_encode(['success' => true,'message' => 'Opinia została usunięta pomyślnie'], JSON_UNESCAPED_UNICODE,200);
+            
+        }
+        return  $responseContent = json_encode(['success' => true,'message' => 'Opinia nie została znaleziona'], JSON_UNESCAPED_UNICODE,404);
+    }
+}
