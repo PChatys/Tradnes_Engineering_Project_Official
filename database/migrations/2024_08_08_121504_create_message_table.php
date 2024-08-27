@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('message', function (Blueprint $table) {
+        Schema::create('messages', function (Blueprint $table) {
             $table->id();
             //$table->timestamps();
             $table->unsignedBigInteger('chat_id');
@@ -19,7 +19,7 @@ return new class extends Migration
             $table->unsignedBigInteger('reciver_id');
             $table->string('concept',255);
             $table->dateTime('date_time_of_send');
-            $table->unsignedBigInteger('attachment_id');
+            $table->unsignedBigInteger('attachment_id')->nullable();
 
             //Relationships
             $table->foreign('chat_id')->references('id')->on('chat')->onDelete('cascade');
@@ -34,6 +34,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('message');
+        Schema::dropIfExists('messages');
     }
 };

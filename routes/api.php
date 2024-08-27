@@ -11,6 +11,7 @@ use App\Http\Controllers\API\RestApiProductRatingController;
 use App\Http\Controllers\API\RestApiPrizesController;
 use App\Http\Controllers\API\RestApiPointController;
 use App\Http\Controllers\API\RestApiPrizeUsedController;
+use App\Http\Controllers\API\RestApiMessageController;
 
 
 
@@ -104,13 +105,15 @@ Route::middleware('guest')->group(function () {
 
         //Messages
 
-        
-        //Point usage
-
+        Route::get('/messages/list', [RestApiMessageController::class, 'index']);  // List messages
+        Route::post('/messages/add', [RestApiMessageController::class, 'store']);  // Add message
+        Route::delete('/messages/delete/{id}', [RestApiMessageController::class, 'destroy']); // Delete message
+        Route::delete('/messages/delete_by_chat_id/{chat_id}', [RestApiMessageController::class, 'destroy_by_chat_id']); // Delete messages by chat_id
         
 
         //employee
 
+        
 
         //Archive messages
 
