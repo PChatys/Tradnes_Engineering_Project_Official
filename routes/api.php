@@ -31,8 +31,6 @@ Route::middleware('guest')->group(function () {
         Route::delete('/users/delete/{id}', [UserController::class, 'destroy']); // Delete user
         Route::put('/users/update/{id}', [UserController::class, 'update']); // Update user (Univesal update data in clients table and sellers table)
         Route::patch('/users/update/{id}', [UserController::class, 'update']); // Update user
-        
-       //asdasd
 
         //Cliets
         Route::get('/clients/list', [ClientsController::class, 'index']); // List clients
