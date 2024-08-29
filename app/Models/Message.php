@@ -20,4 +20,19 @@ protected $fillable = ['chat_id','sender_id','reciver_id','content','date_of_tim
  
  
     use HasFactory;
+
+    public function  message_sender_id()
+    {
+        return $this->belongsTo(User::class, 'sender_id', 'id');
+    }
+
+    public function  message_reciver_id()
+    {
+        return $this->belongsTo(User::class, 'reciver_id', 'id');
+    }
+    public function  message_attachment_id()
+    {
+        return $this->belongsTo(Attachments::class, 'attachment_id', 'id');
+    }
+
 }

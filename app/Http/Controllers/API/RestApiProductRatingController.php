@@ -16,8 +16,17 @@ class RestApiProductRatingController extends Controller
      */
     public function index()
     {
-        $rating_products = Product_Rating::with(['user.client'])->get();
-        return response()->json($rating_products);
+        $rating_products = Product_Rating::with([
+            'user.client' => function ($query) {
+                $query->select('id', 'name_surname', 'email', 'phone_number');  // Select only the necessary columns
+            },
+        ])->get();
+        if($rating_products->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak opinii w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($rating_products); }
+       
 
     // Sprawdź, czy dane są poprawnie ładowane
    
@@ -48,7 +57,11 @@ class RestApiProductRatingController extends Controller
      */
     public function show($id)
     {
-        $rating_product = Product_Rating::with(['user.client'])->find($id);
+        $rating_product = Product_Rating::with([
+            'user.client' => function ($query) {
+                $query->select('id', 'name_surname', 'email', 'phone_number');  // Select only the necessary columns
+            },
+            ])->find($id);
         if($rating_product != null)
         {
             return response()->json($rating_product);
@@ -63,7 +76,11 @@ class RestApiProductRatingController extends Controller
 
     public function show_by_id_product($id)
     {
-        $rating_product = Product_Rating::with(['user.client'])->where('product_id',$id)->get();
+        $rating_product = Product_Rating::with([
+            'user.client' => function ($query) {
+                $query->select('id', 'name_surname', 'email', 'phone_number');  // Select only the necessary columns
+            },
+            ])->where('product_id',$id)->get();
         
         if($rating_product->isNotEmpty())
         {

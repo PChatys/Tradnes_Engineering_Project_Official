@@ -65,9 +65,11 @@ class BasketRequest extends FormRequest
         $rules= [
             'user_id.required' => 'User_id jest wymagane',
             'user_id.integer' => 'User_id musi być liczbą',
+            'user_id.exists' => 'User_id nie istnieje',
 
             'product_id.required' => 'Product_id jest wymagane',
             'product_id.integer' => 'Product_id musi być liczbą',
+            'product_id.exists' => 'Product_id nie istnieje',
 
             'quantity.required' => 'Quantity jest wymagane',
             'quantity.integer' => 'Quantity musi być liczbą',

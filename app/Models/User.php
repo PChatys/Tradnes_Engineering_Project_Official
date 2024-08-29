@@ -57,4 +57,10 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasOne(Clients::class, 'user_id');
     }
+
+    public function seller()
+    {
+        return $this->hasOne(Sellers::class, 'user_id');
+    }
+
 }

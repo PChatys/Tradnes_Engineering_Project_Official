@@ -14,7 +14,11 @@ class ClientsController extends Controller
     public function index(Request $request)
     {
         $clients = clients::all();
-        return response()->json($clients);
+        if($clients->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak klientów w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($clients); }
     }
 
     /**

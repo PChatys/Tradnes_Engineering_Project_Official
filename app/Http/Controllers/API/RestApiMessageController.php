@@ -19,13 +19,67 @@ class RestApiMessageController extends Controller
      */
     public function index()
     {
-        $messages = Message::all();
-        if($messages->isEmpty())
-        {
-            return $responseContent = json_encode(['success' => false,'message' => 'Brak wiadomości w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
-        }
-        else {return response()->json($messages); }
+        
+        $messages = Message::with([
+            'message_sender_id.client:id,name,surname,phone_number',
+            'message_sender_id.seller:id,name,surname,phone_number',
+            'message_reciver_id.client:id,name,surname,phone_number',
+            'message_reciver_id.seller:id,name,surname,phone_number',
+            'message_attachment_id:id,name,proper_name,path'
+        ])
+        ->select('id', 'chat_id', 'sender_id', 'reciver_id', 'content', 'date_time_of_send', 'attachment_id')
+        ->get();
 
+        // Check if there are any messages
+        if ($messages->isEmpty()) 
+        {
+            return response()->json(['success' => false, 'message' => 'No messages found in the database!'], 404, [], JSON_UNESCAPED_UNICODE);
+        }
+
+        
+        $messages = $messages->map(function ($message) {
+            // Hide unnecessary fields in the user data
+            $message->message_sender_id->makeHidden(['status', 'type', 'email_verified_at', 'created_at', 'updated_at']);
+            $message->message_reciver_id->makeHidden(['status', 'type', 'email_verified_at', 'created_at', 'updated_at']);
+
+            // Determine and set the account type and related details for the sender
+            if ($message->message_sender_id->client) {
+                $message->message_sender_id->account_type = 'client';
+                $message->message_sender_id->name = $message->message_sender_id->client->name;
+                $message->message_sender_id->surname = $message->message_sender_id->client->surname;
+                $message->message_sender_id->phone_number = $message->message_sender_id->client->phone_number;
+            } elseif ($message->message_sender_id->seller) {
+                $message->message_sender_id->account_type = 'seller';
+                $message->message_sender_id->name = $message->message_sender_id->seller->name;
+                $message->message_sender_id->surname = $message->message_sender_id->seller->surname;
+                $message->message_sender_id->phone_number = $message->message_sender_id->seller->phone_number;
+            }
+
+            // Remove nested client/seller objects
+            unset($message->message_sender_id->client);
+            unset($message->message_sender_id->seller);
+
+            // Determine and set the account type and related details for the receiver
+            if ($message->message_reciver_id->client) {
+                $message->message_reciver_id->account_type = 'client';
+                $message->message_reciver_id->name = $message->message_reciver_id->client->name;
+                $message->message_reciver_id->surname = $message->message_reciver_id->client->surname;
+                $message->message_reciver_id->phone_number = $message->message_reciver_id->client->phone_number;
+            } elseif ($message->message_reciver_id->seller) {
+                $message->message_reciver_id->account_type = 'seller';
+                $message->message_reciver_id->name = $message->message_reciver_id->seller->name;
+                $message->message_reciver_id->surname = $message->message_reciver_id->seller->surname;
+                $message->message_reciver_id->phone_number = $message->message_reciver_id->seller->phone_number;
+            }
+
+            unset($message->message_reciver_id->client);
+            unset($message->message_reciver_id->seller);
+
+            return $message;
+        });
+
+        // Return the processed messages as a JSON response
+        return response()->json($messages, 200, [], JSON_UNESCAPED_UNICODE);
     }
 
     /**
@@ -124,10 +178,121 @@ class RestApiMessageController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Message $message)
+    public function show_chat_id($id)
     {
-        //
+        
+        $messages = Message::with([
+            'message_sender_id.client:id,name,surname,phone_number',
+            'message_sender_id.seller:id,name,surname,phone_number',
+            'message_reciver_id.client:id,name,surname,phone_number',
+            'message_reciver_id.seller:id,name,surname,phone_number',
+            'message_attachment_id:id,name,proper_name,path'
+        ])->where('chat_id', $id)->get(['id', 'chat_id', 'sender_id', 'reciver_id', 'content', 'date_time_of_send', 'attachment_id']);
+    
+        // Check if there are any messages
+        if ($messages->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'No chat found in the database!'], 404, [], JSON_UNESCAPED_UNICODE);
+        }
+    
+        
+        $messages = $messages->map(function ($message) {
+            // Hide unnecessary fields in user data (if necessary)
+            $message->message_sender_id->makeHidden(['status', 'type', 'email_verified_at', 'created_at', 'updated_at']);
+            $message->message_reciver_id->makeHidden(['status', 'type', 'email_verified_at', 'created_at', 'updated_at']);
+    
+            // Determine and set the account type and related details for the sender
+            if ($message->message_sender_id->client) {
+                $message->message_sender_id->account_type = 'client';
+            } elseif ($message->message_sender_id->seller) {
+                $message->message_sender_id->account_type = 'seller';
+            }
+            $message->message_sender_id->name = $message->message_sender_id->{$message->message_sender_id->account_type}->name ?? null;
+            $message->message_sender_id->surname = $message->message_sender_id->{$message->message_sender_id->account_type}->surname ?? null;
+            $message->message_sender_id->phone_number = $message->message_sender_id->{$message->message_sender_id->account_type}->phone_number ?? null;
+    
+            // Remove nested client/seller objects
+            unset($message->message_sender_id->client);
+            unset($message->message_sender_id->seller);
+    
+            // Determine and set the account type and related details for the receiver
+            if ($message->message_reciver_id->client) {
+                $message->message_reciver_id->account_type = 'client';
+            } elseif ($message->message_reciver_id->seller) {
+                $message->message_reciver_id->account_type = 'seller';
+            }
+            $message->message_reciver_id->name = $message->message_reciver_id->{$message->message_reciver_id->account_type}->name ?? null;
+            $message->message_reciver_id->surname = $message->message_reciver_id->{$message->message_reciver_id->account_type}->surname ?? null;
+            $message->message_reciver_id->phone_number = $message->message_reciver_id->{$message->message_reciver_id->account_type}->phone_number ?? null;
+    
+            // Remove nested client/seller objects
+            unset($message->message_reciver_id->client);
+            unset($message->message_reciver_id->seller);
+    
+            return $message;
+        });
+
+        return response()->json($messages, 200, [], JSON_UNESCAPED_UNICODE);
     }
+
+
+
+    public function show_chat_by_user_id($id)
+    {
+        $messages = Message::with([
+            'message_sender_id.client:id,name,surname,phone_number',
+            'message_sender_id.seller:id,name,surname,phone_number',
+            'message_reciver_id.client:id,name,surname,phone_number',
+            'message_reciver_id.seller:id,name,surname,phone_number',
+            'message_attachment_id:id,name,proper_name,path'
+        ])
+        ->where('sender_id', $id)
+        ->orWhere('reciver_id', $id)
+        ->get(['id', 'chat_id', 'sender_id', 'reciver_id', 'content', 'date_time_of_send', 'attachment_id']);
+
+        // Check if there are any messages
+        if ($messages->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'Brak konwersacji dla dannego użytkownika!'], 404, [], JSON_UNESCAPED_UNICODE);
+        }
+
+        $messages = $messages->map(function ($message) {
+            // Hide unnecessary fields in the user data
+            $message->message_sender_id->makeHidden(['status', 'type', 'email_verified_at', 'created_at', 'updated_at']);
+            $message->message_reciver_id->makeHidden(['status', 'type', 'email_verified_at', 'created_at', 'updated_at']);
+
+            // Determine and set the account type and related details for the sender
+            if ($message->message_sender_id->client) {
+                $message->message_sender_id->account_type = 'client';
+            } elseif ($message->message_sender_id->seller) {
+                $message->message_sender_id->account_type = 'seller';
+            }
+            $message->message_sender_id->name = $message->message_sender_id->{$message->message_sender_id->account_type}->name ?? null;
+            $message->message_sender_id->surname = $message->message_sender_id->{$message->message_sender_id->account_type}->surname ?? null;
+            $message->message_sender_id->phone_number = $message->message_sender_id->{$message->message_sender_id->account_type}->phone_number ?? null;
+
+            // Remove nested client/seller objects
+            unset($message->message_sender_id->client);
+            unset($message->message_sender_id->seller);
+
+            // Determine and set the account type and related details for the receiver
+            if ($message->message_reciver_id->client) {
+                $message->message_reciver_id->account_type = 'client';
+            } elseif ($message->message_reciver_id->seller) {
+                $message->message_reciver_id->account_type = 'seller';
+            }
+            $message->message_reciver_id->name = $message->message_reciver_id->{$message->message_reciver_id->account_type}->name ?? null;
+            $message->message_reciver_id->surname = $message->message_reciver_id->{$message->message_reciver_id->account_type}->surname ?? null;
+            $message->message_reciver_id->phone_number = $message->message_reciver_id->{$message->message_reciver_id->account_type}->phone_number ?? null;
+
+            // Remove nested client/seller objects
+            unset($message->message_reciver_id->client);
+            unset($message->message_reciver_id->seller);
+
+            return $message;
+        });
+
+        return response()->json($messages, 200, [], JSON_UNESCAPED_UNICODE);
+    }
+
 
     /**
      * Update the specified resource in storage.

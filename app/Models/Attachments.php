@@ -19,4 +19,9 @@ class Attachments extends Model
     protected $fillable = ['name','proper_name','path'];  
    
     use HasFactory;
+
+    public function  attachment_message()
+    {
+        return $this->hasOne(Message::class, 'attachment_id', 'id');
+    }
 }

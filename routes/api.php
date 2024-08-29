@@ -14,6 +14,7 @@ use App\Http\Controllers\API\RestApiPrizeUsedController;
 use App\Http\Controllers\API\RestApiMessageController;
 use  App\Http\Controllers\API\RestApiBasketController;
 use App\Http\Controllers\API\RestApiMessageArchiveController;
+use App\Http\Controllers\API\RestApiUserArchiveController;
 
 
 
@@ -31,10 +32,9 @@ Route::middleware('guest')->group(function () {
 
         //Users
         Route::get('/users/list', [UserController::class, 'index']);  // List users
-        Route::delete('/users/delete/{id}', [UserController::class, 'destroy']); // Delete user
+        Route::delete('/users/delete/', [RestApiUserArchiveController::class, 'store']); // Delete user
         Route::put('/users/update/{id}', [UserController::class, 'update']); // Update user (Univesal update data in clients table and sellers table)
         Route::patch('/users/update/{id}', [UserController::class, 'update']); // Update user
-
         //Cliets
         Route::get('/clients/list', [ClientsController::class, 'index']); // List clients
         
@@ -81,7 +81,7 @@ Route::middleware('guest')->group(function () {
         Route::delete('/prizes/delete/{id}', [RestApiPrizesController::class, 'destroy']); // Delete prize
         Route::put('/prizes/update/{id}', [RestApiPrizesController::class, 'update']); // Update prize
         Route::patch('/prizes/update/{id}', [RestApiPrizesController::class, 'update']); // Update prize
-
+        Route::get('/prizes/list_seller/{id}', [RestApiPrizesController::class, 'show_by_seller']); // Show prize by id_seller
 
        //Point
        Route::get('/points/list', [RestApiPointController::class, 'index']);  // List points
@@ -105,17 +105,20 @@ Route::middleware('guest')->group(function () {
         Route::delete('/conditions_for_awarding_points/delete/{id}', [RestApiPointController::class, 'destroy']); // Delete conditions for awarding points
         Route::put('/conditions_for_awarding_points/update/{id}', [RestApiPointController::class, 'update']); // Update conditions for awarding points
         Route::patch('/conditions_for_awarding_points/update/{id}', [RestApiPointController::class, 'update']); // Update conditions for awarding points
-
+        Route::get('/conditions_for_awarding_points/show/{id}', [RestApiPointController::class, 'show_by_seller']); // Show conditions for awarding points by id
+        Route::get('/conditions_for_awarding_points/show_seller/{id}', [RestApiPointController::class, 'show_by_seller']); // Show conditions for awarding points by id_seller
         //Messages
 
         Route::get('/messages/list', [RestApiMessageController::class, 'index']);  // List messages
-        Route::post('/messages/add', [RestApiMessageController::class, 'store']);  // Add message (name is source path your file)
+        Route::post('/messages/add', [RestApiMessageController::class, 'store']);  // Add message (name is source path your file[Attachment !!!])
         Route::delete('/messages/delete/{id}', [RestApiMessageController::class, 'destroy']); // Delete message by message id
         Route::delete('/messages/delete_by_chat_id/{chat_id}', [RestApiMessageController::class, 'destroy_by_chat_id']); // Delete messages by chat_id
-        
+        Route::get('/messages/show/{id}', [RestApiMessageController::class, 'show']); // Show message by chat_id
+        Route::get('/messages/show_chat_by_user_id/{id}', [RestApiMessageController::class, 'show_chat_by_user_id']); // Show message by chat_id
+        Route::get('/messages/show_chat_id/{id}', [RestApiMessageController::class, 'show_chat_id']); // Show message by sender_id
 
 
-        //Basket
+        //Basket 
 
         Route::get('/basket/list', [RestApiBasketController::class, 'index']);  // List basket
         Route::post('/basket/add', [RestApiBasketController::class, 'store']);  // Add basket
@@ -127,29 +130,26 @@ Route::middleware('guest')->group(function () {
 
 
 
-        //Archive messages
-        Route::get('/archive_messages/list', [RestApiMessageArchiveController::class, 'index_archive']);  // List archive messages
-        Route::post('/archive_messages/add', [RestApiMessageArchiveController::class, 'store']);  // Add archive message
+        //Archive messages 
+        Route::get('/archive_messages/list', [RestApiMessageArchiveController::class, 'index']);  // List archive messages
+        Route::post('/archive_messages/add', [RestApiMessageArchiveController::class, 'store']);  // Add archive chat
+        Route::delete('/archive_messages/delete/{id}', [RestApiMessageArchiveController::class, 'destroy']); // Delete archive chat by chat_id
 
+        //Archive users
+        //This RestApi controller is delete user and add user to archive_users table !!!!!!
+        Route::post('/archive_users/add', [RestApiUserArchiveController::class, 'store']);  // List archive users
 
-
+       
+        //
 
 
 
         //employee
-
-        
-
         //Archive messages
-
         //Archive orders
-
          //Order details
 
-        
 
-        
-        
         //list order iteams
 
 

@@ -16,7 +16,12 @@ class RestApiPrizeUsedController extends Controller
     public function index()
     {
         $prizes_used = Prizes_Used::all();
-        return response()->json($prizes_used);
+        if( $prizes_used->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak użytych nagród w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{ return response()->json($prizes_used); }
+       
     }
 
     /**

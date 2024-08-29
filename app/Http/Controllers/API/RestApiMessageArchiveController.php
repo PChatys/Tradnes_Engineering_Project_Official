@@ -16,6 +16,7 @@ use App\Models\Sellers;
 use App\Models\Company;
 use App\Models\Attachments;
 use App\Models\Attachments_Archive;
+use Illuminate\Support\Facades\DB;
 
 
 class RestApiMessageArchiveController extends Controller
@@ -25,6 +26,22 @@ class RestApiMessageArchiveController extends Controller
      */
     public function index()
     {
+        $messages_archive = Messages_Archive::with([
+            'attachments_archive' => function ($query) {
+                $query->select('id','path', 'proper_name');  // Select only the necessary columns
+            },
+            'user_sender_archive' => function ($query) {
+                $query->select('id', 'name_surname', 'email', 'phone_number');  // Select only the necessary columns
+            },
+            'user_reciver_archive' => function ($query) { // Select only the necessary columns
+                $query->select('id', 'name_surname', 'email', 'phone_number'); 
+            }
+        ])->get();
+        if($messages_archive->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak wiadomości w archiwum!'], JSON_UNESCAPED_UNICODE, 404);
+        }
+        else{   return response()->json($messages_archive);   }
         
     }
 
@@ -147,7 +164,7 @@ class RestApiMessageArchiveController extends Controller
 
             $user_archive->save();
         }
-       // Zmiana danych przez uzytkoenika musi powodowac zmiane danych w archiwum usersów !!!
+       // Zmiana danych przez uzytkownika musi powodowac zmiane danych w archiwum usersów !!!
     }
 
     /**
@@ -163,14 +180,43 @@ class RestApiMessageArchiveController extends Controller
      */
     public function update(Request $request, Messages_Archive $messages_Archive)
     {
-        //
+        //No update in archive
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Messages_Archive $messages_Archive)
+    public function destroy($id)
     {
-        //
+        DB::beginTransaction();
+
+        try {
+            $message_archive = Messages_Archive::where('chat_id', $id)->get();
+
+            if ($message_archive->isNotEmpty()) 
+            {
+                foreach ($message_archive as $message) 
+                {
+                    $attachment_id = $message->attachment_id;
+
+                    $attachment = Attachments_Archive::where('attachment_id', $attachment_id)->first();
+                    if ($attachment) { $attachment->delete(); }
+
+                    $message->delete();
+                }
+
+                DB::commit();
+                return response()->json(['success' => true, 'message' => 'Konwersacja została usunięta.'], 200, [], JSON_UNESCAPED_UNICODE);
+            } 
+            else 
+            {
+                DB::rollBack();
+                return response()->json(['success' => false, 'message' => 'Konwersacja nie istnieje w archiwum.'], 404, [], JSON_UNESCAPED_UNICODE);
+            }
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => 'Wystąpił błąd podczas przetwarzania żądania.'], 500, [], JSON_UNESCAPED_UNICODE);
+        }
     }
 }

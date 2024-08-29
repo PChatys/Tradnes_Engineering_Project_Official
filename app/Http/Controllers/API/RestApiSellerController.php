@@ -15,8 +15,13 @@ class RestApiSellerController extends Controller
     public function index()
     {
         $sellers = Sellers::with('company')->get();
+        if($sellers->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak sprzedawców w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($sellers); }
 
-        return response()->json($sellers);
+        
     }
 
     /**

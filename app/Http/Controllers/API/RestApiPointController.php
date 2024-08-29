@@ -15,8 +15,14 @@ class RestApiPointController extends Controller
      */
     public function index()
     {
+
         $points = Points::all();
-        return response()->json($points);
+        if ($points->isEmpty()) {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak punktów w bazie danych!'], JSON_UNESCAPED_UNICODE, 404);
+        } else {
+            return response()->json($points);
+        }
+        
     }
 
     /**

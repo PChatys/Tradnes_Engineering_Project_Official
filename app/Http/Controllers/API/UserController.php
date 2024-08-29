@@ -115,35 +115,5 @@ class UserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
-    {
-        $user = User::find($id);
-        if($user!=null)
-        {
-            // delete client 
-            $client = Clients::where('user_id', $id)->first();
-            if($client){$client->delete();}
-
-            // delete seller
-            $seller = Sellers::where('user_id', $id)->first();
-            if($seller){
-                $seller->delete();
-
-                
-                $comapny_id = $seller->company_id;
-                $company = Company::find($comapny_id);
-                if($company){$company->delete();}
-
-                $image_company = Image_Company::where('company_id', $comapny_id)->first();
-                if($image_company){$image_company->delete();}
-            }
-
-            $user->delete();
-            return response()->json(['message' => 'Uzytkownik zostal pomyslnie usuniety']);
-        }
-        else
-        {
-            return response()->json(['message' => 'Nie znaleziono uzytkownika']);
-        }
-    }
+    
 }

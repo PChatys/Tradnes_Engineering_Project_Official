@@ -21,4 +21,16 @@ class User_Archive extends Model
      
      
         use HasFactory;
+
+        // Relationship with Messages_Archive
+
+        public function messages_archive_sender()
+        {
+            return $this->hasMany(Messages_Archive::class, 'sender_id', 'user_id');
+        }
+
+        public function messages_archive_reciver()
+        {
+            return $this->hasMany(Messages_Archive::class, 'reciver_id', 'user_id');
+        }
 }

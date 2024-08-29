@@ -22,8 +22,23 @@ class RestApiProductController extends Controller
     public function index()
     {
         // Fetch all products with their related category and image products
-        $products = Products::with('category', 'image_products')->get();
-        return response()->json($products);
+
+        $products = Products::with([
+            
+            'category'=> function ($query) {
+                $query->select('id', 'name');  // Select only the necessary columns
+            }, 
+            'image_products'=> function ($query) {
+                $query->select('id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
+            }
+            
+            ])->get();
+        if($products->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów w bazie danych!'], JSON_UNESCAPED_UNICODE, 404);
+        }
+        else{   return response()->json($products);   }
+        
     }
 
     /**
@@ -102,15 +117,18 @@ class RestApiProductController extends Controller
     public function show($id)
     {
         // Find the product by ID with its related category and image products
-        //$product = Products::with('categories', 'image_products')->find($id);
-        
+        $product = Products::with([
+            'category' => function ($query) {
+                $query->select('id', 'name');  // Select only the necessary columns
+            },
+            'image_products' => function ($query) {
+                $query->select('id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
+            }
+            ])->find($id);
         if ($product) {
             return response()->json($product);
         } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Nie znaleziono produktu'
-            ], 404);
+            return  $responseContent = json_encode(['success' => false,'message' => 'Nie znaleziono produktu'], JSON_UNESCAPED_UNICODE,404);
         }
     }
 
@@ -215,14 +233,38 @@ class RestApiProductController extends Controller
     public function showByCategory($id)
     {
         // Find all products by category ID with their related category and image products
-        $products = Products::where('category_id', $id)->with('category', 'image_products')->get();
-        return response()->json($products);
+        $products = Products::where('category_id', $id)->with([
+            'category' => function ($query) {
+                $query->select('id', 'name');  // Select only the necessary columns
+            }, 
+            'image_products' => function ($query) {
+                $query->select('id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
+            }
+            ])->get();
+        if($products->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów w danej kategorii!'], JSON_UNESCAPED_UNICODE, 404);
+        }
+        else{   return response()->json($products);   }
+        
     }
     public function showBySeller($id)
     {
         // Find all products by seller ID with their related category and image products
-        $products = Products::where('seller_id', $id)->with('category', 'image_products')->get();
-        return response()->json($products);
+        $products = Products::where('seller_id', $id)->with([
+            'category' => function ($query) {
+                $query->select('id', 'name');  // Select only the necessary columns
+            },
+            'image_products' => function ($query) {
+                $query->select('id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
+            }
+            ])->get();
+        if($products->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów tego sprzedawcy!'], JSON_UNESCAPED_UNICODE, 404);
+        }
+        else{   return response()->json($products);   }
+        
     }
 
     

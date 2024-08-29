@@ -23,7 +23,11 @@ class RestApiBasketController extends Controller
     {
     
         $basket = Basket::with('content_basket')->get();
-        return response()->json($basket);
+        if($basket->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak koszyka w bazie danych!'], JSON_UNESCAPED_UNICODE, 404);
+        }
+        else{   return response()->json($basket);   }
         
     }
 

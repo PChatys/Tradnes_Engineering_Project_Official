@@ -16,8 +16,13 @@ class RestApiConditionsForAwardingPointsController extends Controller
      */
     public function index()
     {
-        $conditions_for_awarding_points = Conditions_for_awarding_points::all();
-        return response()->json($conditions_for_awarding_points);
+        $conditions_for_awarding_points = Conditions_for_awarding_points::select('id','seller_id','amount_divisor','points','start_date','end_date')->get();
+        if($conditions_for_awarding_points->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak warunków przyznawania punktów w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($conditions_for_awarding_points); }
+        
     }
 
     /**
@@ -40,9 +45,14 @@ class RestApiConditionsForAwardingPointsController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Conditions_for_awarding_points $conditions_for_awarding_points)
+    public function show($id)
     {
-        //
+        $conditions_for_awarding_points = Conditions_for_awarding_points::select('id','seller_id','amount_divisor','points','start_date','end_date')->where('id',$id)->get();
+        if($conditions_for_awarding_points->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Warunki przyznawania punktów nie istnieją!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{ return response()->json($conditions_for_awarding_points); }
     }
 
     /**
@@ -84,5 +94,15 @@ class RestApiConditionsForAwardingPointsController extends Controller
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Warunki przyznawania punktów nie istnieją!'], JSON_UNESCAPED_UNICODE,404);    
         }
+    }
+
+    public function show_by_seller($id)
+    {
+        $conditions_for_awarding_points = Conditions_for_awarding_points::select('id','seller_id','amount_divisor','points','start_date','end_date')->where('seller_id',$id)->get();
+        if($conditions_for_awarding_points->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak warunków przyznawania punktów dla danego sprzedawcy!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($conditions_for_awarding_points); }
     }
 }
