@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('name', 50);
             $table->string('street', 50);
-            $table->string('house_number');
-            $table->string('local_number')->nullable();
+            $table->string('house_number',15);
+            $table->string('local_number',15)->nullable();
             $table->string('city', 50);
             $table->string('zip_code',10);
             $table->string('NIP', 20)->unique();

@@ -10,7 +10,7 @@ class Attachments_Archive extends Model
     public $timestamps = false; 
  
 
-    protected $table = 'archive_attachments'; 
+    protected $table = 'attachments_archive'; 
      
     
     protected $primaryKey = 'id'; 

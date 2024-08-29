@@ -49,8 +49,8 @@ class UpdateUserDataRequest extends FormRequest
                 'name' => 'required|string|max:20',
                 'surname' => 'required|string|max:50',
                 'street' => 'nullable|string|max:50',
-                'house_number' => 'nullable|string',
-                'apartment_number' => 'nullable|string',
+                'house_number' => 'nullable|string|max:15',
+                'apartment_number' => 'nullable|string|max:15',
                 'city' => 'nullable|string|max:50',
                 'zip_code' => 'nullable|string|max:10',
 
@@ -63,8 +63,8 @@ class UpdateUserDataRequest extends FormRequest
             $rules = array_merge($rules, [
                 'company_name' => 'required|string|max:50',
                 'street' => 'required|string|max:50',
-                'house_number' => 'required|string',
-                'local_number' => 'required|string',
+                'house_number' => 'required|string|max:15',
+                'local_number' => 'required|string|max:15',
                 'city' => 'required|string|max:50',
                 'zip_code' => 'required|string|max:10',
                 'NIP' => 'required|string|max:20|unique:company',
@@ -112,11 +112,28 @@ class UpdateUserDataRequest extends FormRequest
         if ($user_account_type === 'sellers') 
         {
             $rules = array_merge($rules, [
+
+
             'company_name.required' => 'Nazwa firmy jest wymagana.',
+            
             'street.required' => 'Ulica jest wymagana.',
+            'street.max' => 'Ulica nie może być dłuższa niż 50 znaków.',
+            'house_number.required' => 'Numer domu jest wymagany.',
+            'house_number.max' => 'Numer domu nie może być dłuższy niż 15 znaków.',
+            
+            'local_number.required' => 'Numer lokalu jest wymagany.',
+            'local_number.max' => 'Numer lokalu nie może być dłuższy niż 15 znaków.',
+            
+            'city.required' => 'Miasto jest wymagane.',
+            'city.max' => 'Miasto nie może być dłuższe niż 50 znaków.',
+            
+            'zip_code.required' => 'Kod pocztowy jest wymagany.',
+            'zip_code.max' => 'Kod pocztowy nie może być dłuższy niż 10 znaków.',
             
             'NIP.required' => 'NIP jest wymagany.',
+            'NIP.max' => 'NIP nie może być dłuższy niż 20 znaków.',
             'NIP.unique' => 'NIP jest już zajęty.',
+            
             ]);
         }
 

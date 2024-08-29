@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('attachments_archive', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('attachment_id')->unique();
             $table->string('name', 255);
             $table->string('proper_name', 255);
             $table->string('path', 255);

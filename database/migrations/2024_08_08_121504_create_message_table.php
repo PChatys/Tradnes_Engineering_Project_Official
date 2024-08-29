@@ -17,7 +17,7 @@ return new class extends Migration
             $table->unsignedBigInteger('chat_id');
             $table->unsignedBigInteger('sender_id');
             $table->unsignedBigInteger('reciver_id');
-            $table->string('concept',255);
+            $table->string('content',255);
             $table->dateTime('date_time_of_send');
             $table->unsignedBigInteger('attachment_id')->nullable();
 

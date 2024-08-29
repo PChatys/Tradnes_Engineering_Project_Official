@@ -16,9 +16,9 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id'); 
             $table->string('name',20);
             $table->string('surname',50);
-            $table->string('street')->nullable(); 
-            $table->string('house_number')->nullable(); 
-            $table->string('apartment_number')->nullable(); 
+            $table->string('street',50)->nullable(); 
+            $table->string('house_number',15)->nullable(); 
+            $table->string('apartment_number',15)->nullable(); 
             $table->char('city', 50)->nullable(); 
             $table->string('zip_code',10)->nullable(); 
             $table->integer('company_id')->nullable(); 

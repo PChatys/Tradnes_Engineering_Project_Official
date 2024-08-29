@@ -1,0 +1,258 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use App\Http\Controllers\Controller;
+use App\Models\Basket;
+use App\Models\Shopping_session;
+use Illuminate\Http\Request;
+use App\Http\Requests\BasketRequest;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use App\Models\Content_basket;
+use Carbon\Carbon ;
+use App\Http\Requests\UpdateBasketRequest;
+
+class RestApiBasketController extends Controller
+{
+    protected $time_basket = 7; // Time of basket in days     
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+    
+        $basket = Basket::with('content_basket')->get();
+        return response()->json($basket);
+        
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(BasketRequest $request)
+    {
+        DB::beginTransaction();  
+        try {
+            $data = $request->validated();
+            $user_id = $data['user_id'];
+            $product_id = $data['product_id'];
+            $quantity = $data['quantity'];
+        
+            // Session exist
+            $session = Shopping_session::where('user_id', $user_id)->first();
+        
+            if (!$session) 
+            {
+                $session = new Shopping_session();
+                $session->user_id = $user_id;
+                $session->session_id = (string) Str::uuid(); // Generate unique session id
+                $session->save();
+            }
+        
+            $session_id = $session->session_id;
+        
+            // Basket exist
+            $basket = Basket::where('session_id', $session_id)->first();
+        
+            if (!$basket) 
+            {
+                $basket = new Basket();
+                $basket->session_id = $session_id;
+                $basket->end_date_basket = $this->generateDate();
+                $basket->save();
+            } 
+            else 
+            {
+                $basket->end_date_basket = $this->generateDate();
+                $basket->save();
+            }
+        
+            // Add product to basket
+            Content_basket::updateOrCreate(
+                ['basket_id' => $basket->id, 'product_id' => $product_id],
+                ['quantity' => $quantity, 'price' => $this->total_price($product_id, $quantity)]
+            );
+        
+            DB::commit();  
+            return $responseContent = json_encode(['success' => true, 'message' => 'Produkt został dodany do koszyka'], JSON_UNESCAPED_UNICODE, 200);
+        } catch (\Exception $e) {
+            DB::rollBack();  
+            return $responseContent = json_encode(['success' => false, 'message' => 'Wystąpił błąd podczas dodawania produktu do koszyka'], JSON_UNESCAPED_UNICODE, 500);
+        }
+    }
+    
+
+    public function generateDate()
+    {
+        return Carbon::now()->addDays($this->time_basket);
+    }
+    
+
+    public function total_price($product_id, $quantity)
+    {
+        $price = DB::table('products')->where('id', $product_id)->value('price');
+        return $price * $quantity;
+    }
+
+
+    /**
+     * Display the specified resource.
+     */
+    public function show_basket_user($id)
+    {
+        $find_shopping_session = Shopping_session::where('user_id', $id)->first();
+        if ($find_shopping_session != null) 
+        {
+            $find_basket = Basket::where('session_id', $find_shopping_session->session_id)->first();
+            if ($find_basket != null) 
+            {
+                $content_basket = Content_basket::where('basket_id', $find_basket->id)->get();
+                return response()->json($content_basket);
+            } 
+            else 
+            {
+                return $responseContent = json_encode(['success' => false, 'message' => 'Koszyk nie został znaleziony'], JSON_UNESCAPED_UNICODE, 404);
+            }
+        } 
+        else 
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Sesja użytkownika nie została znaleziona'], JSON_UNESCAPED_UNICODE, 404);
+        }
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update($id, UpdateBasketRequest $request)
+    {
+        DB::beginTransaction();  
+        try {
+            $data = $request->validated();
+            $content_basket = Content_basket::find($id);
+            
+            if ($content_basket != null) 
+            {
+                if ($content_basket->quantity != $data['quantity']) 
+                {
+                    $price = DB::table('products')->where('id', $content_basket->product_id)->value('price');
+                    $content_basket->price = $price * $data['quantity'];
+                    $content_basket->quantity = $data['quantity'];
+
+                    $basket = Basket::find($content_basket->basket_id);
+                    $basket->end_date_basket = $this->generateDate();
+                    $basket->save();
+                } 
+                else if ($data['quantity'] == 0) 
+                {
+                    $content_basket->delete();
+
+                    DB::commit();  
+                    return $responseContent = json_encode(['success' => true, 'message' => 'Produkt został usunięty z koszyka'], JSON_UNESCAPED_UNICODE, 200);
+                }
+
+                // Update product in basket
+                $content_basket->quantity = $content_basket->quantity;
+                $content_basket->price = $content_basket->price;
+                $content_basket->save();
+
+                DB::commit();  
+                return $responseContent = json_encode(['success' => true, 'message' => 'Produkt został zaktualizowany pomyślnie!'], JSON_UNESCAPED_UNICODE, 200);
+            } 
+            else 
+            {
+                DB::rollBack();  
+                return $responseContent = json_encode(['success' => false, 'message' => 'Nie znaleziono produktu do aktualizacji !'], JSON_UNESCAPED_UNICODE, 404);
+            }
+        } catch (\Exception $e) {
+            DB::rollBack();  
+            return $responseContent = json_encode(['success' => false, 'message' => 'Wystąpił błąd podczas aktualizacji produktu'], JSON_UNESCAPED_UNICODE, 500);
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy($id)
+    {
+        DB::beginTransaction(); 
+        try {
+            $find_shopping_session = Shopping_session::where('user_id', $id)->first();
+            if ($find_shopping_session != null) 
+            {
+                $find_basket = Basket::where('session_id', $find_shopping_session->session_id)->first();
+                if ($find_basket != null) 
+                {
+                    // Delete all products from basket
+                    $content_basket = Content_basket::where('basket_id', $find_basket->id)->get();
+                    $content_basket_id = $content_basket->pluck('id')->filter();
+                    Content_basket::whereIn('id', $content_basket_id)->delete();
+                    
+                    // Delete basket
+                    $find_basket->delete();
+
+                    DB::commit();  
+
+                    return $responseContent = json_encode(['success' => true, 'message' => 'Koszyk został usunięty pomyślnie'], JSON_UNESCAPED_UNICODE, 200);
+                } 
+                else 
+                {
+                    DB::rollBack();  
+
+                    return $responseContent = json_encode(['success' => false, 'message' => 'Koszyk nie został znaleziony'], JSON_UNESCAPED_UNICODE, 404);
+                }
+            } 
+            else 
+            {
+                DB::rollBack();  
+
+                return $responseContent = json_encode(['success' => false, 'message' => 'Koszyk użytkownika nie został znaleziony !'], JSON_UNESCAPED_UNICODE, 404);
+            }
+        } catch (\Exception $e) {
+            DB::rollBack(); 
+
+            return $responseContent = json_encode(['success' => false, 'message' => 'Wystąpił błąd podczas usuwania koszyka'], JSON_UNESCAPED_UNICODE, 500);
+        }
+    }
+
+
+    public function destroy_session_shopping_by_user_id($id)
+    {
+        DB::beginTransaction();  
+        try {
+            $find_shopping_session = Shopping_session::where('user_id', $id)->first();
+
+            if ($find_shopping_session != null) 
+            {
+            
+                $find_basket = Basket::where('session_id', $find_shopping_session->session_id)->first();
+
+                if ($find_basket != null) 
+                {
+                    
+                    Content_basket::where('basket_id', $find_basket->id)->delete();
+
+                   
+                    $find_basket->delete();
+                }
+
+             
+                $find_shopping_session->delete();
+
+                
+                DB::commit();
+                return  $responseContent = json_encode(['success' => true,'message' => 'Koszyk oraz sesja zostały usunięte pomyślnie'], JSON_UNESCAPED_UNICODE,200);
+                
+            } 
+            else 
+            {
+                return  $responseContent = json_encode(['success' => false,'message' => 'Sesja nie została znaleziona'], JSON_UNESCAPED_UNICODE,404);
+            }
+            
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+            return  $responseContent = json_encode(['success' => false,'message' => 'Wystąpił błąd podczas usuwania koszyka lub sesji'], JSON_UNESCAPED_UNICODE,500);
+        }
+    }
+}

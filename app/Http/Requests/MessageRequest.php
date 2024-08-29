@@ -32,7 +32,7 @@ class MessageRequest extends FormRequest
             'chat_id' => 'integer|exists:chat,id',
             'sender_id' => 'required|integer|exists:users,id',
             'reciver_id' => 'required|integer|exists:users,id',
-            'concept' => 'required|string|max:255',
+            'content' => 'required|string|max:255',
             'attachment_id' => 'nullable|integer|exists:attachments,id',
            // 'date_time_of_send' => 'date_format:Y-m-d H:i:s',
             
@@ -88,8 +88,8 @@ class MessageRequest extends FormRequest
                 'reciver_id.integer' => 'Pole reciver_id musi być typu integer',
                 'reciver_id.exists' => 'Podany reciver_id nie istnieje',
                 
-                'concept.required' => 'Pole concept jest wymagane',
-                'concept.string' => 'Pole concept musi być typu string',
+                'content.required' => 'Pole content jest wymagane',
+                'content.string' => 'Pole content musi być typu string',
 
                 'attachment_id.integer' => 'Pole attachment_id musi być typu integer',
                 'attachment_id.exists' => 'Podany attachment_id nie istnieje',

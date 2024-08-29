@@ -12,6 +12,8 @@ use App\Http\Controllers\API\RestApiPrizesController;
 use App\Http\Controllers\API\RestApiPointController;
 use App\Http\Controllers\API\RestApiPrizeUsedController;
 use App\Http\Controllers\API\RestApiMessageController;
+use  App\Http\Controllers\API\RestApiBasketController;
+use App\Http\Controllers\API\RestApiMessageArchiveController;
 
 
 
@@ -107,10 +109,32 @@ Route::middleware('guest')->group(function () {
         //Messages
 
         Route::get('/messages/list', [RestApiMessageController::class, 'index']);  // List messages
-        Route::post('/messages/add', [RestApiMessageController::class, 'store']);  // Add message
-        Route::delete('/messages/delete/{id}', [RestApiMessageController::class, 'destroy']); // Delete message
+        Route::post('/messages/add', [RestApiMessageController::class, 'store']);  // Add message (name is source path your file)
+        Route::delete('/messages/delete/{id}', [RestApiMessageController::class, 'destroy']); // Delete message by message id
         Route::delete('/messages/delete_by_chat_id/{chat_id}', [RestApiMessageController::class, 'destroy_by_chat_id']); // Delete messages by chat_id
         
+
+
+        //Basket
+
+        Route::get('/basket/list', [RestApiBasketController::class, 'index']);  // List basket
+        Route::post('/basket/add', [RestApiBasketController::class, 'store']);  // Add basket
+        Route::put('/basket/update/{id}', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
+        Route::patch('/basket/update/{id}', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
+        Route::delete('/basket/delete/{id}', [RestApiBasketController::class, 'destroy']); // Delete basket by id user 
+        Route::delete('/basket/destroy_session_shopping_by_user_id/{id}', [RestApiBasketController::class, 'destroy_session_shopping_by_user_id']); // Delete basket by id user
+        Route::get('/basket/show_by_user_id/{id}', [RestApiBasketController::class, 'show_basket_user']); // Show basket by id user
+
+
+
+        //Archive messages
+        Route::get('/archive_messages/list', [RestApiMessageArchiveController::class, 'index_archive']);  // List archive messages
+        Route::post('/archive_messages/add', [RestApiMessageArchiveController::class, 'store']);  // Add archive message
+
+
+
+
+
 
         //employee
 

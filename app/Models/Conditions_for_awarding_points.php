@@ -19,4 +19,7 @@ class Conditions_for_awarding_points extends Model
     protected $fillable = ['seller_id','amount_divisor','points','start_date','end_date'];  
    
     use HasFactory;
+
+  
 }
+

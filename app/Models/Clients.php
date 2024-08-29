@@ -17,7 +17,7 @@ protected $table = 'clients';
 protected $primaryKey = 'id'; 
  
  
-protected $fillable = ['user_id','name','surname','street','house_number','apartment_number','city','zip-code','company_id','phone_number']; 
+protected $fillable = ['user_id','name','surname','street','house_number','apartment_number','city','zip_code','company_id','phone_number']; 
  
 
 

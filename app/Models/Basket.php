@@ -19,5 +19,9 @@ class Basket extends Model
     protected $fillable = ['session_id','created_at','updated_at','end_date_basket'];
       
     use HasFactory;
+    public function content_basket()
+    {
+        return $this->hasMany(Content_Basket::class, 'basket_id');
+    }
 }
 

@@ -15,18 +15,18 @@ return new class extends Migration
             $table->id();
             //$table->timestamps();
             $table->unsignedBigInteger('message_id');
-            $table->unsignedBigInteger('Chat_id');
-            $table->unsignedBigInteger('user_id');
-            $table->unsignedBigInteger('Reciver_id');
+            $table->unsignedBigInteger('chat_id');
+            $table->unsignedBigInteger('sender_id');
+            $table->unsignedBigInteger('reciver_id');
             $table->string('content',255);
             $table->dateTime('date_time_of_send');
-            $table->unsignedBigInteger('attachment_id');
+            $table->unsignedBigInteger('attachment_id')->nullable();
             $table->dateTime('archive_date');
 
             //Relationships
-            $table->foreign('attachment_id')->references('id')->on('attachments_archive')->onDelete('cascade');
-
-
+            $table->foreign('attachment_id')->references('attachment_id')->on('attachments_archive')->onDelete('cascade');
+            $table->foreign('sender_id')->references('user_id')->on('users_archive')->onDelete('cascade');
+            $table->foreign('reciver_id')->references('user_id')->on('users_archive')->onDelete('cascade');
         });
     }
 

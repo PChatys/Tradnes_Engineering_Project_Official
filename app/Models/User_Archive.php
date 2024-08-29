@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class User_Archive extends Model
+{
+    public $timestamps = true; 
+ 
+
+    protected $table = 'users_archive'; 
+     
+    
+    protected $primaryKey = 'id'; 
+     
+     
+    protected $fillable = ['user_id','email','phone_number','name_surname','street','house_number','apartment_number','city','zip-code','type_account','NIP','created_at','updated_at'];
+     
+     
+     
+        use HasFactory;
+}
