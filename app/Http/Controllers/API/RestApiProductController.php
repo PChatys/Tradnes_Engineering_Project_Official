@@ -96,7 +96,7 @@ class RestApiProductController extends Controller
     public function show($id)
     {
         // Find the product by ID with its related category and image products
-        $product = Products::with('categories', 'image_products')->find($id);
+        //$product = Products::with('categories', 'image_products')->find($id);
         
         if ($product) {
             return response()->json($product);

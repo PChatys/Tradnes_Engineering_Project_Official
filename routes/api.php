@@ -46,6 +46,7 @@ Route::middleware('guest')->group(function () {
         //V
         //Products
         Route::get('/products/list', [RestApiProductController::class, 'index']);   // List products
+        Route::get('/products/{id}', [RestApiProductController::class, 'show']);   // Show product
         Route::post('/products/add', [RestApiProductController::class, 'store']);   // Add product
         Route::delete('/products/delete/{id}', [RestApiProductController::class, 'destroy']); // Delete product
         Route::put('/products/update/{id}', [RestApiProductController::class, 'update']); // Update product
