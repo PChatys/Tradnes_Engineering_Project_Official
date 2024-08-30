@@ -33,7 +33,7 @@ Route::middleware('guest')->group(function () {
         //Users
         Route::get('/users/list', [UserController::class, 'index']);  // List users
         Route::delete('/users/delete/', [RestApiUserArchiveController::class, 'store']); // Delete user
-        Route::put('/users/update/{id}', [UserController::class, 'update']); // Update user (Univesal update data in clients table and sellers table)
+        Route::put('/users/update/{id}', [UserController::class, 'update']); // Update user (Univesal update data in clients table and sellers table) || Aktualizacja uzytkownikow w tabeeli archiwum uzytkownikow
         Route::patch('/users/update/{id}', [UserController::class, 'update']); // Update user
         //Cliets
         Route::get('/clients/list', [ClientsController::class, 'index']); // List clients
@@ -137,16 +137,16 @@ Route::middleware('guest')->group(function () {
 
         //Archive users
         //This RestApi controller is delete user and add user to archive_users table !!!!!!
-        Route::post('/archive_users/add', [RestApiUserArchiveController::class, 'store']);  // List archive users
+        Route::post('/archive_users/add', [RestApiUserArchiveController::class, 'store']);  // Delete user and add user to archive_users table
 
-       
-        //
+       //Archive orders
+        
 
 
 
         //employee
         //Archive messages
-        //Archive orders
+        
          //Order details
 
 

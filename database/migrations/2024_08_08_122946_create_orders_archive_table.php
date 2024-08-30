@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('order_archive', function (Blueprint $table) {
+        Schema::create('orders_archive', function (Blueprint $table) {
             $table->id();
             //$table->timestamps();
             $table->unsignedBigInteger('order_id');
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('order_archive');
+        Schema::dropIfExists('orders_archive');
     }
 };

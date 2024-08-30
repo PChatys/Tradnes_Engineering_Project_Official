@@ -10,7 +10,7 @@ class Order_Archive extends Model
     public $timestamps = false; 
  
 
-    protected $table = 'order_archive'; 
+    protected $table = 'orders_archive'; 
      
     
     protected $primaryKey = 'id'; 
