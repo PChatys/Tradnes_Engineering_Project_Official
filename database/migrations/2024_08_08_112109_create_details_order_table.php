@@ -16,7 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->decimal('total', 10, 2);
             $table->string('delivery_type', 50);
-            $table->unsignedBigInteger('payment_id');
+            $table->unsignedBigInteger('payment_id')->unique();
             $table->string('order_status', 50);
             $table->timestamps();
 

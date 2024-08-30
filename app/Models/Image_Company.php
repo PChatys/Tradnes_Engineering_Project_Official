@@ -19,4 +19,10 @@ protected $primaryKey = 'id';
 protected $fillable = ['source','company_id']; 
  
     use HasFactory;
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class, 'company_id');
+    }
+
 }

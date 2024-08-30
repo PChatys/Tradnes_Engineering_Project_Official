@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Product_Rating;
+use App\Models\Seller_Rating;
+use App\Models\Shopping_session;
+use App\Models\Details_Order;
+use App\Models\Message;
+
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -62,5 +67,37 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasOne(Sellers::class, 'user_id');
     }
+    public function seller_rating()
+    {
+        return $this->hasMany(Seller_Rating::class, 'user_id');
+    }
+    
+    public function shopping_session()
+    {
+        return $this->hasMany(Shopping_Session::class, 'user_id');
+    }
+
+    public function employee()
+    {
+        return $this->hasOne(Employees::class, 'user_id');
+    }
+
+
+    public function detail_order()
+    {
+        return $this->hasMany(Details_Order::class, 'user_id');
+    }
+
+    public function message_sender()
+    {
+        return $this->hasMany(Message::class, 'sender_id');
+    }
+
+    public function message_reciver()
+    {
+        return $this->hasMany(Message::class, 'reciver_id');
+    }
+    
+    
 
 }

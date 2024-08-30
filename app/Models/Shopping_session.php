@@ -20,4 +20,15 @@ class Shopping_session extends Model
      
      
         use HasFactory;
+
+        // Relational mapping
+        public function user()
+        {
+            return $this->belongsTo(User::class, 'user_id');
+        }
+
+        public function basket()
+        {
+            return $this->hasMany(Basket::class, 'session_id');
+        }
 }

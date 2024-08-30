@@ -19,4 +19,14 @@ class Payments extends Model
     protected $fillable = ['payment_type','company','status'];
       
     use HasFactory;
+
+    public function details_order()
+    {
+        return $this->hasMany(Details_Order::class, 'payment_id');
+    }
+
+    public function order_archive()
+    {
+        return $this->hasMany(Order_Archive::class, 'payment_id');
+    }
 }

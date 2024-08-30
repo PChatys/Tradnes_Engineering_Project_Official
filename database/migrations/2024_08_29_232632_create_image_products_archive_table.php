@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('product_id');
             $table->string('image_proper_name', 255);
-            $table->path('path', 255);
+            $table->string('path', 255);
 
             //Relationships
             $table->foreign('product_id')->references('product_id')->on('products_archive')->onDelete('cascade');

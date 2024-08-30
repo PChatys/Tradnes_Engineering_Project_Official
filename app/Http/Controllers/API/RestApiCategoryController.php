@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Categories;
 use Illuminate\Http\Request;
 use App\Http\Requests\CategorieRequest;
+use App\Models\Products;
 
 class RestApiCategoryController extends Controller
 {
@@ -73,6 +74,11 @@ class RestApiCategoryController extends Controller
         $categorie = Categories::find($id);
         if($categorie != null)
         {
+            $products = Products::where('category_id',$id)->get();
+            if(!$products->isEmpty())
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Nie można usunąć kategorii, ponieważ istnieją produkty w tej kategorii!'], JSON_UNESCAPED_UNICODE,404);
+            }
             $categorie->delete();
             return $responseContent = json_encode(['success' => true,'message' => 'Kategoria została usunięta pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
         }

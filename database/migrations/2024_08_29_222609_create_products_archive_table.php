@@ -13,15 +13,20 @@ return new class extends Migration
     {
         Schema::create('products_archive', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('product_id')->unique();
             $table->unsignedBigInteger('user_id');
             $table->string('name');
             $table->string('description', 2000);
             $table->decimal('price', 8, 2);
             $table->string('condition', 50);
             $table->string('category_name', 50);
+            $table->string('company_name', 50);
             $table->timestamps();
+
+            //Relationships
+            $table->foreign('user_id')->references('user_id')->on('users_archive')->onDelete('cascade');
         });
+        
     }
 
     /**

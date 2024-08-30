@@ -30,4 +30,29 @@ class Sellers extends Model
      {
          return $this->belongsTo(User::class, 'user_id');
      }
+     public function points()
+     {
+         return $this->hasMany(Points::class, 'seller_id');
+     }
+    public function prizes()
+    {
+        return $this->hasMany(Prizes::class, 'seller_id');
+    }
+    public function prizes_used()
+    {
+        return $this->hasMany(Prizes_Used::class, 'seller_id');
+    }
+
+    public function products()
+    {
+        return $this->hasMany(Products::class, 'seller_id');
+    }
+
+    public function seller_rating()
+    {
+        return $this->hasMany(Seller_rating::class, 'seller_id');
+    }
+
+     
+
 }

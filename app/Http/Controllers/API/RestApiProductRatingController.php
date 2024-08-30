@@ -62,14 +62,9 @@ class RestApiProductRatingController extends Controller
                 $query->select('id', 'name_surname', 'email', 'phone_number');  // Select only the necessary columns
             },
             ])->find($id);
-        if($rating_product != null)
-        {
-            return response()->json($rating_product);
-        }
-        else
-        {
-            return  $responseContent = json_encode(['success' => true,'message' => 'Opinia nie została znaleziona'], JSON_UNESCAPED_UNICODE,404);
-        }
+        if($rating_product != null){ return response()->json($rating_product); }
+        else{ return  $responseContent = json_encode(['success' => true,'message' => 'Opinia nie została znaleziona'], JSON_UNESCAPED_UNICODE,404); }
+        
 
     
     }

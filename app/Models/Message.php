@@ -23,16 +23,21 @@ protected $fillable = ['chat_id','sender_id','reciver_id','content','date_of_tim
 
     public function  message_sender_id()
     {
-        return $this->belongsTo(User::class, 'sender_id', 'id');
+        return $this->belongsToMany(User::class, 'sender_id', 'id');
     }
 
     public function  message_reciver_id()
     {
-        return $this->belongsTo(User::class, 'reciver_id', 'id');
+        return $this->belongsToMany(User::class, 'reciver_id', 'id');
     }
     public function  message_attachment_id()
     {
-        return $this->belongsTo(Attachments::class, 'attachment_id', 'id');
+        return $this->belongsToMany(Attachments::class, 'attachment_id', 'id');
+    }
+
+    public function chat()
+    {
+        return $this->belongsToMany(Chat::class, 'chat_id');
     }
 
 }

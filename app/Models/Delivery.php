@@ -20,4 +20,9 @@ class Delivery extends Model
       
     use HasFactory;
 
+    public function detail_order()
+    {
+        return $this->belongsTo(Details_Order::class, 'order_id');
+    }
+
 }

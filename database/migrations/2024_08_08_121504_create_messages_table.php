@@ -19,7 +19,7 @@ return new class extends Migration
             $table->unsignedBigInteger('reciver_id');
             $table->string('content',255);
             $table->dateTime('date_time_of_send');
-            $table->unsignedBigInteger('attachment_id')->nullable();
+            $table->unsignedBigInteger('attachment_id')->nullable()->unique();
 
             //Relationships
             $table->foreign('chat_id')->references('id')->on('chat')->onDelete('cascade');

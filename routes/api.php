@@ -15,6 +15,7 @@ use App\Http\Controllers\API\RestApiMessageController;
 use  App\Http\Controllers\API\RestApiBasketController;
 use App\Http\Controllers\API\RestApiMessageArchiveController;
 use App\Http\Controllers\API\RestApiUserArchiveController;
+use App\Http\Controllers\API\RestApiSellerRatingController;
 
 
 
@@ -73,6 +74,16 @@ Route::middleware('guest')->group(function () {
         Route::put('/categories/update/{id}', [RestApiCategoryController::class, 'update']); // Update category
         Route::patch('/categories/update/{id}', [RestApiCategoryController::class, 'update']); // Update category
 
+
+        //Rating seller  
+
+        Route::get('/rating_sellers/list', [RestApiSellerRatingController::class, 'index']);  // List rating sellers
+        Route::post('/rating_sellers/add', [RestApiSellerRatingController::class, 'store']);  // Add rating seller
+        Route::get('/rating_sellers/show/{id}', [RestApiSellerRatingController::class, 'show']); // Show rating seller by id
+        Route::get('/rating_sellers/show_seller/{id}', [RestApiSellerRatingController::class, 'show_by_id_seller']); // Show rating seller by id_seller
+        Route::delete('/rating_sellers/delete/{id}', [RestApiSellerRatingController::class, 'destroy']); // Delete rating seller
+        Route::put('/rating_sellers/update/{id}', [RestApiSellerRatingController::class, 'update']); // Update rating seller
+        Route::patch('/rating_sellers/update/{id}', [RestApiSellerRatingController::class, 'update']); // Update rating seller
 
         //++_+_+__
         //Prize
@@ -135,7 +146,7 @@ Route::middleware('guest')->group(function () {
         Route::post('/archive_messages/add', [RestApiMessageArchiveController::class, 'store']);  // Add archive chat
         Route::delete('/archive_messages/delete/{id}', [RestApiMessageArchiveController::class, 'destroy']); // Delete archive chat by chat_id
 
-        //Archive users
+        //Archive users (dokonczyc chat , zalaczniki i zamowinia wykonane !!!!!!)
         //This RestApi controller is delete user and add user to archive_users table !!!!!!
         Route::post('/archive_users/add', [RestApiUserArchiveController::class, 'store']);  // Delete user and add user to archive_users table
 
@@ -145,7 +156,7 @@ Route::middleware('guest')->group(function () {
 
 
         //employee
-        //Archive messages
+        
         
          //Order details
 

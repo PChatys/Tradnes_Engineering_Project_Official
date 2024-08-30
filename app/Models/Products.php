@@ -20,13 +20,27 @@ class Products extends Model
     use HasFactory;
     
          // Relational mapping
-         public function category()
-         {
-             return $this->belongsTo(Categories::class, 'category_id');
-         }
-         public function image_products()
-         {
-             return $this->hasMany(Image_products::class, 'product_id');
-         }
+        public function category()
+        {
+            return $this->belongsTo(Categories::class, 'category_id');
+        }
+        public function image_products()
+        {
+            return $this->hasMany(Image_products::class, 'product_id');
+        }
+        public function product_rating()
+        {
+            return $this->hasMany(Product_rating::class, 'product_id');
+        }
+
+        public function seller()
+        {
+            return $this->belongsTo(Sellers::class, 'seller_id');
+        }
+
+        public function list_order_items()
+        {
+            return $this->hasMany(List_order_items::class, 'product_id');
+        }
 
 }

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('clients', function (Blueprint $table) {
             $table->id(); 
-            $table->unsignedBigInteger('user_id'); 
+            $table->unsignedBigInteger('user_id')->unique(); 
             $table->string('name',20);
             $table->string('surname',50);
             $table->string('street',50)->nullable(); 
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('apartment_number',15)->nullable(); 
             $table->char('city', 50)->nullable(); 
             $table->string('zip_code',10)->nullable(); 
-            $table->integer('company_id')->nullable(); 
+            $table->integer('company_id')->nullable()->unique(); 
             $table->string('phone_number', 15)->nullable(); 
 
             // Relationships

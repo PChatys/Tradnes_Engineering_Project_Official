@@ -33,4 +33,9 @@ class User_Archive extends Model
         {
             return $this->hasMany(Messages_Archive::class, 'reciver_id', 'user_id');
         }
+
+        public function product_archive()
+        {
+            return $this->hasMany(Product_Archive::class, 'user_id', 'user_id');
+        }
 }

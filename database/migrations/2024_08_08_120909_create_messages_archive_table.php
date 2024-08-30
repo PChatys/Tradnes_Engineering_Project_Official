@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('messages_archive', function (Blueprint $table) {
             $table->id();
             //$table->timestamps();
-            $table->unsignedBigInteger('message_id');
+            $table->unsignedBigInteger('message_id')->unique();
             $table->unsignedBigInteger('chat_id');
             $table->unsignedBigInteger('sender_id');
             $table->unsignedBigInteger('reciver_id');

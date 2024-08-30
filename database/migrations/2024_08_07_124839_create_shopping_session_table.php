@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('shopping_session', function (Blueprint $table) {
             $table->id();
             $table ->uuid('session_id')->unique();   //string('session_id',255)->unique();           // $table->timestamps();
-           $table->unsignedBigInteger('user_id');
+           $table->unsignedBigInteger('user_id')->unique();
            $table->timestamps();
 
            //Relationships

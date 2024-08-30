@@ -16,8 +16,19 @@ class Ordered_products_Archive extends Model
     protected $primaryKey = 'id'; 
      
      
-    protected $fillable = ['order_id','product_id','quantity','price','date_buying'];  //Sprawdzic czy jest ok 
+    protected $fillable = ['order_id','product_id','quantity','price','buying_date'];  //Sprawdzic czy jest ok 
      
      
         use HasFactory;
+
+        // Relational mapping
+        public function order_archive()
+        {
+            return $this->belongsToMany(Order_Archive::class, 'order_id');
+        }
+
+        public function product_archive()
+        {
+            return $this->belongsToMany(Product_Archive::class, 'product_id');
+        }
 }

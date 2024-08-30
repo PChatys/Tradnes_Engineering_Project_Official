@@ -20,5 +20,15 @@ class List_Order_Items extends Model
     
       
     use HasFactory;
+
+    public function detail_order()
+    {
+        return $this->belongsToMany(Details_Order::class, 'order_id');
+    }
+
+    public function product()
+    {
+        return $this->belongsToMany(Products::class, 'product_id');
+    }
 }
 

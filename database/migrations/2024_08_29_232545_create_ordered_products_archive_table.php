@@ -17,10 +17,11 @@ return new class extends Migration
             $table->unsignedBigInteger('product_id');
             $table->integer('quantity');
             $table->decimal('price', 10, 2);
-            $table->dateTime('date_buying');
+            $table->dateTime('buying_date');
 
             //Relationships
             $table->foreign('order_id')->references('order_id')->on('orders_archive')->onDelete('cascade');
+            $table->foreign('product_id')->references('product_id')->on('products_archive')->onDelete('cascade');
             
         });
 

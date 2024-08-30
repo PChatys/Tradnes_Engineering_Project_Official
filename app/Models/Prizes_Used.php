@@ -18,4 +18,16 @@ class Prizes_Used extends Model
      
     protected $fillable = ['clients_id','used_date','prize_id'];
     use HasFactory;
+
+    public function clients()
+    {
+        return $this->belongsToMany(Clients::class, 'clients_id');
+    }
+
+    public function prizes()
+    {
+        return $this->belongsToMany(Prizes::class, 'prize_id');
+    }
+
+
 }

@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\SellerRatingRequest;
+use App\Http\Requests\UpdateSellerRatingRequest;
+use App\Models\Seller_Rating;
+use Illuminate\Http\Request;
+
+class RestApiSellerRatingController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+{
+    $rating_sellers = Seller_Rating::with([
+        'user.client' => function ($query) {
+            $query->select('id', 'name', 'surname', 'user_id', 'phone_number');
+        },
+        'user' => function ($query) {
+            $query->select('id', 'email'); 
+        }
+    ])->get();
+
+    if ($rating_sellers->isEmpty()) { return response()->json(['success' => false, 'message' => 'Brak opinii w bazie danych!'], 404, [], JSON_UNESCAPED_UNICODE);}
+    else { return response()->json($rating_sellers); }
+}
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(SellerRatingRequest $request)
+    {
+        $data = $request->validated();
+
+        $rating_seller = new Seller_Rating();
+        $rating_seller->seller_id = $data['seller_id'];
+        $rating_seller->user_id = $data['user_id'];
+        $rating_seller->rating = $data['rating'];
+        $rating_seller->content = $data['content'];
+        $rating_seller->save();
+        return $responseContent = json_encode(['success' => true,'message' => 'Opinia została wysłana pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show($id)
+    {
+        $rating_seller = Seller_Rating::with([
+            'user.client' => function ($query) {
+                $query->select('id', 'name', 'surname', 'user_id', 'phone_number');
+            },
+            'user' => function ($query) {
+                $query->select('id', 'email'); 
+            }
+        ])->find($id);
+        if($rating_seller == null){ return $responseContent = json_encode(['success' => false,'message' => 'Opinia nie istnieje!'], JSON_UNESCAPED_UNICODE,404); }
+
+        else{  return response()->json($rating_seller); }
+    }
+
+    public function show_by_id_seller($id)
+    {
+        $rating_seller = Seller_Rating::with([
+            'user.client' => function ($query) {
+                $query->select('id', 'name', 'surname', 'user_id', 'phone_number');
+            },
+            'user' => function ($query) {
+                $query->select('id', 'email'); 
+            }
+        ])->where('seller_id', $id)->get();
+        if($rating_seller->isEmpty()){ return $responseContent = json_encode(['success' => false,'message' => 'Brak opinii w bazie danych!'], JSON_UNESCAPED_UNICODE,404); }
+
+        else{  return response()->json($rating_seller); }
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update($id , UpdateSellerRatingRequest $request)
+    {
+        $data = $request->validated();
+        $rating_seller = Seller_Rating::find($id);
+       if($rating_seller!= null)
+       {
+            $rating_seller->seller_id = $data['seller_id'] ?? $rating_seller->seller_id;
+            $rating_seller->user_id = $data['user_id'] ?? $rating_seller->user_id;
+            $rating_seller->rating = $data['rating'] ?? $rating_seller->rating;
+            $rating_seller->content = $data['content'] ?? $rating_seller->content;
+            $rating_seller->save();
+            return $responseContent = json_encode(['success' => true,'message' => 'Opinia została zaktualizowana pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+       }
+       else{ return $responseContent = json_encode(['success' => false,'message' => 'Opinia nie istnieje!'], JSON_UNESCAPED_UNICODE,404); }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy($id)
+    {
+        $rating_seller = Seller_Rating::find($id);
+        if($rating_seller != null)
+        {
+            $rating_seller->delete();
+            return $responseContent = json_encode(['success' => true,'message' => 'Opinia została usunięta pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+        }
+        else{ return $responseContent = json_encode(['success' => false,'message' => 'Opinia nie istnieje!'], JSON_UNESCAPED_UNICODE,404); }
+    }
+}

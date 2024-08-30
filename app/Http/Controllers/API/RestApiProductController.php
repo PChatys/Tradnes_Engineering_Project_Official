@@ -202,8 +202,8 @@ class RestApiProductController extends Controller
 
             if ($product) 
             {
-                $image_produkt = Image_products::where('product_id', $product->id)->first();
-                $product_rating = Product_rating::where('product_id', $product->id)->first();
+                $image_produkt = Image_products::where('product_id', $product->id)->get();
+                $product_rating = Product_rating::where('product_id', $product->id)->get();
 
                 if ($image_produkt) 
                 {

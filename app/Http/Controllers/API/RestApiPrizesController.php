@@ -93,6 +93,7 @@ class RestApiPrizesController extends Controller
         if($prizes != null)
         {
             $prize_used = Prizes_Used::where('prize_id',$id)->get();
+            $prize_used->delete();        
             $prizes->delete();
             return $responseContent = json_encode(['success' => true,'message' => 'Nagroda została usunięta pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
         }

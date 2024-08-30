@@ -16,7 +16,12 @@ class Image_products_Archive extends Model
     protected $primaryKey = 'id'; 
      
      
-    protected $fillable = ['path','image_proper_name','product_id'];
+    protected $fillable = ['product_id','path','image_proper_name'];
       
     use HasFactory;
+
+    public function product_archive()
+    {
+        return $this->belongsTo(Product_Archive::class, 'product_id');
+    }
 }

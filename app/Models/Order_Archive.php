@@ -19,4 +19,13 @@ class Order_Archive extends Model
     protected $fillable = ['order_id','payment_id','total','status','payment_type','archive_date']; 
      
     use HasFactory;
+
+    public function paymaents()
+    {
+        return $this->belongsTo(Payments::class, 'payment_id');
+    }
+    public function ordered_products_archive()
+    {
+        return $this->hasMany(Ordered_Products_Archive::class, 'order_id');
+    }
 }
