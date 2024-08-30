@@ -16,6 +16,10 @@ Route::get('/products', function () {
     return Inertia::render('Products');
 });
 
+Route::get('/products/{id}', function ($id) {
+    return Inertia::render('ProductDetail', ['productId' => $id]);
+});
+
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');

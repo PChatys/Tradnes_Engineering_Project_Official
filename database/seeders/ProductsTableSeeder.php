@@ -21,7 +21,7 @@ class ProductsTableSeeder extends Seeder
         // Przykładowe dane
         $products = [
             [
-                'seller_id' => 1, 
+                'seller_id' => 3, 
                 'name' => 'Laptop XYZ',
                 'description' => $faker->text(2000),
                 'price' => 1499.99,
@@ -30,13 +30,13 @@ class ProductsTableSeeder extends Seeder
                 'category_id' => 1 
             ],
             [
-                'seller_id' => 1, 
+                'seller_id' => 3, 
                 'name' => 'Smartfon ABC',
                 'description' => $faker->text(2000),
                 'price' => 799.99,
                 'quantity' => 20,
                 'condition' => 'Używany',
-                'category_id' => 1 
+                'category_id' => 2 
             ],
         ];
 

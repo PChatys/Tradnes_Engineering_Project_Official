@@ -1,17 +1,25 @@
-import React, { useState, useEffect } from "react";
+// src/Pages/Products.jsx
+import React, { useState, useEffect, useRef } from "react";
 import Navbar from "@/Components/Navbar";
-import ProductDetail from "../Components/ProductDetail";
+import { Link } from "@inertiajs/react";
+import ProductsNav from "@/Components/ProductsNav";
+import CategoryContainer from "@/Components/CategoryContainer";
 import "../../css/Products.css";
+import "../../images/digital-picture.png";
 
 export default function Products({ auth }) {
     const [products, setProducts] = useState([]);
-    const [selectedProduct, setSelectedProduct] = useState(null); // Storage status of the selected product
-    const [isModalOpen, setIsModalOpen] = useState(false); // State for controlling modal window
+    const [categories, setCategories] = useState([]);
+    const [selectedCategory, setSelectedCategory] = useState("");
+    const [isCategoryContainerOpen, setCategoryContainerOpen] = useState(false);
+    const categoryContainerRef = useRef(null);
 
-    // Function to fetch products from API
-    const fetchProducts = async () => {
+    const fetchProducts = async (category = "") => {
+        const endpoint = category
+            ? `/api/products/list_category/${category}`
+            : "/api/products/list";
         try {
-            const response = await fetch("/api/products/list");
+            const response = await fetch(endpoint);
             const data = await response.json();
             setProducts(data);
         } catch (error) {
@@ -19,61 +27,92 @@ export default function Products({ auth }) {
         }
     };
 
-    // Fetch products when the component is mounted
+    const fetchCategories = async () => {
+        try {
+            const response = await fetch("/api/categories/list");
+            const data = await response.json();
+            setCategories(data);
+        } catch (error) {
+            console.error("Error fetching categories:", error);
+        }
+    };
+
     useEffect(() => {
         fetchProducts();
+        fetchCategories();
     }, []);
 
-    const openModal = (product) => {
-        setSelectedProduct(product);
-        setIsModalOpen(true);
+    const handleCategoryChange = (category) => {
+        setSelectedCategory(category);
+        fetchProducts(category);
+        setCategoryContainerOpen(false);
     };
 
-    const closeModal = () => {
-        setIsModalOpen(false);
-        setSelectedProduct(null);
-    };
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (event.target.hasAttribute("data-ignore")) {
+                return;
+            }
+
+            if (
+                categoryContainerRef.current &&
+                !categoryContainerRef.current.contains(event.target)
+            ) {
+                setCategoryContainerOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
 
     return (
         <>
             <Navbar user={auth.user} />
+            <ProductsNav
+                isCategoryContainerOpen={isCategoryContainerOpen}
+                setCategoryContainerOpen={setCategoryContainerOpen}
+            />
+
+            {isCategoryContainerOpen && (
+                <CategoryContainer
+                    categories={categories}
+                    handleCategoryChange={handleCategoryChange}
+                    categoryContainerRef={categoryContainerRef}
+                />
+            )}
+
             <div className="products-page">
-                <h1 className="text-xl font-bold mb-4">Lista Produktów</h1>
                 {products.length > 0 ? (
                     <div className="product-grid">
                         {products.map((product) => (
-                            <div
-                                className="product-card"
-                                key={product.id}
-                                onClick={() => openModal(product)} // Open details by clicking on the product
-                            >
-                                <div className="product-card-content">
-                                    <img
-                                        src={
-                                            product.image_products[0]?.path ||
-                                            "../../images/digital-picture.png"
-                                        }
-                                        alt={product.name}
-                                        className="product-image"
-                                    />
-                                    <h2 className="product-name">
-                                        {product.name}
-                                    </h2>
-                                    <p className="product-price">
-                                        {product.price} zł
-                                    </p>
-                                </div>
+                            <div className="product-card" key={product.id}>
+                                <Link href={`/products/${product.id}`}>
+                                    <div className="product-card-content">
+                                        <img
+                                            src={
+                                                product.image_products[0]
+                                                    ?.path ||
+                                                "../../images/digital-picture.png"
+                                            }
+                                            alt={product.name}
+                                            className="product-image"
+                                        />
+                                        <h2 className="product-name">
+                                            {product.name}
+                                        </h2>
+                                        <p className="product-price">
+                                            {product.price} zł
+                                        </p>
+                                    </div>
+                                </Link>
                             </div>
                         ))}
                     </div>
                 ) : (
                     <p>Brak produktów do wyświetlenia.</p>
-                )}
-                {isModalOpen && (
-                    <ProductDetail
-                        product={selectedProduct}
-                        onClose={closeModal}
-                    />
                 )}
             </div>
         </>

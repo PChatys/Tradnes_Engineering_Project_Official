@@ -16,6 +16,7 @@ class CategoriesTableSeeder extends Seeder
          // Przykładowe kategorie
          $categories = [
             ['name' => 'Elektronika'],
+            ['name' => 'Dom'],
         ];
 
         // Wstaw dane do tabeli
