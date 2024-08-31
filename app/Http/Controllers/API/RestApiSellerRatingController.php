@@ -35,6 +35,9 @@ class RestApiSellerRatingController extends Controller
     {
         $data = $request->validated();
 
+        // Filter tags Html very Important !!!!
+        $data['content'] = strip_tags($data['content']);
+
         $rating_seller = new Seller_Rating();
         $rating_seller->seller_id = $data['seller_id'];
         $rating_seller->user_id = $data['user_id'];
