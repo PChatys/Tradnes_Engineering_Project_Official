@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
 
         // Wywołanie seedera ProductsTableSeeder
          $this->call([
-            CategoriesTableSeeder::class,
+           // CategoriesTableSeeder::class,
             ProductsTableSeeder::class,
         ]);
     }

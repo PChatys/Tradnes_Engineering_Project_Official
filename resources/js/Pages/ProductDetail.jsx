@@ -2,6 +2,12 @@ import React, { useEffect, useState } from "react";
 import { usePage } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import "../../css/ProductDetail.css";
+import RatingForm from "@/Components/ProductDetailComponents/RatingForm";
+import RatingList from "@/Components/ProductDetailComponents/RatingList";
+import {
+    fetchProductData,
+    fetchRatingsData,
+} from "@/Components/ProductDetailComponents/api";
 
 export default function ProductDetail({ auth }) {
     const { productId } = usePage().props;
@@ -11,8 +17,7 @@ export default function ProductDetail({ auth }) {
     useEffect(() => {
         const fetchProduct = async () => {
             try {
-                const response = await fetch(`/api/products/${productId}`);
-                const data = await response.json();
+                const data = await fetchProductData(productId);
                 setProduct(data);
             } catch (error) {
                 console.error("Error fetching product:", error);
@@ -21,10 +26,7 @@ export default function ProductDetail({ auth }) {
 
         const fetchRatings = async () => {
             try {
-                const response = await fetch(
-                    `/api/rating_products/show_by_id_product/${productId}`
-                );
-                const data = await response.json();
+                const data = await fetchRatingsData(productId);
                 setRatings(data);
             } catch (error) {
                 console.error("Error fetching ratings:", error);
@@ -62,7 +64,6 @@ export default function ProductDetail({ auth }) {
                         <p className="product-detail-price">
                             {product.price} zł
                         </p>
-
                         <p className="product-detail-condition">
                             Stan: {product.condition}
                         </p>
@@ -90,24 +91,22 @@ export default function ProductDetail({ auth }) {
 
                 {/* Ratings Section */}
                 <div className="ratings-section">
-                    <h2>Opinie</h2>
-                    {ratings.length > 0 ? (
-                        <ul className="ratings-list">
-                            {ratings.map((rating) => (
-                                <li key={rating.id} className="rating-item">
-                                    <p>
-                                        <strong>
-                                            {rating.user.name_surname}
-                                        </strong>
-                                    </p>
-                                    <p>Ocena: {rating.rating}</p>
-                                    <p>{rating.content}</p>
-                                </li>
-                            ))}
-                        </ul>
+                    <h2 className="ratings-section-title">
+                        Opinie o produkcie
+                    </h2>
+                    {auth.user ? (
+                        <RatingForm
+                            productId={productId}
+                            auth={auth}
+                            setRatings={setRatings}
+                            ratings={ratings}
+                        />
                     ) : (
-                        <p>Brak opinii dla tego produktu.</p>
+                        <p className="login-message">
+                            Musisz być zalogowany, aby dodać opinię.
+                        </p>
                     )}
+                    <RatingList ratings={ratings} />
                 </div>
             </div>
         </>
