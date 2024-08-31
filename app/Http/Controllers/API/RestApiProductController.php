@@ -123,6 +123,10 @@ class RestApiProductController extends Controller
             },
             'image_products' => function ($query) {
                 $query->select('id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
+            },
+            'seller' => function ($query) {
+                $query->select('id', 'company_id', 'name', 'surname', 'phone_number')  // Select necessary columns
+                    ->with('company:id,name');  // Include company information
             }
             ])->find($id);
         if ($product) {

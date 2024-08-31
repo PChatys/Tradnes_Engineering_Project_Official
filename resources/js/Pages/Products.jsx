@@ -5,7 +5,6 @@ import { Link } from "@inertiajs/react";
 import ProductsNav from "@/Components/ProductsNav";
 import CategoryContainer from "@/Components/CategoryContainer";
 import "../../css/Products.css";
-import "../../images/digital-picture.png";
 
 export default function Products({ auth }) {
     const [products, setProducts] = useState([]);

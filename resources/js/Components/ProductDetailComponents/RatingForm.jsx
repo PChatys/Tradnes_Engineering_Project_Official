@@ -33,7 +33,6 @@ export default function RatingForm({ productId, auth, setRatings, ratings }) {
 
     return (
         <form onSubmit={handleRatingSubmit} className="rating-form">
-            <h3 className="rating-form-title">Dodaj opinię</h3>
             {error && <p className="error">{error}</p>}
             <div className="rating-form-group">
                 <label className="rating-form-label">Ocena:</label>

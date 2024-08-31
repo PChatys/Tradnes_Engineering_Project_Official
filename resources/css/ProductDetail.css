@@ -1,5 +1,5 @@
 /* Wrapper to hold both the product details and the purchase panel */
-.product-detail-wrapper {
+.product-detail {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -9,9 +9,20 @@
     position: relative;
 }
 
+.product-detail-wrapper-left {
+    flex: 70%;
+}
+
+.product-detail-wrapper-right {
+    flex: 27%;
+    height: min-content;
+    position: sticky;
+    top: 20px;
+}
+
+/* ---------------------- product-detail-container ---------------------- */
 /* Container for the product details */
 .product-detail-container {
-    flex: 70%; /* Takes up more space */
     margin-right: 20px;
     margin-bottom: 20px;
     background-color: white;
@@ -28,6 +39,7 @@
     border-radius: 10px;
     margin-bottom: 20px;
     object-fit: cover;
+    margin: auto;
 }
 
 /* Product name styling */
@@ -74,18 +86,12 @@
     margin-top: 10px;
 }
 
-/* Container for the purchase panel */
-.purchase-panel-container {
-    flex: 27%; /* Takes up less space */
-}
-
+/* ---------------------- Purchase Panel ---------------------- */
 /* Styles for the panel inside the purchase container */
 .product-detail-panel {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    position: sticky;
-    top: 20px;
+    margin-bottom: 20px;
     height: fit-content;
     background-color: #ffffff;
     padding: 20px;
@@ -131,9 +137,41 @@
     background-color: #1a202c;
 }
 
+/* ---------------------- Company Info Panel ---------------------- */
+/* Company Info Panel */
+.company-detail-panel {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+    height: fit-content;
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.seller-rating {
+    border-top: 1px solid rgb(65, 65, 65);
+    padding: 20px;
+    margin-top: 10px;
+}
+
+.category-products-button,
+.all-products-button {
+    font-size: 13px;
+    border-top: 1px solid rgb(65, 65, 65);
+    padding: 10px 0;
+}
+
+.category-products-button:hover,
+.all-products-button:hover {
+    color: rgb(99, 99, 99);
+}
+
+/* ---------------------- Ratings Section ---------------------- */
 /* Rating panel */
 .ratings-section {
-    margin-top: 20px;
+    margin: 20px 20px 0 0;
     flex: 70%;
     margin-bottom: 20px;
     background-color: white;
