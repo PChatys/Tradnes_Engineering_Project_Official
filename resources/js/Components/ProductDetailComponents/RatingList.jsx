@@ -2,11 +2,15 @@ import React from "react";
 import RatingItem from "./RatingItem";
 
 export default function RatingList({ ratings }) {
+    const sortedRatings = [...ratings].sort((a, b) => {
+        return new Date(b.created_at) - new Date(a.created_at);
+    });
+
     return (
         <>
-            {ratings.length > 0 ? (
+            {sortedRatings.length > 0 ? (
                 <ul className="ratings-list">
-                    {ratings.map((rating) => (
+                    {sortedRatings.map((rating) => (
                         <RatingItem key={rating.id} rating={rating} />
                     ))}
                 </ul>

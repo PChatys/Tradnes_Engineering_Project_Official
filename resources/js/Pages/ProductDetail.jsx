@@ -14,27 +14,31 @@ export default function ProductDetail({ auth }) {
     const [product, setProduct] = useState(null);
     const [ratings, setRatings] = useState([]);
 
+    const fetchProduct = async () => {
+        try {
+            const data = await fetchProductData(productId);
+            setProduct(data);
+        } catch (error) {
+            console.error("Error fetching product:", error);
+        }
+    };
+
+    const fetchRatings = async () => {
+        try {
+            const data = await fetchRatingsData(productId);
+            setRatings(data);
+        } catch (error) {
+            console.error("Error fetching ratings:", error);
+        }
+    };
+
+    const refreshData = async () => {
+        await fetchProduct();
+        await fetchRatings();
+    };
+
     useEffect(() => {
-        const fetchProduct = async () => {
-            try {
-                const data = await fetchProductData(productId);
-                setProduct(data);
-            } catch (error) {
-                console.error("Error fetching product:", error);
-            }
-        };
-
-        const fetchRatings = async () => {
-            try {
-                const data = await fetchRatingsData(productId);
-                setRatings(data);
-            } catch (error) {
-                console.error("Error fetching ratings:", error);
-            }
-        };
-
-        fetchProduct();
-        fetchRatings();
+        refreshData();
     }, [productId]);
 
     if (!product)
@@ -45,7 +49,6 @@ export default function ProductDetail({ auth }) {
             </>
         );
 
-    // Access the company name via the seller relationship
     const sellerCompanyName = product.seller?.company?.name || "Nieznana firma";
 
     return (
@@ -53,7 +56,6 @@ export default function ProductDetail({ auth }) {
             <Navbar user={auth.user} />
             <div className="product-detail">
                 <div className="product-detail-wrapper-left">
-                    {/* Product Details */}
                     <div className="product-detail-container">
                         <div className="product-detail-page">
                             <img
@@ -82,7 +84,6 @@ export default function ProductDetail({ auth }) {
                         </div>
                     </div>
 
-                    {/* Ratings Section */}
                     <div className="ratings-section">
                         <h2 className="ratings-section-title">
                             Opinie o produkcie
@@ -91,8 +92,7 @@ export default function ProductDetail({ auth }) {
                             <RatingForm
                                 productId={productId}
                                 auth={auth}
-                                setRatings={setRatings}
-                                ratings={ratings}
+                                refreshData={refreshData}
                             />
                         ) : (
                             <p className="login-message">
@@ -104,7 +104,6 @@ export default function ProductDetail({ auth }) {
                 </div>
 
                 <div className="product-detail-wrapper-right">
-                    {/* Purchase Panel */}
                     <div className="purchase-panel-container">
                         <div className="product-detail-panel">
                             <p className="product-detail-seller">
@@ -122,7 +121,6 @@ export default function ProductDetail({ auth }) {
                         </div>
                     </div>
 
-                    {/* Company Info Panel */}
                     <div className="company-panel-container">
                         <div className="company-detail-panel">
                             <p className="seller-name">

@@ -267,20 +267,14 @@
     margin-bottom: 5px;
 }
 
-.rating-user {
-    font-size: 16px;
-    font-weight: bold;
+.rating-meta {
+    font-size: 12px;
     color: #333;
-}
-
-.rating-score {
-    font-size: 14px;
-    font-weight: bold;
-    color: #007bff;
 }
 
 .rating-content {
     font-size: 14px;
+    font-weight: bold;
     color: #555;
 }
 
@@ -301,7 +295,8 @@
 
 .star-rating label {
     font-size: 30px;
-    color: #f39c12;
+    color: #ddd;
+
     cursor: pointer;
     transition: color 0.2s ease;
 }
@@ -314,7 +309,7 @@
 .star-rating input:hover ~ label i,
 .star-rating label:hover i,
 .star-rating label:hover ~ label i {
-    color: #ddd;
+    color: #f39c12;
 }
 
 /* Star rating display */

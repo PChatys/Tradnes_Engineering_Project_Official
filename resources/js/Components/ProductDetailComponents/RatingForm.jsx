@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { submitRating } from "./api";
 
-export default function RatingForm({ productId, auth, setRatings, ratings }) {
+export default function RatingForm({ productId, auth, refreshData }) {
     const [ratingValue, setRatingValue] = useState("");
     const [ratingContent, setRatingContent] = useState("");
     const [error, setError] = useState(null);
@@ -15,17 +15,17 @@ export default function RatingForm({ productId, auth, setRatings, ratings }) {
 
         const ratingData = {
             rating: ratingValue,
-            conntet: ratingContent,
+            content: ratingContent,
             user_id: auth.user.id,
             product_id: productId,
         };
 
         try {
-            const newRating = await submitRating(ratingData);
-            setRatings([...ratings, newRating]);
+            await submitRating(ratingData);
             setRatingValue("");
             setRatingContent("");
             setError(null);
+            refreshData(); // Refresh data after submitting the rating
         } catch (error) {
             setError("Błąd dodawania opini.");
         }
@@ -37,7 +37,7 @@ export default function RatingForm({ productId, auth, setRatings, ratings }) {
             <div className="rating-form-group">
                 <label className="rating-form-label">Ocena:</label>
                 <div className="star-rating">
-                    {[1, 2, 3, 4, 5].map((star) => (
+                    {[5, 4, 3, 2, 1].map((star) => (
                         <React.Fragment key={star}>
                             <input
                                 type="radio"
