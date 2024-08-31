@@ -16,7 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('product_id');
             $table->unsignedBigInteger('user_id');
             $table->integer('rating');
-            $table->string('conntet',255)->nullable();
+            $table->string('content',255)->nullable();
             $table->timestamps();
             
             //Relationships

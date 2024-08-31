@@ -18,8 +18,11 @@ class RestApiProductRatingController extends Controller
     {
         $rating_products = Product_Rating::with([
             'user.client' => function ($query) {
-                $query->select('id', 'name_surname', 'email', 'phone_number');  // Select only the necessary columns
+                $query->select('id', 'name', 'surname', 'user_id', 'phone_number');
             },
+            'user' => function ($query) {
+                $query->select('id', 'email'); 
+            }
         ])->get();
         if($rating_products->isEmpty())
         {
@@ -46,7 +49,7 @@ class RestApiProductRatingController extends Controller
         $rating_product->product_id = $data['product_id'];
         $rating_product->user_id = $data['user_id'];
         $rating_product->rating = $data['rating'];
-        $rating_product->conntet = $data['conntet'];
+        $rating_product->content = $data['content']?? null;
         $rating_product->save();
         //return response()->json(['success' => true, 'message' => 'Opinia zostala wysawiona pomyślie'], 200);
       return  $responseContent = json_encode(['success' => true,'message' => 'Opinia zostala wysawiona pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
@@ -59,9 +62,12 @@ class RestApiProductRatingController extends Controller
     {
         $rating_product = Product_Rating::with([
             'user.client' => function ($query) {
-                $query->select('id', 'name_surname', 'email', 'phone_number');  // Select only the necessary columns
+                $query->select('id', 'name', 'surname', 'user_id', 'phone_number');
             },
-            ])->find($id);
+            'user' => function ($query) {
+                $query->select('id', 'email'); 
+            }
+        ])->find($id);
         if($rating_product != null){ return response()->json($rating_product); }
         else{ return  $responseContent = json_encode(['success' => true,'message' => 'Opinia nie została znaleziona'], JSON_UNESCAPED_UNICODE,404); }
         
@@ -73,9 +79,12 @@ class RestApiProductRatingController extends Controller
     {
         $rating_product = Product_Rating::with([
             'user.client' => function ($query) {
-                $query->select('id', 'name_surname', 'email', 'phone_number');  // Select only the necessary columns
+                $query->select('id', 'name', 'surname', 'user_id', 'phone_number');
             },
-            ])->where('product_id',$id)->get();
+            'user' => function ($query) {
+                $query->select('id', 'email'); 
+            }
+        ])->where('product_id',$id)->get();
         
         if($rating_product->isNotEmpty())
         {
@@ -102,7 +111,7 @@ class RestApiProductRatingController extends Controller
             $product_rating->product_id = $data['product_id'] ?? $product_rating->product_id;
             $product_rating->user_id = $data['user_id'] ?? $product_rating->user_id;
              $product_rating->rating = $data['rating'] ?? $product_rating->rating;
-            $product_rating->conntet = $data['conntet'] ?? $product_rating->conntet;
+            $product_rating->content = $data['content'] ?? $product_rating->content;
              $product_rating->save();
             return  $responseContent = json_encode(['success' => true,'message' => 'Opinia została zaktualizowana pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
             

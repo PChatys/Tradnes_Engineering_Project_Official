@@ -20,7 +20,7 @@ class Product_Rating extends Model
     protected $primaryKey = 'id'; 
      
      
-    protected $fillable = ['product_id','user_id','conntet','rating'];
+    protected $fillable = ['product_id','user_id','content','rating'];
       
     use HasFactory;
 

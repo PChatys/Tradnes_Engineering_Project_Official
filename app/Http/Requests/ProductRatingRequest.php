@@ -32,7 +32,7 @@ class ProductRatingRequest extends FormRequest
             'product_id' => 'required|integer|exists:products,id',
             'user_id' => 'required|integer|exists:users,id',
             'rating' => 'required|integer|min:1|max:5',
-            'connent' => 'string|max:255|nullable',
+            'content' => 'string|max:255|nullable',
         ];
 
 
@@ -77,8 +77,8 @@ class ProductRatingRequest extends FormRequest
             'rating.min' => 'Ocena musi być większa lub równa 1',
             'rating.max' => 'Ocena musi być mniejsza lub równa 5',
 
-            'connent.string' => 'Komentarz musi być tekstem',
-            'connent.max' => 'Komentarz nie może być dłuższy niż 255 znaków',
+            'content.string' => 'Komentarz musi być tekstem',
+            'content.max' => 'Komentarz nie może być dłuższy niż 255 znaków',
             
 
             
