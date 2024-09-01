@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\API\UserController;
+use App\Http\Controllers\API\RestApiProductController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -37,6 +38,12 @@ Route::prefix('api')->group(function () {
     Route::get('/users', [UserController::class, 'index']);
 });
 */
+
+
+route::get('/my-shop', function () {    
+    return Inertia::render('Profile/MyShop');
+})->middleware(['auth', 'verified'])->name('shop.index');
+
 require __DIR__.'/auth.php';
 
 

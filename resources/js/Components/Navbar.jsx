@@ -71,7 +71,7 @@ export default function Navbar({ user }) {
                                             >
                                                 <path
                                                     fillRule="evenodd"
-                                                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
                                                     clipRule="evenodd"
                                                 />
                                             </svg>
@@ -83,6 +83,16 @@ export default function Navbar({ user }) {
                                     <Dropdown.Link href={route("profile.edit")}>
                                         Profil
                                     </Dropdown.Link>
+
+                                    {/* Conditionally display the "Mój sklep" link if user type is 2 */}
+                                    {user.type === 2 && (
+                                        <Dropdown.Link
+                                            href={route("shop.index")}
+                                        >
+                                            Mój sklep
+                                        </Dropdown.Link>
+                                    )}
+
                                     <Dropdown.Link
                                         href={route("logout")}
                                         method="post"
