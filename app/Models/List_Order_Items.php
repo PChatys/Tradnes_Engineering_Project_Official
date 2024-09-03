@@ -23,12 +23,12 @@ class List_Order_Items extends Model
 
     public function detail_order()
     {
-        return $this->belongsToMany(Details_Order::class, 'order_id');
+        return $this->belongsTo(Details_Order::class, 'order_id');
     }
 
     public function product()
     {
-        return $this->belongsToMany(Products::class, 'product_id');
+        return $this->belongsTo(Products::class, 'product_id');
     }
 }
 

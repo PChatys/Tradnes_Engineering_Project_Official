@@ -21,12 +21,12 @@ class Prizes_Used extends Model
 
     public function clients()
     {
-        return $this->belongsToMany(Clients::class, 'clients_id');
+        return $this->belongsTo(Clients::class, 'clients_id');
     }
 
     public function prizes()
     {
-        return $this->belongsToMany(Prizes::class, 'prize_id');
+        return $this->belongsTo(Prizes::class, 'prize_id');
     }
 
 

@@ -24,11 +24,11 @@ class Ordered_products_Archive extends Model
         // Relational mapping
         public function order_archive()
         {
-            return $this->belongsToMany(Order_Archive::class, 'order_id');
+            return $this->belongsTo(Order_Archive::class, 'order_id');
         }
 
         public function product_archive()
         {
-            return $this->belongsToMany(Product_Archive::class, 'product_id');
+            return $this->belongsTo(Product_Archive::class, 'product_id');
         }
 }
