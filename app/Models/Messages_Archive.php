@@ -20,17 +20,17 @@ class Messages_Archive extends Model
 
 
     // Relationship with Attachments_Archive
-    public function attachments_archive()
+    public function attachments_archive() //s
     {
-        return $this->hasOne(Attachments_Archive::class, 'attachment_id', 'attachment_id');
+        return $this->belongsTo(Attachments_Archive::class, 'attachment_id', 'attachment_id');
     }
 
-    public function user_sender_archive()
+    public function user_sender_archive() //s
     {
         return $this->belongsTo(User_Archive::class, 'sender_id', 'id');
     }
 
-    public function user_reciver_archive()
+    public function user_reciver_archive() //s
     {
         return $this->belongsTo(User_Archive::class, 'reciver_id', 'id');
     }

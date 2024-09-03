@@ -20,7 +20,7 @@ class Conditions_for_awarding_points extends Model
    
     use HasFactory;
 
-    public function seller()
+    public function seller() //s
     {
         return $this->belongsTo(Sellers::class, 'seller_id');
     }

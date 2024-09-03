@@ -20,7 +20,7 @@ protected $fillable = ['source','company_id'];
  
     use HasFactory;
 
-    public function company()
+    public function company() //s
     {
         return $this->belongsTo(Company::class, 'company_id');
     }

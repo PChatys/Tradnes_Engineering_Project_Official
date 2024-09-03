@@ -15,7 +15,7 @@ class Employees extends Model
     protected $fillable = ['user_id','name','surname','street','house_number','apartment_number','city','zip-code','phone_number'];
     use HasFactory;
 
-    public function user()
+    public function user() //s
     {
         return $this->belongsTo(User::class, 'user_id');
     }

@@ -20,12 +20,19 @@ class Order_Archive extends Model
      
     use HasFactory;
 
-    public function paymaents()
+    public function payments() //s
     {
         return $this->belongsTo(Payments::class, 'payment_id');
     }
-    public function ordered_products_archive()
+    public function ordered_products_archive() //s
     {
         return $this->hasMany(Ordered_Products_Archive::class, 'order_id');
+    }
+
+    //Relational many to many
+
+    public function products_archive() //s
+    {
+        return $this->belongsToMany(Product_Archive::class, 'ordered_products_archive', 'order_id', 'product_id')->withPivot('quantity','price','buying_date');
     }
 }

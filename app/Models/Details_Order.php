@@ -22,21 +22,27 @@ class Details_Order extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id'); //s
     }
 
-    public function payment()
+    public function payment() //s
     {
         return $this->belongsTo(Payments::class, 'payment_id');
     }
 
-    public function list_oreder_items()
+    public function list_oreder_items() //s
     {
         return $this->hasMany(List_Order_Items::class, 'order_id');
     }
 
-    public function delivery()
+    public function delivery() //s
     {
-        return $this->belongsTo(Delivery::class, 'order_id');
+        return $this->hasMany(Delivery::class, 'order_id'); 
+    }
+
+    //Relation many to many
+    public function product() //s
+    {
+        return $this->belongsToMany(Products::class, 'list_order_items', 'order_id', 'product_id')->withPivot('quantity','price','created_at','updated_at');
     }
 }

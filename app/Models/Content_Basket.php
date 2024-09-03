@@ -20,7 +20,7 @@ class Content_Basket extends Model
     use HasFactory;
 
     // Relational mapping
-    public function basket()
+    public function basket() //s
     {
         return $this->belongsTo(Basket::class, 'id');
     }

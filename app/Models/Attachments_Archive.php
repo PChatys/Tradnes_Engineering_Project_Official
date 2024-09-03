@@ -22,9 +22,9 @@ class Attachments_Archive extends Model
 
     // Relationship with Messages_Archive
 
-    public function messages_archive()
+    public function messages_archive() //s
     {
-        return $this->belongsTo(Messages_Archive::class, 'attachment_id', 'attachment_id');
+        return $this->hasOne(Messages_Archive::class, 'attachment_id', 'attachment_id');
     }
 
 

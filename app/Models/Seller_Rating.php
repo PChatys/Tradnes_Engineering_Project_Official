@@ -17,12 +17,12 @@ class Seller_Rating extends Model
     
     use HasFactory;
 
-    public function user()
+    public function user() //s
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function seller()
+    public function seller() //s
     {
         return $this->belongsTo(Sellers::class, 'seller_id');
     }

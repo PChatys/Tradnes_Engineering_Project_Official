@@ -25,12 +25,12 @@ class Product_Rating extends Model
     use HasFactory;
 
     // Relational mappin
-    public function user()
+    public function user() //s
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function product()
+    public function product() //s
     {
         return $this->belongsTo(Products::class, 'product_id');
     }

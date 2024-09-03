@@ -24,17 +24,17 @@ class User_Archive extends Model
 
         // Relationship with Messages_Archive
 
-        public function messages_archive_sender()
+        public function messages_archive_sender() //s
         {
             return $this->hasMany(Messages_Archive::class, 'sender_id', 'user_id');
         }
 
-        public function messages_archive_reciver()
+        public function messages_archive_reciver() //s
         {
             return $this->hasMany(Messages_Archive::class, 'reciver_id', 'user_id');
         }
 
-        public function product_archive()
+        public function product_archive() //s
         {
             return $this->hasMany(Product_Archive::class, 'user_id', 'user_id');
         }

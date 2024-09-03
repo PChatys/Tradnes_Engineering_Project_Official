@@ -21,36 +21,51 @@ class Sellers extends Model
     use HasFactory;
 
      // Relational mapping
-     public function company()
+     public function company() //s
      {
          return $this->belongsTo(Company::class, 'company_id');
      }
 
-     public function user()
+     public function user() //s
      {
          return $this->belongsTo(User::class, 'user_id');
      }
-     public function points()
+     public function points() //s
      {
          return $this->hasMany(Points::class, 'seller_id');
      }
-    public function prizes()
+    public function prizes() //s
     {
         return $this->hasMany(Prizes::class, 'seller_id');
     }
-    public function prizes_used()
-    {
-        return $this->hasMany(Prizes_Used::class, 'seller_id');
-    }
 
-    public function products()
+    public function products() //s
     {
         return $this->hasMany(Products::class, 'seller_id');
     }
 
-    public function seller_rating()
+    public function seller_rating() //s
     {
         return $this->hasMany(Seller_rating::class, 'seller_id');
+    }
+
+    public function conditions_for_awarding_points() //s
+    {
+        return $this->hasMany(Conditions_for_awarding_points::class, 'seller_id');
+    }
+
+    //Relation many to many
+    
+    public function clients() //s
+    {
+        return $this->belongsToMany(Clients::class, 'points', 'seller_id', 'client_id')->withPivot('points');
+    }
+
+    
+
+    public function user_to_many() //s
+    {
+        return $this->belongsToMany(User::class, 'sellers_rating', 'seller_id', 'user_id')->withPivot('rating','content','created_at','updated_at');
     }
 
      

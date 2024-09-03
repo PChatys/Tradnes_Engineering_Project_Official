@@ -22,13 +22,15 @@ class Ordered_products_Archive extends Model
         use HasFactory;
 
         // Relational mapping
-        public function order_archive()
+        public function order_archive() //s
         {
             return $this->belongsTo(Order_Archive::class, 'order_id');
         }
 
-        public function product_archive()
+        public function product_archive() //s
         {
             return $this->belongsTo(Product_Archive::class, 'product_id');
         }
+
+        
 }

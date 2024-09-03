@@ -20,12 +20,12 @@ class Payments extends Model
       
     use HasFactory;
 
-    public function details_order()
+    public function details_order() //s
     {
-        return $this->hasMany(Details_Order::class, 'payment_id');
+        return $this->hasOne(Details_Order::class, 'payment_id');
     }
 
-    public function order_archive()
+    public function order_archive() //s
     {
         return $this->hasMany(Order_Archive::class, 'payment_id');
     }

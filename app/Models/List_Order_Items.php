@@ -21,12 +21,12 @@ class List_Order_Items extends Model
       
     use HasFactory;
 
-    public function detail_order()
+    public function detail_order() //s
     {
         return $this->belongsTo(Details_Order::class, 'order_id');
     }
 
-    public function product()
+    public function product() //s
     {
         return $this->belongsTo(Products::class, 'product_id');
     }

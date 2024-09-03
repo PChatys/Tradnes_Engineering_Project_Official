@@ -54,50 +54,61 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     // Relational mapping
-    public function product_rating()
+    public function product_rating() //s
     {
         return $this->hasMany(Product_Rating::class, 'user_id');
     }
-    public function client()
+    public function client() //s
     {
         return $this->hasOne(Clients::class, 'user_id');
     }
 
-    public function seller()
+    public function seller() //s
     {
         return $this->hasOne(Sellers::class, 'user_id');
     }
-    public function seller_rating()
+    public function seller_rating() //s
     {
         return $this->hasMany(Seller_Rating::class, 'user_id');
     }
     
-    public function shopping_session()
+    public function shopping_session() //s
     {
-        return $this->hasMany(Shopping_Session::class, 'user_id');
+        return $this->hasOne(Shopping_Session::class, 'user_id');
     }
 
-    public function employee()
+    public function employee() //s
     {
         return $this->hasOne(Employees::class, 'user_id');
     }
 
 
-    public function detail_order()
+    public function detail_order() //s
     {
         return $this->hasMany(Details_Order::class, 'user_id');
     }
 
-    public function message_sender()
+    public function message_sender() //s
     {
         return $this->hasMany(Message::class, 'sender_id');
     }
 
-    public function message_reciver()
+    public function message_reciver() //s
     {
         return $this->hasMany(Message::class, 'reciver_id');
     }
     
+
+    //Relation many to many
+
+    public function product() //s
+    {
+        return $this->belongsToMany(Products::class, 'product_rating', 'user_id', 'product_id')->withPivot('content','rating','created_at','updated_at');
+    }
     
+    public function seller_to_many() //s
+    {
+        return $this->belongsToMany(Sellers::class, 'sellers_rating', 'user_id', 'seller_id')->withPivot('rating','content','created_at','updated_at');
+    }
 
 }

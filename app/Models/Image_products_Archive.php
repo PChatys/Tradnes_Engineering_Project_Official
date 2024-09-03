@@ -20,7 +20,7 @@ class Image_products_Archive extends Model
       
     use HasFactory;
 
-    public function product_archive()
+    public function product_archive() //s
     {
         return $this->belongsTo(Product_Archive::class, 'product_id');
     }

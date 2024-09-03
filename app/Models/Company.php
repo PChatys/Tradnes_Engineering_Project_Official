@@ -22,17 +22,17 @@ protected $fillable = ['name','street','house_number','local_number','city','zip
     use HasFactory;
 
      // Relational mapping
-     public function sellers()
+     public function sellers() //s
      {
          return $this->hasOne(Sellers::class, 'company_id');
      }
 
-     public function clients()
+     public function clients() //s
      {
          return $this->hasOne(Clients::class, 'company_id');
      }
 
-     public function image_company()
+     public function image_company() //s
      {
          return $this->hasMany(Image_Company::class, 'company_id');
      }

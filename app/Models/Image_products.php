@@ -22,7 +22,7 @@ class Image_products extends Model
         use HasFactory;
 
         // Relational mapping
-        public function products()
+        public function products() //s
         {
             return $this->belongsTo(Products::class, 'product_id');
         }

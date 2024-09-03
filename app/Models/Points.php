@@ -18,12 +18,12 @@ class Points extends Model
     protected $fillable = ['client_id','seller_id','points']; 
     use HasFactory;
 
-    public function clients()
+    public function clients() //s
     {
         return $this->belongsTo(Clients::class, 'client_id');
     }
 
-    public function sellers()
+    public function sellers() //s
     {
         return $this->belongsTo(Sellers::class, 'seller_id');
     }

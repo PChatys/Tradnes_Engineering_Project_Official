@@ -22,7 +22,7 @@ class Categories extends Model
         use HasFactory;
 
         // Relational mapping
-        public function products()
+        public function products() //s
         {
             return $this->hasMany(Products::class, 'category_id');
         }

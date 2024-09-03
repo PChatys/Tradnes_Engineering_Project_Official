@@ -22,7 +22,7 @@ class Delivery extends Model
 
     public function detail_order()
     {
-        return $this->belongsTo(Details_Order::class, 'order_id');
+        return $this->belongsTo(Details_Order::class, 'order_id'); //s
     }
 
 }

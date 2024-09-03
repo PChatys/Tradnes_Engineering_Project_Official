@@ -20,7 +20,7 @@ class Attachments extends Model
    
     use HasFactory;
 
-    public function  attachment_message()
+    public function  attachments_message() //s
     {
         return $this->hasOne(Message::class, 'attachment_id', 'id');
     }
