@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('conditions_for_awarding_points', function (Blueprint $table) {
+
             $table->id();
-            //$table->timestamps();
             $table->integer('seller_id');
             $table->integer('amount_divisor');
             $table->integer('points');
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->date('end_date');
             
             //Relationships
-            $table->foreign('seller_id')->references('id')->on('sellers')->onDelete('cascade');  //poprawic !!!!
+            $table->foreign('seller_id')->references('seller_id')->on('sellers')->onDelete('cascade');  
             
         });
     }

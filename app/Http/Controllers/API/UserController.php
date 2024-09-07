@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\UpdateUserDataRequest;
 use App\Models\User;
-use App\Models\Sellers;
-use App\Models\Clients;
+use App\Models\Seller;
+use App\Models\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Company;
@@ -55,6 +55,7 @@ class UserController extends Controller
         // check if user exist
         if ($user) {
             $request->merge(['type' => $user->type]);
+            dd($request);
             $data = $request->validated();
             // update user
             /*$user->email = $data['email'];
@@ -69,7 +70,7 @@ class UserController extends Controller
            
     
             if ($user_type == 1) { // typ client
-                $client = Clients::where('user_id', $id)->first();
+                $client = Client::where('user_id', $id)->first();
                 if ($client) {
                     $client->name = $data['name'];
                     $client->surname = $data['surname'];
@@ -84,14 +85,14 @@ class UserController extends Controller
                 }
 
             } elseif ($user_type == 2) { // Type seller
-                $seller = Sellers::where('user_id', $id)->first();
+                $seller = Seller::where('user_id', $id)->first();
                 if ($seller) {
                     $seller->name = $data['name'];
                     $seller->surname = $data['surname'];
                     $seller->phone_number = $data['phone_number'];
                     $seller->save();
     
-                    $company = Company::where('id', $seller->company_id)->first();
+                    $company = Company::where('company_id', $seller->company_id)->first();
                     if ($company) {
                         $company->name = $data['company_name'];
                         $company->street = $data['street'];

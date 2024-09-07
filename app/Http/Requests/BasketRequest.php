@@ -30,11 +30,15 @@ class BasketRequest extends FormRequest
         
         // Base validation rules
         $rules = [
+
             'user_id' => 'required|integer|exists:users,id',
-            //'basket_id' => 'integer|exists:basket,id',
-            'product_id' => 'required|integer|exists:products,id',
+            'product_id' => 'required|integer|exists:products,product_id',
             'quantity' => 'required|integer|min:1',
+
+
+            //'basket_id' => 'integer|exists:basket,id',
             //'price' => 'required|numeric',  
+            
         ];
         return $rules;
     }
@@ -63,6 +67,7 @@ class BasketRequest extends FormRequest
     {
         
         $rules= [
+
             'user_id.required' => 'User_id jest wymagane',
             'user_id.integer' => 'User_id musi być liczbą',
             'user_id.exists' => 'User_id nie istnieje',
@@ -74,6 +79,7 @@ class BasketRequest extends FormRequest
             'quantity.required' => 'Quantity jest wymagane',
             'quantity.integer' => 'Quantity musi być liczbą',
             'quantity.min' => 'Quantity musi być większe od 0',
+
         ];
         return $rules;
     }

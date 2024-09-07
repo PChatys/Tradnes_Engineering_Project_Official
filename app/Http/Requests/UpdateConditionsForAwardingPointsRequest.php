@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Conditions_For_Awarding_Points;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -30,16 +31,23 @@ class UpdateConditionsForAwardingPointsRequest extends FormRequest
         
         // Base validation rules
         $rules = [
-            'seller_id' => 'required|integer|exists:sellers,id',
-            'amount_divisor' => 'required|integer',
-            'points' => 'required|integer',
-            'start_date' => 'required|date|before_or_equal:today',
-            'end_date' => 'required|date|after_or_equal:start_date',
-
-        
-            
+            'seller_id' => 'integer|exists:sellers,seller_id',
+            'amount_divisor' => 'integer',
+            'points' => 'integer',
+            'start_date' => 'date|before_or_equal:today',
+            'end_date' => 'date',
         ];
 
+        // If this is an update request, get the existing record's start_date
+        if ($this->isMethod('put') || $this->isMethod('patch')) {
+            $condition = Conditions_For_Awarding_Points::find($this->route('id'));
+
+            if ($condition) {
+                $start_date = $condition->start_date;
+                // Update end_date rule with the retrieved start_date
+                $rules['end_date'] .= '|after_or_equal:' . $start_date;
+            }
+        }
 
         return $rules;
     }
@@ -69,8 +77,7 @@ class UpdateConditionsForAwardingPointsRequest extends FormRequest
     {
         
         $rules= [
-
-            
+         
             'seller_id.integer' => 'Pole seller_id musi być liczbą całkowitą',
             'seller_id.exists' => 'Podany seller_id nie istnieje',
 
@@ -86,9 +93,8 @@ class UpdateConditionsForAwardingPointsRequest extends FormRequest
             
             
             'end_date.date' => 'Pole end_date musi być datą',
-            
-            
-            
+            'end_date.after_or_equal' => 'Pole end_date musi być datą po dacie start_date',
+             
         ];
         return $rules;
     }

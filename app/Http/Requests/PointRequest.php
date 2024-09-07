@@ -30,12 +30,11 @@ class PointRequest extends FormRequest
         
         // Base validation rules
         $rules = [
-          'user_id' => 'required|integer|exists:users,id',
+
             'points' => 'required|integer',
-            'client_id' => 'required|integer|exists:clients,id',
-            'seller_id' => 'required|integer|exists:sellers,id',
-        
-            
+            'client_id' => 'required|integer|exists:clients,client_id',
+            'seller_id' => 'required|integer|exists:sellers,seller_id',
+                    
         ];
 
 
@@ -67,16 +66,14 @@ class PointRequest extends FormRequest
     {
         
         $rules= [
-            'user_id.required' => 'Pole user_id jest wymagane',
-            'user_id.integer' => 'Pole user_id musi być typu integer',
+
             'points.required' => 'Pole points jest wymagane',
             'points.integer' => 'Pole points musi być typu integer',
             'client_id.required' => 'Pole client_id jest wymagane',
             'client_id.integer' => 'Pole client_id musi być typu integer',
+            'client_id.exists' => 'Podany client_id nie istnieje w bazie danych',
             'seller_id.required' => 'Pole seller_id jest wymagane',
             'seller_id.integer' => 'Pole seller_id musi być typu integer',
-            
-               
             
         ];
         return $rules;

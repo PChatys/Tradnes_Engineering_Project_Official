@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Categories extends Model
+class Categorie extends Model
 {
     public $timestamps = false; 
  
@@ -13,17 +13,21 @@ class Categories extends Model
     protected $table = 'categories'; 
      
     
-    protected $primaryKey = 'id'; 
+    protected $primaryKey = 'category_id'; 
      
      
     protected $fillable = ['name'];  
      
      
-        use HasFactory;
+    use HasFactory;
 
-        // Relational mapping
-        public function products() //s
-        {
-            return $this->hasMany(Products::class, 'category_id');
-        }
+
+
+    
+    // Relational mapping
+    
+    public function product() 
+    {
+        return $this->hasMany(Product::class, 'category_id' , 'category_id');
+    }
 }

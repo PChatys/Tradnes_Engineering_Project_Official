@@ -12,15 +12,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('prizes_used', function (Blueprint $table) {
-            $table->id();
-            //$table->timestamps();
-            $table->unsignedBigInteger('clients_id');
+            
+            $table->id('prize_used_id');
+            $table->unsignedBigInteger('client_id');
             $table->dateTime('used_date');
             $table->unsignedBigInteger('prize_id');
 
             //Relationships
-            $table->foreign('clients_id')->references('id')->on('clients')->onDelete('cascade');
-            $table->foreign('prize_id')->references('id')->on('prizes')->onDelete('cascade');
+            $table->foreign('client_id')->references('client_id')->on('clients')->onDelete('cascade');
+            $table->foreign('prize_id')->references('prize_id')->on('prizes')->onDelete('cascade');
+            
         });
     }
 

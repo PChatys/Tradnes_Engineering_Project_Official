@@ -11,28 +11,33 @@ use App\Models\User;
 
 class Product_Rating extends Model
 {
-    public $timestamps = true; // Disables automatic management of created_at and updated_at
+    public $timestamps = true; 
  
 
-    protected $table = 'product_rating'; 
+    protected $table = 'products_rating'; 
      
     
-    protected $primaryKey = 'id'; 
+    protected $primaryKey = 'rating_id'; 
      
      
     protected $fillable = ['product_id','user_id','content','rating'];
       
+
     use HasFactory;
 
+
+
+    
     // Relational mappin
-    public function user() //s
+
+    public function user() 
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function product() //s
+    public function product() 
     {
-        return $this->belongsTo(Products::class, 'product_id');
+        return $this->belongsTo(Product::class, 'product_id' , 'product_id');
     }
    
 }

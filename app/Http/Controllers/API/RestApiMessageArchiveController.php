@@ -6,16 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\MessageArchiveRequest;
 use App\Models\Chat;
 use App\Models\Message;
-use App\Models\Messages_Archive;
+use App\Models\Message_Archive;
 use Illuminate\Http\Request;
 use Termwind\Components\Raw;
 use App\Models\User;
 use App\Models\User_Archive;
-use App\Models\Clients;
-use App\Models\Sellers;
+use App\Models\Client;
+use App\Models\Seller;
 use App\Models\Company;
-use App\Models\Attachments;
-use App\Models\Attachments_Archive;
+use App\Models\Attachment;
+use App\Models\Attachment_Archive;
 use Illuminate\Support\Facades\DB;
 
 
@@ -26,15 +26,15 @@ class RestApiMessageArchiveController extends Controller
      */
     public function index()
     {
-        $messages_archive = Messages_Archive::with([
-            'attachments_archive' => function ($query) {
-                $query->select('id','path', 'proper_name');  // Select only the necessary columns
+        $messages_archive = Message_Archive::with([
+            'attachment_archive' => function ($query) {
+                $query->select('attachment_id','path', 'proper_name');  // Select only the necessary columns
             },
             'user_sender_archive' => function ($query) {
-                $query->select('id', 'name_surname', 'email', 'phone_number');  // Select only the necessary columns
+                $query->select('user_archive_id', 'name_surname', 'email', 'phone_number');  // Select only the necessary columns
             },
             'user_reciver_archive' => function ($query) { // Select only the necessary columns
-                $query->select('id', 'name_surname', 'email', 'phone_number'); 
+                $query->select('user_archive_id', 'name_surname', 'email', 'phone_number'); 
             }
         ])->get();
         if($messages_archive->isEmpty())
@@ -51,7 +51,7 @@ class RestApiMessageArchiveController extends Controller
     public function store(MessageArchiveRequest $request)
     {
         $data = $request->validated();
-        $chat = Chat::where('id', $data['chat_id'])->first();
+        $chat = Chat::where('chat_id', $data['chat_id'])->first();
         if($chat != null)
         {
 
@@ -69,25 +69,25 @@ class RestApiMessageArchiveController extends Controller
 
         
             $messages = Message::where('chat_id', $data['chat_id'])->get();
-            $messages_id = $messages->pluck('id')->filter();
+            $messages_id = $messages->pluck('message_id')->filter();
 
             foreach($messages_id as $message_id)
             {
-                $message = Message::where('id', $message_id)->first();
-                $message_archive = new Messages_Archive();
-                $message_archive->message_id = $message->id;
+                $message = Message::where('message_id', $message_id)->first();
+                $message_archive = new Message_Archive();
+                $message_archive->message_id = $message->message_id;
                 $message_archive->chat_id = $message->chat_id;
                 $message_archive->sender_id = $message->sender_id;
                 $message_archive->reciver_id = $message->reciver_id;
                 $message_archive->content = $message->content;
                 //
                 $attachment_id = $message->attachment_id;
-                $attachment = Attachments::where('id', $attachment_id)->first();
-                $check_archive_attachment = Attachments_Archive::where('attachment_id', $attachment_id)->first();
+                $attachment = Attachment::where('attachment_id', $attachment_id)->first();
+                $check_archive_attachment = Attachment_Archive::where('attachment_id', $attachment_id)->first();
                 if($check_archive_attachment == null && $attachment != null)
                 {
-                    $attachment_archive = new Attachments_Archive();
-                    $attachment_archive->attachment_id = $attachment->id;
+                    $attachment_archive = new Attachment_Archive();
+                    $attachment_archive->attachment_id = $attachment->attachment_id;
                     $attachment_archive->name = $attachment->name;
                     $attachment_archive->path = $attachment->path;
                     $attachment_archive-> proper_name = $attachment->proper_name;
@@ -131,7 +131,7 @@ class RestApiMessageArchiveController extends Controller
             $type = $user->type;
             if($type ==1)
             {
-                $user_client = Clients::where('user_id', $user_id)->first();
+                $user_client = Client::where('user_id', $user_id)->first();
                 $user_archive->user_id = $user_id;
                 $user_archive->name_surname = $user_client->name . ' ' . $user_client->surname; 
                 $user_archive->street = $user_client->street;
@@ -145,11 +145,11 @@ class RestApiMessageArchiveController extends Controller
             }
             else if($type == 2)
             {
-                $user_seller = Sellers::where('user_id', $user_id)->first();
+                $user_seller = Seller::where('user_id', $user_id)->first();
                 $user_archive->user_id = $user_id;
                 $user_archive->name_surname = $user_seller->name . ' ' . $user_seller->surname;
                 $user_archive->phone_number = $user_seller->phone_number;
-                $user_company = Company::where('id', $user_seller->company_id)->first();
+                $user_company = Company::where('company_id', $user_seller->company_id)->first();
                 $user_archive->street = $user_company->street;
                 $user_archive->house_number = $user_company->house_number;
                 $user_archive->apartment_number = $user_company->local_number;
@@ -164,13 +164,13 @@ class RestApiMessageArchiveController extends Controller
 
             $user_archive->save();
         }
-       // Zmiana danych przez uzytkownika musi powodowac zmiane danych w archiwum usersów !!!
+       // Zmiana danych przez uzytkownika musi powodowac zmiane danych w archiwum usersów !!! ???????
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Messages_Archive $messages_Archive)
+    public function show(Message_Archive $messages_Archive)
     {
         //
     }
@@ -178,7 +178,7 @@ class RestApiMessageArchiveController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Messages_Archive $messages_Archive)
+    public function update(Request $request, Message_Archive $messages_Archive)
     {
         //No update in archive
     }
@@ -191,7 +191,7 @@ class RestApiMessageArchiveController extends Controller
         DB::beginTransaction();
 
         try {
-            $message_archive = Messages_Archive::where('chat_id', $id)->get();
+            $message_archive = Message_Archive::where('chat_id', $id)->get();
 
             if ($message_archive->isNotEmpty()) 
             {
@@ -199,7 +199,7 @@ class RestApiMessageArchiveController extends Controller
                 {
                     $attachment_id = $message->attachment_id;
 
-                    $attachment = Attachments_Archive::where('attachment_id', $attachment_id)->first();
+                    $attachment = Attachment_Archive::where('attachment_id', $attachment_id)->first();
                     if ($attachment) { $attachment->delete(); }
 
                     $message->delete();

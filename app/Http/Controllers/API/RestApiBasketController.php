@@ -4,12 +4,12 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Models\Basket;
-use App\Models\Shopping_session;
+use App\Models\Shopping_Session;
 use Illuminate\Http\Request;
 use App\Http\Requests\BasketRequest;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
-use App\Models\Content_basket;
+use App\Models\Content_Basket;
 use Carbon\Carbon ;
 use App\Http\Requests\UpdateBasketRequest;
 
@@ -42,23 +42,25 @@ class RestApiBasketController extends Controller
             $user_id = $data['user_id'];
             $product_id = $data['product_id'];
             $quantity = $data['quantity'];
+            
         
             // Session exist
-            $session = Shopping_session::where('user_id', $user_id)->first();
-        
+            $session = Shopping_Session::where('user_id', $user_id)->first();
+            
             if (!$session) 
             {
-                $session = new Shopping_session();
+                $session = new Shopping_Session();
                 $session->user_id = $user_id;
                 $session->session_id = (string) Str::uuid(); // Generate unique session id
                 $session->save();
             }
         
             $session_id = $session->session_id;
+            
         
             // Basket exist
             $basket = Basket::where('session_id', $session_id)->first();
-        
+            
             if (!$basket) 
             {
                 $basket = new Basket();
@@ -73,8 +75,8 @@ class RestApiBasketController extends Controller
             }
         
             // Add product to basket
-            Content_basket::updateOrCreate(
-                ['basket_id' => $basket->id, 'product_id' => $product_id],
+            Content_Basket::updateOrCreate(
+                ['basket_id' => $basket->basket_id, 'product_id' => $product_id],
                 ['quantity' => $quantity, 'price' => $this->total_price($product_id, $quantity)]
             );
         
@@ -95,7 +97,7 @@ class RestApiBasketController extends Controller
 
     public function total_price($product_id, $quantity)
     {
-        $price = DB::table('products')->where('id', $product_id)->value('price');
+        $price = DB::table('products')->where('product_id', $product_id)->value('price');
         return $price * $quantity;
     }
 
@@ -105,13 +107,13 @@ class RestApiBasketController extends Controller
      */
     public function show_basket_user($id)
     {
-        $find_shopping_session = Shopping_session::where('user_id', $id)->first();
+        $find_shopping_session = Shopping_Session::where('user_id', $id)->first();
         if ($find_shopping_session != null) 
         {
             $find_basket = Basket::where('session_id', $find_shopping_session->session_id)->first();
             if ($find_basket != null) 
             {
-                $content_basket = Content_basket::where('basket_id', $find_basket->id)->get();
+                $content_basket = Content_Basket::where('basket_id', $find_basket->basket_id)->get();
                 return response()->json($content_basket);
             } 
             else 
@@ -133,13 +135,13 @@ class RestApiBasketController extends Controller
         DB::beginTransaction();  
         try {
             $data = $request->validated();
-            $content_basket = Content_basket::find($id);
+            $content_basket = Content_Basket::find($id);
             
             if ($content_basket != null) 
             {
                 if ($content_basket->quantity != $data['quantity']) 
                 {
-                    $price = DB::table('products')->where('id', $content_basket->product_id)->value('price');
+                    $price = DB::table('products')->where('product_id', $content_basket->product_id)->value('price');
                     $content_basket->price = $price * $data['quantity'];
                     $content_basket->quantity = $data['quantity'];
 
@@ -181,14 +183,14 @@ class RestApiBasketController extends Controller
     {
         DB::beginTransaction(); 
         try {
-            $find_shopping_session = Shopping_session::where('user_id', $id)->first();
+            $find_shopping_session = Shopping_Session::where('user_id', $id)->first();
             if ($find_shopping_session != null) 
             {
                 $find_basket = Basket::where('session_id', $find_shopping_session->session_id)->first();
                 if ($find_basket != null) 
                 {
                     // Delete all products from basket
-                    $content_basket = Content_basket::where('basket_id', $find_basket->id)->get();
+                    $content_basket = Content_Basket::where('basket_id', $find_basket->basket_id)->get();
                     $content_basket_id = $content_basket->pluck('id')->filter();
                     Content_basket::whereIn('id', $content_basket_id)->delete();
                     
@@ -224,7 +226,7 @@ class RestApiBasketController extends Controller
     {
         DB::beginTransaction();  
         try {
-            $find_shopping_session = Shopping_session::where('user_id', $id)->first();
+            $find_shopping_session = Shopping_Session::where('user_id', $id)->first();
 
             if ($find_shopping_session != null) 
             {
@@ -234,7 +236,7 @@ class RestApiBasketController extends Controller
                 if ($find_basket != null) 
                 {
                     
-                    Content_basket::where('basket_id', $find_basket->id)->delete();
+                    Content_Basket::where('basket_id', $find_basket->basket_id)->delete();
 
                    
                     $find_basket->delete();

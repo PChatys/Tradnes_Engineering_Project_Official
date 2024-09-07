@@ -17,11 +17,22 @@ class Content_Basket extends Model
      
      
     protected $fillable = ['basket_id','product_id','quantity','price'];
+
+
     use HasFactory;
 
+
+
+    
     // Relational mapping
-    public function basket() //s
+    
+    public function basket() 
     {
-        return $this->belongsTo(Basket::class, 'id');
+        return $this->belongsTo(Basket::class, 'basket_id' , 'basket_id');
+    }
+
+    public function product() 
+    {
+        return $this->belongsTo(Product::class, 'product_id', 'product_id');
     }
 }

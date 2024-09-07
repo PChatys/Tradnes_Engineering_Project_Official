@@ -29,6 +29,7 @@ class UserArchiveRequest extends FormRequest
         
         // Base validation rules
         $rules = [
+
             'user_id' => 'required|integer|exists:users,id',
 
         ];
@@ -59,6 +60,7 @@ class UserArchiveRequest extends FormRequest
     {
         
         $rules= [
+            
             'user_id.required' => 'Pole user_id jest wymagane',
             'user_id.integer' => 'Pole user_id musi być liczbą',
             'user_id.exists' => 'Podany user_id nie istnieje',

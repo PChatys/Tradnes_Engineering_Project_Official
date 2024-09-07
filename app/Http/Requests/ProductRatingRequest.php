@@ -29,7 +29,8 @@ class ProductRatingRequest extends FormRequest
         
         // Base validation rules
         $rules = [
-            'product_id' => 'required|integer|exists:products,id',
+
+            'product_id' => 'required|integer|exists:products,product_id',
             'user_id' => 'required|integer|exists:users,id',
             'rating' => 'required|integer|min:1|max:5',
             'content' => 'string|max:255|nullable',
@@ -64,6 +65,7 @@ class ProductRatingRequest extends FormRequest
     {
         
         $rules= [
+
             'product_id.required' => 'Produkt_ID jest wymagany',
             'product_id.integer' => 'Produkt_ID musi być liczbą całkowitą',
             'product_id.exists' => 'Produkt_ID nie istnieje w bazie danych',
@@ -79,9 +81,7 @@ class ProductRatingRequest extends FormRequest
 
             'content.string' => 'Komentarz musi być tekstem',
             'content.max' => 'Komentarz nie może być dłuższy niż 255 znaków',
-            
-
-            
+        
         ];
         return $rules;
     }

@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('image_products_archive', function (Blueprint $table) {
-            $table->id();
+            
+            $table->id('image_product_id');
             $table->unsignedBigInteger('product_id');
             $table->string('image_proper_name', 255);
             $table->string('path', 255);

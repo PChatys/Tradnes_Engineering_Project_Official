@@ -30,6 +30,7 @@ class UpdateBasketRequest extends FormRequest
         
         // Base validation rules
         $rules = [
+
             'quantity' => 'required|integer',
 
         ];
@@ -60,6 +61,7 @@ class UpdateBasketRequest extends FormRequest
     {
         
         $rules= [
+            
             'quantity.integer' => 'Quantity musi być liczbą',
             'quantity.min' => 'Quantity musi być większe od 0',
             'quantity.required' => 'Quantity jest wymagane',

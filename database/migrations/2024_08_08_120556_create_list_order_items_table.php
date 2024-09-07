@@ -12,17 +12,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('list_order_items', function (Blueprint $table) {
-            $table->id();
-            //$table->timestamps();
-            $table->unsignedBigInteger('order_id');
+
+            $table->id('order_item_id');
+            $table->string('order_id', 50);
             $table->unsignedBigInteger('product_id');
             $table->integer('quantity');
             $table->decimal('price', 10, 2);
             $table->timestamps();
 
             //Relationships
-            $table->foreign('order_id')->references('id')->on('details_order')->onDelete('cascade');
-            $table->foreign('product_id')->references('id')->on('products')->onDelete('cascade');
+            $table->foreign('order_id')->references('order_id')->on('details_order')->onDelete('cascade');
+            $table->foreign('product_id')->references('product_id')->on('products')->onDelete('cascade');
 
         });
     }

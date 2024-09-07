@@ -11,20 +11,21 @@ class Chat extends Model
     public $timestamps = false; 
  
 
-protected $table = 'chat'; 
+    protected $table = 'chats'; 
+    
+
+    protected $primaryKey = 'chat_id'; 
  
 
-protected $primaryKey = 'id'; 
- 
- 
- 
     use HasFactory;
 
 
+
+    
     // Relational mapping
 
-    public function messages()
+    public function message()
     {
-        return $this->hasOne(Message::class, 'chat_id');
+        return $this->hasOne(Message::class, 'chat_id' , 'chat_id');
     }
 }

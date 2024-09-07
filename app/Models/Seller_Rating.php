@@ -10,20 +10,26 @@ class Seller_Rating extends Model
     protected $table = 'sellers_rating'; 
      
     
-    protected $primaryKey = 'id'; 
+    protected $primaryKey = 'rating_id'; 
      
      
     protected $fillable = ['seller_id','user_id','rating','content','created_at','updated_at'];
     
+
     use HasFactory;
 
-    public function user() //s
+
+
+    
+    // Relational mapping
+
+    public function user() 
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function seller() //s
+    public function seller() 
     {
-        return $this->belongsTo(Sellers::class, 'seller_id');
+        return $this->belongsTo(Seller::class, 'seller_id' , 'seller_id');
     }
 }

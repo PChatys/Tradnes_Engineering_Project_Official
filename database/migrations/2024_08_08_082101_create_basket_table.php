@@ -12,13 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('basket', function (Blueprint $table) {
-            $table->id();
+
+            $table->id('basket_id');
             $table->uuid('session_id')-> unique();
             $table->dateTime('end_date_basket',0);
             $table->timestamps();
 
             //Relationships
-            $table->foreign('session_id')->references('session_id')->on('shopping_session')->onDelete('cascade');
+            $table->foreign('session_id')->references('session_id')->on('shopping_sessions')->onDelete('cascade');
+
         });
     }
 

@@ -17,7 +17,7 @@ class RestApiSellerRatingController extends Controller
 {
     $rating_sellers = Seller_Rating::with([
         'user.client' => function ($query) {
-            $query->select('id', 'name', 'surname', 'user_id', 'phone_number');
+            $query->select('client_id', 'name', 'surname', 'user_id', 'phone_number');
         },
         'user' => function ($query) {
             $query->select('id', 'email'); 
@@ -55,7 +55,7 @@ class RestApiSellerRatingController extends Controller
     {
         $rating_seller = Seller_Rating::with([
             'user.client' => function ($query) {
-                $query->select('id', 'name', 'surname', 'user_id', 'phone_number');
+                $query->select('client_id', 'name', 'surname', 'user_id', 'phone_number');
             },
             'user' => function ($query) {
                 $query->select('id', 'email'); 
@@ -70,7 +70,7 @@ class RestApiSellerRatingController extends Controller
     {
         $rating_seller = Seller_Rating::with([
             'user.client' => function ($query) {
-                $query->select('id', 'name', 'surname', 'user_id', 'phone_number');
+                $query->select('client_id', 'name', 'surname', 'user_id', 'phone_number');
             },
             'user' => function ($query) {
                 $query->select('id', 'email'); 

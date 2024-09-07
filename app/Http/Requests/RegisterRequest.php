@@ -29,6 +29,7 @@ class RegisterRequest extends FormRequest
         $user_account_type = $this->input('user_type');
         // Base validation rules
         $rules = [
+
             'email' => 'required|string|lowercase|email|max:255|unique:users,email',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'name' => 'required|string|max:20',
@@ -77,6 +78,7 @@ class RegisterRequest extends FormRequest
     {
         $user_account_type = $this->input('user_type');
         $rules= [
+
             'email.required' => 'E-mail jest wymagany.',
             'email.email' => 'E-mail musi być poprawny.',
             'email.unique' => 'E-mail jest już zajęty.',
@@ -92,6 +94,7 @@ class RegisterRequest extends FormRequest
         if ($user_account_type === 'sellers') 
         {
             $rules = array_merge($rules, [
+
                 'company_name.required' => 'Nazwa firmy jest wymagana.',
                 'street.required' => 'Ulica jest wymagana.',
                 'house_number.required' => 'Numer domu jest wymagany.',
@@ -100,6 +103,7 @@ class RegisterRequest extends FormRequest
                 'zip_code.required' => 'Kod pocztowy jest wymagany.',
                 'NIP.required' => 'NIP jest wymagany.',
                 'NIP.unique' => 'NIP jest już zajęty.',
+                
             ]);
         }
 

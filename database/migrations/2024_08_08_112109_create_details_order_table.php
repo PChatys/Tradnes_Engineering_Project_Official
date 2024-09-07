@@ -12,18 +12,19 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('details_order', function (Blueprint $table) {
-            $table->id();
+            
+            $table->string('order_id', 50)->primary();
             $table->unsignedBigInteger('user_id');
             $table->decimal('total', 10, 2);
             $table->string('delivery_type', 50);
-            $table->unsignedBigInteger('payment_id')->unique();
+            $table->string('payment_id',45)->unique();
             $table->string('order_status', 50);
             $table->timestamps();
 
 
             //Relationships
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
-            $table->foreign('payment_id')->references('id')->on('payments')->onDelete('cascade');
+            $table->foreign('payment_id')->references('payment_id')->on('payments')->onDelete('cascade');
             
         });
     }

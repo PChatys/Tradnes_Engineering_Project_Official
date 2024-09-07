@@ -10,19 +10,25 @@ class Delivery extends Model
     public $timestamps = false; 
  
 
-    protected $table = 'delivery'; 
+    protected $table = 'deliveries'; 
      
     
-    protected $primaryKey = 'id'; 
+    protected $primaryKey = 'delivery_id'; 
      
      
     protected $fillable = ['order_id','user_id'];
       
+
     use HasFactory;
+
+
+
+    
+    // Relational mapping   
 
     public function detail_order()
     {
-        return $this->belongsTo(Details_Order::class, 'order_id'); //s
+        return $this->belongsTo(Detail_Order::class, 'order_id' , 'order_id'); 
     }
 
 }

@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Models\Prizes;
+use App\Models\Prize;
 use Illuminate\Http\Request;
 use App\Http\Requests\PrizeRequest;
 use App\Http\Requests\UpdatePrizeRequest;
-use App\Models\Prizes_Used;
+use App\Models\Prize_Used;
 
 class RestApiPrizesController extends Controller
 {
@@ -16,7 +16,7 @@ class RestApiPrizesController extends Controller
      */
     public function index()
     {
-        $prizes = Prizes::select('id','seller_id','min_points','type_discount','discount','name','start_date','end_date')->get();
+        $prizes = Prize::select('prize_id','seller_id','min_points','type_discount','discount','name','start_date','end_date')->get();
         if( $prizes->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak nagród w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
@@ -31,7 +31,7 @@ class RestApiPrizesController extends Controller
     public function store(PrizeRequest $request)
     {
         $data = $request->validated();
-        $prizes = new Prizes();
+        $prizes = new Prize();
         $prizes->seller_id = $data['seller_id'];
         $prizes->min_points = $data['min_points'];
         $prizes->type_discount = $data['type_discount'];
@@ -50,7 +50,7 @@ class RestApiPrizesController extends Controller
      */
     public function show($id)
     {
-        $prizes = Prizes::select('id','seller_id','min_points','type_discount','discount','name','start_date','end_date')->where('id',$id)->get();
+        $prizes = Prize::select('prize_id','seller_id','min_points','type_discount','discount','name','start_date','end_date')->where('id',$id)->get();
         if($prizes->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak nagrody w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
@@ -65,7 +65,7 @@ class RestApiPrizesController extends Controller
     public function update($id, UpdatePrizeRequest $request)
     {
         $data = $request->validated();
-        $prizes = Prizes::find($id);
+        $prizes = Prize::find($id);
         if($prizes != null)
         {
             $prizes->seller_id = $data['seller_id']??$prizes->seller_id;
@@ -89,11 +89,20 @@ class RestApiPrizesController extends Controller
      */
     public function destroy($id)
     {
-        $prizes = Prizes::find($id);
-        if($prizes != null)
+        $prizes = Prize::find($id);
+
+        if ($prizes != null) 
         {
-            $prize_used = Prizes_Used::where('prize_id',$id)->get();
-            $prize_used->delete();        
+            $prize_used = Prize_Used::where('prize_id', $id)->get();
+
+            if ($prize_used->isNotEmpty()) 
+            {
+                $prize_used->each(function($prize) {
+                    $prize->delete();
+                });
+            }
+
+        
             $prizes->delete();
             return $responseContent = json_encode(['success' => true,'message' => 'Nagroda została usunięta pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
         }
@@ -105,7 +114,7 @@ class RestApiPrizesController extends Controller
 
     public function show_by_seller($id)
     {
-        $prizes = Prizes::select('id','seller_id','min_points','type_discount','discount','name','start_date','end_date')->where('seller_id',$id)->get();
+        $prizes = Prize::select('prize_id','seller_id','min_points','type_discount','discount','name','start_date','end_date')->where('seller_id',$id)->get();
         if($prizes->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak nagród dla danego sprzedawcy w bazie danych!'], JSON_UNESCAPED_UNICODE,404);

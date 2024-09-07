@@ -7,8 +7,8 @@ use App\Http\Requests\UserArchiveRequest;
 use App\Models\User_Archive;
 use Illuminate\Http\Request;
 use App\Models\User;
-use App\Models\Clients;
-use App\Models\Sellers;
+use App\Models\Client;
+use App\Models\Seller;
 use App\Models\Company;
 use App\Models\Image_Company;
 use Illuminate\Support\Facades\DB;
@@ -36,13 +36,13 @@ class RestApiUserArchiveController extends Controller
             $user = User::find($user_id);
             if ($user != null) {
                 // Delete client
-                $client = Clients::where('user_id', $user_id)->first();
+                $client = Client::where('user_id', $user_id)->first();
                 if ($client) { 
                     $client->delete(); 
                 }
 
                 // Delete seller
-                $seller = Sellers::where('user_id', $user_id)->first();
+                $seller = Seller::where('user_id', $user_id)->first();
                 if ($seller) {
                     $seller->delete();
 

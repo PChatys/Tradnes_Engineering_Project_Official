@@ -29,16 +29,14 @@ class MessageRequest extends FormRequest
         
         // Base validation rules
         $rules = [
-            'chat_id' => 'integer|exists:chat,id',
+
+            'chat_id' => 'integer|exists:chats,chat_id',
             'sender_id' => 'required|integer|exists:users,id',
             'reciver_id' => 'required|integer|exists:users,id',
             'content' => 'required|string|max:255',
-            'attachment_id' => 'nullable|integer|exists:attachments,id',
-           // 'date_time_of_send' => 'date_format:Y-m-d H:i:s',
-            
-
-        
-            
+            'attachment_id' => 'nullable|integer|exists:attachments,attachment_id',
+            //'date_time_of_send' => 'date_format:Y-m-d H:i:s',
+              
         ];
         if($this->input('name') != null)
         {
@@ -93,14 +91,12 @@ class MessageRequest extends FormRequest
 
                 'attachment_id.integer' => 'Pole attachment_id musi być typu integer',
                 'attachment_id.exists' => 'Podany attachment_id nie istnieje',
-
-            
-            
             
         ];
         if($this->input('name') != null)
         {
             $rules = array_merge($rules, [
+                
                 'name.string' => 'Pole name musi być typu string',
                 'name.max' => 'Pole name nie może być dłuższe niż 255 znaków',
             ]);

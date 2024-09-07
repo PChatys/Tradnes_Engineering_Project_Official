@@ -30,12 +30,11 @@ class UpdatePrizeUsedRequest extends FormRequest
         
         // Base validation rules
         $rules = [
-            'prize_id' => 'integer|exists:prizes,id',
-            'user_id' => 'integer|exists:users,id',
+
+            'prize_id' => 'integer|exists:prizes,prize_id',
+            'client_id' => 'integer|exists:clients,client_id',
             'used_date' => 'date|before_or_equal:today',
-           
-        
-            
+                    
         ];
 
 
@@ -73,8 +72,8 @@ class UpdatePrizeUsedRequest extends FormRequest
             'prize_id.exists' => 'Prize_id nie istnieje w bazie danych',
 
             
-            'user_id.integer' => 'Pole user_id musi być liczbą całkowitą',
-            'user_id.exists' => 'User_id nie istnieje w bazie danych',
+            'client_id.integer' => 'Pole client_id musi być liczbą całkowitą',
+            'client_id.exists' => 'Client_id nie istnieje w bazie danych',
 
             
             'used_date.date' => 'Pole used_date musi być datą',

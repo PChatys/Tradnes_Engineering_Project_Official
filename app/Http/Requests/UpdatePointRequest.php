@@ -30,12 +30,12 @@ class UpdatePointRequest extends FormRequest
         
         // Base validation rules
         $rules = [
-          'user_id' => 'integer|exists:users,id',
+
+            'user_id' => 'integer|exists:users,id',
             'points' => 'integer',
-            'client_id' => 'integer|exists:clients,id',
-            'seller_id' => 'integer|exists:sellers,id',
-        
-            
+            'client_id' => 'integer|exists:clients,client_id',
+            'seller_id' => 'integer|exists:sellers,seller_id',
+         
         ];
 
 
@@ -78,9 +78,7 @@ class UpdatePointRequest extends FormRequest
 
             
             'seller_id.integer' => 'Pole seller_id musi być typu integer',
-            
-               
-            
+                
         ];
         return $rules;
     }

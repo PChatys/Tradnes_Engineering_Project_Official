@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Models\Clients;
+use App\Models\Client;
 use Illuminate\Http\Request;
 
 class ClientsController extends Controller
@@ -13,7 +13,7 @@ class ClientsController extends Controller
      */
     public function index(Request $request)
     {
-        $clients = clients::all();
+        $clients = Client::all();
         if($clients->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak klientów w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
@@ -32,7 +32,7 @@ class ClientsController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Clients $clients)
+    public function show(Client $clients)
     {
         //
     }
@@ -40,7 +40,7 @@ class ClientsController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Clients $clients)
+    public function update(Request $request, Client $clients)
     {
         //
     }

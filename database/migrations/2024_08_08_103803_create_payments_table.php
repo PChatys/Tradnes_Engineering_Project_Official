@@ -12,14 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('payments', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+            
+            $table->string('payment_id',45)->primary();
             $table->string('payment_type', 50);
             $table->string('company', 50);
             $table->string('status', 50);
-
-
-            
+            $table->timestamps();
 
         });
     }

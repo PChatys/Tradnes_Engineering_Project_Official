@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('clients', function (Blueprint $table) {
-            $table->id(); 
+
+            $table->id('client_id');
             $table->unsignedBigInteger('user_id')->unique(); 
             $table->string('name',20);
             $table->string('surname',50);

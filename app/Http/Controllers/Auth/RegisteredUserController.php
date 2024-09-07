@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Models\Clients;
-use App\Models\Sellers;
+use App\Models\Client;
+use App\Models\Seller;
 use App\Models\Company;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -66,7 +66,7 @@ class RegisteredUserController extends Controller
 
         if($user_account_type == 'clients'){
             //Create client with user_id
-            Clients::create([
+            Client::create([
                 'user_id' => $user->id, 
                 'name' => $request->name,
                 'surname' => $request->surname,
@@ -100,16 +100,16 @@ class RegisteredUserController extends Controller
             ]);
 
             //Create seller with user_id
-            Sellers::create([
+            Seller::create([
                 'user_id' => $user->id, 
-                'company_id' => $company->id,
+                'company_id' => $company->company_id,
                 'name' => $request->name,
                 'surname' => $request->surname,
                 'phone_number' => $phone_number,
             ]);
 
             Image_Company::create([
-                'company_id' => $company->id,
+                'company_id' => $company->company_id,
                 'image' => 'default.jpg',
             ]);
             

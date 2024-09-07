@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('products_archive', function (Blueprint $table) {
-            $table->id();
+            
+            $table->id('product_archive_id');
             $table->unsignedBigInteger('product_id')->unique();
             $table->unsignedBigInteger('user_id');
             $table->string('name');
@@ -25,6 +26,7 @@ return new class extends Migration
 
             //Relationships
             $table->foreign('user_id')->references('user_id')->on('users_archive')->onDelete('cascade');
+            
         });
         
     }

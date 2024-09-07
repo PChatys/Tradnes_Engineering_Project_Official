@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Attachments extends Model
+class Attachment extends Model
 {
     public $timestamps = false; 
  
@@ -13,15 +13,21 @@ class Attachments extends Model
     protected $table = 'attachments'; 
      
     
-    protected $primaryKey = 'id'; 
+    protected $primaryKey = 'attachment_id'; 
      
      
     protected $fillable = ['name','proper_name','path'];  
    
+
     use HasFactory;
 
-    public function  attachments_message() //s
+
+
+    
+    // Relational mapping
+    
+    public function  attachment_message() 
     {
-        return $this->hasOne(Message::class, 'attachment_id', 'id');
+        return $this->hasOne(Message::class, 'attachment_id', 'attachment_id');
     }
 }

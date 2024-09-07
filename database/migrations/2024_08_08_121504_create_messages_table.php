@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('messages', function (Blueprint $table) {
-            $table->id();
-            //$table->timestamps();
+
+            $table->id('message_id');
             $table->unsignedBigInteger('chat_id');
             $table->unsignedBigInteger('sender_id');
             $table->unsignedBigInteger('reciver_id');
@@ -22,10 +22,11 @@ return new class extends Migration
             $table->unsignedBigInteger('attachment_id')->nullable()->unique();
 
             //Relationships
-            $table->foreign('chat_id')->references('id')->on('chat')->onDelete('cascade');
+            $table->foreign('chat_id')->references('chat_id')->on('chats')->onDelete('cascade');
             $table->foreign('sender_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('reciver_id')->references('id')->on('users')->onDelete('cascade');
-            $table->foreign('attachment_id')->references('id')->on('attachments')->onDelete('cascade');
+            $table->foreign('attachment_id')->references('attachment_id')->on('attachments')->onDelete('cascade');
+            
         });
     }
 

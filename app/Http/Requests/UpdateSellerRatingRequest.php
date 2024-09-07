@@ -30,7 +30,8 @@ class UpdateSellerRatingRequest extends FormRequest
         
         // Base validation rules
         $rules = [
-            'seller_id' => 'integer|exists:users,id',
+
+            'seller_id' => 'integer|exists:sellers,seller_id',
             'user_id' => 'integer|exists:users,id',
             'rating' => 'integer|min:1|max:5',
             'content' => 'nullable|string|max:255',

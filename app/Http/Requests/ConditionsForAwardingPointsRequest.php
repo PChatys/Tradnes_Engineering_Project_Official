@@ -30,14 +30,13 @@ class ConditionsForAwardingPointsRequest extends FormRequest
         
         // Base validation rules
         $rules = [
-            'seller_id' => 'required|integer|exists:sellers,id',
+
+            'seller_id' => 'required|integer|exists:sellers,seller_id',
             'amount_divisor' => 'required|integer',
             'points' => 'required|integer',
             'start_date' => 'required|date|before_or_equal:today',
             'end_date' => 'required|date|after_or_equal:start_date',
 
-        
-            
         ];
 
 
@@ -86,8 +85,7 @@ class ConditionsForAwardingPointsRequest extends FormRequest
             
             'end_date.required' => 'Pole end_date jest wymagane',
             'end_date.date' => 'Pole end_date musi być datą',
-            
-            
+            'end_date.after_or_equal' => 'Pole end_date musi być datą po start_date',      
             
         ];
         return $rules;

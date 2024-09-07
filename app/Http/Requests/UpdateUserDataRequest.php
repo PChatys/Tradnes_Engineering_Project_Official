@@ -33,6 +33,7 @@ class UpdateUserDataRequest extends FormRequest
         $user = User::find($this->input('id'));
         $user_account_type = $user->type;
         $rules = [
+
             'id' => 'required|integer',
             'type'=> 'integer',
             //'email' => 'string|lowercase|email|max:255|unique:users,email',
@@ -40,12 +41,14 @@ class UpdateUserDataRequest extends FormRequest
             'name' => 'required|string|max:20',
             'surname' => 'required|string|max:50',
             'phone_number' => 'nullable|string|max:15',
+
         ];
 
         
         if($user_account_type == 1)
         {
             $rules = array_merge($rules, [
+
                 'name' => 'required|string|max:20',
                 'surname' => 'required|string|max:50',
                 'street' => 'nullable|string|max:50',
@@ -61,6 +64,7 @@ class UpdateUserDataRequest extends FormRequest
         // Add conditional rules based on user type
         else if ($user_account_type == 2) {
             $rules = array_merge($rules, [
+
                 'company_name' => 'required|string|max:50',
                 'street' => 'required|string|max:50',
                 'house_number' => 'required|string|max:15',
@@ -68,6 +72,7 @@ class UpdateUserDataRequest extends FormRequest
                 'city' => 'required|string|max:50',
                 'zip_code' => 'required|string|max:10',
                 'NIP' => 'required|string|max:20|unique:company',
+
             ]);
         }
 
@@ -98,6 +103,7 @@ class UpdateUserDataRequest extends FormRequest
     {
         $user_account_type = $this->input('user_type');
         $rules= [
+
             //'email.email' => 'E-mail musi być poprawny.',
             //'email.unique' => 'E-mail jest już zajęty.',
 
@@ -107,12 +113,12 @@ class UpdateUserDataRequest extends FormRequest
 
             'name.required' => 'Imię jest wymagane.',
             'surname.required' => 'Nazwisko jest wymagane.',
+
         ];
 
         if ($user_account_type === 'sellers') 
         {
             $rules = array_merge($rules, [
-
 
             'company_name.required' => 'Nazwa firmy jest wymagana.',
             

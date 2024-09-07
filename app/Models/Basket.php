@@ -13,20 +13,27 @@ class Basket extends Model
     protected $table = 'basket'; 
      
     
-    protected $primaryKey = 'id'; 
+    protected $primaryKey = 'basket_id'; 
      
      
     protected $fillable = ['session_id','created_at','updated_at','end_date_basket'];
       
+
     use HasFactory;
-    public function content_basket() //s
+
+
+
+    
+    // Relational mapping
+    
+    public function content_basket() 
     {
-        return $this->hasMany(Content_Basket::class, 'basket_id');
+        return $this->hasMany(Content_Basket::class, 'basket_id' , 'basket_id');
     }
 
-    public function shopping_session() //s
+    public function shopping_session() 
     {
-        return $this->belongsTo(Shopping_session::class, 'session_id');
+        return $this->belongsTo(Shopping_session::class, 'session_id' , 'session_id');
     }
 }
 

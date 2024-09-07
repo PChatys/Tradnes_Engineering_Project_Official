@@ -30,7 +30,8 @@ class UpdatePrizeRequest extends FormRequest
         
         // Base validation rules
         $rules = [
-            'seller_id' => 'integer|exists:sellers,id',
+
+            'seller_id' => 'integer|exists:sellers,seller_id',
             'name' => 'string|max:50',
             'min_points' => 'integer',
             'type_discount' => 'string|max:50',
@@ -38,7 +39,6 @@ class UpdatePrizeRequest extends FormRequest
             'start_date' => 'date|before_or_equal:today',
             'end_date' => 'date|after_or_equal:start_date',
         
-            
         ];
 
 

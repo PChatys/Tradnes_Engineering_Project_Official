@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Models\Categories;
+use App\Models\Categorie;
 use Illuminate\Http\Request;
 use App\Http\Requests\CategorieRequest;
-use App\Models\Products;
+use App\Models\Product;
 
 class RestApiCategoryController extends Controller
 {
@@ -16,7 +16,7 @@ class RestApiCategoryController extends Controller
     public function index()
     {
 
-        $categories = Categories::select('id','name')->get();
+        $categories = Categorie::select('category_id','name')->get();
         if($categories->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
@@ -31,7 +31,7 @@ class RestApiCategoryController extends Controller
     public function store(CategorieRequest $request)
     {
         $data = $request->validated();
-        $categories = new Categories(); 
+        $categories = new Categorie(); 
         $categories->name = $data['name'];
         $categories->save();
         return $responseContent = json_encode(['success' => true,'message' => 'Kategoria została dodana pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
@@ -40,7 +40,7 @@ class RestApiCategoryController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Categories $categories)
+    public function show(Categorie $categories)
     {
         //
     }
@@ -51,7 +51,7 @@ class RestApiCategoryController extends Controller
     public function update($id,CategorieRequest $request)
     {
         $data = $request->validated();
-       $categorie = Categories::find($id);
+       $categorie = Categorie::find($id);
        if($categorie != null)
        {
               $categorie->name = $data['name'];
@@ -71,10 +71,10 @@ class RestApiCategoryController extends Controller
      */
     public function destroy($id)
     {
-        $categorie = Categories::find($id);
+        $categorie = Categorie::find($id);
         if($categorie != null)
         {
-            $products = Products::where('category_id',$id)->get();
+            $products = Product::where('category_id',$id)->get();
             if(!$products->isEmpty())
             {
                 return $responseContent = json_encode(['success' => false,'message' => 'Nie można usunąć kategorii, ponieważ istnieją produkty w tej kategorii!'], JSON_UNESCAPED_UNICODE,404);

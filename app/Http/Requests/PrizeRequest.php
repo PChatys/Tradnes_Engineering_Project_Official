@@ -30,7 +30,8 @@ class PrizeRequest extends FormRequest
         
         // Base validation rules
         $rules = [
-            'seller_id' => 'required|integer|exists:sellers,id',
+
+            'seller_id' => 'required|integer|exists:sellers,seller_id',
             'name' => 'required|string|max:50',
             'min_points' => 'required|integer',
             'type_discount' => 'required|string|max:50',
@@ -70,6 +71,7 @@ class PrizeRequest extends FormRequest
     {
         
         $rules= [
+            
                 'seller_id.required' => 'Pole sprzedawca jest wymagane',
                 'seller_id.integer' => 'Pole sprzedawca musi być typu integer',
                 'seller_id.exists' => 'Sprzedawca o podanym ID nie istnieje',

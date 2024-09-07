@@ -30,10 +30,12 @@ class UpdateProductRatingRequest extends FormRequest
         
         // Base validation rules
         $rules = [
-            'product_id' => 'integer|exists:products,id',
+
+            'product_id' => 'integer|exists:products,product_id',
             'user_id' => 'integer|exists:users,id',
             'rating' => 'integer|min:1|max:5',
             'content' => 'string|max:255|nullable',
+            
         ];
 
 

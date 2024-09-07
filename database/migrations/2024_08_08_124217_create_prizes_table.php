@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('prizes', function (Blueprint $table) {
-            $table->id();
-            //$table->timestamps();
+
+            $table->id('prize_id');
             $table->unsignedBigInteger('seller_id');
             $table->string('name', 50);
             $table->Integer('min_points');
@@ -23,7 +23,8 @@ return new class extends Migration
             $table->dateTime('end_date');
 
             //Relationships
-            $table->foreign('seller_id')->references('id')->on('sellers')->onDelete('cascade');
+            $table->foreign('seller_id')->references('seller_id')->on('sellers')->onDelete('cascade');
+            
         });
     }
 

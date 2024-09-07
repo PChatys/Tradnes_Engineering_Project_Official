@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('ordered_products_archive', function (Blueprint $table) {
-            $table->id();
+            
+            $table->id('ordered_product_id');
             $table->unsignedBigInteger('order_id');
             $table->unsignedBigInteger('product_id');
             $table->integer('quantity');

@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users_archive', function (Blueprint $table) {
-            $table->id();
+
+            $table->id('user_archive_id');
             $table->unsignedBigInteger('user_id')->unique();
             $table->string('email');
             $table->string('phone_number', 15);
@@ -24,9 +25,7 @@ return new class extends Migration
             $table->string('zip_code', 10)-> nullable();
             $table->string('type_account', 15);
             $table->string('NIP', 20)-> nullable();
-
             $table->timestamps();
-
 
         });
     }

@@ -30,15 +30,17 @@ class ProductRequest extends FormRequest
         
         // Base validation rules
         $rules = [
+
             //'email' => 'required|string|lowercase|email|max:255|unique:users,email',
-            'seller_id' => 'required|integer|exists:sellers,id',
+            'seller_id' => 'required|integer|exists:sellers,seller_id',
             'name' => 'required|string|max:255',
             'description' => 'required|string|max:2000',
             'price' => 'required|numeric',
             'quantity' => 'required|integer',
             'condition' => 'required|string',
-            'category_id' => 'required|integer|exists:categories,id',
+            'category_id' => 'required|integer|exists:categories,category_id',
             'image_name' => 'required|string',
+            
         ];
 
         return $rules;
@@ -69,6 +71,7 @@ class ProductRequest extends FormRequest
     {
         $user_account_type = $this->input('user_type');
         $rules= [
+
             'seller_id.required' => 'Id sprzedawcy jest wymagane',
             'seller_id.exists' => 'Id sprzedawcy musi istnieć w tabeli sprzedawców',
 
@@ -91,9 +94,6 @@ class ProductRequest extends FormRequest
             
             'image_name.required' => 'Nazwa obrazka jest wymagana',
 
-
-
-            
         ];
 
 

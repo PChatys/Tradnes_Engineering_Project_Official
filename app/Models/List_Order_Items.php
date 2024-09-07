@@ -13,7 +13,7 @@ class List_Order_Items extends Model
     protected $table = 'list_order_items'; 
      
     
-    protected $primaryKey = 'id'; 
+    protected $primaryKey = 'order_item_id'; 
      
      
     protected $fillable = ['order_id','product_id','quantity','price','created_at','updated_at'];
@@ -21,14 +21,19 @@ class List_Order_Items extends Model
       
     use HasFactory;
 
-    public function detail_order() //s
+
+
+    
+    // Relational mapping
+
+    public function detail_order() 
     {
-        return $this->belongsTo(Details_Order::class, 'order_id');
+        return $this->belongsTo(Detail_Order::class, 'order_id' , 'order_id');
     }
 
-    public function product() //s
+    public function product() 
     {
-        return $this->belongsTo(Products::class, 'product_id');
+        return $this->belongsTo(Product::class, 'product_id' , 'product_id');
     }
 }
 

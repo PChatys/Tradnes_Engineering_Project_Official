@@ -28,15 +28,17 @@ class UpdateProductRequest extends FormRequest
         
         // Base validation rules
         $rules = [
+
             //'email' => 'required|string|lowercase|email|max:255|unique:users,email',
-            'seller_id' => 'required|integer|exists:sellers,id',
+            'seller_id' => 'required|integer|exists:sellers,seller_id',
             'name' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:2000',
             'price' => 'nullable|numeric',
             'quantity' => 'nullable|integer',
             'condition' => 'nullable|string',
-            'category_id' => 'integer|exists:categories,id',
+            'category_id' => 'integer|exists:categories,category_id',
             'image_name' => 'nullable|string',
+
         ];
 
         return $rules;
@@ -67,6 +69,7 @@ class UpdateProductRequest extends FormRequest
     {
         $user_account_type = $this->input('user_type');
         $rules= [
+
             'seller_id.required' => 'Id sprzedawcy jest wymagane',
             'seller_id.exists' => 'Id sprzedawcy musi istnieć w tabeli sprzedawców',
 
@@ -82,15 +85,11 @@ class UpdateProductRequest extends FormRequest
             
             'quantity.integer' => 'Ilość produktu musi być liczbą całkowitą',
 
+            
             'condition.required' => 'Stan produktu jest wymagany',
 
             
             'category_id.exists' => 'Id kategorii musi istnieć w tabeli kategorii',
-            
-            
-
-
-
             
         ];
 

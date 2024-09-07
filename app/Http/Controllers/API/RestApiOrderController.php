@@ -1,0 +1,350 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ListOrderByUserIDRequest;
+use App\Http\Requests\OrderRequest;
+use App\Models\Basket;
+use App\Models\Detail_Order;
+use App\Models\List_Order_Items;
+use App\Models\Shopping_Session;
+use Illuminate\Http\Request;
+use App\Models\Content_Basket;
+use Illuminate\Support\Str;
+use App\Models\Payment;
+use App\Models\Product;
+use App\Models\Order_Seller;
+use Illuminate\Support\Facades\DB;
+use App\Http\Requests\ListOrderItemsRequest;
+use App\Http\Requests\OrderListSellerRequest;
+use App\Http\Requests\OrderSellerIDRequest;
+use App\Http\Requests\PaymentRequest;
+
+class RestApiOrderController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+
+     // Display all orders with user details
+    public function index()
+    {
+        $orders = Detail_Order::with([
+            'user.client' => function($query){
+                $query->select('client_id','name','surname','street','city','zip_code','phone_number','house_number','apartment_number');
+            },
+
+            'user' => function($query){
+                $query->select('id','email');
+            },
+        ])->get();
+        if($orders->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak zamówień w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($orders); }
+
+
+    }
+
+
+    public function index_order_seller_id(OrderSellerIDRequest $request)
+    {
+        $data = $request->validated();
+        $orders_seller = Order_Seller::with([
+            'detail_order'=> function($query){
+                $query->select('order_id','payment_id','delivery_type','user_id');
+            },
+            'detail_order.user.client' => function($query){
+                $query->select('client_id','name','surname','street','city','zip_code','phone_number','house_number','apartment_number');
+            },
+
+            'detail_order.user' => function($query){
+                $query->select('id','email');
+            },
+            
+            
+            ])->select('order_id','total','status_order','created_at')->where('seller_id', $data['seller_id'])->get();
+        if($orders_seller->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak zamówień dla sprzedawcy w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($orders_seller); }
+
+
+    }
+
+    // Display product in order by order order_id
+    public function show_items_in_order(ListOrderItemsRequest $request)
+    {
+        $data = $request->validated();
+    
+        $items = List_Order_Items::with(['product.image_product'])->where('order_id', $data['order_id'])->get(['order_id', 'product_id', 'quantity', 'price'])
+            ->mapToGroups(function ($item) {
+                $product = $item->product;
+                return [
+                    $product->seller_id => [
+                        'order_id' => $item->order_id,
+                        'quantity' => $item->quantity,
+                        'price' => $item->price,
+                        'product' => [
+                            'price' => $product->price,
+                            'name' => $product->name,
+                            'image' => [
+                                'path' => $product->image_product->first()->path ?? null,
+                                'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
+                            ],
+                        ],
+                    ]
+                ];
+            })
+            ->map(function ($Items, $Seller) {
+                return [
+                    'seller_id' => $Seller,
+                    'products' => $Items->all()
+                ];
+            });
+    
+        if ($items->isEmpty()) { return $responseContent = json_encode(['success' => false,'message' => 'Brak produktów w zamówieniu!'], JSON_UNESCAPED_UNICODE,404);}
+        
+        return response()->json($items->values()); 
+    }
+
+
+    public function show_order_for_seller(OrderListSellerRequest $request)
+{
+    $data = $request->validated();
+
+    // Download all items from the order for the seller
+    $items = List_Order_Items::with(['product.image_product'])->where('order_id', $data['order_id'])->whereHas('product', function ($query) use ($data) 
+        {
+                        // Filter by seller_id
+            $query->where('seller_id', $data['seller_id']);
+        })
+        ->get(['order_id', 'product_id', 'quantity', 'price'])
+        ->groupBy('order_id') // Group by order_id
+        ->map(function ($items, $orderId) {
+            return [
+                'order_id' => $orderId,
+                'products' => $items->map(function ($item) {
+                    $product = $item->product;
+                    return [
+                        'order_id' => $item->order_id,
+                        'seller_id' => $product->seller_id,
+                        'quantity' => $item->quantity,
+                        'price' => $item->price,
+                        'product' => [
+                            'price' => $product->price,
+                            'name' => $product->name,
+                            'image' => [
+                                'path' => $product->image_product->first()->path ?? null,
+                                'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
+                            ],
+                        ],
+                    ];
+                }),
+            ];
+        });
+
+    return response()->json($items); // Zwróć wynik jako JSON
+}
+
+
+    public function show_orders_users_list(ListOrderByUserIDRequest $request)
+    {
+        $data = $request->validated();
+        $orders_by_user_id = Detail_Order::where('user_id', $data['user_id'])->get();
+
+        $order_items = List_Order_Items::with(['product.image_product'])
+            ->whereIn('order_id', $orders_by_user_id->pluck('order_id'))
+            ->get(['order_id', 'product_id', 'quantity', 'price'])
+            ->mapToGroups(function ($item) {
+                $product = $item->product;
+                return [
+                    $item->order_id => [
+                        'order_id' => $item->order_id,
+                        'seller_id' => $product->seller_id,
+                        'quantity' => $item->quantity,
+                        'price' => $item->price,
+                        'product' => [
+                            'price' => $product->price,
+                            'name' => $product->name,
+                            'image' => [
+                                'path' => $product->image_product->first()->path ?? null,
+                                'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
+                            ],
+                        ],
+                    ]
+                ];
+            })
+            ->flatMap(function ($Items, $OrderId) {
+                return collect($Items)->groupBy('seller_id')->map(function ($itemsBySeller, $SellerId) use ($OrderId) {
+                    return [
+                        'order_id' => $OrderId,
+                        'seller_id' => $SellerId,
+                        'products' => $itemsBySeller->all()
+                    ];
+                })->values();
+            });
+
+        if ($order_items->isEmpty()) { return $responseContent = json_encode(['success' => false,'message' => 'Brak produktów w zamówieniu!'], JSON_UNESCAPED_UNICODE,404);}
+
+        return response()->json($order_items->values());
+    }
+
+
+    
+    /**
+     * 
+     * Store a newly created resource in storage.
+     */
+    public function store(OrderRequest $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            $data = $request->validated();
+
+            // Get shopping session and basket
+            $shopping_session = Shopping_Session::where('user_id', $data['user_id'])->firstOrFail();
+            $basket = Basket::where('session_id', $shopping_session->session_id)->firstOrFail();
+            $content_basket = Content_Basket::where('basket_id', $basket->basket_id)->with('product')->get();
+
+            // Check if the basket is empty
+            if ($content_basket->isEmpty()) {
+                return $responseContent = json_encode(['success' => false, 'message' => 'Koszyk jest pusty!'], JSON_UNESCAPED_UNICODE, 400);
+            }
+
+            // Calculate total price for all products in the basket
+            $total_price = $content_basket->sum(function ($product) {
+                return $this->total_price($product->product_id, $product->quantity);
+            });
+
+            // Group products by seller
+            $check_seller = $content_basket->groupBy('product.seller_id');
+            
+            // Generate unique order and payment numbers
+            $order_number = $this->generateOrderNumber();
+            $payment_number = $this->generatePaymentNumber();
+
+            // Create payment
+            $payment = new Payment();
+            $payment->payment_id = $payment_number;
+            $payment->payment_type = $data['payment_type'] ?? "Brak";
+            $payment->company = $data['company'] ?? "Brak";
+            $payment->status = $data['status'] ?? "Oczekuje na płatność";
+            $payment->save();
+
+            // Create order
+            $order = new Detail_Order();
+            $order->order_id = $order_number;
+            $order->user_id = $data['user_id'];
+            $order->payment_id = $payment->payment_id;
+            $order->total = $total_price;
+            $order->delivery_type = $data['delivery_type'] ?? "Brak";
+            $order->order_status = 'Oczekuje na płatność';
+            $order->save();
+
+            // Prepare order items and orders for sellers for batch insertion
+            $order_items = [];
+            $orders_seller = [];
+            
+            foreach ($check_seller as $seller_id => $products) {
+                $total_price_seller = 0;
+                foreach ($products as $product) {
+
+                    // Create list of ordered items
+                    $list_order_items = new List_Order_Items();
+                    $list_order_items->order_id = $order_number;
+                    $list_order_items->product_id = $product->product_id;
+                    $list_order_items->quantity = $product->quantity;
+                    $list_order_items->price = $this->total_price($product->product_id, $product->quantity);
+                    $total_price_seller += $list_order_items->price;
+                    $list_order_items->save();
+                }
+
+                // Create order for seller
+                $order_seller = new Order_Seller();
+                $order_seller->order_id = $order_number;
+                $order_seller->seller_id = $seller_id;
+                $order_seller->total = $total_price_seller;
+                $order_seller->status_order = 'Oczekuje na płatność';
+                $order_seller->save(); 
+            }
+
+            // Insert order items and seller orders in bulk
+            List_Order_Items::insert($order_items);
+            Order_Seller::insert($orders_seller);
+
+            // Clear basket and session
+            $content_basket->each->delete();
+            $basket->delete();
+
+            DB::commit();
+
+            return $responseContent = json_encode(['success' => true, 'message' => 'Zamówienie nr. ' . $order_number . ' zostało złożone!'], JSON_UNESCAPED_UNICODE, 200);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $responseContent = json_encode(['success' => false, 'message' => 'Błąd przy składaniu zamówienia: ' . $e->getMessage()], JSON_UNESCAPED_UNICODE, 500);
+        }
+    }
+
+
+    function total_price($product_id, $quantity)
+    {
+        $product = Product::find($product_id);
+        $price = $product->price;
+        $total_price = $price * $quantity;
+        return $total_price;
+    }
+
+    function generateOrderNumber()
+    {
+        do {
+            $currentDateTime = now()->format('YmdH');
+            $order_number = 'ZAM-'. strtoupper(Str::random(8)).rand(100000,999999).'/'.$currentDateTime;
+        } while (Detail_Order::where('order_id', $order_number)->exists());
+
+        return $order_number;
+    }
+
+    function generatePaymentNumber() 
+    {
+        do{
+            $payment_number =  'PAY-' . Str::uuid()->toString();
+        }while(Payment::where('payment_id', $payment_number)->exists());
+        return $payment_number;
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show_payments(PaymentRequest $request)
+    {
+        $data = $request->validated();
+        $payments = Payment::where('payment_id', $data['payment_id'])->select('payment_id','payment_type','company','status','created_at')->first();
+        if($payments == null)
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak płatności w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($payments); }
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Detail_Order $details_Order)
+    {
+        //No update for order 
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Detail_Order $details_Order)
+    {
+        //
+    }
+}

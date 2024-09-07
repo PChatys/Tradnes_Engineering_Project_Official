@@ -54,61 +54,63 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     // Relational mapping
-    public function product_rating() //s
-    {
-        return $this->hasMany(Product_Rating::class, 'user_id');
-    }
-    public function client() //s
-    {
-        return $this->hasOne(Clients::class, 'user_id');
-    }
 
-    public function seller() //s
-    {
-        return $this->hasOne(Sellers::class, 'user_id');
-    }
-    public function seller_rating() //s
-    {
-        return $this->hasMany(Seller_Rating::class, 'user_id');
-    }
-    
-    public function shopping_session() //s
-    {
-        return $this->hasOne(Shopping_Session::class, 'user_id');
-    }
+        //Relation one to many
+        public function product_rating()
+        {
+            return $this->hasMany(Product_Rating::class, 'user_id' , 'id');
+        }
+        public function client() 
+        {
+            return $this->hasOne(Client::class, 'user_id' , 'id');
+        }
 
-    public function employee() //s
-    {
-        return $this->hasOne(Employees::class, 'user_id');
-    }
+        public function seller() 
+        {
+            return $this->hasOne(Seller::class, 'user_id' , 'id');
+        }
+        public function seller_rating() 
+        {
+            return $this->hasMany(Seller_Rating::class, 'user_id' , 'id');
+        }
+        
+        public function shopping_session() 
+        {
+            return $this->hasOne(Shopping_Session::class, 'user_id' , 'id');
+        }
+
+        public function employee() 
+        {
+            return $this->hasOne(Employee::class, 'user_id' , 'id');
+        }
 
 
-    public function detail_order() //s
-    {
-        return $this->hasMany(Details_Order::class, 'user_id');
-    }
+        public function detail_order() 
+        {
+            return $this->hasMany(Detail_Order::class, 'user_id' , 'id');
+        }
 
-    public function message_sender() //s
-    {
-        return $this->hasMany(Message::class, 'sender_id');
-    }
+        public function message_sender() 
+        {
+            return $this->hasMany(Message::class, 'sender_id' , 'id');
+        }
 
-    public function message_reciver() //s
-    {
-        return $this->hasMany(Message::class, 'reciver_id');
-    }
-    
+        public function message_reciver() 
+        {
+            return $this->hasMany(Message::class, 'reciver_id' , 'id');
+        }
+        
 
-    //Relation many to many
+        //Relation many to many
 
-    public function product() //s
-    {
-        return $this->belongsToMany(Products::class, 'product_rating', 'user_id', 'product_id')->withPivot('content','rating','created_at','updated_at');
-    }
-    
-    public function seller_to_many() //s
-    {
-        return $this->belongsToMany(Sellers::class, 'sellers_rating', 'user_id', 'seller_id')->withPivot('rating','content','created_at','updated_at');
-    }
+        public function product() 
+        {
+            return $this->belongsToMany(Product::class, 'product_rating', 'user_id', 'product_id')->withPivot('content','rating','created_at','updated_at');
+        }
+        
+        public function seller_to_many() 
+        {
+            return $this->belongsToMany(Seller::class, 'sellers_rating', 'user_id', 'seller_id')->withPivot('rating','content','created_at','updated_at');
+        }
 
 }

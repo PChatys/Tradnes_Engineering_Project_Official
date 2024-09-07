@@ -29,9 +29,11 @@ class CategorieRequest extends FormRequest
         
         // Base validation rules
         $rules = [
+
+
             'name' => 'required|string|max:50',
         
-            
+
         ];
 
 
@@ -63,10 +65,10 @@ class CategorieRequest extends FormRequest
     {
         
         $rules= [
+
             'name.required' => 'Pole nazwa jest wymagane',
             'name.string' => 'Pole nazwa musi być typu string',
             'name.max' => 'Pole nazwa może zawierać maksymalnie 50 znaków',
-            
             
         ];
         return $rules;

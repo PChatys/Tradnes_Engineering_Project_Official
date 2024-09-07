@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Models\Sellers;
+use App\Models\Seller;
 use App\Models\Company;
 use Illuminate\Http\Request;
 
@@ -14,7 +14,7 @@ class RestApiSellerController extends Controller
      */
     public function index()
     {
-        $sellers = Sellers::with('company')->get();
+        $sellers = Seller::with('company')->get();
         if($sellers->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak sprzedawców w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
@@ -35,7 +35,7 @@ class RestApiSellerController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Sellers $sellers)
+    public function show(Seller $sellers)
     {
         //
     }
@@ -43,7 +43,7 @@ class RestApiSellerController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Sellers $sellers)
+    public function update(Request $request, Seller $sellers)
     {
         //
     }
@@ -51,7 +51,7 @@ class RestApiSellerController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Sellers $sellers)
+    public function destroy(Seller $sellers)
     {
         //
     }

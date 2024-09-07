@@ -12,13 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('image_company', function (Blueprint $table) {
-            $table->id();
-            //$table->timestamps();
+
+            $table->id('image_company_id');
             $table->string('source',255)-> default('default.jpg');
             $table->unsignedBigInteger('company_id');
     
             //Relationships
-            $table->foreign('company_id')->references('id')->on('company')->onDelete('cascade');
+            $table->foreign('company_id')->references('company_id')->on('company')->onDelete('cascade');
+            
         });
     }
 

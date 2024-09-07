@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Conditions_for_awarding_points extends Model
+class Conditions_For_Awarding_Points extends Model
 {
     public $timestamps = false; 
  
@@ -18,11 +18,17 @@ class Conditions_for_awarding_points extends Model
      
     protected $fillable = ['seller_id','amount_divisor','points','start_date','end_date'];  
    
+
     use HasFactory;
 
-    public function seller() //s
+
+
+    
+    // Relational mapping
+    
+    public function seller() 
     {
-        return $this->belongsTo(Sellers::class, 'seller_id');
+        return $this->belongsTo(Seller::class, 'seller_id', 'seller_id');
     }
   
 }

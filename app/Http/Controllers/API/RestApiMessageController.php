@@ -7,7 +7,7 @@ use App\Models\Message;
 use Illuminate\Http\Request;
 use App\Models\Chat;
 use App\Http\Requests\MessageRequest;
-use App\Models\Attachments;
+use App\Models\Attachment;
 use Illuminate\Support\Facades\DB;
 
 class RestApiMessageController extends Controller
@@ -21,13 +21,13 @@ class RestApiMessageController extends Controller
     {
         
         $messages = Message::with([
-            'message_sender_id.client:id,name,surname,phone_number',
-            'message_sender_id.seller:id,name,surname,phone_number',
-            'message_reciver_id.client:id,name,surname,phone_number',
-            'message_reciver_id.seller:id,name,surname,phone_number',
-            'message_attachment_id:id,name,proper_name,path'
+            'message_sender_id.client:client_id,name,surname,phone_number',
+            'message_sender_id.seller:seller_id,name,surname,phone_number',
+            'message_reciver_id.client:client_id,name,surname,phone_number',
+            'message_reciver_id.seller:seller_id,name,surname,phone_number',
+            'message_attachment_id:attachment_id,name,proper_name,path'
         ])
-        ->select('id', 'chat_id', 'sender_id', 'reciver_id', 'content', 'date_time_of_send', 'attachment_id')
+        ->select('message_id', 'chat_id', 'sender_id', 'reciver_id', 'content', 'date_time_of_send', 'attachment_id')
         ->get();
 
         // Check if there are any messages
@@ -103,7 +103,7 @@ class RestApiMessageController extends Controller
             {
                 $chat = new Chat();
                 $chat->save();
-                $chat_id = $chat->id;
+                $chat_id = $chat->chat_id;
             } 
             // If chat exists, fetch its ID
             else 
@@ -122,11 +122,11 @@ class RestApiMessageController extends Controller
     
            
             $data = $request->validate([
-                'chat_id' => 'required|integer|exists:chat,id',
+                'chat_id' => 'required|integer|exists:chats,chat_id',
                 'sender_id' => 'required|integer|exists:users,id',
                 'reciver_id' => 'required|integer|exists:users,id',
                 'content' => 'required|string|max:255',
-                'attachment_id' => 'nullable|integer|exists:attachments,id',
+                'attachment_id' => 'nullable|integer|exists:attachments,attachment_id',
             ]);
     
             
@@ -135,13 +135,13 @@ class RestApiMessageController extends Controller
                 $generateProperName = $this->generateProperName();
                 $path = $this->path_defult . $generateProperName;
     
-                $attachment = new Attachments();
+                $attachment = new Attachment();
                 $attachment->name = $request->input('name');
                 $attachment->proper_name = $generateProperName;
                 $attachment->path = $path;
                 $attachment->save();
     
-                $data['attachment_id'] = $attachment->id;
+                $data['attachment_id'] = $attachment->attachment_id;
             }
     
             // Create and save the new message
@@ -182,16 +182,16 @@ class RestApiMessageController extends Controller
     {
         
         $messages = Message::with([
-            'message_sender_id.client:id,name,surname,phone_number',
-            'message_sender_id.seller:id,name,surname,phone_number',
-            'message_reciver_id.client:id,name,surname,phone_number',
-            'message_reciver_id.seller:id,name,surname,phone_number',
-            'message_attachment_id:id,name,proper_name,path'
-        ])->where('chat_id', $id)->get(['id', 'chat_id', 'sender_id', 'reciver_id', 'content', 'date_time_of_send', 'attachment_id']);
+            'message_sender_id.client:client_id,name,surname,phone_number',
+            'message_sender_id.seller:seller_id,name,surname,phone_number',
+            'message_reciver_id.client:client_id,name,surname,phone_number',
+            'message_reciver_id.seller:seller_id,name,surname,phone_number',
+            'message_attachment_id:attachment_id,name,proper_name,path'
+        ])->where('chat_id', $id)->get(['message_id', 'chat_id', 'sender_id', 'reciver_id', 'content', 'date_time_of_send', 'attachment_id']);
     
         // Check if there are any messages
         if ($messages->isEmpty()) {
-            return response()->json(['success' => false, 'message' => 'No chat found in the database!'], 404, [], JSON_UNESCAPED_UNICODE);
+            return response()->json(['success' => false, 'message' => 'Nie znaleziono chatu w bazie danych!'], 404, [], JSON_UNESCAPED_UNICODE);
         }
     
         
@@ -239,16 +239,16 @@ class RestApiMessageController extends Controller
     public function show_chat_by_user_id($id)
     {
         $messages = Message::with([
-            'message_sender_id.client:id,name,surname,phone_number',
-            'message_sender_id.seller:id,name,surname,phone_number',
-            'message_reciver_id.client:id,name,surname,phone_number',
-            'message_reciver_id.seller:id,name,surname,phone_number',
-            'message_attachment_id:id,name,proper_name,path'
+            'message_sender_id.client:client_id,name,surname,phone_number',
+            'message_sender_id.seller:seller_id,name,surname,phone_number',
+            'message_reciver_id.client:client_id,name,surname,phone_number',
+            'message_reciver_id.seller:seller_id,name,surname,phone_number',
+            'message_attachment_id:attachment_id,name,proper_name,path'
         ])
         ->where('sender_id', $id)
         ->orWhere('reciver_id', $id)
-        ->get(['id', 'chat_id', 'sender_id', 'reciver_id', 'content', 'date_time_of_send', 'attachment_id']);
-
+        ->get(['message_id', 'chat_id', 'sender_id', 'reciver_id', 'content', 'date_time_of_send', 'attachment_id']);
+            
         // Check if there are any messages
         if ($messages->isEmpty()) {
             return response()->json(['success' => false, 'message' => 'Brak konwersacji dla dannego użytkownika!'], 404, [], JSON_UNESCAPED_UNICODE);
@@ -333,7 +333,7 @@ class RestApiMessageController extends Controller
             
             $attachment = Message::where('chat_id', $chat_id)->get();
             $attachment_id = $attachment->pluck('attachment_id')->filter();
-            Attachments::whereIn('id', $attachment_id)->delete();
+            Attachment::whereIn('attachment_id', $attachment_id)->delete();
 
            
             $message->delete();

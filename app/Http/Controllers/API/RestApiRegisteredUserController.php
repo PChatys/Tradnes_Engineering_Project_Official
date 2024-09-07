@@ -7,8 +7,8 @@ use Illuminate\Http\Request;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use App\Models\Clients;
-use App\Models\Sellers;
+use App\Models\Client;
+use App\Models\Seller;
 use App\Models\Company;
 use App\Models\Image_Company;
 
@@ -36,7 +36,7 @@ class RestApiRegisteredUserController extends Controller
 
         if ($user_account_type == 'clients') {
             // Create client record associated with the user
-            $user_new_clients = new Clients();
+            $user_new_clients = new Client();
             $user_new_clients->user_id = $user_new->id;
             $user_new_clients->name = $data['name'];
             $user_new_clients->surname = $data['surname'];
@@ -55,9 +55,9 @@ class RestApiRegisteredUserController extends Controller
             $user_new_company->save(); // Save company to get the ID
 
             // Create seller record associated with the user and company
-            $user_new_sellers = new Sellers();
+            $user_new_sellers = new Seller();
             $user_new_sellers->user_id = $user_new->id;
-            $user_new_sellers->company_id = $user_new_company->id;
+            $user_new_sellers->company_id = $user_new_company->company_id;
             $user_new_sellers->name = $data['name'];
             $user_new_sellers->surname = $data['surname'];
             $user_new_sellers->phone_number = $phone_number;
@@ -66,7 +66,7 @@ class RestApiRegisteredUserController extends Controller
 
 
             $user_new_image_company = new Image_Company();
-                $user_new_image_company->company_id = $user_new_company->id;
+                $user_new_image_company->company_id = $user_new_company->company_id;
                 $user_new_image_company->image = $defult_image ;
                 $user_new_image_company->save();
         }

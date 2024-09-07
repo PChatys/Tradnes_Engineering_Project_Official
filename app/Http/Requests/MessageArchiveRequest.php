@@ -31,7 +31,7 @@ class MessageArchiveRequest extends FormRequest
         // Base validation rules
         $rules = [
             
-            'chat_id' => 'required|integer|exists:chat,id',
+            'chat_id' => 'required|integer|exists:chats,chat_id',
         ];
         return $rules;
     }
@@ -61,9 +61,11 @@ class MessageArchiveRequest extends FormRequest
     {
         
         $rules= [
+
             'chat_id.required' => 'Id czatu jest wymagane',
             'chat_id.integer' => 'Id czatu musi być liczbą całkowitą',
-            'chat_id.exists' => 'Id czatu nie istnieje',    
+            'chat_id.exists' => 'Id czatu nie istnieje',  
+              
         ];
       
         return $rules;

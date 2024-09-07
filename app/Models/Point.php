@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Points extends Model
+class Point extends Model
 {   public $timestamps = false; 
  
 
@@ -16,15 +16,22 @@ class Points extends Model
      
      
     protected $fillable = ['client_id','seller_id','points']; 
+
+
     use HasFactory;
 
-    public function clients() //s
+
+
+    
+    // Relational mapping
+
+    public function client() 
     {
-        return $this->belongsTo(Clients::class, 'client_id');
+        return $this->belongsTo(Client::class, 'client_id' , 'client_id');
     }
 
-    public function sellers() //s
+    public function seller() 
     {
-        return $this->belongsTo(Sellers::class, 'seller_id');
+        return $this->belongsTo(Seller::class, 'seller_id', 'seller_id');
     }
 }

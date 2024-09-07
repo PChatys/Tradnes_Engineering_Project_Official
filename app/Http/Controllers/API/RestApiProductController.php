@@ -5,11 +5,12 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
 use App\Http\Requests\UpdateProductRequest;
-use App\Models\Products;
-use App\Models\Image_products;
+use App\Models\Product;
+use App\Models\Image_Product;
 use Illuminate\Http\Request;
-use App\Models\Product_rating;
+use App\Models\Product_Rating;
 use Illuminate\Support\Facades\DB;
+USE Illuminate\Support\Facades\Log;
 
 
 
@@ -23,13 +24,13 @@ class RestApiProductController extends Controller
     {
         // Fetch all products with their related category and image products
 
-        $products = Products::with([
+        $products = Product::with([
             
             'category'=> function ($query) {
-                $query->select('id', 'name');  // Select only the necessary columns
+                $query->select('category_id', 'name');  // Select only the necessary columns
             }, 
-            'image_products'=> function ($query) {
-                $query->select('id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
+            'image_product'=> function ($query) {
+                $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
             }
             
             ])->get();
@@ -69,7 +70,7 @@ class RestApiProductController extends Controller
             $generateProperName = $this->generateProperName();
             $path = $this->path_defult . $generateProperName;
 
-            $product = Products::create([
+            $product = Product::create([
                 'seller_id' => $data['seller_id'],
                 'name' => $data['name'],
                 'price' => $data['price'],
@@ -78,10 +79,9 @@ class RestApiProductController extends Controller
                 'description' => $data['description'],
                 'category_id' => $data['category_id']
             ]);
-
             // Create a new image associated with the product
-            Image_products::create([
-                'product_id' => $product->id,
+            Image_Product::create([
+                'product_id' => $product->product_id,
                 'image_name' => $data['image_name'],
                 'path' => $path,
                 'image_proper_name' => $generateProperName, // Generate the proper image name
@@ -117,16 +117,16 @@ class RestApiProductController extends Controller
     public function show($id)
     {
         // Find the product by ID with its related category and image products
-        $product = Products::with([
+        $product = Product::with([
             'category' => function ($query) {
-                $query->select('id', 'name');  // Select only the necessary columns
+                $query->select('category_id', 'name');  // Select only the necessary columns
             },
-            'image_products' => function ($query) {
-                $query->select('id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
+            'image_product' => function ($query) {
+                $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
             },
             'seller' => function ($query) {
-                $query->select('id', 'company_id', 'name', 'surname', 'phone_number')  // Select necessary columns
-                    ->with('company:id,name');  // Include company information
+                $query->select('seller_id', 'company_id', 'name', 'surname', 'phone_number')  // Select necessary columns
+                    ->with('company:company_id,name');  // Include company information
             }
             ])->find($id);
         if ($product) {
@@ -143,7 +143,7 @@ class RestApiProductController extends Controller
     {
         DB::beginTransaction();  
         try {
-            $product = Products::find($id);
+            $product = Product::find($id);
 
             if ($product) {
                 $data = $request->validated();
@@ -159,7 +159,7 @@ class RestApiProductController extends Controller
                 $product->save();
 
                 // Find or create an associated image record
-                $image = Image_products::where('product_id', $product->id)->first();
+                $image = Image_Product::where('product_id', $product->product_id)->first();
                 if ($image) 
                 {
                     // If the image exists, update it
@@ -173,7 +173,7 @@ class RestApiProductController extends Controller
                     // If no image exists, create a new image associated with the product
                     $generateProperName = $this->generateProperName();
                     $path = $this->path_defult . $generateProperName;
-                    Image_products::create([
+                    Image_Product::create([
                         'product_id' => $product->id,
                         'image_name' => $data['image_name'],
                         'path' => $path,
@@ -202,22 +202,25 @@ class RestApiProductController extends Controller
     {
         DB::beginTransaction(); 
         try {
-            $product = Products::find($id);
+            $product = Product::find($id);
 
             if ($product) 
             {
-                $image_produkt = Image_products::where('product_id', $product->id)->get();
-                $product_rating = Product_rating::where('product_id', $product->id)->get();
+                $image_produkt = Image_Product::where('product_id', $product->product_id)->get();
+                $product_rating = Product_Rating::where('product_id', $product->product_id)->get();
 
-                if ($image_produkt) 
-                {
-                    $image_produkt->delete();
+                if ($image_produkt->isNotEmpty()) {
+                    $image_produkt->each(function($image) {
+                        $image->delete();
+                    });
                 }
-
-                if ($product_rating) 
-                {
-                    $product_rating->delete();
+    
+                if ($product_rating->isNotEmpty()) {
+                    $product_rating->each(function($rating) {
+                        $rating->delete();
+                    });
                 }
+                
                 $product->delete();
                 DB::commit();
                 return  $responseContent = json_encode(['success' => true,'message' => 'Produkt został pomyślnie usunięty'], JSON_UNESCAPED_UNICODE,200);
@@ -228,7 +231,7 @@ class RestApiProductController extends Controller
                 return  $responseContent = json_encode(['success' => false,'message' => 'Produkt nie istnieje'], JSON_UNESCAPED_UNICODE,404);
             }
         } catch (\Exception $e) {
-        
+            Log::error($e->getMessage());
             DB::rollBack();
             return  $responseContent = json_encode(['success' => false,'message' => 'Błąd podczas usuwania produktu'], JSON_UNESCAPED_UNICODE,500);
         }
@@ -237,12 +240,12 @@ class RestApiProductController extends Controller
     public function showByCategory($id)
     {
         // Find all products by category ID with their related category and image products
-        $products = Products::where('category_id', $id)->with([
+        $products = Product::where('category_id', $id)->with([
             'category' => function ($query) {
-                $query->select('id', 'name');  // Select only the necessary columns
+                $query->select('category_id', 'name');  // Select only the necessary columns
             }, 
-            'image_products' => function ($query) {
-                $query->select('id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
+            'image_product' => function ($query) {
+                $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
             }
             ])->get();
         if($products->isEmpty())
@@ -255,12 +258,12 @@ class RestApiProductController extends Controller
     public function showBySeller($id)
     {
         // Find all products by seller ID with their related category and image products
-        $products = Products::where('seller_id', $id)->with([
+        $products = Product::where('seller_id', $id)->with([
             'category' => function ($query) {
-                $query->select('id', 'name');  // Select only the necessary columns
+                $query->select('category_id', 'name');  // Select only the necessary columns
             },
-            'image_products' => function ($query) {
-                $query->select('id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
+            'image_product' => function ($query) {
+                $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
             }
             ])->get();
         if($products->isEmpty())

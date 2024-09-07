@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('company', function (Blueprint $table) {
-            $table->id();
+
+            $table->id('company_id');
             $table->string('name', 50);
             $table->string('street', 50);
             $table->string('house_number',15);
@@ -20,8 +21,7 @@ return new class extends Migration
             $table->string('city', 50);
             $table->string('zip_code',10);
             $table->string('NIP', 20)->unique();
-            
-           
+                 
         });
     }
 

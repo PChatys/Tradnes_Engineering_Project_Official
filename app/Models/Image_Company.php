@@ -10,19 +10,25 @@ class Image_Company extends Model
     public $timestamps = false; 
  
 
-protected $table = 'image_company'; 
+    protected $table = 'image_company'; 
+    
+
+    protected $primaryKey = 'image_company_id'; 
+    
+    
+    protected $fillable = ['source','company_id']; 
  
 
-protected $primaryKey = 'id'; 
- 
- 
-protected $fillable = ['source','company_id']; 
- 
     use HasFactory;
 
-    public function company() //s
+
+
+    
+    // Relational mapping
+
+    public function company() 
     {
-        return $this->belongsTo(Company::class, 'company_id');
+        return $this->belongsTo(Company::class, 'company_id', 'company_id');
     }
 
 }

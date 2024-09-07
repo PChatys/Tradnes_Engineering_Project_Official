@@ -5,30 +5,40 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Shopping_session extends Model
+class Shopping_Session extends Model
 {
     public $timestamps = true; 
  
 
-    protected $table = 'shopping_session'; 
+    protected $table = 'shopping_sessions'; 
      
     
-    protected $primaryKey = 'id'; 
-     
-     
-    protected $fillable = ['user_id','created_at','updated_at'];  //Sprawdzic czy jest ok 
-     
-     
-        use HasFactory;
+    protected $primaryKey = 'session_id'; 
 
-        // Relational mapping
-        public function user() //s
-        {
-            return $this->belongsTo(User::class, 'user_id');
-        }
 
-        public function basket() //s
-        {
-            return $this->hasMany(Basket::class, 'session_id');
-        }
+    public $incrementing = false;  
+
+
+    protected $keyType = 'string';  
+     
+     
+    protected $fillable = ['user_id'];  
+     
+     
+    use HasFactory;
+
+
+
+    
+    // Relational mapping
+
+    public function user() 
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function basket() 
+    {
+        return $this->hasMany(Basket::class, 'session_id' , 'session_id');
+    }
 }
