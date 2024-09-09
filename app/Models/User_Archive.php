@@ -16,7 +16,7 @@ class User_Archive extends Model
     protected $primaryKey = 'user_archive_id'; 
      
      
-    protected $fillable = ['user_id','email','phone_number','name_surname','street','house_number','apartment_number','city','zip-code','type_account','NIP','created_at','updated_at'];
+    protected $fillable = ['user_id','email','type_account','NIP','created_at','updated_at'];
      
 
     use HasFactory;
@@ -39,5 +39,10 @@ class User_Archive extends Model
     public function product_archive() 
     {
         return $this->hasMany(Product_Archive::class, 'user_id', 'user_id');
+    }
+
+    public function contact_archive() 
+    {
+        return $this->hasMany(Contact_Archive::class, 'user_id', 'user_id');
     }
 }

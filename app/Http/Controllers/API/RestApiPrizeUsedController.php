@@ -7,6 +7,9 @@ use App\Http\Requests\PrizeUsedRequest;
 use App\Models\Prize_Used;
 use Illuminate\Http\Request;
 use App\Http\Requests\UpdatePrizeUsedRequest;
+use App\Models\Point;
+use App\Models\Prize;
+use Illuminate\Support\Facades\DB;
 
 class RestApiPrizeUsedController extends Controller
 {
@@ -30,12 +33,40 @@ class RestApiPrizeUsedController extends Controller
     public function store(PrizeUsedRequest $request)
     {
         $data = $request->validated();
-        $prizes_used = new Prize_Used();
-        $prizes_used->prize_id = $data['prize_id'];
-        $prizes_used->client_id = $data['client_id'];
-        $prizes_used->used_date = $data['used_date'];
-        $prizes_used->save();
-        return $responseContent = json_encode(['success' => true,'message' => 'Nagroda została dodana pomyślnie!'], JSON_UNESCAPED_UNICODE,200);    
+
+        try {
+            DB::beginTransaction();
+
+            $prize = Prize::find($data['prize_id']);
+            $points = Point::where('client_id', $data['client_id'])->where('seller_id', $prize->seller_id)->first();
+            
+
+            if ($points) {
+                if ($points->points >= $prize->min_points) {
+                    // Subtract points from client
+                    $points->points = $points->points - $prize->min_points;
+                    $points->save();
+
+                    // Add new prize used
+                    $prizes_used = new Prize_Used();
+                    $prizes_used->prize_id = $data['prize_id'];
+                    $prizes_used->client_id = $data['client_id'];
+                    $prizes_used->used_date = $data['used_date'];
+                    $prizes_used->save();
+
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'Nagroda została dodana pomyślnie!'], 200, [], JSON_UNESCAPED_UNICODE);
+
+                } 
+                else { return response()->json(['success' => false, 'message' => 'Klient nie ma wystarczającej ilości punktów!'], 404, [], JSON_UNESCAPED_UNICODE); }
+            } 
+            else { return response()->json(['success' => false, 'message' => 'Klient nie ma wystarczającej ilości punktów!'], 404, [], JSON_UNESCAPED_UNICODE);}
+        } 
+        catch (\Exception $e) {
+            
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => 'Wystąpił błąd podczas przetwarzania transakcji.'], 500, [], JSON_UNESCAPED_UNICODE);
+        }
     }
     /**
      * Display the specified resource.

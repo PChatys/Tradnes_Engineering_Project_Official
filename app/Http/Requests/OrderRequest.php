@@ -70,6 +70,17 @@ class OrderRequest extends FormRequest
                 }
         
             ],
+
+            'name' => 'required|string|max:20',
+            'surname' => 'required|string|max:50',
+            'phone_number' => 'nullable|string|max:15',
+            'street' => 'required|string|max:50',
+            'house_number' => 'required|string|max:15',
+            'apartment_number' => 'nullable|string|max:15',
+            'city' => 'required|string|max:50',
+            'zip_code' => 'required|string|max:10',
+            'company_name' => 'nullable|string|max:50',
+            'NIP' => 'nullable|string|max:20',
         ];
         
 
@@ -106,6 +117,48 @@ class OrderRequest extends FormRequest
             'user_id.required' => 'Użytkownik jest wymagany',
             'user_id.integer' => 'Użytkownik musi być liczbą całkowitą',
             'user_id.exists' => 'Użytkownik nie istnieje',
+
+            'name.required' => 'Imię jest wymagane',
+            'name.string' => 'Imię musi być ciągiem znaków',
+            'name.max' => 'Imię nie może być dłuższe niż 20 znaków',
+
+            'surname.required' => 'Nazwisko jest wymagane',
+            'surname.string' => 'Nazwisko musi być ciągiem znaków',
+            'surname.max' => 'Nazwisko nie może być dłuższe niż 50 znaków',
+
+
+            'phone_number.string' => 'Numer telefonu musi być ciągiem znaków',
+            'phone_number.max' => 'Numer telefonu nie może być dłuższy niż 15 znaków',
+
+
+            'street.required' => 'Ulica jest wymagana',
+            'street.string' => 'Ulica musi być ciągiem znaków',
+            'street.max' => 'Ulica nie może być dłuższa niż 50 znaków',
+
+            'house_number.required' => 'Numer domu jest wymagany',
+            'house_number.string' => 'Numer domu musi być ciągiem znaków',
+            'house_number.max' => 'Numer domu nie może być dłuższy niż 15 znaków',
+
+            'apartment_number.string' => 'Numer mieszkania musi być ciągiem znaków',
+            'apartment_number.max' => 'Numer mieszkania nie może być dłuższy niż 15 znaków',
+
+
+            'city.required' => 'Miasto jest wymagane',
+            'city.string' => 'Miasto musi być ciągiem znaków',
+            'city.max' => 'Miasto nie może być dłuższe niż 50 znaków',
+
+            'zip_code.required' => 'Kod pocztowy jest wymagany',
+            'zip_code.string' => 'Kod pocztowy musi być ciągiem znaków',
+            'zip_code.max' => 'Kod pocztowy nie może być dłuższy niż 10 znaków',
+
+            'company_name.string' => 'Nazwa firmy musi być ciągiem znaków',
+            'company_name.max' => 'Nazwa firmy nie może być dłuższa niż 50 znaków',
+
+
+            'NIP.string' => 'NIP musi być ciągiem znaków',
+            'NIP.max' => 'NIP nie może być dłuższy niż 20 znaków',
+
+            
             
         ];
         

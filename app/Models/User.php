@@ -99,6 +99,11 @@ class User extends Authenticatable implements MustVerifyEmail
         {
             return $this->hasMany(Message::class, 'reciver_id' , 'id');
         }
+
+        public function shipping_address_list() 
+        {
+            return $this->hasMany(Shipping_Address_List::class, 'user_id' , 'id');
+        }
         
 
         //Relation many to many

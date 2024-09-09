@@ -32,7 +32,7 @@ class RestApiOrderController extends Controller
     {
         $orders = Detail_Order::with([
             'user.client' => function($query){
-                $query->select('client_id','name','surname','street','city','zip_code','phone_number','house_number','apartment_number');
+                $query->select('client_id','name','surname','phone_number');
             },
 
             'user' => function($query){
@@ -54,10 +54,10 @@ class RestApiOrderController extends Controller
         $data = $request->validated();
         $orders_seller = Order_Seller::with([
             'detail_order'=> function($query){
-                $query->select('order_id','payment_id','delivery_type','user_id');
+                $query->select('order_id','payment_id','delivery_type','user_id','name','surname','phone_number','street','house_number','apartment_number','city','zip_code','company_name','NIP');
             },
             'detail_order.user.client' => function($query){
-                $query->select('client_id','name','surname','street','city','zip_code','phone_number','house_number','apartment_number');
+                $query->select('client_id','name','surname','phone_number');
             },
 
             'detail_order.user' => function($query){
@@ -240,6 +240,16 @@ class RestApiOrderController extends Controller
             $order = new Detail_Order();
             $order->order_id = $order_number;
             $order->user_id = $data['user_id'];
+            $order->name = $data['name'];
+            $order->surname = $data['surname'];
+            $order->phone_number = $data['phone_number'] ?? "Brak";
+            $order->street = $data['street'];
+            $order->house_number = $data['house_number'];
+            $order->apartment_number = $data['apartment_number'] ?? "Brak";
+            $order->city = $data['city'];
+            $order->zip_code = $data['zip_code'];
+            $order->company_name = $data['company_name'] ?? "Brak";
+            $order->NIP = $data['NIP'] ?? "Brak";
             $order->payment_id = $payment->payment_id;
             $order->total = $total_price;
             $order->delivery_type = $data['delivery_type'] ?? "Brak";

@@ -15,14 +15,15 @@ return new class extends Migration
 
             $table->id('order_archive_id');
             $table->unsignedBigInteger('order_id')->unique();
+            $table->unsignedBigInteger('address_id');
             $table->string('payment_id',45)->unique();
             $table->decimal('total', 10, 2);
             $table->string('status', 20);
-            $table->string('payment_type', 20);
             $table->dateTime('archive_date');
 
             //Relationships
             $table->foreign('payment_id')->references('payment_id')->on('payments')->onDelete('cascade');
+            $table->foreign('address_id')->references('address_id')->on('shipping_address_archive')->onDelete('cascade');
             
         });
     }

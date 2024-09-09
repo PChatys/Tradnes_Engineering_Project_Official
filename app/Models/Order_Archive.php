@@ -16,7 +16,7 @@ class Order_Archive extends Model
     protected $primaryKey = 'order_archive_id'; 
      
      
-    protected $fillable = ['order_id','payment_id','total','status','payment_type','archive_date']; 
+    protected $fillable = ['order_id','address_id','payment_id','total','status','archive_date']; 
      
 
     use HasFactory;
@@ -36,6 +36,11 @@ class Order_Archive extends Model
         public function ordered_products_archive() 
         {
             return $this->hasMany(Ordered_Product_Archive::class, 'order_id',  'order_id');
+        }
+
+        public function shipping_address_archive() 
+        {
+            return $this->belongsTo(Shipping_Address_Archive::class, 'address_id', 'address_id');
         }
 
         //Relational many to many

@@ -22,7 +22,7 @@ class Detail_Order extends Model
     protected $keyType = 'string';
      
      
-    protected $fillable = ['user_id','total','delivery_type','payment_id','order_status'];
+    protected $fillable = ['order_id','user_id','name','surname','phone_number','street','house_number','apartment_number','city','zip_code','company_name','NIP','total','delivery_type','payment_id','order_status','created_at','updated_at'];
     
     
     use HasFactory;

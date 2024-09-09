@@ -16,11 +16,19 @@ use App\Models\Seller;
 use App\Models\Company;
 use App\Models\Attachment;
 use App\Models\Attachment_Archive;
+use App\Models\Contact_Archive;
 use Illuminate\Support\Facades\DB;
 
 
 class RestApiMessageArchiveController extends Controller
 {
+
+
+
+    
+    protected $company;
+    protected $contact;
+    protected $user;
     /**
      * Display a listing of the resource.
      */
@@ -61,6 +69,7 @@ class RestApiMessageArchiveController extends Controller
             $this->archive_users($sender_id);
             $reciver_id = $users_chat->reciver_id;
             $this->archive_users($reciver_id);
+            
             
 
             //Archives attachments
@@ -107,65 +116,160 @@ class RestApiMessageArchiveController extends Controller
                 $message->delete();
             }
             $chat->delete();
-            return $responseContent = json_encode(['success' => false, 'message' => 'Chat został zarchiwizowany'], JSON_UNESCAPED_UNICODE, 200);
+            return $responseContent = json_encode(['success' => true, 'message' => 'Chat został zarchiwizowany'], JSON_UNESCAPED_UNICODE, 200);
 
 
             
         }
         
        
-        
-    
-        //
     }
 
 
     public function archive_users(int $user_id)
-    {
-        $user_archive_exist =User_Archive::where('user_id', $user_id)->first();
-        if(!$user_archive_exist)
-        {
-            $user = User::where('id', $user_id)->first();
+{
+    DB::beginTransaction();  
+
+    try {
+        
+        $user = User::with(['client.company', 'seller.company'])->where('id', $user_id)->first();
+
+        if (!$user) {
+            DB::rollBack();  
+            return response()->json(['success' => false, 'message' => 'Użytkownik nie został znaleziony.'], 404, [], JSON_UNESCAPED_UNICODE);
+        }
+
+        // Check if user is already archived
+        $user_archive_exist = User_Archive::where('user_id', $user_id)->first();
+
+        if (!$user_archive_exist) {
             $user_archive = new User_Archive();
+            $user_archive->user_id = $user->id;
             $user_archive->email = $user->email;
             $type = $user->type;
-            if($type ==1)
-            {
-                $user_client = Client::where('user_id', $user_id)->first();
-                $user_archive->user_id = $user_id;
-                $user_archive->name_surname = $user_client->name . ' ' . $user_client->surname; 
-                $user_archive->street = $user_client->street;
-                $user_archive->house_number = $user_client->house_number;
-                $user_archive->apartment_number = $user_client->apartment_number;
-                $user_archive->city = $user_client->city;
-                $user_archive->zip_code = $user_client->zip_code;
+
+            // Archive user data based on user type
+            if ($type == 1) 
+            {  // Client
                 $user_archive->type_account = 'client';
-                $user_archive->phone_number = $user_client->phone_number;
-                $user_archive->NIP = null;
+                $user_archive->NIP = $user->client->company->NIP ?? null;
             }
-            else if($type == 2)
-            {
-                $user_seller = Seller::where('user_id', $user_id)->first();
-                $user_archive->user_id = $user_id;
-                $user_archive->name_surname = $user_seller->name . ' ' . $user_seller->surname;
-                $user_archive->phone_number = $user_seller->phone_number;
-                $user_company = Company::where('company_id', $user_seller->company_id)->first();
-                $user_archive->street = $user_company->street;
-                $user_archive->house_number = $user_company->house_number;
-                $user_archive->apartment_number = $user_company->local_number;
-                $user_archive->city = $user_company->city;
-                $user_archive->zip_code = $user_company->zip_code;
+            elseif ($type == 2) 
+            {  // Seller
                 $user_archive->type_account = 'seller';
-                $user_archive->NIP = $user_company->NIP;
+                $user_archive->NIP = $user->seller->company->NIP ?? null;
             }
-            //Employment remember add this very important information!!!!
-
-
-
-            $user_archive->save();
+            
+            $user_archive->save();  
+        } 
+        else { $type = $user_archive_exist->type_account;}
+        
+        // Save appropriate contact details and company based on user type
+        if ($type == 'client' || $type == 1) 
+        {
+            $contact = $user->client;
+            $company = $user->client->company ?? null;
+        } 
+        elseif ($type == 'seller' || $type == 2) 
+        {
+            $contact = $user->seller;
+            $company = $user->seller->company ?? null;
+        } 
+        else 
+        {
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => 'Nieprawidłowy typ użytkownika.'], 400, [], JSON_UNESCAPED_UNICODE);
         }
-       // Zmiana danych przez uzytkownika musi powodowac zmiane danych w archiwum usersów !!! ???????
+
+        // ===============Check if contact exists in archive [Contact_Archive]============================
+        $contact_archive_query = Contact_Archive::where('user_id', $user_id)
+            ->where('name_surname', $contact->name . ' ' . $contact->surname)
+            ->where('phone_number', $contact->phone_number);
+
+        if ($type == 'client' || $type == 1) 
+        {
+            
+            $contact_archive_query->where('street', $contact->street)
+                ->where('house_number', $contact->house_number)
+                ->where('city', $contact->city)
+                ->where('zip_code', $contact->zip_code);
+
+            if (!empty($contact->apartment_number)) 
+            {
+                $contact_archive_query->where('apartment_number', $contact->apartment_number);
+            }
+
+            if ($company) 
+            {
+                $contact_archive_query->where('name_company', $company->name);
+            }
+        } 
+        elseif ($type == 'seller' || $type == 2) 
+        {
+            
+            $contact_archive_query->where('street', $company->street)
+                ->where('house_number', $company->house_number)
+                ->where('city', $company->city)
+                ->where('zip_code', $company->zip_code)
+                ->where('name_company', $company->name);
+
+            if (!empty($company->local_number)) 
+            {
+                $contact_archive_query->where('apartment_number', $company->local_number);
+            }
+        }
+
+        $contact_archive = $contact_archive_query->first();
+//===================================================================================================
+
+
+
+        // If contact does not exist in archive, save it
+        if (!$contact_archive)
+        {
+            $contact_archive_user = new Contact_Archive();
+            $contact_archive_user->user_id = $user_id;
+            $contact_archive_user->name_surname = $contact->name . ' ' . $contact->surname;
+            $contact_archive_user->phone_number = $contact->phone_number ?? null;
+
+            if ($type == 'client' || $type == 1) 
+            {
+                // Archive client data
+                if($contact->street != null || $contact->house_number != null || $contact->city != null || $contact->zip_code != null)
+                {
+                 
+                $contact_archive_user->street = $contact->street;
+                $contact_archive_user->house_number = $contact->house_number;
+                $contact_archive_user->apartment_number = $contact->apartment_number ?? null;
+                $contact_archive_user->city = $contact->city;
+                $contact_archive_user->zip_code = $contact->zip_code;
+                $contact_archive_user->name_company = $company->name ?? null;
+                $contact_archive_user->save();  
+
+                }
+            } 
+            elseif ($type == 'seller' || $type == 2) 
+            {
+                // Archive seller data
+                $contact_archive_user->street = $company->street;
+                $contact_archive_user->house_number = $company->house_number;
+                $contact_archive_user->apartment_number = $company->local_number ?? null;
+                $contact_archive_user->city = $company->city;
+                $contact_archive_user->zip_code = $company->zip_code;
+                $contact_archive_user->name_company = $company->name ?? null;
+                $contact_archive_user->save();  
+            }
+
+            
+        }
+
+        DB::commit();  
+
+    } catch (\Exception $e) {
+        DB::rollBack();  
+        return response()->json(['success' => false, 'message' => 'Wystąpił błąd podczas przetwarzania żądania.'], 500, [], JSON_UNESCAPED_UNICODE);
     }
+}
 
     /**
      * Display the specified resource.
