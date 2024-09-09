@@ -87,13 +87,16 @@ export default function Products({ auth }) {
                 {products.length > 0 ? (
                     <div className="product-grid">
                         {products.map((product) => (
-                            <div className="product-card" key={product.id}>
-                                <Link href={`/products/${product.id}`}>
+                            <div
+                                className="product-card"
+                                key={product.product_id}
+                            >
+                                <Link href={`/products/${product.product_id}`}>
                                     <div className="product-card-content">
                                         <img
                                             src={
-                                                product.image_products[0]
-                                                    ?.path ||
+                                                //    product.image_products[0]
+                                                //        ?.path ||
                                                 "../../images/digital-picture.png"
                                             }
                                             alt={product.name}

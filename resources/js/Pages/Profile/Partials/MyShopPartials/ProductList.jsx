@@ -6,10 +6,10 @@ const ProductList = ({ products, onEdit, onDelete }) => {
     return (
         <div className="product-grid">
             {products.map((product) => (
-                <div key={product.id} className="product-item">
+                <div key={product.product_id} className="product-item">
                     <img
                         src={"/images/digital-picture.png"} // Placeholder image
-                        alt={product.image_products[0]?.image_name}
+                        //alt={product.image_products[0]?.image_name}
                         className="product-image"
                     />
                     <div className="product-info">
@@ -20,13 +20,13 @@ const ProductList = ({ products, onEdit, onDelete }) => {
                         </p>
                         <div className="product-actions">
                             <button
-                                onClick={() => onEdit(product.id)}
+                                onClick={() => onEdit(product.product_id)}
                                 className="edit-button"
                             >
                                 Edytuj
                             </button>
                             <button
-                                onClick={() => onDelete(product.id)}
+                                onClick={() => onDelete(product.product_id)}
                                 className="delete-button"
                             >
                                 Usuń

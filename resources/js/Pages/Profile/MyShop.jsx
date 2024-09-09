@@ -3,6 +3,7 @@ import Navbar from "@/Components/Navbar";
 import axios from "axios";
 import "../../../css/MyShop.css";
 import ProductList from "@/Pages/Profile/Partials/MyShopPartials/ProductList";
+import MyShopNav from "./Partials/MyShopPartials/MyShopNav";
 
 export default function MyShop({ auth }) {
     const [products, setProducts] = useState([]);
@@ -43,6 +44,7 @@ export default function MyShop({ auth }) {
     return (
         <>
             <Navbar user={auth.user} />
+            <MyShopNav />
             <h1>{auth.user.shopName || "Mój sklep"}</h1>
             {products.length > 0 ? (
                 <ProductList

@@ -13,8 +13,10 @@ export default function CategoryContainer({
                 </li>
                 {categories.map((category) => (
                     <li
-                        key={category.id}
-                        onClick={() => handleCategoryChange(category.id)}
+                        key={category.category_id}
+                        onClick={() =>
+                            handleCategoryChange(category.category_id)
+                        }
                     >
                         {category.name}
                     </li>

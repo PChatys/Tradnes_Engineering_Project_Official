@@ -25,6 +25,8 @@ Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -43,6 +45,9 @@ Route::prefix('api')->group(function () {
 route::get('/my-shop', function () {    
     return Inertia::render('Profile/MyShop');
 })->middleware(['auth', 'verified'])->name('shop.index');
+
+route::get('/add-product', function () {   
+    return Inertia::render('AddProduct');})->name('add-product');
 
 require __DIR__.'/auth.php';
 

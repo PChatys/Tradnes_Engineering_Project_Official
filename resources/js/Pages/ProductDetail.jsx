@@ -60,7 +60,7 @@ export default function ProductDetail({ auth }) {
                         <div className="product-detail-page">
                             <img
                                 src={
-                                    product.image_products[0]?.path ||
+                                    //product.image_products[0]?.path ||
                                     "/images/digital-picture.png"
                                 }
                                 alt={product.name}
