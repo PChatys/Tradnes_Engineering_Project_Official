@@ -7,13 +7,24 @@ import {
     faUser,
 } from "@fortawesome/free-solid-svg-icons";
 import Dropdown from "@/Components/Dropdown";
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import ApplicationLogo from "@/Components/ApplicationLogo";
 import "../../css/Navbar.css";
 
 export default function Navbar({ user }) {
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
+
+    // Handle cart button click
+    const handleCartClick = () => {
+        if (!user) {
+            // Redirect to login page if the user is not logged in
+            window.location.href = route("login");
+        } else {
+            // Redirect to cart page if the user is logged in
+            window.location.href = route("cart");
+        }
+    };
 
     return (
         <>
@@ -36,10 +47,8 @@ export default function Navbar({ user }) {
                             <FontAwesomeIcon icon={faBoxOpen} /> Produkty
                         </Link>
                     </button>
-                    <button className="nav-button">
-                        <Link href={route("cart")}>
-                            <FontAwesomeIcon icon={faShoppingCart} /> Koszyk
-                        </Link>
+                    <button className="nav-button" onClick={handleCartClick}>
+                        <FontAwesomeIcon icon={faShoppingCart} /> Koszyk
                     </button>
                     {!user && (
                         <>

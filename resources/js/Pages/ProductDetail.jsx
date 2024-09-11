@@ -9,6 +9,7 @@ import {
     fetchRatingsData,
 } from "@/Components/ProductDetailComponents/api";
 import axios from "axios";
+import SuccessPanel from "@/Components/ProductDetailComponents/SuccessPanel"; // Import the SuccessPanel
 
 export default function ProductDetail({ auth }) {
     const { productId } = usePage().props;
@@ -16,6 +17,7 @@ export default function ProductDetail({ auth }) {
     const [ratings, setRatings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [showSuccessPanel, setShowSuccessPanel] = useState(false);
 
     const fetchProduct = async () => {
         try {
@@ -61,14 +63,26 @@ export default function ProductDetail({ auth }) {
             });
 
             if (response.data.success) {
-                alert("Product added to cart successfully!");
+                setShowSuccessPanel(true); // Show the success panel
             } else {
-                alert("Failed to add product to cart.");
+                alert("Nie udało się dodać produktu do koszyka.");
             }
         } catch (error) {
             console.error("Error adding to cart:", error);
-            alert("There was an error adding the product to the cart.");
+            alert("Wystąpił błąd podczas dodawania produktu do koszyka.");
         }
+    };
+
+    const handleClosePanel = () => {
+        setShowSuccessPanel(false);
+    };
+
+    const handleContinueShopping = () => {
+        handleClosePanel(); // Close the panel
+    };
+
+    const handleGoToCart = () => {
+        window.location.href = route("cart");
     };
 
     if (loading) {
@@ -181,6 +195,20 @@ export default function ProductDetail({ auth }) {
                     </div>
                 </div>
             </div>
+
+            {showSuccessPanel && (
+                <SuccessPanel
+                    item={{
+                        name: product.name,
+                        image: null, //product.image_products[0]?.path,
+                        price: product.price,
+                        quantity: 1, // Adjust if needed
+                    }}
+                    onClose={handleClosePanel}
+                    onContinueShopping={handleContinueShopping}
+                    onGoToCart={handleGoToCart}
+                />
+            )}
         </>
     );
 }

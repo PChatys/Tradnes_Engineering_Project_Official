@@ -26,7 +26,7 @@ export default function ShoppingCart({ auth }) {
             // Fetch product details for each item in the cart
             const productDetailsPromises = cartItems.map(async (item) => {
                 const productResponse = await axios.get(
-                    `/products/${item.product_id}`
+                    `/api/products/${item.product_id}`
                 );
                 return {
                     ...item,
@@ -60,7 +60,7 @@ export default function ShoppingCart({ auth }) {
                 product_id: productId,
                 quantity: quantity,
             });
-            alert(response.data.message);
+            //alert(response.data.message);
             fetchCart(); // Refresh cart after adding product
         } catch (error) {
             console.error("Error adding to cart:", error);
@@ -70,27 +70,33 @@ export default function ShoppingCart({ auth }) {
     // Update product quantity in cart
     const updateCart = async (basketItemId, newQuantity) => {
         try {
-            const response = await axios.put(
-                `/api/basket/update/${basketItemId}`,
-                {
-                    quantity: newQuantity,
-                }
+            await axios.put(`/api/basket/update/${basketItemId}`, {
+                quantity: newQuantity,
+            });
+
+            // Fetch updated cart to check if it's empty
+            const updatedCartResponse = await axios.get(
+                `/api/basket/show_by_user_id/${userId}`
             );
-            alert(response.data.message);
+            const updatedCartItems = updatedCartResponse.data;
+
+            if (updatedCartItems.length === 0) {
+                // Delete the basket if it's empty
+                await axios.delete(
+                    `/api/basket/destroy_session_shopping_by_user_id/${userId}`
+                );
+            }
+
             fetchCart(); // Refresh cart after updating quantity
         } catch (error) {
             console.error("Error updating cart:", error);
         }
     };
 
-    // Remove a product from cart
+    // Set product quantity to 0
     const removeFromCart = async (basketItemId) => {
         try {
-            const response = await axios.delete(
-                `/api/basket/delete/${basketItemId}`
-            );
-            alert(response.data.message);
-            fetchCart(); // Refresh cart after removing product
+            await updateCart(basketItemId, 0); // Set quantity to 0
         } catch (error) {
             console.error("Error removing from cart:", error);
         }
@@ -100,7 +106,7 @@ export default function ShoppingCart({ auth }) {
         return (
             <>
                 <Navbar user={auth.user} />
-                <p className="loading">Ładowanie koszyka...</p>;
+                <p className="loading">Ładowanie koszyka...</p>
             </>
         );
 
@@ -130,33 +136,35 @@ export default function ShoppingCart({ auth }) {
                                     <p className="cart-item-price">
                                         Cena: {item.product.price} zł
                                     </p>
-                                    <p className="cart-item-quantity">
-                                        Ilość: {item.quantity}
-                                    </p>
+                                    <div className="cart-item-quantity">
+                                        <button
+                                            className="quantity-button"
+                                            onClick={() =>
+                                                updateCart(
+                                                    item.id,
+                                                    item.quantity - 1
+                                                )
+                                            }
+                                        >
+                                            -
+                                        </button>
+                                        <span className="quantity">
+                                            {item.quantity}
+                                        </span>
+                                        <button
+                                            className="quantity-button"
+                                            onClick={() =>
+                                                updateCart(
+                                                    item.id,
+                                                    item.quantity + 1
+                                                )
+                                            }
+                                        >
+                                            +
+                                        </button>
+                                    </div>
                                 </div>
                                 <div className="cart-item-actions">
-                                    <button
-                                        className="cart-action-button"
-                                        onClick={() =>
-                                            updateCart(
-                                                item.id,
-                                                item.quantity + 1
-                                            )
-                                        }
-                                    >
-                                        Zwiększ ilość
-                                    </button>
-                                    <button
-                                        className="cart-action-button"
-                                        onClick={() =>
-                                            updateCart(
-                                                item.id,
-                                                item.quantity - 1
-                                            )
-                                        }
-                                    >
-                                        Zmniejsz ilość
-                                    </button>
                                     <button
                                         className="cart-action-button"
                                         onClick={() => removeFromCart(item.id)}
@@ -167,6 +175,13 @@ export default function ShoppingCart({ auth }) {
                             </li>
                         ))}
                     </ul>
+                )}
+                {cart.length > 0 && (
+                    <div className="checkout-container">
+                        <button className="checkout-button">
+                            Przejdź do płatności
+                        </button>
+                    </div>
                 )}
             </div>
         </>

@@ -52,9 +52,9 @@ route::get('/add-product', function () {
 
 Route::get('/cart', function () {
     return Inertia::render('ShoppingCart', [
-        'userId' => auth()->id(), // Pass the authenticated user's ID
+        'userId' => auth()->id(), 
     ]);
-})->name('cart');
+})->middleware(['auth', 'verified'])->name('cart');
 
 require __DIR__.'/auth.php';
 
