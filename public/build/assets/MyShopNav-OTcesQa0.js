@@ -1,1 +1,0 @@
-import{j as a,b as s}from"./app-DMkawxRY.js";function o(){return a.jsx("div",{className:"myShop-nav",children:a.jsx("div",{className:"myShop-nav-links",children:a.jsx(s,{className:"myShop-link",href:route("add-product"),children:"Dodaj Produkt"})})})}export{o as default};

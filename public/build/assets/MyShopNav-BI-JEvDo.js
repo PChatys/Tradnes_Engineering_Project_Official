@@ -1,0 +1,1 @@
+import{j as a,b as s}from"./app-bYc4l3ne.js";function o(){return a.jsx("div",{className:"myShop-nav",children:a.jsx("div",{className:"myShop-nav-links",children:a.jsx(s,{className:"myShop-link",href:route("add-product"),children:"Dodaj Produkt"})})})}export{o as default};
