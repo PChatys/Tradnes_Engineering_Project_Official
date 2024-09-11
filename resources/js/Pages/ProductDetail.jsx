@@ -16,6 +16,7 @@ export default function ProductDetail({ auth }) {
     const [product, setProduct] = useState(null);
     const [ratings, setRatings] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [quantity, setQuantity] = useState(1); // Default quantity is 1
     const [error, setError] = useState(null);
     const [showSuccessPanel, setShowSuccessPanel] = useState(false);
 
@@ -59,7 +60,7 @@ export default function ProductDetail({ auth }) {
             const response = await axios.post("/api/basket/add", {
                 user_id: auth.user.id,
                 product_id: productId,
-                quantity: 1, // You can adjust this or get it from user input
+                quantity: quantity, // Use the selected quantity
             });
 
             if (response.data.success) {
@@ -166,6 +167,36 @@ export default function ProductDetail({ auth }) {
                             <p className="product-detail-quantity">
                                 Ilość: {product.quantity}
                             </p>
+                            <div className="quantity-selector">
+                                <button
+                                    className="quantity-button"
+                                    onClick={() =>
+                                        setQuantity(Math.max(1, quantity - 1))
+                                    }
+                                >
+                                    -
+                                </button>
+                                <input
+                                    type="text"
+                                    className="quantity-input"
+                                    value={quantity}
+                                    min="1"
+                                    readOnly
+                                />
+                                <button
+                                    className="quantity-button"
+                                    onClick={() =>
+                                        setQuantity((prevQuantity) =>
+                                            Math.min(
+                                                prevQuantity + 1,
+                                                product.quantity // Prevent exceeding stock
+                                            )
+                                        )
+                                    }
+                                >
+                                    +
+                                </button>
+                            </div>
                             <button className="buy-now-button">
                                 Kup Teraz
                             </button>
@@ -202,7 +233,7 @@ export default function ProductDetail({ auth }) {
                         name: product.name,
                         image: null, //product.image_products[0]?.path,
                         price: product.price,
-                        quantity: 1, // Adjust if needed
+                        quantity: quantity,
                     }}
                     onClose={handleClosePanel}
                     onContinueShopping={handleContinueShopping}

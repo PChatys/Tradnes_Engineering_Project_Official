@@ -137,6 +137,27 @@
     background-color: #1a202c;
 }
 
+.quantity-selector {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.quantity-button {
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    padding: 0.5em;
+    cursor: pointer;
+}
+
+.quantity-input {
+    width: 50px;
+    text-align: center;
+    margin: 0 0.5em;
+    border: none;
+    cursor: pointer;
+}
+
 /* ---------------------- Company Info Panel ---------------------- */
 /* Company Info Panel */
 .company-detail-panel {
