@@ -16,7 +16,7 @@ class Ordered_Product_Archive extends Model
     protected $primaryKey = 'ordered_product_id'; 
      
      
-    protected $fillable = ['order_id','product_id','quantity','price','buying_date'];  
+    protected $fillable = ['product_archive_id','order_id','quantity','price','buying_date'];  
      
      
     use HasFactory;
@@ -33,7 +33,7 @@ class Ordered_Product_Archive extends Model
 
     public function product_archive() 
     {
-        return $this->belongsTo(Product_Archive::class, 'product_id' , 'product_archive_id');
+        return $this->belongsTo(Product_Archive::class, 'product_archive_id' , 'product_archive_id');
     }
 
         

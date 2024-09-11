@@ -18,6 +18,7 @@ use App\Http\Controllers\API\RestApiUserArchiveController;
 use App\Http\Controllers\API\RestApiSellerRatingController;
 use App\Http\Controllers\API\RestApiOrderController;
 use App\Http\Controllers\API\RestApiConditionsForAwardingPointsController;
+use App\Http\Controllers\API\RestApiOrderArchiveController;
 use App\Http\Controllers\API\RestApiShippingAddressListController;
 
 
@@ -137,8 +138,8 @@ Route::middleware('guest')->group(function () {
 
         Route::get('/basket/list', [RestApiBasketController::class, 'index']);  // List basket
         Route::post('/basket/add', [RestApiBasketController::class, 'store']);  // Add basket and update
-        Route::put('/basket/update/{id}', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
-        Route::patch('/basket/update/{id}', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
+        Route::put('/basket/update', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
+        Route::patch('/basket/update', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
         Route::delete('/basket/delete/{id}', [RestApiBasketController::class, 'destroy']); // Delete basket by id user 
         Route::delete('/basket/destroy_session_shopping_by_user_id/{id}', [RestApiBasketController::class, 'destroy_session_shopping_by_user_id']); // Delete basket by id user
         Route::get('/basket/show_by_user_id/{id}', [RestApiBasketController::class, 'show_basket_user']); // Show basket by id user
@@ -156,19 +157,19 @@ Route::middleware('guest')->group(function () {
 
         //Archive messages 
         Route::get('/archive_messages/list', [RestApiMessageArchiveController::class, 'index']);  // List archive messages
-        Route::post('/archive_messages/add', [RestApiMessageArchiveController::class, 'store']);  // Add archive chat [######DROBNE POPRAWKI &&&&&&]
+        Route::post('/archive_messages/add', [RestApiMessageArchiveController::class, 'store']);  // Add archive chat 
         Route::delete('/archive_messages/delete/{id}', [RestApiMessageArchiveController::class, 'destroy']); // Delete archive chat by chat_id
 
         //Archive users (dokonczyc chat , zalaczniki i zamowinia wykonane !!!!!!)
         //This RestApi controller is delete user and add user to archive_users table !!!!!!
-        Route::post('/archive_users/add', [RestApiUserArchiveController::class, 'store']);  // Delete user and add user to archive_users table [######DROBNE POPRAWKI &&&&&&]
+        Route::post('/archive_users/add', [RestApiUserArchiveController::class, 'store']);  // Delete user and add user to archive_users table 
 
 
 
         //Order details
-        Route::post('/order_details/add', [RestApiOrderController::class, 'store']);  // Add order details [######DROBNE POPRAWKI &&&&&&]
+        Route::post('/order_details/add', [RestApiOrderController::class, 'store']);  // Add order details [###### W trakcie testów !!!!!!!######]
         Route::get('/order_details/list', [RestApiOrderController::class, 'index']);  // List order details [Employee] - All orders
-        Route::get('/order_details/seller', [RestApiOrderController::class, 'index_order_seller_id']);  // Show order details by seller_id [POPRAWA !!!!!!!!!!!!!!!!!!!!!!]
+        Route::get('/order_details/seller', [RestApiOrderController::class, 'index_order_seller_id']);  // Show order details by seller_id 
         
 
 
@@ -186,6 +187,8 @@ Route::middleware('guest')->group(function () {
 
 
        //Archive orders
+
+       Route::post('/archive_orders/add', [RestApiOrderArchiveController::class, 'store']);  // Add archive order details [###### W trakcie testów !!!!!!!######]
         //employee
 
 

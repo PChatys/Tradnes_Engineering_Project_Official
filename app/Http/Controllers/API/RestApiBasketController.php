@@ -130,12 +130,12 @@ class RestApiBasketController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update($id, UpdateBasketRequest $request)
+    public function update( UpdateBasketRequest $request)
     {
         DB::beginTransaction();  
         try {
             $data = $request->validated();
-            $content_basket = Content_Basket::find($id);
+            $content_basket = Content_Basket::find($data['id']);
             
             if ($content_basket != null) 
             {

@@ -20,6 +20,7 @@ use App\Http\Requests\ListOrderItemsRequest;
 use App\Http\Requests\OrderListSellerRequest;
 use App\Http\Requests\OrderSellerIDRequest;
 use App\Http\Requests\PaymentRequest;
+use App\Models\User;
 
 class RestApiOrderController extends Controller
 {
@@ -236,6 +237,26 @@ class RestApiOrderController extends Controller
             $payment->status = $data['status'] ?? "Oczekuje na płatność";
             $payment->save();
 
+
+            //When the user does not have a address, the address from the order is saved in the user's profile
+
+            $user = User::with('client')->where('id', $data['user_id'])->first();
+            if($user->client->street == null || $user->client->house_number == null || $user->client->city == null || $user->client->zip_code == null)
+            {
+                $user->client->street = $data['street'];
+                $user->client->house_number = $data['house_number'];
+                $user->client->city = $data['city'];
+                $user->client->zip_code = $data['zip_code'];
+
+                if(isset($data['apartment_number']) && $data['apartment_number'] != null)
+                {
+                    $user->client->apartment_number = $data['apartment_number'];
+                }
+
+                $user->client->save();
+
+            }
+
             // Create order
             $order = new Detail_Order();
             $order->order_id = $order_number;
@@ -261,8 +282,14 @@ class RestApiOrderController extends Controller
             $orders_seller = [];
             
             foreach ($check_seller as $seller_id => $products) {
+        
                 $total_price_seller = 0;
                 foreach ($products as $product) {
+
+                    //Add product to archive !!!!!!!
+                    
+                    $archive_product = new RestApiOrderArchiveController();
+                    $archive_product->archive_product($product->product_id);
 
                     // Create list of ordered items
                     $list_order_items = new List_Order_Items();
@@ -272,6 +299,11 @@ class RestApiOrderController extends Controller
                     $list_order_items->price = $this->total_price($product->product_id, $product->quantity);
                     $total_price_seller += $list_order_items->price;
                     $list_order_items->save();
+
+
+                    
+                    
+                    
                 }
 
                 // Create order for seller

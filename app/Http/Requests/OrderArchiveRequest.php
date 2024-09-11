@@ -11,11 +11,13 @@ class OrderArchiveRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      */
+    /*
     public function authorize(): bool
     {
         return false;
     }
 
+    */
     /**
      * Get the validation rules that apply to the request.
      *
@@ -28,7 +30,7 @@ class OrderArchiveRequest extends FormRequest
         // Base validation rules
         $rules = [
        
-            'order_id'=>'required|string|exists:orders,order_id',
+            'order_id'=>'required|string|exists:details_order,order_id',
             
         ];
        
@@ -66,5 +68,6 @@ class OrderArchiveRequest extends FormRequest
             'order_id.exists' => 'Zamówienie nie istnieje w bazie danych',
             
         ];
+        return $rules;
     }
 }

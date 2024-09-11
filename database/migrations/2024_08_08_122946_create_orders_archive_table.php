@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('orders_archive', function (Blueprint $table) {
 
             $table->id('order_archive_id');
-            $table->unsignedBigInteger('order_id')->unique();
+            $table->string('order_id', 50)->unique();
             $table->unsignedBigInteger('address_id');
             $table->string('payment_id',45)->unique();
             $table->decimal('total', 10, 2);

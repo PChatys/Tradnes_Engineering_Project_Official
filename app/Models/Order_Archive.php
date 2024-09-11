@@ -47,6 +47,6 @@ class Order_Archive extends Model
 
         public function product_archive() 
         {
-            return $this->belongsToMany(Product_Archive::class, 'ordered_products_archive', 'order_id', 'product_id')->withPivot('quantity','price','buying_date');
+            return $this->belongsToMany(Product_Archive::class, 'ordered_products_archive', 'order_id', 'product_archive_id')->withPivot('quantity','price','buying_date');
         }
 }

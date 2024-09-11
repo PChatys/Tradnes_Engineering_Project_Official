@@ -14,15 +14,15 @@ return new class extends Migration
         Schema::create('ordered_products_archive', function (Blueprint $table) {
             
             $table->id('ordered_product_id');
-            $table->unsignedBigInteger('order_id');
-            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('product_archive_id');
+            $table->string('order_id', 50);
             $table->integer('quantity');
             $table->decimal('price', 10, 2);
             $table->dateTime('buying_date');
 
             //Relationships
             $table->foreign('order_id')->references('order_id')->on('orders_archive')->onDelete('cascade');
-            $table->foreign('product_id')->references('product_id')->on('products_archive')->onDelete('cascade');
+            $table->foreign('product_archive_id')->references('product_archive_id')->on('products_archive')->onDelete('cascade');
             
         });
 

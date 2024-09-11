@@ -32,6 +32,7 @@ class UpdateBasketRequest extends FormRequest
         $rules = [
 
             'quantity' => 'required|integer',
+            'id' => 'required|integer|exists:content_basket,id',
 
         ];
         return $rules;
@@ -65,6 +66,10 @@ class UpdateBasketRequest extends FormRequest
             'quantity.integer' => 'Quantity musi być liczbą',
             'quantity.min' => 'Quantity musi być większe od 0',
             'quantity.required' => 'Quantity jest wymagane',
+
+            'id.integer' => 'Id musi być liczbą',
+            'id.required' => 'Id jest wymagane',
+            'id.exists' => 'Id nie istnieje w bazie danych',
         ];
         return $rules;
     }

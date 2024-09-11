@@ -23,7 +23,7 @@ return new class extends Migration
             $table->string('apartment_number',15)->nullable();
             $table->string('city', 50);
             $table->string('zip_code',10);
-            $table->integer('company_name')->nullable();
+            $table->string('company_name',50)->nullable();
             $table->string('NIP', 20)->nullable();
             $table->timestamps();
 

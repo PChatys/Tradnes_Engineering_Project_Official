@@ -13,10 +13,10 @@ class Shipping_Address_Archive extends Model
     protected $table = 'shipping_address_archive'; 
      
     
-    protected $primaryKey = 'shipping_address_archive_id'; 
+    protected $primaryKey = 'address_id'; 
      
      
-    protected $fillable = ['address_id','name','surname','phone_number','street','house_number','apartment_number','city','zip_code','name_company']; 
+    protected $fillable = ['name','surname','phone_number','street','house_number','apartment_number','city','zip_code','name_company']; 
     
 
     use HasFactory;

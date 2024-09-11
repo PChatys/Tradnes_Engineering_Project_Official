@@ -14,12 +14,13 @@ return new class extends Migration
         Schema::create('image_products_archive', function (Blueprint $table) {
             
             $table->id('image_product_id');
-            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('product_archive_id');
             $table->string('image_proper_name', 255);
-            $table->string('path', 255);
+            $table->date('created_at');
 
             //Relationships
-            $table->foreign('product_id')->references('product_id')->on('products_archive')->onDelete('cascade');
+            $table->foreign('product_archive_id')->references('product_archive_id')->on('products_archive')->onDelete('cascade');
+            $table->foreign('image_proper_name')->references('image_proper_name')->on('images_archive')->onDelete('cascade');
             
         
         });

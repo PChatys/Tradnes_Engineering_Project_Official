@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('products_archive', function (Blueprint $table) {
             
             $table->id('product_archive_id');
-            $table->unsignedBigInteger('product_id')->unique();
+            $table->unsignedBigInteger('product_id');
             $table->unsignedBigInteger('user_id');
             $table->string('name');
             $table->string('description', 2000);

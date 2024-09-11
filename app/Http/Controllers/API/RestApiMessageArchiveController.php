@@ -133,7 +133,7 @@ class RestApiMessageArchiveController extends Controller
     try {
         
         $user = User::with(['client.company', 'seller.company'])->where('id', $user_id)->first();
-
+        
         if (!$user) {
             DB::rollBack();  
             return response()->json(['success' => false, 'message' => 'Użytkownik nie został znaleziony.'], 404, [], JSON_UNESCAPED_UNICODE);
