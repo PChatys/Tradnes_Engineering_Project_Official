@@ -75,17 +75,33 @@
 /* -------------------- MyShopNav -------------------- */
 
 .myShop-nav {
-    display: flex;
     background-color: #1a202c;
     border-top: 1px solid white;
     height: 50px;
     color: white;
 }
 
-.myShop-nav-links {
+.myShop-nav-content {
+    display: flex;
     max-width: 1200px;
     width: 100%;
     margin: auto;
+    height: 100%;
+    align-items: center;
+}
+
+.myShop-nav-content p {
+    text-wrap: nowrap;
+    margin-left: 20px;
+}
+.myShop-nav-content p:nth-child(1) {
+    font-size: 19px;
+}
+
+.myShop-nav-links {
+    max-width: 1200px;
+    width: 100%;
+    margin-left: 20px;
 }
 
 .myShop-link:hover {

@@ -47,7 +47,14 @@ route::get('/my-shop', function () {
 })->middleware(['auth', 'verified'])->name('shop.index');
 
 route::get('/add-product', function () {   
-    return Inertia::render('AddProduct');})->name('add-product');
+    return Inertia::render('AddProduct');
+})->name('add-product');
+
+Route::get('/cart', function () {
+    return Inertia::render('ShoppingCart', [
+        'userId' => auth()->id(), // Pass the authenticated user's ID
+    ]);
+})->name('cart');
 
 require __DIR__.'/auth.php';
 

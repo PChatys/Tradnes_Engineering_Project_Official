@@ -4,8 +4,11 @@ import axios from "axios";
 import "../../css/MyShop.css";
 
 export default function AddProduct({ auth }) {
+    // Make sure we retrieve the correct seller_id
+    const sellerId = auth.user.seller ? auth.user.seller.seller_id : null;
+
     const [productData, setProductData] = useState({
-        seller_id: auth.user.seller ? auth.user.seller.seller_id : "", // Set seller_id from auth
+        seller_id: sellerId,
         name: "",
         price: "",
         quantity: "",
@@ -14,7 +17,9 @@ export default function AddProduct({ auth }) {
         category_id: "",
         image_name: "",
     });
+
     const [categories, setCategories] = useState([]);
+    const [error, setError] = useState("");
 
     // Fetch categories on component mount
     useEffect(() => {
@@ -34,21 +39,29 @@ export default function AddProduct({ auth }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        console.log("Auth user:", auth.user);
-        console.log(
-            "Seller ID:",
-            auth.user.seller ? auth.user.seller.seller_id : "Not available"
-        );
-        console.log("Submitting:", productData); // Check the seller_id value
+
+        // Ensure seller_id is set before submitting
+        if (!sellerId) {
+            setError("Seller ID is missing!");
+            console.error("Seller ID is missing!");
+            return;
+        }
+
+        const updatedProductData = { ...productData, seller_id: sellerId };
+
+        console.log("Submitting product data:", updatedProductData);
+
         axios
-            .post("/api/products/add", productData)
+            .post("/api/products/add", updatedProductData)
             .then((response) => {
-                // Handle success, e.g., show a success message or redirect
+                // Handle success
                 alert("Produkt dodany pomyślnie!");
+                setError(""); // Clear error after successful submission
             })
             .catch((error) => {
                 // Handle error
-                console.error("Failed to add product:", error);
+                console.error("Failed to add product:", error.response.data);
+                setError("Błąd: " + error.response.data.message);
             });
     };
 
@@ -57,6 +70,7 @@ export default function AddProduct({ auth }) {
             <Navbar user={auth.user} />
             <div className="add-product-form">
                 <h1>Dodaj Nowy Produkt</h1>
+                {error && <div className="error-message">{error}</div>}
                 <form onSubmit={handleSubmit}>
                     <div className="form-group">
                         <label>Nazwa Produktu:</label>

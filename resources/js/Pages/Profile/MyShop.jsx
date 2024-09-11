@@ -44,8 +44,8 @@ export default function MyShop({ auth }) {
     return (
         <>
             <Navbar user={auth.user} />
-            <MyShopNav />
-            <h1>{auth.user.shopName || "Mój sklep"}</h1>
+            <MyShopNav user={auth.user} />
+
             {products.length > 0 ? (
                 <ProductList
                     products={products}

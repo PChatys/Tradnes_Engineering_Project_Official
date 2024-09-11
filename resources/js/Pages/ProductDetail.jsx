@@ -8,11 +8,14 @@ import {
     fetchProductData,
     fetchRatingsData,
 } from "@/Components/ProductDetailComponents/api";
+import axios from "axios";
 
 export default function ProductDetail({ auth }) {
     const { productId } = usePage().props;
     const [product, setProduct] = useState(null);
     const [ratings, setRatings] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     const fetchProduct = async () => {
         try {
@@ -20,6 +23,7 @@ export default function ProductDetail({ auth }) {
             setProduct(data);
         } catch (error) {
             console.error("Error fetching product:", error);
+            setError("Error fetching product details");
         }
     };
 
@@ -29,25 +33,61 @@ export default function ProductDetail({ auth }) {
             setRatings(data);
         } catch (error) {
             console.error("Error fetching ratings:", error);
+            setError("Error fetching ratings");
         }
     };
 
     const refreshData = async () => {
         await fetchProduct();
         await fetchRatings();
+        setLoading(false);
     };
 
     useEffect(() => {
         refreshData();
     }, [productId]);
 
-    if (!product)
+    const addToCart = async () => {
+        if (!auth.user) {
+            alert("Aby dodawać produkty do koszyka musisz być zalogowany.");
+            return;
+        }
+
+        try {
+            const response = await axios.post("/api/basket/add", {
+                user_id: auth.user.id,
+                product_id: productId,
+                quantity: 1, // You can adjust this or get it from user input
+            });
+
+            if (response.data.success) {
+                alert("Product added to cart successfully!");
+            } else {
+                alert("Failed to add product to cart.");
+            }
+        } catch (error) {
+            console.error("Error adding to cart:", error);
+            alert("There was an error adding the product to the cart.");
+        }
+    };
+
+    if (loading) {
         return (
             <>
                 <Navbar user={auth.user} />
                 <p>Ładowanie...</p>
             </>
         );
+    }
+
+    if (error) {
+        return (
+            <>
+                <Navbar user={auth.user} />
+                <p>{error}</p>
+            </>
+        );
+    }
 
     const sellerCompanyName = product.seller?.company?.name || "Nieznana firma";
 
@@ -115,7 +155,10 @@ export default function ProductDetail({ auth }) {
                             <button className="buy-now-button">
                                 Kup Teraz
                             </button>
-                            <button className="add-to-cart-button">
+                            <button
+                                className="add-to-cart-button"
+                                onClick={addToCart}
+                            >
                                 Dodaj do Koszyka
                             </button>
                         </div>

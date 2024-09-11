@@ -37,7 +37,9 @@ export default function Navbar({ user }) {
                         </Link>
                     </button>
                     <button className="nav-button">
-                        <FontAwesomeIcon icon={faShoppingCart} /> Koszyk
+                        <Link href={route("cart")}>
+                            <FontAwesomeIcon icon={faShoppingCart} /> Koszyk
+                        </Link>
                     </button>
                     {!user && (
                         <>
