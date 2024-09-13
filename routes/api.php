@@ -185,13 +185,20 @@ Route::middleware('guest')->group(function () {
     
 
 
-
        //Archive orders
 
-       Route::post('/archive_orders/add', [RestApiOrderArchiveController::class, 'store']);  // Add archive order details [###### W trakcie testów !!!!!!!######]
-        //employee
+       Route::post('/archive_orders/add', [RestApiOrderArchiveController::class, 'store']);  // Add archive order details 
+       Route::get('/archive_orders/list', [RestApiOrderArchiveController::class, 'index']);  // List archive order details [Employee] - All orders 
+       Route::get('/archive_orders/show_order_id', [RestApiOrderArchiveController::class, 'show_by_order_id']);  // Show archive order details by order_id 
+       Route::get('/archive_orders/show_items_in_order', [RestApiOrderArchiveController::class, 'show_items_in_order']);  // Show archive order details by order_id 
+       Route::get('/archive_orders/show_order_address' , [RestApiOrderArchiveController::class, 'show_order_address']); // Show archive order address by order_id 
+       Route::delete('/archive_orders/delete', [RestApiOrderArchiveController::class, 'destroy']); // Delete archive order details by order_id
 
 
+       //Employee
+
+
+       //Acount payment employee
 
 
 
