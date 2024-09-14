@@ -138,8 +138,8 @@ Route::middleware('guest')->group(function () {
 
         Route::get('/basket/list', [RestApiBasketController::class, 'index']);  // List basket
         Route::post('/basket/add', [RestApiBasketController::class, 'store']);  // Add basket and update
-        Route::put('/basket/update', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
-        Route::patch('/basket/update', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
+        Route::put('/basket/update/{id}', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
+        Route::patch('/basket/update/{id}', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
         Route::delete('/basket/delete/{id}', [RestApiBasketController::class, 'destroy']); // Delete basket by id user 
         Route::delete('/basket/destroy_session_shopping_by_user_id/{id}', [RestApiBasketController::class, 'destroy_session_shopping_by_user_id']); // Delete basket by id user
         Route::get('/basket/show_by_user_id/{id}', [RestApiBasketController::class, 'show_basket_user']); // Show basket by id user

@@ -17,13 +17,12 @@ export default function ShoppingCart({ auth }) {
         }
         setLoading(true);
         try {
-            // Fetch the cart
             const cartResponse = await axios.get(
                 `/api/basket/show_by_user_id/${userId}`
             );
             const cartItems = cartResponse.data;
 
-            // Fetch product details for each item in the cart
+            // Get product details for each item in your cart
             const productDetailsPromises = cartItems.map(async (item) => {
                 const productResponse = await axios.get(
                     `/api/products/${item.product_id}`
@@ -48,31 +47,21 @@ export default function ShoppingCart({ auth }) {
         fetchCart();
     }, [userId]);
 
-    // Add product to cart
-    const addToCart = async (productId, quantity) => {
-        if (!userId) {
-            console.error("User ID is not defined.");
-            return;
-        }
-        try {
-            const response = await axios.post(`/api/basket/add`, {
-                user_id: userId,
-                product_id: productId,
-                quantity: quantity,
-            });
-            //alert(response.data.message);
-            fetchCart(); // Refresh cart after adding product
-        } catch (error) {
-            console.error("Error adding to cart:", error);
-        }
-    };
-
     // Update product quantity in cart
     const updateCart = async (basketItemId, newQuantity) => {
         try {
-            await axios.put(`/api/basket/update/${basketItemId}`, {
-                quantity: newQuantity,
-            });
+            await axios.put(
+                `/api/basket/update/${basketItemId}`,
+                {
+                    id: basketItemId,
+                    quantity: newQuantity,
+                },
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
 
             // Fetch updated cart to check if it's empty
             const updatedCartResponse = await axios.get(
@@ -89,14 +78,18 @@ export default function ShoppingCart({ auth }) {
 
             fetchCart(); // Refresh cart after updating quantity
         } catch (error) {
-            console.error("Error updating cart:", error);
+            if (error.response) {
+                console.error("Server responded with:", error.response.data);
+            } else {
+                console.error("Error updating cart:", error);
+            }
         }
     };
 
     // Set product quantity to 0
     const removeFromCart = async (basketItemId) => {
         try {
-            await updateCart(basketItemId, 0); // Set quantity to 0
+            await updateCart(basketItemId, 0); // Setting the quantity to 0 removes the product from the cart
         } catch (error) {
             console.error("Error removing from cart:", error);
         }
