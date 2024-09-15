@@ -71,9 +71,7 @@ export default function ShoppingCart({ auth }) {
 
             if (updatedCartItems.length === 0) {
                 // Delete the basket if it's empty
-                await axios.delete(
-                    `/api/basket/destroy_session_shopping_by_user_id/${userId}`
-                );
+                await axios.delete(`/api/basket/delete/${userId}`);
             }
 
             fetchCart(); // Refresh cart after updating quantity
