@@ -139,7 +139,15 @@ class RestApiBasketController extends Controller
             
             if ($content_basket != null) 
             {
-                if ($content_basket->quantity != $data['quantity']) 
+
+                if ($data['quantity'] == 0) 
+                {
+                    $content_basket->delete();
+
+                    DB::commit();  
+                    return $responseContent = json_encode(['success' => true, 'message' => 'Produkt został usunięty z koszyka'], JSON_UNESCAPED_UNICODE, 200);
+                }
+                else if ($content_basket->quantity != $data['quantity']) 
                 {
                     $price = DB::table('products')->where('product_id', $content_basket->product_id)->value('price');
                     $content_basket->price = $price * $data['quantity'];
@@ -149,13 +157,7 @@ class RestApiBasketController extends Controller
                     $basket->end_date_basket = $this->generateDate();
                     $basket->save();
                 } 
-                else if ($data['quantity'] == 0) 
-                {
-                    $content_basket->delete();
-
-                    DB::commit();  
-                    return $responseContent = json_encode(['success' => true, 'message' => 'Produkt został usunięty z koszyka'], JSON_UNESCAPED_UNICODE, 200);
-                }
+                
 
                 // Update product in basket
                 $content_basket->quantity = $content_basket->quantity;
