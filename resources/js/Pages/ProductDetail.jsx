@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { usePage } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import "../../css/ProductDetail.css";
 import RatingForm from "@/Components/ProductDetailComponents/RatingForm";
@@ -216,11 +217,25 @@ export default function ProductDetail({ auth }) {
                             </p>
                             <p className="seller-rating">rating</p>
                             <button className="category-products-button">
-                                Inne przedmioty sprzedającego z kategorii{" "}
-                                {product.category.name}
+                                <Link
+                                    href={route("seller.shop", {
+                                        categoryId:
+                                            product.category.category_id,
+                                        sellerId: product.seller.seller_id,
+                                    })}
+                                >
+                                    Inne przedmioty sprzedającego z kategorii{" "}
+                                    {product.category.name}
+                                </Link>
                             </button>
                             <button className="all-products-button">
-                                Wszystkie przedmioty sprzedającego
+                                <Link
+                                    href={route("seller.shop", {
+                                        sellerId: product.seller.seller_id,
+                                    })}
+                                >
+                                    Wszystkie przedmioty sprzedającego
+                                </Link>
                             </button>
                         </div>
                     </div>

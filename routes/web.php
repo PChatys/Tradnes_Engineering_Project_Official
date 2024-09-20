@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\API\RestApiProductController;
+use App\Http\Controllers\API\SellerShopController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -55,6 +56,9 @@ Route::get('/cart', function () {
         'userId' => auth()->id(), 
     ]);
 })->middleware(['auth', 'verified'])->name('cart');
+
+Route::get('/seller-shop', [SellerShopController::class, 'index'])->name('seller.shop');
+
 
 require __DIR__.'/auth.php';
 
