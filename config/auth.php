@@ -40,6 +40,11 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        'api' => [
+        'driver' => 'sanctum', // lub 'passport' w zależności od tego, co używasz
+        'provider' => 'users',
+        ],
     ],
 
     /*

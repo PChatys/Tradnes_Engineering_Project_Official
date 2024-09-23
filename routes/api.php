@@ -31,6 +31,13 @@ Route::middleware('guest')->group(function () {
     
 });
 
+/* Do naprawy !!!!!!!
+Route::middleware(['auth:api'])->group(function () {
+
+    Route::get('/sellers/show', [RestApiSellerController::class, 'show']); // Show seller by user_id
+
+});
+*/
 
 //Route::prefix('api')->group(function () {
     Route::middleware('api')->group(function () {
@@ -45,7 +52,8 @@ Route::middleware('guest')->group(function () {
         
         //Sellers
         Route::get('/sellers/list', [RestApiSellerController::class, 'index']); // List sellers
-
+        Route::get('/sellers/show', [RestApiSellerController::class, 'show']); // Show seller by user_id
+        
   //Kacper Jazda | Do roboty 
         //|
         //|
