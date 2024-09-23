@@ -15,6 +15,8 @@ use App\Models\Image_Company;
 
 class UserController extends Controller
 {
+
+    protected $perPage = 20; // Number of records per page
     /**
      * Display a listing of the resource.
      */
@@ -22,7 +24,7 @@ class UserController extends Controller
     {
   
         // Przykład: Zwrócenie listy użytkowników
-        $users = User::all();
+        $users = User::paginate($this->perPage);
         return response()->json($users);
     }
 
@@ -53,7 +55,8 @@ class UserController extends Controller
         //dd($data);
     
         // check if user exist
-        if ($user) {
+        if ($user) 
+        {
             $request->merge(['type' => $user->type]);
             dd($request);
             $data = $request->validated();
@@ -69,9 +72,11 @@ class UserController extends Controller
             $user_type = $user->type;
            
     
-            if ($user_type == 1) { // typ client
+            if ($user_type == 1) 
+            { // typ client
                 $client = Client::where('user_id', $id)->first();
-                if ($client) {
+                if ($client) 
+                {
                     $client->name = $data['name'];
                     $client->surname = $data['surname'];
                     $client->street = $data['street'] ?? $client->street;
@@ -84,16 +89,20 @@ class UserController extends Controller
                     $client->save();
                 }
 
-            } elseif ($user_type == 2) { // Type seller
+            }
+            elseif ($user_type == 2) 
+            { // Type seller
                 $seller = Seller::where('user_id', $id)->first();
-                if ($seller) {
+                if ($seller) 
+                {
                     $seller->name = $data['name'];
                     $seller->surname = $data['surname'];
                     $seller->phone_number = $data['phone_number'];
                     $seller->save();
     
                     $company = Company::where('company_id', $seller->company_id)->first();
-                    if ($company) {
+                    if ($company) 
+                    {
                         $company->name = $data['company_name'];
                         $company->street = $data['street'];
                         $company->house_number = $data['house_number'];
@@ -107,7 +116,9 @@ class UserController extends Controller
             }
             $user->save();
             return response()->json(['message' => 'Uzytkownik zostal pomyslnie zaktualizowany'], 200);
-        } else {
+        } 
+        else 
+        {
             return response()->json(['error' => 'Nie znaleziono uzytkownika'], 404);
         }
     }

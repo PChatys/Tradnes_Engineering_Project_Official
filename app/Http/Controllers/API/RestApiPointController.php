@@ -12,13 +12,16 @@ use App\Http\Requests\UpdatePointRequest;
 
 class RestApiPointController extends Controller
 {
+
+    protected $perPage = 20;  // Number of records per page
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
 
-        $points = Point::all();
+        $points = Point::paginate($this->perPage);
         if ($points->isEmpty()) {
             return $responseContent = json_encode(['success' => false, 'message' => 'Brak punktów w bazie danych!'], JSON_UNESCAPED_UNICODE, 404);
         } else {
@@ -64,7 +67,7 @@ class RestApiPointController extends Controller
             'seller.company' => function($query){
                 $query->select('company_id','name');
             }, 
-            ])->where('client_id', $data['client_id'])->get();
+            ])->where('client_id', $data['client_id'])->paginate($this->perPage);
         if($points)
         {
             return response()->json($points);

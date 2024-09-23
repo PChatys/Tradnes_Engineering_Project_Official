@@ -13,10 +13,11 @@ class RestApiCategoryController extends Controller
     /**
      * Display a listing of the resource.
      */
+    protected $perPage = 20;
     public function index()
     {
 
-        $categories = Categorie::select('category_id','name')->get();
+        $categories = Categorie::select('category_id','name')->paginate($this->perPage);
         if($categories->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,404);

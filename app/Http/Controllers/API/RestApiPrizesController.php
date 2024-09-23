@@ -11,12 +11,14 @@ use App\Models\Prize_Used;
 
 class RestApiPrizesController extends Controller
 {
+
+    protected $perPage = 20;  // Number of records per page
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $prizes = Prize::select('prize_id','seller_id','min_points','type_discount','discount','name','start_date','end_date')->get();
+        $prizes = Prize::select('prize_id','seller_id','min_points','type_discount','discount','name','start_date','end_date')->paginate($this->perPage);
         if( $prizes->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak nagród w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
@@ -50,7 +52,7 @@ class RestApiPrizesController extends Controller
      */
     public function show($id)
     {
-        $prizes = Prize::select('prize_id','seller_id','min_points','type_discount','discount','name','start_date','end_date')->where('id',$id)->get();
+        $prizes = Prize::select('prize_id','seller_id','min_points','type_discount','discount','name','start_date','end_date')->where('id',$id)->paginate($this->perPage);
         if($prizes->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak nagrody w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
@@ -114,7 +116,7 @@ class RestApiPrizesController extends Controller
 
     public function show_by_seller($id)
     {
-        $prizes = Prize::select('prize_id','seller_id','min_points','type_discount','discount','name','start_date','end_date')->where('seller_id',$id)->get();
+        $prizes = Prize::select('prize_id','seller_id','min_points','type_discount','discount','name','start_date','end_date')->where('seller_id',$id)->paginate($this->perPage);
         if($prizes->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak nagród dla danego sprzedawcy w bazie danych!'], JSON_UNESCAPED_UNICODE,404);

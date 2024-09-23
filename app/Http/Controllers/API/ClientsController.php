@@ -11,9 +11,10 @@ class ClientsController extends Controller
     /**
      * Display a listing of the resource.
      */
+    protected $perPage = 20;
     public function index(Request $request)
     {
-        $clients = Client::all();
+        $clients = Client::paginate($this->perPage);
         if($clients->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak klientów w bazie danych!'], JSON_UNESCAPED_UNICODE,404);

@@ -14,9 +14,10 @@ class RestApiConditionsForAwardingPointsController extends Controller
     /**
      * Display a listing of the resource.
      */
+    protected $perPage = 20;
     public function index()
     {
-        $conditions_for_awarding_points = Conditions_For_Awarding_Points::select('id','seller_id','amount_divisor','points','start_date','end_date')->get();
+        $conditions_for_awarding_points = Conditions_For_Awarding_Points::select('id','seller_id','amount_divisor','points','start_date','end_date')->paginate($this->perPage);  //get
         if($conditions_for_awarding_points->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak warunków przyznawania punktów w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
@@ -98,7 +99,7 @@ class RestApiConditionsForAwardingPointsController extends Controller
 
     public function show_by_seller($id)
     {
-        $conditions_for_awarding_points = Conditions_For_Awarding_Points::select('id','seller_id','amount_divisor','points','start_date','end_date')->where('seller_id',$id)->get();
+        $conditions_for_awarding_points = Conditions_For_Awarding_Points::select('id','seller_id','amount_divisor','points','start_date','end_date')->where('seller_id',$id)->paginate($this->perPage);
         if($conditions_for_awarding_points->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak warunków przyznawania punktów dla danego sprzedawcy!'], JSON_UNESCAPED_UNICODE,404);

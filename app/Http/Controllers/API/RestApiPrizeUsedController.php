@@ -13,12 +13,14 @@ use Illuminate\Support\Facades\DB;
 
 class RestApiPrizeUsedController extends Controller
 {
+
+    protected $perPage = 20; // Number of records per page
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $prizes_used = Prize_Used::all();
+        $prizes_used = Prize_Used::paginate($this->perPage);
         if( $prizes_used->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak użytych nagród w bazie danych!'], JSON_UNESCAPED_UNICODE,404);

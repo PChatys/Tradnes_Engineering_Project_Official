@@ -14,17 +14,16 @@ use App\Models\Client;
 
 class RestApiShippingAddressListController extends Controller
 {
+
+    protected $count_Address = 3;  // Max number of addresses
+    protected $perPage = 20; // Number of records per page
     /**
      * Display a listing of the resource.
      */
-    protected $count_Address = 3;  // Max number of addresses
-
-
-
 
     public function index()
     {
-        $shipping_address = Shipping_Address_List::all()->select('shipping_address_id','name','surname','phone_number','street','house_number','apartment_number','city','zip_code','company_name','NIP');
+        $shipping_address = Shipping_Address_List::paginate($this->perPage)->select('shipping_address_id','name','surname','phone_number','street','house_number','apartment_number','city','zip_code','company_name','NIP');
         if($shipping_address->isEmpty())
         {
             return response()->json(['success' => false,'message' => 'Brak adresów w bazie danych!'],404);

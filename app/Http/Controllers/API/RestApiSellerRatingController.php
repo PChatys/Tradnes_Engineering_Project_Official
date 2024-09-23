@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 
 class RestApiSellerRatingController extends Controller
 {
+
+    protected $perPage = 20; // Number of records per page
     /**
      * Display a listing of the resource.
      */
@@ -22,7 +24,7 @@ class RestApiSellerRatingController extends Controller
         'user' => function ($query) {
             $query->select('id', 'email'); 
         }
-    ])->get();
+    ])->paginate($this->perPage);
 
     if ($rating_sellers->isEmpty()) { return response()->json(['success' => false, 'message' => 'Brak opinii w bazie danych!'], 404, [], JSON_UNESCAPED_UNICODE);}
     else { return response()->json($rating_sellers); }
@@ -75,7 +77,7 @@ class RestApiSellerRatingController extends Controller
             'user' => function ($query) {
                 $query->select('id', 'email'); 
             }
-        ])->where('seller_id', $id)->get();
+        ])->where('seller_id', $id)->paginate($this->perPage);
         if($rating_seller->isEmpty()){ return $responseContent = json_encode(['success' => false,'message' => 'Brak opinii w bazie danych!'], JSON_UNESCAPED_UNICODE,404); }
 
         else{  return response()->json($rating_seller); }

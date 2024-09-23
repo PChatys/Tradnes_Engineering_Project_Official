@@ -10,12 +10,13 @@ use Illuminate\Http\Request;
 
 class RestApiSellerController extends Controller
 {
+    protected $perPage = 20; // Number of records per page
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $sellers = Seller::with('company')->get();
+        $sellers = Seller::with('company')->paginate($this->perPage);
         if($sellers->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak sprzedawców w bazie danych!'], JSON_UNESCAPED_UNICODE,404);

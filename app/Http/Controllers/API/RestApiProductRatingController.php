@@ -11,6 +11,8 @@ use App\Http\Requests\UpdateProductRatingRequest;
 
 class RestApiProductRatingController extends Controller
 {
+
+    protected $perPage = 20;  // Number of records per page
     /**
      * Display a listing of the resource.
      */
@@ -23,7 +25,7 @@ class RestApiProductRatingController extends Controller
             'user' => function ($query) {
                 $query->select('id', 'email'); 
             }
-        ])->get();
+        ])->paginate($this->perPage);
         if($rating_products->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak opinii w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
@@ -84,7 +86,7 @@ class RestApiProductRatingController extends Controller
             'user' => function ($query) {
                 $query->select('id', 'email'); 
             }
-        ])->where('product_id',$id)->get();
+        ])->where('product_id',$id)->paginate($this->perPage);
         
         if($rating_product->isNotEmpty())
         {

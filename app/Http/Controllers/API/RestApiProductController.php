@@ -17,6 +17,7 @@ USE Illuminate\Support\Facades\Log;
 class RestApiProductController extends Controller
 {
     protected $path_defult = '/Default/img/src/'; // Default path for the image
+    protected $perPage = 20; // Number of products per page
     /**
      * Display a listing of the resource.
      */
@@ -33,7 +34,7 @@ class RestApiProductController extends Controller
                 $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
             }
             
-            ])->get();
+            ])->paginate($this->perPage);
         if($products->isEmpty())
         {
             return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów w bazie danych!'], JSON_UNESCAPED_UNICODE, 404);
@@ -265,7 +266,7 @@ class RestApiProductController extends Controller
             'image_product' => function ($query) {
                 $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
             }
-            ])->get();
+            ])->paginate($this->perPage);
         if($products->isEmpty())
         {
             return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów tego sprzedawcy!'], JSON_UNESCAPED_UNICODE, 404);

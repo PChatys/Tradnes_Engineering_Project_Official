@@ -27,7 +27,7 @@ use App\Http\Requests\OrderArchiveIDRequest;
 class RestApiOrderArchiveController extends Controller
 {
     
-
+    protected $perPage = 20; // Number of records per page
 
     /**
      * Display a listing of the resource.
@@ -37,7 +37,7 @@ class RestApiOrderArchiveController extends Controller
         $order_archive = Order_Archive::with([
             'shipping_address_archive'=> function($query){
                 $query->select('address_id','name','surname','phone_number');
-            },])->get();
+            },])->paginate($this->perPage);
 
         if($order_archive->isEmpty())
         {
@@ -55,7 +55,7 @@ class RestApiOrderArchiveController extends Controller
         $order_archive = Order_Archive::where('order_id',$data['order_id'])->with([
             'shipping_address_archive'=> function($query){
                 $query->select('address_id','name','surname','phone_number');
-            },])->get();
+            },])->paginate($this->perPage);
 
         return response()->json($order_archive);
 

@@ -28,6 +28,8 @@ class RestApiOrderController extends Controller
      * Display a listing of the resource.
      */
 
+     protected $perPage = 20;
+
      // Display all orders with user details
     public function index()
     {
@@ -39,7 +41,7 @@ class RestApiOrderController extends Controller
             'user' => function($query){
                 $query->select('id','email');
             },
-        ])->get();
+        ])->paginate($this->perPage);
         if($orders->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak zamówień w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
@@ -66,7 +68,7 @@ class RestApiOrderController extends Controller
             },
             
             
-            ])->select('order_id','total','status_order','created_at')->where('seller_id', $data['seller_id'])->get();
+            ])->select('order_id','total','status_order','created_at')->where('seller_id', $data['seller_id'])->paginate($this->perPage);
         if($orders_seller->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak zamówień dla sprzedawcy w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
