@@ -1,90 +1,26 @@
-.products-nav {
+/* -------------------- seller-shop-container -------------------- */
+.seller-shop-container {
     display: flex;
+    /* Stack elements vertically */
 }
 
-.category-filter {
-    flex: content;
-    background-color: #1a202c;
-    border-top: 1px solid white;
+/* -------------------- side-panel-container -------------------- */
+.side-panel-container {
+    width: 30%; /* Full width on mobile */
+    border: 1px solid black;
+    padding: 20px;
 }
 
-.blank {
-    flex: 5;
-    padding: 12px 30px;
-    background-color: #1a202c;
-    color: white;
-    border: none;
-    font-size: 16px;
-    border-top: 1px solid white;
-}
-
-/* Category Filter Styles */
-.category-select-button {
-    padding: 12px 30px;
-    background-color: #1a202c;
-    color: white;
-    border: none;
-    cursor: pointer;
-    font-size: 16px;
-    position: relative;
-}
-
-.category-select-button::after {
-    content: "";
-    display: inline-block;
-    width: 0;
-    height: 0;
-    border-left: 6px solid transparent;
-    border-right: 6px solid transparent;
-    border-top: 6px solid white;
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    transition: transform 0.3s;
-}
-
-.category-select-button.open::after {
-    border-top: none;
-    border-bottom: 5px solid white;
-}
-
-.category-container {
-    position: absolute;
-    top: 110px;
-    left: 0;
-    background-color: #1a202c;
-    color: white;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    border-bottom-right-radius: 9px;
-    padding: 15px;
-    z-index: 10;
-}
-
-.category-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.category-list li {
-    padding: 10px;
-    cursor: pointer;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.category-list li:hover {
-    background-color: #e2e8f0;
-}
-
+/* -------------------- products-page -------------------- */
 .products-page {
-    padding: 40px;
+    width: 70%; /* Full width on mobile */
+    padding: 20px; /* Reduced padding for mobile */
     max-width: 1200px;
-    width: 100%;
     margin: auto;
+    border: 1px solid black;
 }
 
-/* Product Grid Styles */
+/* -------------------- product-grid -------------------- */
 .product-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -133,6 +69,13 @@
     color: #333;
 }
 
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+    margin-bottom: 40px;
+}
+
 /* -------------------- SellerShopNav -------------------- */
 
 .SellerShop-nav {
@@ -155,6 +98,7 @@
     text-wrap: nowrap;
     margin-left: 20px;
 }
+
 .SellerShop-nav-content p:nth-child(1) {
     font-size: 19px;
 }
@@ -167,4 +111,21 @@
 
 .SellerShop-link:hover {
     color: rgb(178, 178, 178);
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    /* Adjust layout for mobile devices */
+    .seller-shop-container {
+        flex-direction: column; /* Stack vertically */
+    }
+
+    .side-panel-container {
+        width: 100%; /* Full width for mobile */
+        margin-bottom: 20px; /* Add space between panels */
+    }
+
+    .products-page {
+        width: 100%; /* Full width for mobile */
+    }
 }

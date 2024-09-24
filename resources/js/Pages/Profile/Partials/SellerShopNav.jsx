@@ -8,35 +8,14 @@ export default function SellerShopNav({
     isCategoryContainerOpen,
     setCategoryContainerOpen,
 }) {
+    const shopName = user && user.shop ? user.shop.shopName : "Sklep"; // Default value if user or shopName is not available
+
     return (
         <div className="SellerShop-nav">
             <div className="SellerShop-nav-content">
-                <p>{user.shopName || "Sklep"}</p>
+                <p>{shopName}</p>
                 <p>|</p>
-                <div className="SellerShop-nav-links">
-                    {categoryId ? (
-                        <Link
-                            href={route("seller.shop", {
-                                sellerId: sellerId,
-                            })}
-                        >
-                            Wszystkie przedmioty sprzedającego
-                        </Link>
-                    ) : (
-                        <button
-                            onClick={() =>
-                                setCategoryContainerOpen(
-                                    (prevState) => !prevState
-                                )
-                            }
-                            className={`category-select-button ${
-                                isCategoryContainerOpen ? "open" : ""
-                            }`}
-                        >
-                            Kategorie
-                        </button>
-                    )}
-                </div>
+                <div className="SellerShop-nav-links"></div>
             </div>
         </div>
     );

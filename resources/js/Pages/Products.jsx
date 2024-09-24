@@ -24,12 +24,15 @@ export default function Products({ auth }) {
         const endpoint = category
             ? `/api/products/list_category/${category}?page=${page}`
             : `/api/products/list?page=${page}`;
-        console.log("Fetching products from:", endpoint); // Log the endpoint
+
         try {
             const response = await fetch(endpoint);
             const data = await response.json();
-            console.log("Received products data:", data); // Log the data received
-            setProducts(data.data || []); // Set the products
+
+            // Log the received products data
+            console.log("Received products data:", data);
+
+            setProducts(data.data || []); // Set products
             setPagination({
                 current_page: data.current_page,
                 last_page: data.last_page,
@@ -46,7 +49,7 @@ export default function Products({ auth }) {
         try {
             const response = await fetch("/api/categories/list");
             const data = await response.json();
-            setCategories(data.data || []); // Set categories, default to an empty array if undefined
+            setCategories(data.data || []); // Set categories
         } catch (error) {
             console.error("Error fetching categories:", error);
         }
@@ -109,9 +112,7 @@ export default function Products({ auth }) {
             )}
 
             <div className="products-page">
-                {console.log("Current products state:", products)}{" "}
-                {/* Log products state */}
-                {Array.isArray(products) && products.length > 0 ? ( // Check if products exists and is an array
+                {Array.isArray(products) && products.length > 0 ? (
                     <div className="product-grid">
                         {products.map((product) => (
                             <div
@@ -145,7 +146,8 @@ export default function Products({ auth }) {
                 ) : (
                     <p>Brak produktów do wyświetlenia.</p>
                 )}
-                {/* Pagination using Material UI */}
+
+                {/* Pagination */}
                 <div className="pagination-container">
                     <Stack spacing={2} className="pagination">
                         <Pagination
