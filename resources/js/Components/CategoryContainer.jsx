@@ -11,16 +11,22 @@ export default function CategoryContainer({
                 <li onClick={() => handleCategoryChange("")}>
                     Wszystkie kategorie
                 </li>
-                {categories.map((category) => (
-                    <li
-                        key={category.category_id}
-                        onClick={() =>
-                            handleCategoryChange(category.category_id)
-                        }
-                    >
-                        {category.name}
-                    </li>
-                ))}
+
+                {/* Conditional rendering for categories */}
+                {Array.isArray(categories) && categories.length > 0 ? (
+                    categories.map((category) => (
+                        <li
+                            key={category.category_id}
+                            onClick={() =>
+                                handleCategoryChange(category.category_id)
+                            }
+                        >
+                            {category.name}
+                        </li>
+                    ))
+                ) : (
+                    <li>Brak kategorii</li> // This can be any fallback if there are no categories
+                )}
             </ul>
         </div>
     );

@@ -19,8 +19,6 @@ export default function ProductsNav({
                     Kategorie
                 </button>
             </div>
-
-            <div className="blank"></div>
         </div>
     );
 }
