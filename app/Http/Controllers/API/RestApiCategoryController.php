@@ -17,7 +17,7 @@ class RestApiCategoryController extends Controller
     public function index()
     {
 
-        $categories = Categorie::select('category_id','name')->paginate($this->perPage);
+        $categories = Categorie::select('category_id','name')->get();
         if($categories->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,404);

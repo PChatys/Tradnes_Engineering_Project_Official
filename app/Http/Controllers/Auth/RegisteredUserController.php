@@ -17,8 +17,9 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log; // Add this line
+use Illuminate\Support\Facades\Log; 
 use App\Models\Image_Company;
+use App\Http\Requests\RegisterRequest;
 
 class RegisteredUserController extends Controller
 {
@@ -125,11 +126,9 @@ class RegisteredUserController extends Controller
         return redirect(route('dashboard', absolute: false));
     }
 
-    public function store_api(Request $request){
+    public function store_api(RegisterRequest $request){
         $myAPI_URL = 'http://127.0.0.1:8000/api/register/new';
         $response = Http::post($myAPI_URL, $request->all());
-        Log::info('Response Status: ' . $response->status());
-        Log::info('Response Body: ' . $response->body());
         return $response->json();
     }
 

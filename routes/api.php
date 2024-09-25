@@ -98,8 +98,9 @@ Route::middleware(['auth:api'])->group(function () {
         Route::patch('/prizes/update/{id}', [RestApiPrizesController::class, 'update']); // Update prize
         Route::get('/prizes/list_seller/{id}', [RestApiPrizesController::class, 'show_by_seller']); // Show prize by id_seller
 
-        //Point
-        Route::get('/points/list', [RestApiPointController::class, 'index']);  // List points
+        
+       //Point
+       Route::get('/points/list', [RestApiPointController::class, 'index']);  // List points
         Route::post('/points/add', [RestApiPointController::class, 'store']);  // Add points
         Route::delete('/points/delete/{id}', [RestApiPointController::class, 'destroy']); // Delete points
         Route::get('/points/show_point_for_user', [RestApiPointController::class, 'show_point_for_user']); // Show points by client_id
