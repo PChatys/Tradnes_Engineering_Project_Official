@@ -59,6 +59,10 @@ Route::get('/cart', function () {
 
 Route::get('/seller-shop', [SellerShopController::class, 'index'])->name('seller.shop');
 
+route::get('/seller/{seller_id}/opinions', function ($seller_id) {   
+    return Inertia::render('SellerOpinions', ['seller_id' => $seller_id]);
+})->name('seller.opinions');
+
 
 require __DIR__.'/auth.php';
 

@@ -18,5 +18,6 @@ class SellerShopController extends Controller
             'sellerId' => $sellerId,
         ]);
     }
+
 }
 

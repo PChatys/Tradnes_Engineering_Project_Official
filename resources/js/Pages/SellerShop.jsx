@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import { usePage, Link } from "@inertiajs/react";
 import axios from "axios";
 import Navbar from "@/Components/Navbar";
 import SellerShopNav from "../../../resources/js/Pages/Profile/Partials/SellerShopNav";
+import SellerRating from "@/Components/SellerRating";
 import "../../css/SellerShop.css";
 import Pagination from "@mui/material/Pagination";
 import Stack from "@mui/material/Stack";
@@ -18,7 +19,6 @@ export default function SellerShop({ sellerId }) {
         total: 0,
     });
 
-    // Fetch products for the seller with pagination
     const fetchProducts = async (page = 1) => {
         setLoading(true);
         try {
@@ -26,7 +26,6 @@ export default function SellerShop({ sellerId }) {
                 `/api/products/list_seller/${sellerId}?page=${page}`
             );
 
-            // Set products and pagination data
             setProducts(response.data.data || []);
             setPagination({
                 current_page: response.data.current_page,
@@ -41,13 +40,12 @@ export default function SellerShop({ sellerId }) {
         }
     };
 
-    // Initial fetch
     useEffect(() => {
         fetchProducts();
     }, [sellerId]);
 
     const handlePageChange = (event, value) => {
-        fetchProducts(value); // Fetch products for the selected page
+        fetchProducts(value);
     };
 
     if (loading) {
@@ -74,8 +72,8 @@ export default function SellerShop({ sellerId }) {
             <SellerShopNav user={auth.user} sellerId={sellerId} />
             <div className="seller-shop-container">
                 <div className="side-panel-container">
-                    <div className="seller-rating">O</div>
-                    <div className="seller-filters">O</div>
+                    <SellerRating sellerId={sellerId} />
+                    <div className="seller-filters">Filtry</div>
                 </div>
 
                 <div className="products-page">
@@ -115,7 +113,6 @@ export default function SellerShop({ sellerId }) {
                         )}
                     </div>
 
-                    {/* Pagination */}
                     <div className="pagination-container">
                         <Stack spacing={2} className="pagination">
                             <Pagination

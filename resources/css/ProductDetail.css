@@ -171,9 +171,9 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-.seller-rating {
+.detail-seller-rating {
     border-top: 1px solid rgb(65, 65, 65);
-    padding: 20px;
+    padding: 10px;
     margin-top: 10px;
 }
 
@@ -187,6 +187,55 @@
 .category-products-button:hover,
 .all-products-button:hover {
     color: rgb(99, 99, 99);
+}
+
+.detail-seller-rating .seller-rating {
+    background-color: #ffffff;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.detail-seller-rating .seller-rating p {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.detail-seller-rating .opinions-button {
+    background-color: #2d3748;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+.detail-seller-rating .opinions-button:hover {
+    background-color: #1a202c;
+}
+
+.detail-seller-rating .stars-container {
+    display: flex;
+    justify-content: center;
+    margin: 10px 0;
+}
+
+.detail-seller-rating .star-row {
+    display: flex;
+    justify-content: space-between;
+}
+
+.detail-seller-rating .star {
+    font-size: 15px;
+    color: #e0e0e0;
+    margin: 0 5px;
+}
+
+.detail-seller-rating .star.filled {
+    color: #ffcc00;
+}
+
+.detail-seller-rating .rating-distribution {
+    margin-bottom: 20px;
 }
 
 /* ---------------------- Ratings Section ---------------------- */

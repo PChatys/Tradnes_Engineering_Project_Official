@@ -5,6 +5,7 @@ import Navbar from "@/Components/Navbar";
 import "../../css/ProductDetail.css";
 import RatingForm from "@/Components/ProductDetailComponents/RatingForm";
 import RatingList from "@/Components/ProductDetailComponents/RatingList";
+import SellerRating from "@/Components/SellerRating";
 import {
     fetchProductData,
     fetchRatingsData,
@@ -215,7 +216,11 @@ export default function ProductDetail({ auth }) {
                             <p className="seller-name">
                                 {sellerCompanyName} | firma
                             </p>
-                            <p className="seller-rating">rating</p>
+                            <div className="detail-seller-rating">
+                                <SellerRating
+                                    sellerId={product.seller.seller_id}
+                                />
+                            </div>
                             <button className="category-products-button">
                                 <Link
                                     href={route("seller.shop", {
