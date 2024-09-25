@@ -28,7 +28,7 @@ class RestApiOrderController extends Controller
      * Display a listing of the resource.
      */
 
-     protected $perPage = 20;
+     protected $perPage = 20; // Number of records per page
 
      // Display all orders with user details
     public function index()
