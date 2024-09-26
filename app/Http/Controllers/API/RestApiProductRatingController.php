@@ -8,6 +8,8 @@ use App\Models\Product_Rating;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Http\Requests\UpdateProductRatingRequest;
+use App\Http\Requests\PrdouctIDRequest;
+
 
 class RestApiProductRatingController extends Controller
 {
@@ -37,6 +39,23 @@ class RestApiProductRatingController extends Controller
    
         
         
+    }
+
+
+
+    public function show_rating_by_product_id(PrdouctIDRequest $request)
+    {
+        $data = $request->validated();
+        $rating_product = Product_Rating::with([
+            
+        ])->where('product_id',$data['product_id'])->select('rating')->get();
+        
+        if($rating_product->isNotEmpty())
+        {
+            return response()->json($rating_product);
+        }
+        else{ return  $responseContent = json_encode(['success' => true,'message' => 'Nie znaleziono opini dla danego produktu'], JSON_UNESCAPED_UNICODE,404); }
+
     }
 
     /**

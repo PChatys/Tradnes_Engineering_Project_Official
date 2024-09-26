@@ -76,9 +76,11 @@ Route::middleware(['auth:api'])->group(function () {
         Route::post('/rating_products/add', [RestApiProductRatingController::class, 'store']); // Add rating product
         Route::get('/rating_products/show/{id}', [RestApiProductRatingController::class, 'show']); // Show rating product by id
         Route::get('/rating_products/show_product/{id}', [RestApiProductRatingController::class, 'show_by_id_product']); // Show rating product by id_product
+        Route::get('/rating_products/show_rating_product', [RestApiProductRatingController::class, 'show_rating_by_product_id']); // Show rating product by id_product
         Route::delete('/rating_products/delete/{id}', [RestApiProductRatingController::class, 'destroy']); // Delete rating product
         Route::put('/rating_products/update/{id}', [RestApiProductRatingController::class, 'update']); // Update rating product
         Route::patch('/rating_products/update/{id}', [RestApiProductRatingController::class, 'update']); // Update rating product
+
 
         //Catgory products
         Route::get('/categories/list', [RestApiCategoryController::class, 'index']);  // List categories
@@ -92,6 +94,7 @@ Route::middleware(['auth:api'])->group(function () {
         Route::post('/rating_sellers/add', [RestApiSellerRatingController::class, 'store']);  // Add rating seller
         Route::get('/rating_sellers/show/{id}', [RestApiSellerRatingController::class, 'show']); // Show rating seller by id
         Route::get('/rating_sellers/show_seller/{id}', [RestApiSellerRatingController::class, 'show_by_id_seller']); // Show rating seller by id_seller
+        Route::get('/rating_sellers/show_rating_seller', [RestApiSellerRatingController::class, 'show_rating_by_seller_id']); // Show rating seller by id_seller
         Route::delete('/rating_sellers/delete/{id}', [RestApiSellerRatingController::class, 'destroy']); // Delete rating seller
         Route::put('/rating_sellers/update/{id}', [RestApiSellerRatingController::class, 'update']); // Update rating seller
         Route::patch('/rating_sellers/update/{id}', [RestApiSellerRatingController::class, 'update']); // Update rating seller
