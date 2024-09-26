@@ -34,8 +34,7 @@
 /* Product image styling */
 .product-detail-image {
     width: 100%;
-    max-width: 500px;
-    height: auto;
+    height: 500px;
     border-radius: 10px;
     margin-bottom: 20px;
     object-fit: cover;
@@ -248,7 +247,6 @@
 }
 
 /* ---------------------- Ratings Section ---------------------- */
-/* Rating panel */
 .ratings-section {
     margin: 20px 20px 0 0;
     flex: 70%;
@@ -264,32 +262,11 @@
     color: #eeeeee;
 }
 
-.ratings-list {
-    list-style-type: none;
-    padding: 0;
-}
-
-.rating-item {
-    border-bottom: 1px solid #eeeeee;
-    padding: 10px 0;
-}
-
-.rating-item p {
-    margin: 0;
-}
-
-/* Styles for rating form */
+/* ---------------------- Rating Form ---------------------- */
 .rating-form {
     background-color: #222831;
     padding: 20px;
-    border-radius: 8px;
     margin-bottom: 20px;
-}
-
-.rating-form-title {
-    font-size: 18px;
-    margin-bottom: 10px;
-    color: #eeeeee;
 }
 
 .rating-form-group {
@@ -310,6 +287,7 @@
     border: 1px solid #ddd;
     border-radius: 4px;
     font-size: 14px;
+    color: black;
 }
 
 .rating-form-textarea {
@@ -333,12 +311,41 @@
     background-color: #76abae;
 }
 
-.login-message {
-    font-size: 16px;
-    color: #777;
+.star-rating {
+    display: flex;
+    align-items: center;
 }
 
-/* Styles for ratings list */
+.star {
+    font-size: 30px;
+    color: #d3d3d3;
+    margin-right: 5px;
+}
+
+.star.filled {
+    color: #ffb400;
+}
+
+.login-message {
+    font-size: 16px;
+    color: #a2a2a2;
+}
+
+.rating-form .success {
+    color: #eeeeee;
+    margin: 5px 0 5px 0;
+}
+
+/* ---------------------- Ratings List ---------------------- */
+.rating-item {
+    border-bottom: 1px solid #eeeeeeb3;
+    padding: 10px 0;
+}
+
+.rating-item p {
+    margin: 0;
+}
+
 .rating-header {
     display: flex;
     justify-content: space-between;
@@ -348,61 +355,40 @@
 
 .rating-meta {
     font-size: 12px;
-    color: #333;
+    color: #eeeeee;
 }
 
 .rating-content {
     font-size: 14px;
     font-weight: bold;
-    color: #555;
+    color: #eeeeee;
 }
 
 .no-ratings-message {
     text-align: center;
     font-size: 16px;
-    color: #777;
+    color: #979797;
 }
 
-/* Star rating input */
 .star-rating {
     display: flex;
+    align-items: center;
 }
 
-.star-rating input {
-    display: none;
+.star {
+    font-size: 20px;
+    color: #d3d3d3;
 }
 
-.star-rating label {
-    font-size: 30px;
-    color: #ddd;
-
-    cursor: pointer;
-    transition: color 0.2s ease;
+.star.filled {
+    color: #ffb400;
 }
 
-.star-rating label i {
-    transition: color 0.2s ease;
-}
-
-.star-rating input:checked ~ label i,
-.star-rating input:hover ~ label i,
-.star-rating label:hover i,
-.star-rating label:hover ~ label i {
-    color: #f39c12;
-}
-
-/* Star rating display */
-.star-rating-display {
-    font-size: 18px;
-    color: #f39c12;
-}
-
-.star-rating-display .filled {
-    color: #f39c12;
-}
-
-.star-rating-display i {
-    color: #ddd;
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+    margin-bottom: 40px;
 }
 
 /* ---------------------- SuccessPanel ---------------------- */

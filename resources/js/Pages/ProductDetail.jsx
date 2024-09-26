@@ -3,24 +3,24 @@ import { usePage } from "@inertiajs/react";
 import { Link } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import "../../css/ProductDetail.css";
-import RatingForm from "@/Components/ProductDetailComponents/RatingForm";
-import RatingList from "@/Components/ProductDetailComponents/RatingList";
 import SellerRating from "@/Components/SellerRating";
-import {
-    fetchProductData,
-    fetchRatingsData,
-} from "@/Components/ProductDetailComponents/api";
 import axios from "axios";
-import SuccessPanel from "@/Components/ProductDetailComponents/SuccessPanel"; // Import the SuccessPanel
+import SuccessPanel from "@/Components/ProductDetailComponents/SuccessPanel";
+import ProductRatingSection from "@/Pages/Profile/Partials/ProductDetailPartials/ProductRatingSection";
 
 export default function ProductDetail({ auth }) {
     const { productId } = usePage().props;
     const [product, setProduct] = useState(null);
-    const [ratings, setRatings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [quantity, setQuantity] = useState(1); // Default quantity is 1
     const [error, setError] = useState(null);
     const [showSuccessPanel, setShowSuccessPanel] = useState(false);
+
+    const fetchProductData = async (productId) => {
+        const response = await fetch(`/api/products/${productId}`);
+        const data = await response.json();
+        return data;
+    };
 
     const fetchProduct = async () => {
         try {
@@ -32,19 +32,8 @@ export default function ProductDetail({ auth }) {
         }
     };
 
-    const fetchRatings = async () => {
-        try {
-            const data = await fetchRatingsData(productId);
-            setRatings(data);
-        } catch (error) {
-            console.error("Error fetching ratings:", error);
-            setError("Error fetching ratings");
-        }
-    };
-
     const refreshData = async () => {
         await fetchProduct();
-        await fetchRatings();
         setLoading(false);
     };
 
@@ -120,7 +109,7 @@ export default function ProductDetail({ auth }) {
                             </h1>
                             <img
                                 src={
-                                    //product.image_products[0]?.path ||
+                                    product.image_products?.[0]?.path ||
                                     "/images/digital-picture.png"
                                 }
                                 alt={product.name}
@@ -139,23 +128,11 @@ export default function ProductDetail({ auth }) {
                         </div>
                     </div>
 
-                    <div className="ratings-section">
-                        <h2 className="ratings-section-title">
-                            Opinie o produkcie
-                        </h2>
-                        {auth.user ? (
-                            <RatingForm
-                                productId={productId}
-                                auth={auth}
-                                refreshData={refreshData}
-                            />
-                        ) : (
-                            <p className="login-message">
-                                Musisz być zalogowany, aby dodać opinię.
-                            </p>
-                        )}
-                        <RatingList ratings={ratings} />
-                    </div>
+                    {/* ------------- Product Rating Section ------------- */}
+                    <ProductRatingSection
+                        productId={productId}
+                        user={auth.user}
+                    />
                 </div>
 
                 <div className="product-detail-wrapper-right">
@@ -252,7 +229,7 @@ export default function ProductDetail({ auth }) {
                 <SuccessPanel
                     item={{
                         name: product.name,
-                        image: null, //product.image_products[0]?.path,
+                        image: product.image_products?.[0]?.path || null,
                         price: product.price,
                         quantity: quantity,
                     }}

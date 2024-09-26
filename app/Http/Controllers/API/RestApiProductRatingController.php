@@ -12,7 +12,7 @@ use App\Http\Requests\UpdateProductRatingRequest;
 class RestApiProductRatingController extends Controller
 {
 
-    protected $perPage = 20;  // Number of records per page
+    protected $perPage = 7;  // Number of records per page
     /**
      * Display a listing of the resource.
      */
