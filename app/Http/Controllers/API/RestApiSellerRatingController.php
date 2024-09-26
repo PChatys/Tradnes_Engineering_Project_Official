@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SellerIDRatingRequest;
 use App\Http\Requests\SellerRatingRequest;
 use App\Http\Requests\UpdateSellerRatingRequest;
 use App\Models\Seller_Rating;
@@ -28,6 +29,21 @@ class RestApiSellerRatingController extends Controller
 
     if ($rating_sellers->isEmpty()) { return response()->json(['success' => false, 'message' => 'Brak opinii w bazie danych!'], 404, [], JSON_UNESCAPED_UNICODE);}
     else { return response()->json($rating_sellers); }
+}
+
+
+public function show_rating_by_seller_id(SellerIDRatingRequest $request)
+{
+    $data = $request->validated();
+    $rating_seller = Seller_Rating::with([
+        
+    ])->where('seller_id',$data['seller_id'])->select('rating')->get();
+    
+    if($rating_seller->isNotEmpty())
+    {
+        return response()->json($rating_seller);
+    }
+    else{ return  $responseContent = json_encode(['success' => true,'message' => 'Nie znaleziono opini dla danego sprzedawcy'], JSON_UNESCAPED_UNICODE,404); }
 }
 
     /**

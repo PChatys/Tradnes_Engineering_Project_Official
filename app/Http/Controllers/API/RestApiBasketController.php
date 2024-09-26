@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Content_Basket;
 use Carbon\Carbon ;
 use App\Http\Requests\UpdateBasketRequest;
+use App\Models\Product;
 
 class RestApiBasketController extends Controller
 {
@@ -73,7 +74,7 @@ class RestApiBasketController extends Controller
                 $basket->end_date_basket = $this->generateDate();
                 $basket->save();
             }
-        
+         
             // Add product to basket
             Content_Basket::updateOrCreate(
                 ['basket_id' => $basket->basket_id, 'product_id' => $product_id],

@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use App\Models\Product;
 
 
 class BasketRequest extends FormRequest
@@ -33,7 +34,20 @@ class BasketRequest extends FormRequest
 
             'user_id' => 'required|integer|exists:users,id',
             'product_id' => 'required|integer|exists:products,product_id',
-            'quantity' => 'required|integer|min:1',
+            'quantity' => [
+                'required',
+                'integer',
+                'min:1',
+                function ($attribute, $value, $fail) {
+                    // Pobierz produkt na podstawie product_id
+                    $product = Product::find($this->product_id);
+                    
+                    // Sprawdź, czy produkt istnieje i czy dostępna ilość w magazynie jest wystarczająca
+                    if ($product && $value > $product->quantity) {
+                        $fail('Ilość zamówionych produktów przekracza dostępny stan magazynowy.');
+                    }
+                },
+            ],
 
 
             //'basket_id' => 'integer|exists:basket,id',
