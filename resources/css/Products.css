@@ -1,31 +1,23 @@
+/* ---------------------- ProductsNav ---------------------- */
 .products-nav {
     display: flex;
-    background-color: #1a202c;
-    border-top: 1px solid white;
+    background-color: #222831;
+    border-top: 2px solid #4c6e70;
+    border-bottom: 2px solid #4c6e70;
 }
 
+/* ---------------------- CategoryFilter ---------------------- */
 .category-filter {
     flex: content;
-
     max-width: 1200px;
     width: 100%;
     margin: auto;
 }
-.blank {
-    flex: 5;
-    padding: 12px 30px;
-    background-color: #1a202c;
-    color: white;
-    border: none;
-    font-size: 16px;
-    border-top: 1px solid white;
-}
 
-/* Category Filter Styles */
 .category-select-button {
     padding: 12px 30px;
-    background-color: #1a202c;
-    color: white;
+    background-color: #222831;
+    color: #eeeeee;
     border: none;
     cursor: pointer;
     font-size: 16px;
@@ -39,7 +31,7 @@
     height: 0;
     border-left: 6px solid transparent;
     border-right: 6px solid transparent;
-    border-top: 6px solid white;
+    border-top: 6px solid #eeeeee;
     position: absolute;
     right: 10px;
     top: 50%;
@@ -49,17 +41,22 @@
 
 .category-select-button.open::after {
     border-top: none;
-    border-bottom: 5px solid white;
+    border-bottom: 5px solid #eeeeee;
 }
 
+/* ---------------------- CategoryContainer ---------------------- */
 .category-container {
     position: absolute;
-    top: 110px;
-
-    background-color: #1a202c;
-    color: white;
+    top: 113px;
+    background-color: #222831;
+    color: #eeeeee;
+    font-weight: bold;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     border-bottom-right-radius: 9px;
+    border-bottom-left-radius: 9px;
+    border-bottom: 2px solid #4c6e70;
+    border-left: 2px solid #4c6e70;
+    border-right: 2px solid #4c6e70;
     padding: 15px;
     z-index: 10;
 }
@@ -73,67 +70,62 @@
 .category-list li {
     padding: 10px;
     cursor: pointer;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0b5;
 }
 
 .category-list li:hover {
-    background-color: #e2e8f0;
+    background-color: #181d23;
 }
 
+/* ---------------------- Products ---------------------- */
 .products-page {
     padding: 40px;
     max-width: 1200px;
     width: 100%;
     margin: auto;
+    margin-top: 100px;
+    background-color: #222831;
 }
 
-/* Product Grid Styles */
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
 }
 
 .product-card {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 10px;
-    box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    padding: 5px;
     text-decoration: none;
     color: inherit;
     cursor: pointer;
 }
 
 .product-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
+    background-color: #181d23;
 }
 
 .product-card-content {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    color: #eeeeee;
 }
 
 .product-image {
     width: 100%;
     height: auto;
     border-radius: 8px;
+    background-color: rgb(238, 238, 238);
 }
 
 .product-name {
-    font-size: 1.2em;
+    font-size: 1em;
     margin: 10px 0 5px 0;
 }
 
 .product-price {
-    font-size: 1.1em;
-    color: #333;
+    font-size: 1.5em;
 }
 
 .pagination-container {

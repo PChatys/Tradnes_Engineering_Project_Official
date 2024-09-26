@@ -104,7 +104,7 @@ export default function SellerShop({ sellerId }) {
                                                 {product.name}
                                             </h2>
                                             <p className="product-price">
-                                                Cena: {product.price} zł
+                                                {product.price} zł
                                             </p>
                                         </div>
                                     </Link>

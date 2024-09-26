@@ -13,7 +13,7 @@ class RestApiCategoryController extends Controller
     /**
      * Display a listing of the resource.
      */
-    protected $perPage = 20;
+
     public function index()
     {
 

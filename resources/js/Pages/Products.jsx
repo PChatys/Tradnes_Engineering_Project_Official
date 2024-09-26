@@ -1,38 +1,46 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import Navbar from "@/Components/Navbar";
 import { Link } from "@inertiajs/react";
 import ProductsNav from "@/Components/ProductsNav";
-import CategoryContainer from "@/Components/CategoryContainer";
 import "../../css/Products.css";
 import Pagination from "@mui/material/Pagination";
 import Stack from "@mui/material/Stack";
 
 export default function Products({ auth }) {
-    const [products, setProducts] = useState([]); // Array of products
-    const [categories, setCategories] = useState([]); // Array of categories
-    const [selectedCategory, setSelectedCategory] = useState(""); // Selected category
-    const [isCategoryContainerOpen, setCategoryContainerOpen] = useState(false); // Open or close category container
+    const [products, setProducts] = useState([]);
     const [pagination, setPagination] = useState({
         current_page: 1,
         last_page: 1,
         total: 0,
     });
-    const categoryContainerRef = useRef(null);
+    const [selectedCategory, setSelectedCategory] = useState(null); // State for selected category
 
     // Fetch products based on the selected category and page
-    const fetchProducts = async (category = "", page = 1) => {
-        const endpoint = category
-            ? `/api/products/list_category/${category}?page=${page}`
-            : `/api/products/list?page=${page}`;
-
+    const fetchProducts = async (categoryId = "", page = 1) => {
         try {
-            const response = await fetch(endpoint);
+            const response = await fetch(
+                categoryId
+                    ? `/api/products/list_category/${categoryId}?page=${page}`
+                    : `/api/products/list?page=${page}` // Fetch all products if no category
+            );
+
+            // Check if the response is OK
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
             const data = await response.json();
+            console.log("data: ", data);
 
-            // Log the received products data
-            console.log("Received products data:", data);
+            // Check if data.data exists and is an array
+            if (Array.isArray(data.data)) {
+                setProducts(data.data); // Set products if data is an array
+            } else {
+                console.warn("data.data is not an array: ", data.data);
+                setProducts([]); // Set products to empty if data is not an array
+            }
+            console.log("setProducts: ", products);
 
-            setProducts(data.data || []); // Set products
             setPagination({
                 current_page: data.current_page,
                 last_page: data.last_page,
@@ -44,75 +52,29 @@ export default function Products({ auth }) {
         }
     };
 
-    // Fetch categories
-    const fetchCategories = async () => {
-        try {
-            const response = await fetch("/api/categories/list");
-            const data = await response.json();
-            setCategories(data.data || []); // Set categories
-        } catch (error) {
-            console.error("Error fetching categories:", error);
-        }
-    };
-
-    // Initial fetch of products and categories
+    // Initial fetch of products on component mount or category change
     useEffect(() => {
-        fetchProducts(); // Load products on initial render
-        fetchCategories(); // Load categories on initial render
-    }, []);
+        fetchProducts(selectedCategory); // Load products for selected category or all products
+    }, [selectedCategory]); // Trigger fetch when category changes
 
-    // Handle category change
-    const handleCategoryChange = (category) => {
-        console.log("Selected category:", category); // Log the selected category
-        setSelectedCategory(category); // Set selected category
-        fetchProducts(category, 1); // Fetch products for the selected category
-        setCategoryContainerOpen(false); // Close category container
-    };
-
-    // Handle pagination change
+    // Handle pagination change for products
     const handlePageChange = (event, value) => {
         fetchProducts(selectedCategory, value); // Fetch products for the selected page
     };
 
-    // Close category container when clicking outside of it
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (event.target.hasAttribute("data-ignore")) {
-                return;
-            }
-
-            if (
-                categoryContainerRef.current &&
-                !categoryContainerRef.current.contains(event.target)
-            ) {
-                setCategoryContainerOpen(false);
-            }
-        };
-
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, []);
+    // Function to handle category selection
+    const handleCategoryChange = (categoryId) => {
+        setSelectedCategory(categoryId); // Set selected category
+        fetchProducts(categoryId); // Fetch products for the selected category
+    };
 
     return (
         <>
             <Navbar user={auth.user} />
-            <ProductsNav
-                isCategoryContainerOpen={isCategoryContainerOpen}
-                setCategoryContainerOpen={setCategoryContainerOpen}
-            />
-
-            {isCategoryContainerOpen && (
-                <CategoryContainer
-                    categories={categories}
-                    handleCategoryChange={handleCategoryChange}
-                    categoryContainerRef={categoryContainerRef}
-                />
-            )}
-
+            <ProductsNav onCategoryChange={handleCategoryChange} />{" "}
+            {/* Pass function to ProductsNav */}
             <div className="products-page">
-                {Array.isArray(products) && products.length > 0 ? (
+                {products.length > 0 ? (
                     <div className="product-grid">
                         {products.map((product) => (
                             <div
@@ -147,18 +109,34 @@ export default function Products({ auth }) {
                     <p>Brak produktów do wyświetlenia.</p>
                 )}
 
-                {/* Pagination */}
-                <div className="pagination-container">
-                    <Stack spacing={2} className="pagination">
-                        <Pagination
-                            count={pagination.last_page}
-                            page={pagination.current_page}
-                            onChange={handlePageChange}
-                            shape="rounded"
-                            variant="outlined"
-                        />
-                    </Stack>
-                </div>
+                {/* Pagination for products */}
+                {pagination.total > 0 && (
+                    <div className="pagination-container">
+                        <Stack spacing={2} className="pagination">
+                            <Pagination
+                                count={pagination.last_page}
+                                page={pagination.current_page}
+                                onChange={handlePageChange}
+                                shape="rounded"
+                                variant="outlined"
+                                sx={{
+                                    "& .MuiPaginationItem-root": {
+                                        backgroundColor: "rgb(238, 238, 238)",
+                                        color: "black",
+                                    },
+                                    "& .MuiPaginationItem-root.Mui-selected": {
+                                        backgroundColor: "rgb(238, 238, 238)",
+                                        color: "black",
+                                    },
+                                    "& .MuiPaginationItem-root:hover": {
+                                        backgroundColor:
+                                            "rgba(255, 255, 255, 0.1)",
+                                    },
+                                }}
+                            />
+                        </Stack>
+                    </div>
+                )}
             </div>
         </>
     );

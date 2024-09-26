@@ -115,6 +115,9 @@ export default function ProductDetail({ auth }) {
                 <div className="product-detail-wrapper-left">
                     <div className="product-detail-container">
                         <div className="product-detail-page">
+                            <h1 className="product-detail-name">
+                                {product.name}
+                            </h1>
                             <img
                                 src={
                                     //product.image_products[0]?.path ||
@@ -123,12 +126,7 @@ export default function ProductDetail({ auth }) {
                                 alt={product.name}
                                 className="product-detail-image"
                             />
-                            <h1 className="product-detail-name">
-                                {product.name}
-                            </h1>
-                            <p className="product-detail-price">
-                                {product.price} zł
-                            </p>
+
                             <p className="product-detail-condition">
                                 Stan: {product.condition}
                             </p>
@@ -165,6 +163,9 @@ export default function ProductDetail({ auth }) {
                         <div className="product-detail-panel">
                             <p className="product-detail-seller">
                                 Od: {sellerCompanyName}
+                            </p>
+                            <p className="product-detail-price">
+                                {product.price} zł
                             </p>
                             <p className="product-detail-quantity">
                                 Ilość: {product.quantity}

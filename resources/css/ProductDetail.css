@@ -25,7 +25,7 @@
 .product-detail-container {
     margin-right: 20px;
     margin-bottom: 20px;
-    background-color: white;
+    background-color: #222831;
     border-radius: 10px;
     padding: 20px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -40,48 +40,40 @@
     margin-bottom: 20px;
     object-fit: cover;
     margin: auto;
+    background-color: #eeeeee;
 }
 
 /* Product name styling */
 .product-detail-name {
-    font-size: 28px;
+    font-size: 25px;
     font-weight: bold;
-    color: #2d3748;
-    margin-bottom: 10px;
-    text-align: center;
-}
-
-/* Product price styling */
-.product-detail-price {
-    font-size: 22px;
-    color: #e53e3e;
-    margin-bottom: 15px;
-    text-align: center;
+    color: #eeeeee;
+    margin-bottom: 20px;
 }
 
 /* Product condition styling */
 .product-detail-condition {
     font-size: 18px;
-    color: #4a5568;
-    margin-bottom: 20px;
+    color: #eeeeee;
+    margin: 20px 0 20px 0;
 }
 
 /* Product description styling */
 .product-detail-description {
     font-size: 16px;
-    color: #2d3748;
+    color: #eeeeee;
     line-height: 1.5;
     margin-bottom: 20px;
     padding-top: 20px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid #eeeeee;
     text-align: justify;
 }
 
 /* Product category styling */
 .product-detail-category {
     font-size: 16px;
-    color: #718096;
-    border-top: 1px solid #e2e8f0;
+    color: #eeeeee;
+    border-top: 1px solid #eeeeee;
     padding-top: 10px;
     margin-top: 10px;
 }
@@ -93,16 +85,22 @@
     flex-direction: column;
     margin-bottom: 20px;
     height: fit-content;
-    background-color: #ffffff;
+    background-color: #222831;
     padding: 20px;
     border-radius: 10px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
+.product-detail-seller {
+    color: #eeeeee;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
 /* Product quantity styling */
 .product-detail-quantity {
     font-size: 18px;
-    color: #4a5568;
+    color: #eeeeee;
     margin-bottom: 10px;
 }
 
@@ -121,7 +119,7 @@
 
 .buy-now-button {
     background-color: #e53e3e;
-    color: white;
+    color: #eeeeee;
 }
 
 .buy-now-button:hover {
@@ -129,12 +127,19 @@
 }
 
 .add-to-cart-button {
-    background-color: #2d3748;
-    color: white;
+    background-color: #31363f;
+    color: #eeeeee;
 }
 
 .add-to-cart-button:hover {
-    background-color: #1a202c;
+    background-color: #76abae;
+}
+
+.product-detail-price {
+    font-size: 25px;
+    color: #eeeeee;
+    margin-bottom: 15px;
+    font-weight: bold;
 }
 
 .quantity-selector {
@@ -165,14 +170,16 @@
     flex-direction: column;
     margin-bottom: 20px;
     height: fit-content;
-    background-color: #ffffff;
+    background-color: #222831;
     padding: 20px;
     border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+.company-detail-panel .seller-name {
+    color: #eeeeee;
 }
 
 .detail-seller-rating {
-    border-top: 1px solid rgb(65, 65, 65);
+    border-top: 1px solid #76abae;
     padding: 10px;
     margin-top: 10px;
 }
@@ -180,8 +187,9 @@
 .category-products-button,
 .all-products-button {
     font-size: 13px;
-    border-top: 1px solid rgb(65, 65, 65);
+    border-top: 1px solid #76abae;
     padding: 10px 0;
+    color: #eeeeee;
 }
 
 .category-products-button:hover,
@@ -190,9 +198,10 @@
 }
 
 .detail-seller-rating .seller-rating {
-    background-color: #ffffff;
+    background-color: #222831;
     text-align: center;
     margin-bottom: 20px;
+    color: #eeeeee;
 }
 
 .detail-seller-rating .seller-rating p {
@@ -244,15 +253,15 @@
     margin: 20px 20px 0 0;
     flex: 70%;
     margin-bottom: 20px;
-    background-color: white;
+    background-color: #222831;
     border-radius: 10px;
     padding: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .ratings-section h2 {
     font-size: 20px;
     margin-bottom: 10px;
+    color: #eeeeee;
 }
 
 .ratings-list {
@@ -261,7 +270,7 @@
 }
 
 .rating-item {
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid #eeeeee;
     padding: 10px 0;
 }
 
@@ -271,17 +280,16 @@
 
 /* Styles for rating form */
 .rating-form {
-    background-color: #f9f9f9;
+    background-color: #222831;
     padding: 20px;
     border-radius: 8px;
     margin-bottom: 20px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .rating-form-title {
     font-size: 18px;
     margin-bottom: 10px;
-    color: #333;
+    color: #eeeeee;
 }
 
 .rating-form-group {
@@ -292,7 +300,7 @@
     display: block;
     margin-bottom: 5px;
     font-weight: bold;
-    color: #555;
+    color: #eeeeee;
 }
 
 .rating-form-input,
@@ -307,11 +315,12 @@
 .rating-form-textarea {
     min-height: 80px;
     resize: vertical;
+    background-color: #eeeeee;
 }
 
 .submit-rating-button {
-    background-color: #2d3748;
-    color: white;
+    background-color: #31363f;
+    color: #eeeeee;
     padding: 10px 15px;
     border: none;
     border-radius: 4px;
@@ -321,7 +330,7 @@
 }
 
 .submit-rating-button:hover {
-    background-color: #1a202c;
+    background-color: #76abae;
 }
 
 .login-message {
@@ -403,7 +412,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.5);
+    background: #222831;
     display: flex;
     justify-content: center;
     align-items: center;

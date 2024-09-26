@@ -1,24 +1,11 @@
 import React from "react";
+import CategoryFilter from "./CategoryFilter";
 
-export default function ProductsNav({
-    isCategoryContainerOpen,
-    setCategoryContainerOpen,
-}) {
+export default function ProductsNav({ onCategoryChange }) {
     return (
         <div className="products-nav">
-            <div className="category-filter">
-                <button
-                    data-ignore
-                    className={`category-select-button ${
-                        isCategoryContainerOpen ? "open" : ""
-                    }`}
-                    onClick={() => {
-                        setCategoryContainerOpen((prevState) => !prevState);
-                    }}
-                >
-                    Kategorie
-                </button>
-            </div>
+            <CategoryFilter onCategoryChange={onCategoryChange} />{" "}
+            {/* Pass the prop down */}
         </div>
     );
 }
