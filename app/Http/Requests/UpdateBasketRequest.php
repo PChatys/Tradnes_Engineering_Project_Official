@@ -36,7 +36,6 @@ class UpdateBasketRequest extends FormRequest
             'id' => 'required|integer|exists:content_basket,id',
             'quantity' => [
                 'integer',
-                'min:1',
                 function ($attribute, $value, $fail) {
                     // Download the product based on product_id
                     $product = Product::find($this->product_id);
