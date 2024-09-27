@@ -82,6 +82,7 @@ export default function ShoppingCart({ auth }) {
                 console.error("Server responded with:", error.response.data);
             } else {
                 console.error("Error updating cart:", error);
+                alert(error);
             }
         }
     };
@@ -175,7 +176,7 @@ export default function ShoppingCart({ auth }) {
                 {cart.length > 0 && (
                     <div className="checkout-container">
                         <button className="checkout-button">
-                            Przejdź do płatności
+                            Pokaż podsumowanie
                         </button>
                     </div>
                 )}
