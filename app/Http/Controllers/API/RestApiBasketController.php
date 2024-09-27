@@ -114,8 +114,49 @@ class RestApiBasketController extends Controller
             $find_basket = Basket::where('session_id', $find_shopping_session->session_id)->first();
             if ($find_basket != null) 
             {
-                $content_basket = Content_Basket::where('basket_id', $find_basket->basket_id)->get();
-                return response()->json($content_basket);
+                //$content_basket = Content_Basket::where('basket_id', $find_basket->basket_id)->get();
+                //return response()->json($content_basket);
+                
+                /////////////////////////////////////////////
+                $content_basket = Content_Basket::with(['product.image_product'])
+                ->where('basket_id', $find_basket->basket_id)
+                ->get(['basket_id', 'product_id', 'quantity', 'price']);
+
+                // Group products by seller
+                $grouped_items = $content_basket->mapToGroups(function ($item) {
+                    $product = $item->product;
+                    return [
+                        $product->seller_id => [
+                            'quantity' => $item->quantity,
+                            'price' => $item->price,
+                            'product' => [
+                                'price' => $product->price,
+                                'name' => $product->name,
+                                'image' => [
+                                    'path' => $product->image_product->first()->path ?? null,
+                                ],
+                            ],
+                        ]
+                    ];
+                })
+                ->map(function ($Items, $Seller) {
+                    return [
+                        'seller_id' => $Seller,
+                        'products' => $Items->all(),
+                    ];
+                });
+
+                    // Check if basket is empty
+                if ($grouped_items->isEmpty()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Koszyk nie zawiera produktów!',
+                    ], 404, [], JSON_UNESCAPED_UNICODE);
+                }
+                
+                // Return grouped items
+                return response()->json($grouped_items->values());
+                //////////////////////////////////////////////
             } 
             else 
             {
