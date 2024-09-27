@@ -80,6 +80,7 @@ export default function ShoppingCart({ auth }) {
         } catch (error) {
             if (error.response) {
                 console.error("Server responded with:", error.response.data);
+                alert(error);
             } else {
                 console.error("Error updating cart:", error);
                 alert(error);
@@ -91,7 +92,6 @@ export default function ShoppingCart({ auth }) {
     const removeFromCart = async (basketItemId) => {
         try {
             await updateCart(basketItemId, 0); // Setting the quantity to 0 removes the product from the cart
-            window.location.reload(); // Reload the page after removal
         } catch (error) {
             console.error("Error removing from cart:", error);
         }
