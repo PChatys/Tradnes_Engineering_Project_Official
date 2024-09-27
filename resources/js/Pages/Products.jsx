@@ -5,8 +5,12 @@ import ProductsNav from "@/Components/ProductsNav";
 import "../../css/Products.css";
 import Pagination from "@mui/material/Pagination";
 import Stack from "@mui/material/Stack";
+import Loading from "@/Components/Loading";
+import ProductRating from "@/Components/ProductRating";
 
 export default function Products({ auth }) {
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     const [products, setProducts] = useState([]);
     const [pagination, setPagination] = useState({
         current_page: 1,
@@ -17,6 +21,7 @@ export default function Products({ auth }) {
 
     // Fetch products based on the selected category and page
     const fetchProducts = async (categoryId = "", page = 1) => {
+        setLoading(true);
         try {
             const response = await fetch(
                 categoryId
@@ -48,7 +53,10 @@ export default function Products({ auth }) {
             }); // Update pagination info
         } catch (error) {
             console.error("Error fetching products:", error);
+            setError("Błąd podczas pobierania produktów.");
             setProducts([]); // Reset products to an empty array
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -68,6 +76,24 @@ export default function Products({ auth }) {
         fetchProducts(categoryId); // Fetch products for the selected category
     };
 
+    if (loading) {
+        return (
+            <>
+                <Navbar user={auth.user} />
+                <Loading />
+            </>
+        );
+    }
+
+    if (error) {
+        return (
+            <>
+                <Navbar user={auth.user} />
+                <p>{error}</p>
+            </>
+        );
+    }
+
     return (
         <>
             <Navbar user={auth.user} />
@@ -83,23 +109,29 @@ export default function Products({ auth }) {
                             >
                                 <Link href={`/products/${product.product_id}`}>
                                     <div className="product-card-content">
-                                        <img
-                                            src={
-                                                product.image_product?.[0]
-                                                    ?.path ||
-                                                "../../images/digital-picture.png"
-                                            }
-                                            alt={
-                                                product.name || "Product image"
-                                            }
-                                            className="product-image"
-                                        />
+                                        <div className="product-image-container">
+                                            <img
+                                                src={
+                                                    product.image_product?.[0]
+                                                        ?.path ||
+                                                    "../../images/digital-picture.png"
+                                                }
+                                                alt={
+                                                    product.name ||
+                                                    "Product image"
+                                                }
+                                                className="product-image"
+                                            />
+                                        </div>
                                         <h2 className="product-name">
                                             {product.name}
                                         </h2>
                                         <p className="product-price">
                                             {product.price} zł
                                         </p>
+                                        <ProductRating
+                                            productId={product.product_id}
+                                        />
                                     </div>
                                 </Link>
                             </div>

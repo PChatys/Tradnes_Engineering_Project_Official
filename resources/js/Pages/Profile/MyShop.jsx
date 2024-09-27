@@ -4,6 +4,7 @@ import axios from "axios";
 import "../../../css/MyShop.css";
 import ProductList from "@/Pages/Profile/Partials/MyShopPartials/ProductList";
 import MyShopNav from "./Partials/MyShopPartials/MyShopNav";
+import Loading from "@/Components/Loading";
 
 export default function MyShop({ auth }) {
     const [products, setProducts] = useState([]);
@@ -34,7 +35,7 @@ export default function MyShop({ auth }) {
     };
 
     if (loading) {
-        return <p>Ładowanie...</p>;
+        return <Loading />;
     }
 
     if (error) {

@@ -1,4 +1,5 @@
 import React from "react";
+import Loading from "@/Components/Loading";
 
 export default function CategoryContainer({
     categories,
@@ -8,7 +9,7 @@ export default function CategoryContainer({
     return (
         <div className="category-container">
             {loading ? (
-                <p>Ładowanie kategorii...</p>
+                <Loading />
             ) : (
                 <ul className="category-list" role="menu">
                     <li role="menuitem" onClick={() => onCategoryChange("")}>

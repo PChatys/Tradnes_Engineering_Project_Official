@@ -3,6 +3,7 @@ import { usePage } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import axios from "axios";
 import "../../css/ShoppingCart.css"; // Import the CSS file
+import Loading from "@/Components/Loading";
 
 export default function ShoppingCart({ auth }) {
     const { userId } = usePage().props;
@@ -74,7 +75,8 @@ export default function ShoppingCart({ auth }) {
                 await axios.delete(`/api/basket/delete/${userId}`);
             }
 
-            fetchCart(); // Refresh cart after updating quantity
+            // Reload the page after updating the cart
+            window.location.reload(); // This will refresh the page to show the updated cart
         } catch (error) {
             if (error.response) {
                 console.error("Server responded with:", error.response.data);
@@ -88,18 +90,20 @@ export default function ShoppingCart({ auth }) {
     const removeFromCart = async (basketItemId) => {
         try {
             await updateCart(basketItemId, 0); // Setting the quantity to 0 removes the product from the cart
+            window.location.reload(); // Reload the page after removal
         } catch (error) {
             console.error("Error removing from cart:", error);
         }
     };
 
-    if (loading)
+    if (loading) {
         return (
             <>
                 <Navbar user={auth.user} />
-                <p className="loading">Ładowanie koszyka...</p>
+                <Loading />
             </>
         );
+    }
 
     return (
         <>
@@ -114,10 +118,7 @@ export default function ShoppingCart({ auth }) {
                             <li key={item.id} className="cart-item">
                                 <img
                                     className="cart-item-image"
-                                    src={
-                                        //item.product.image_product[0]?.path ||
-                                        "/images/digital-picture.png"
-                                    }
+                                    src={"/images/digital-picture.png"}
                                     alt={item.product.name}
                                 />
                                 <div className="cart-item-details">
@@ -127,41 +128,45 @@ export default function ShoppingCart({ auth }) {
                                     <p className="cart-item-price">
                                         Cena: {item.product.price} zł
                                     </p>
-                                    <div className="cart-item-quantity">
-                                        <button
-                                            className="quantity-button"
-                                            onClick={() =>
-                                                updateCart(
-                                                    item.id,
-                                                    item.quantity - 1
-                                                )
-                                            }
-                                        >
-                                            -
-                                        </button>
-                                        <span className="quantity">
-                                            {item.quantity}
-                                        </span>
-                                        <button
-                                            className="quantity-button"
-                                            onClick={() =>
-                                                updateCart(
-                                                    item.id,
-                                                    item.quantity + 1
-                                                )
-                                            }
-                                        >
-                                            +
-                                        </button>
+                                    <div className="cart-item-controls">
+                                        <div className="cart-item-quantity">
+                                            <button
+                                                className="quantity-button"
+                                                onClick={() =>
+                                                    updateCart(
+                                                        item.id,
+                                                        item.quantity - 1
+                                                    )
+                                                }
+                                            >
+                                                -
+                                            </button>
+                                            <span className="quantity">
+                                                {item.quantity}
+                                            </span>
+                                            <button
+                                                className="quantity-button"
+                                                onClick={() =>
+                                                    updateCart(
+                                                        item.id,
+                                                        item.quantity + 1
+                                                    )
+                                                }
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+                                        <div className="cart-item-actions">
+                                            <button
+                                                className="cart-action-button"
+                                                onClick={() =>
+                                                    removeFromCart(item.id)
+                                                }
+                                            >
+                                                Usuń
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="cart-item-actions">
-                                    <button
-                                        className="cart-action-button"
-                                        onClick={() => removeFromCart(item.id)}
-                                    >
-                                        Usuń
-                                    </button>
                                 </div>
                             </li>
                         ))}

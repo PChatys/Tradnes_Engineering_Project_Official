@@ -47,7 +47,12 @@ class RestApiSellerController extends Controller
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Sprzedawca nie istnieje w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
         }
-        else{  return response()->json($seller); }
+
+        return response()->json([
+            'success' => true,
+            'seller' => $seller,
+            'company' => $seller->company
+        ]);
         
     }
 

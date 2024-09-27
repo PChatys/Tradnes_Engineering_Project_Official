@@ -1,0 +1,106 @@
+import React, { useState } from "react";
+import axios from "axios";
+
+export default function SellerRatingForm({ sellerId, user, refreshData }) {
+    const [newRating, setNewRating] = useState({
+        rating: 0,
+        content: "",
+    });
+    const [error, setError] = useState(null);
+
+    const handleAddRating = async (e) => {
+        e.preventDefault();
+        if (!user) {
+            alert("Musisz być zalogowany, aby dodać opinię.");
+            return;
+        }
+
+        try {
+            const response = await axios.post("/api/rating_sellers/add", {
+                seller_id: sellerId,
+                user_id: user.id,
+                rating: newRating.rating,
+                content: newRating.content,
+            });
+
+            if (response.data.success) {
+                refreshData();
+                setNewRating({ rating: 0, content: "" });
+            } else {
+                alert("Nie udało się dodać opinii.");
+            }
+        } catch (error) {
+            console.error("Błąd podczas dodawania opinii:", error);
+            setError("Wystąpił błąd podczas dodawania opinii.");
+        }
+    };
+
+    const renderStars = () => {
+        const stars = [];
+        for (let i = 1; i <= 5; i++) {
+            let starColor = "#e0e0e0";
+
+            if (i <= newRating.rating) {
+                switch (newRating.rating) {
+                    case 1:
+                        starColor = "#ff0000";
+                        break;
+                    case 2:
+                        starColor = "#ff7f00";
+                        break;
+                    case 3:
+                        starColor = "#ffbb00";
+                        break;
+                    case 4:
+                        starColor = "#ffff00";
+                        break;
+                    case 5:
+                        starColor = "#ffff00";
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            stars.push(
+                <span
+                    key={i}
+                    className="star"
+                    onClick={() => setNewRating({ ...newRating, rating: i })}
+                    style={{
+                        color: starColor,
+                        fontSize: "30px",
+                        cursor: "pointer",
+                    }}
+                >
+                    ★
+                </span>
+            );
+        }
+        return <div className="star-rating">{stars}</div>;
+    };
+
+    return (
+        <form onSubmit={handleAddRating} className="rating-form">
+            <div className="rating-form-group">
+                <label className="rating-form-label">Ocena:</label>
+                {renderStars()}
+            </div>
+            <div className="rating-form-group">
+                <label className="rating-form-label">Treść opinii:</label>
+                <textarea
+                    id="content"
+                    value={newRating.content}
+                    onChange={(e) =>
+                        setNewRating({ ...newRating, content: e.target.value })
+                    }
+                    className="rating-form-textarea"
+                />
+            </div>
+            <button type="submit" className="submit-rating-button">
+                Dodaj opinię
+            </button>
+            {error && <p className="error">{error}</p>}
+        </form>
+    );
+}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { usePage } from "@inertiajs/react";
 import { Link } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
@@ -7,6 +7,8 @@ import SellerRating from "@/Components/SellerRating";
 import axios from "axios";
 import SuccessPanel from "@/Components/ProductDetailComponents/SuccessPanel";
 import ProductRatingSection from "@/Pages/Profile/Partials/ProductDetailPartials/ProductRatingSection";
+import Loading from "@/Components/Loading";
+import ProductRating from "@/Components/ProductRating";
 
 export default function ProductDetail({ auth }) {
     const { productId } = usePage().props;
@@ -15,6 +17,7 @@ export default function ProductDetail({ auth }) {
     const [quantity, setQuantity] = useState(1); // Default quantity is 1
     const [error, setError] = useState(null);
     const [showSuccessPanel, setShowSuccessPanel] = useState(false);
+    const ratingSectionRef = useRef(null);
 
     const fetchProductData = async (productId) => {
         const response = await fetch(`/api/products/${productId}`);
@@ -81,7 +84,7 @@ export default function ProductDetail({ auth }) {
         return (
             <>
                 <Navbar user={auth.user} />
-                <p>Ładowanie...</p>
+                <Loading />
             </>
         );
     }
@@ -107,6 +110,19 @@ export default function ProductDetail({ auth }) {
                             <h1 className="product-detail-name">
                                 {product.name}
                             </h1>
+                            <ProductRating
+                                productId={product.product_id}
+                                onClick={() => {
+                                    if (ratingSectionRef.current) {
+                                        ratingSectionRef.current.scrollIntoView(
+                                            {
+                                                behavior: "smooth",
+                                                block: "start",
+                                            }
+                                        );
+                                    }
+                                }}
+                            />
                             <img
                                 src={
                                     product.image_products?.[0]?.path ||
@@ -129,10 +145,13 @@ export default function ProductDetail({ auth }) {
                     </div>
 
                     {/* ------------- Product Rating Section ------------- */}
-                    <ProductRatingSection
-                        productId={productId}
-                        user={auth.user}
-                    />
+                    <div ref={ratingSectionRef}>
+                        {" "}
+                        <ProductRatingSection
+                            productId={productId}
+                            user={auth.user}
+                        />
+                    </div>
                 </div>
 
                 <div className="product-detail-wrapper-right">

@@ -2,10 +2,12 @@ import React, { useEffect, useState } from "react";
 import { Link } from "@inertiajs/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faStar } from "@fortawesome/free-solid-svg-icons";
+import Loading from "@/Components/Loading";
 import axios from "axios";
 
 export default function SellerRating({ sellerId }) {
     const [recommendPercentage, setRecommendPercentage] = useState(0);
+    const [loading, setLoading] = useState(true);
     const [ratingCounts, setRatingCounts] = useState({
         5: 0,
         4: 0,
@@ -16,21 +18,23 @@ export default function SellerRating({ sellerId }) {
 
     // Fetch seller ratings
     const fetchSellerRating = async () => {
+        setLoading(true);
         try {
+            // Zmiana endpointu API
             const response = await axios.get(
-                `/api/rating_sellers/show_seller/${sellerId}`
+                `/api/rating_sellers/show_rating_seller?seller_id=${sellerId}`
             );
 
-            const ratings = response.data.data || [];
+            const ratings = response.data || [];
             const totalRatings = ratings.length;
             const ratingCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
 
-            // Count ratings per star level
+            // Zliczanie ilości ocen dla każdego poziomu
             ratings.forEach((rating) => {
                 ratingCounts[rating.rating]++;
             });
 
-            // Calculate the percentage of people recommending the seller (4 or 5 stars)
+            // Oblicz procent poleceń (oceny 4 i 5)
             const recommendCount = ratingCounts[4] + ratingCounts[5];
             const recommendPercentage =
                 totalRatings > 0
@@ -41,6 +45,8 @@ export default function SellerRating({ sellerId }) {
             setRatingCounts(ratingCounts);
         } catch (error) {
             console.error("Error fetching seller rating:", error);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -68,6 +74,14 @@ export default function SellerRating({ sellerId }) {
             </div>
         );
     };
+
+    if (loading) {
+        return (
+            <div className="seller-rating">
+                <Loading />
+            </div>
+        );
+    }
 
     return (
         <div className="seller-rating">

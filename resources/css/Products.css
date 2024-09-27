@@ -3,7 +3,7 @@
     display: flex;
     background-color: #222831;
     border-top: 2px solid #4c6e70;
-    border-bottom: 2px solid #4c6e70;
+    border-bottom: 2px solid #000000;
 }
 
 /* ---------------------- CategoryFilter ---------------------- */
@@ -54,9 +54,9 @@
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     border-bottom-right-radius: 9px;
     border-bottom-left-radius: 9px;
-    border-bottom: 2px solid #4c6e70;
-    border-left: 2px solid #4c6e70;
-    border-right: 2px solid #4c6e70;
+    border-bottom: 2px solid #000000;
+    border-left: 2px solid #000000;
+    border-right: 2px solid #000000;
     padding: 15px;
     z-index: 10;
 }
@@ -111,12 +111,27 @@
     flex-direction: column;
     color: #eeeeee;
 }
+.product-card-content .product-rating p:nth-child(1) {
+    display: none;
+}
+
+.product-card-content .product-rating p:nth-child(3) {
+    font-size: 15px;
+}
+.product-image-container {
+    width: 100%;
+    height: 300px;
+    background-color: #eeeeee;
+    justify-items: center;
+    align-items: center;
+}
 
 .product-image {
+    max-width: 262px;
     width: 100%;
     height: auto;
+    margin: auto;
     border-radius: 8px;
-    background-color: rgb(238, 238, 238);
 }
 
 .product-name {

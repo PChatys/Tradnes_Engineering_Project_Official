@@ -1,67 +1,81 @@
-/* ShoppingCart.css */
-
-/* Container for the shopping cart */
 .shopping-cart {
     padding: 20px;
     max-width: 1200px;
     margin: 0 auto;
+    background-color: #222831;
+    color: #eeeeee;
+    margin-top: 20px;
 }
 
-/* Title of the shopping cart */
 .shopping-cart-title {
     text-align: center;
     margin-bottom: 20px;
     font-size: 2rem;
-    color: #333;
+    color: #eeeeee;
 }
 
-/* Message when the cart is empty */
+@media (max-width: 600px) {
+    .shopping-cart-title {
+        font-size: 1.5rem;
+    }
+}
+
 .empty-cart {
     text-align: center;
     font-size: 1.2rem;
-    color: #666;
+    color: #b3b3b3;
 }
 
-/* Style for the list of items in the cart */
 .cart-items {
     list-style-type: none;
     padding: 0;
 }
 
-/* Style for each cart item */
 .cart-item {
     border-bottom: 1px solid #ddd;
     padding: 10px;
     display: flex;
     align-items: center;
-    position: relative; /* Required for the absolute positioning of the delete button */
+    flex-direction: column;
+    position: relative;
 }
 
-/* Style for the product image */
+@media (min-width: 601px) {
+    .cart-item {
+        flex-direction: row;
+    }
+}
+
 .cart-item-image {
     max-width: 150px;
     height: auto;
-    margin-right: 20px;
+    margin-bottom: 10px;
 }
 
-/* Details of each cart item */
+@media (min-width: 601px) {
+    .cart-item-image {
+        max-width: 150px;
+        margin-right: 20px;
+        margin-bottom: 0;
+    }
+}
+
 .cart-item-details {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    flex: 1; /* Allow the details to take up the remaining space */
+    flex: 1;
 }
 
-/* Container for quantity controls */
 .cart-item-quantity {
     display: flex;
     align-items: center;
-    gap: 8px; /* Space between buttons and quantity */
+    gap: 8px;
 }
 
-/* Style for quantity buttons */
 .quantity-button {
     background-color: #f0f0f0;
+    color: black;
     border: 1px solid #ccc;
     border-radius: 4px;
     padding: 4px 8px;
@@ -70,16 +84,23 @@
     transition: background-color 0.3s ease;
 }
 
+@media (max-width: 601px) {
+    .quantity-button {
+        width: 33px;
+        height: 33px;
+        font-size: 20px;
+    }
+}
+
 .quantity-button:hover {
     background-color: #e0e0e0;
 }
 
 .quantity {
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 500;
 }
 
-/* Style for action buttons */
 .cart-action-button {
     background-color: #ff6f6f;
     color: white;
@@ -89,24 +110,20 @@
     cursor: pointer;
     font-size: 14px;
     transition: background-color 0.3s ease;
-    position: absolute;
-    right: 10px; /* Align to the right edge */
-    top: 10px;
+    margin-left: 10px;
 }
 
 .cart-action-button:hover {
     background-color: #ff4c4c;
 }
 
-/* Checkout button container */
 .checkout-container {
     text-align: center;
     margin-top: 20px;
 }
 
-/* Style for checkout button */
 .checkout-button {
-    background-color: #2d3748;
+    background-color: #31363f;
     color: white;
     border: none;
     border-radius: 4px;
@@ -116,14 +133,29 @@
     transition: background-color 0.3s ease;
 }
 
-.checkout-button:hover {
-    background-color: #1a202c;
+@media (max-width: 600px) {
+    .checkout-button {
+        width: 100%;
+        font-size: 18px;
+        padding: 15px;
+    }
 }
 
-/* Loading message */
-.loading {
-    margin-top: 40px;
-    text-align: center;
-    font-size: 1.2rem;
-    color: #666;
+.checkout-button:hover {
+    background-color: #76abae;
+}
+
+.cart-item-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+    .cart-item-controls {
+        flex-direction: row;
+        justify-content: space-between;
+    }
 }

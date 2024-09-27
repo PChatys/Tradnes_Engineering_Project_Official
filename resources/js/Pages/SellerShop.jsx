@@ -7,6 +7,7 @@ import SellerRating from "@/Components/SellerRating";
 import "../../css/SellerShop.css";
 import Pagination from "@mui/material/Pagination";
 import Stack from "@mui/material/Stack";
+import Loading from "@/Components/Loading";
 
 export default function SellerShop({ sellerId }) {
     const { auth } = usePage().props;
@@ -19,11 +20,14 @@ export default function SellerShop({ sellerId }) {
         total: 0,
     });
 
+    // Retrieve sellerId from localStorage if not passed in as a prop
+    const sellerIdFromStorage = sellerId || localStorage.getItem("sellerId");
+
     const fetchProducts = async (page = 1) => {
         setLoading(true);
         try {
             const response = await axios.get(
-                `/api/products/list_seller/${sellerId}?page=${page}`
+                `/api/products/list_seller/${sellerIdFromStorage}?page=${page}`
             );
 
             setProducts(response.data.data || []);
@@ -42,7 +46,7 @@ export default function SellerShop({ sellerId }) {
 
     useEffect(() => {
         fetchProducts();
-    }, [sellerId]);
+    }, [sellerIdFromStorage]);
 
     const handlePageChange = (event, value) => {
         fetchProducts(value);
@@ -52,7 +56,7 @@ export default function SellerShop({ sellerId }) {
         return (
             <>
                 <Navbar user={auth.user} />
-                <p>Ładowanie produktów...</p>
+                <Loading />
             </>
         );
     }
@@ -69,10 +73,10 @@ export default function SellerShop({ sellerId }) {
     return (
         <>
             <Navbar user={auth.user} />
-            <SellerShopNav user={auth.user} sellerId={sellerId} />
+            <SellerShopNav sellerId={sellerIdFromStorage} />
             <div className="seller-shop-container">
                 <div className="side-panel-container">
-                    <SellerRating sellerId={sellerId} />
+                    <SellerRating sellerId={sellerIdFromStorage} />
                     <div className="seller-filters">Filtry</div>
                 </div>
 
@@ -91,15 +95,18 @@ export default function SellerShop({ sellerId }) {
                                         className="product-card-link"
                                     >
                                         <div className="product-card-content">
-                                            <img
-                                                src={
-                                                    product.image_products?.[0]
-                                                        ?.path ||
-                                                    "/images/digital-picture.png"
-                                                }
-                                                alt={product.name}
-                                                className="product-image"
-                                            />
+                                            <div className="product-image-container">
+                                                <img
+                                                    src={
+                                                        product
+                                                            .image_products?.[0]
+                                                            ?.path ||
+                                                        "/images/digital-picture.png"
+                                                    }
+                                                    alt={product.name}
+                                                    className="product-image"
+                                                />
+                                            </div>
                                             <h2 className="product-name">
                                                 {product.name}
                                             </h2>
@@ -121,6 +128,20 @@ export default function SellerShop({ sellerId }) {
                                 onChange={handlePageChange}
                                 shape="rounded"
                                 variant="outlined"
+                                sx={{
+                                    "& .MuiPaginationItem-root": {
+                                        backgroundColor: "rgb(238, 238, 238)",
+                                        color: "black",
+                                    },
+                                    "& .MuiPaginationItem-root.Mui-selected": {
+                                        backgroundColor: "rgb(238, 238, 238)",
+                                        color: "black",
+                                    },
+                                    "& .MuiPaginationItem-root:hover": {
+                                        backgroundColor:
+                                            "rgba(255, 255, 255, 0.1)",
+                                    },
+                                }}
                             />
                         </Stack>
                     </div>

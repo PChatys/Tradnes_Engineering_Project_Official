@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import Loading from "@/Components/Loading";
 import { Pagination, Stack } from "@mui/material";
 
 const renderStars = (rating) => {
@@ -48,6 +49,7 @@ export default function ProductRatingList({
     setCurrentPage,
 }) {
     const [ratings, setRatings] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [pagination, setPagination] = useState({
         current_page: 1,
         last_page: 1,
@@ -56,6 +58,7 @@ export default function ProductRatingList({
     const [error, setError] = useState(null);
 
     const fetchRatings = async (page = 1) => {
+        setLoading(true);
         try {
             const response = await axios.get(
                 `/api/rating_products/show_product/${productId}?page=${page}`
@@ -73,6 +76,8 @@ export default function ProductRatingList({
         } catch (error) {
             console.error("Error fetching ratings:", error);
             setError("Nie udało się pobrać opinii.");
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -83,6 +88,10 @@ export default function ProductRatingList({
     const handlePageChange = (event, value) => {
         setCurrentPage(value);
     };
+
+    if (loading) {
+        return <Loading />;
+    }
 
     return (
         <div className="ratings-list">
