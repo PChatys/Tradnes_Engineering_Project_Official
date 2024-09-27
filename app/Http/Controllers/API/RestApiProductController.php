@@ -248,7 +248,7 @@ class RestApiProductController extends Controller
             'image_product' => function ($query) {
                 $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
             }
-            ])->get();
+            ])->paginate($this->perPage);
         if($products->isEmpty())
         {
             return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów w danej kategorii!'], JSON_UNESCAPED_UNICODE, 404);
