@@ -17,7 +17,7 @@ USE Illuminate\Support\Facades\Log;
 class RestApiProductController extends Controller
 {
     protected $path_defult = '/Default/img/src/'; // Default path for the image
-    protected $perPage = 20; // Number of products per page
+    protected $perPage = 21; // Number of products per page
     /**
      * Display a listing of the resource.
      */

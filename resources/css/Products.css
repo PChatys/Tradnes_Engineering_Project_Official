@@ -1,8 +1,21 @@
+/* -------------------- products-page-container -------------------- */
+.products-page-container {
+    display: flex;
+    max-width: 1400px;
+    margin: auto;
+}
+
+/* -------------------- side-panel-container -------------------- */
+.side-panel-container {
+    width: 320px;
+    /*    border: 1px solid black; */
+    padding: 20px;
+}
+
 /* ---------------------- ProductsNav ---------------------- */
 .products-nav {
     display: flex;
     background-color: #222831;
-
     border-bottom: 1px solid #393e46;
 }
 
@@ -80,16 +93,14 @@
 
 /* ---------------------- Products ---------------------- */
 .products-page {
-    padding: 40px;
-    max-width: 1200px;
-    width: 100%;
-    margin: auto;
-    margin-top: 100px;
+    width: 70%;
+    padding: 20px;
     background-color: #222831;
+    margin-top: 100px;
 }
 
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 10px;
 }

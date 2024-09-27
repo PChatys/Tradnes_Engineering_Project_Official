@@ -101,35 +101,37 @@ export default function Products({ auth }) {
         <>
             <Navbar user={auth.user} />
             <ProductsNav onCategoryChange={handleCategoryChange} />{" "}
-            {/* Pass function to ProductsNav */}
-            <div className="products-page">
-                <SortingOptions
-                    sortOption={sortOption}
-                    setSortOption={setSortOption}
-                    fetchProducts={fetchProducts}
-                    selectedCategory={selectedCategory}
-                />
-                {products.length > 0 ? (
-                    <div className="product-grid">
-                        {products.map((product) => (
-                            <ProductCard
-                                product={product}
-                                key={product.product_id}
-                            />
-                        ))}
-                    </div>
-                ) : (
-                    <p>Brak produktów do wyświetlenia.</p>
-                )}
-
-                {/* Pagination for products */}
-                {pagination.total > 0 && (
-                    <PaginationComponent
-                        currentPage={pagination.current_page}
-                        totalPages={pagination.last_page}
-                        handlePageChange={handlePageChange}
+            <div className="products-page-container">
+                <div className="side-panel-container">.</div>
+                <div className="products-page">
+                    <SortingOptions
+                        sortOption={sortOption}
+                        setSortOption={setSortOption}
+                        fetchProducts={fetchProducts}
+                        selectedCategory={selectedCategory}
                     />
-                )}
+                    {products.length > 0 ? (
+                        <div className="product-grid">
+                            {products.map((product) => (
+                                <ProductCard
+                                    product={product}
+                                    key={product.product_id}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <p>Brak produktów do wyświetlenia.</p>
+                    )}
+
+                    {/* Pagination for products */}
+                    {pagination.total > 0 && (
+                        <PaginationComponent
+                            currentPage={pagination.current_page}
+                            totalPages={pagination.last_page}
+                            handlePageChange={handlePageChange}
+                        />
+                    )}
+                </div>
             </div>
             <Footer />
         </>
