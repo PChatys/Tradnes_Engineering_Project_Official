@@ -6,6 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use  Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use App\Models\Product;
+use App\Models\Content_Basket;
 
 
 class UpdateBasketRequest extends FormRequest
@@ -31,22 +32,31 @@ class UpdateBasketRequest extends FormRequest
         
         // Base validation rules
         $rules = [
-
-            'quantity' => 'required|integer',
             'id' => 'required|integer|exists:content_basket,id',
             'quantity' => [
+                'required',
                 'integer',
                 function ($attribute, $value, $fail) {
-                    // Download the product based on product_id
-                    $product = Product::find($this->product_id);
-                    
+                    // Download the basket based on the id
+                    $contentBasket = Content_Basket::find($this->id);
+        
+                    if (!$contentBasket) {
+                        $fail('Nie znaleziono koszyka.');
+                        return;
+                    }
+        
+                    // Download the product based on the product_id
+                    $product = Product::find($contentBasket->product_id);
+        
                     // Check if the product exists and if the available quantity in the warehouse is sufficient
                     if ($product && $value > $product->quantity) {
                         $fail('Ilość zamówionych produktów przekracza dostępny stan magazynowy.');
                     }
                 },
             ],
-
+        
+            
+        
         ];
         return $rules;
     }
