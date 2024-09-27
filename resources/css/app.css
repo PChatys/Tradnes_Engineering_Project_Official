@@ -5,3 +5,10 @@
 body {
     background-color: black;
 }
+
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+    margin-bottom: 40px;
+}

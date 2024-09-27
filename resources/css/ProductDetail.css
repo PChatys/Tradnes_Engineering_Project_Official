@@ -39,6 +39,11 @@
     margin-bottom: 20px;
 }
 
+.product-detail-page .product-rating p:nth-child(1),
+.product-detail-page .product-rating p:nth-child(3) {
+    padding-top: 5px;
+}
+
 /* Product image styling */
 .product-detail-image {
     width: 100%;

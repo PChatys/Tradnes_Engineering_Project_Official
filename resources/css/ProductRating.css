@@ -6,7 +6,7 @@
 .star {
     font-size: 16px;
     color: #f5c518; /* Gold color */
-    margin-right: 2px;
+    margin-right: 1px;
 }
 
 .star.full {
@@ -35,7 +35,7 @@
 
 .product-rating p:nth-child(1),
 .product-rating p:nth-child(3) {
-    padding-top: 5px;
+    padding-top: 2px;
 }
 
 .product-rating p:nth-child(3):hover {

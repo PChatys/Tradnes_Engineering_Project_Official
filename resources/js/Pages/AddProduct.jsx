@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Navbar from "@/Components/Navbar";
+import Footer from "@/Components/Footer";
 import axios from "axios";
 import "../../css/MyShop.css";
 
@@ -158,6 +159,7 @@ export default function AddProduct({ auth }) {
                     <button type="submit">Dodaj Produkt</button>
                 </form>
             </div>
+            <Footer />
         </>
     );
 }

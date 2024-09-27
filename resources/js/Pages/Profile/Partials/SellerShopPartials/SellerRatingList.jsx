@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Loading from "@/Components/Loading";
 import { Pagination, Stack } from "@mui/material";
+import PaginationComponent from "@/Components/PaginationComponent";
 
 const renderStars = (rating) => {
     const stars = [];
@@ -118,30 +119,11 @@ export default function SellerRatingList({
             )}
 
             {pagination.total > 0 && (
-                <div className="pagination-container">
-                    <Stack spacing={2} className="pagination">
-                        <Pagination
-                            count={pagination.last_page}
-                            page={currentPage}
-                            onChange={handlePageChange}
-                            shape="rounded"
-                            variant="outlined"
-                            sx={{
-                                "& .MuiPaginationItem-root": {
-                                    backgroundColor: "rgb(238, 238, 238)",
-                                    color: "black",
-                                },
-                                "& .MuiPaginationItem-root.Mui-selected": {
-                                    backgroundColor: "rgb(88, 88, 88)",
-                                    color: "black",
-                                },
-                                "& .MuiPaginationItem-root:hover": {
-                                    backgroundColor: "rgba(255, 255, 255, 0.1)",
-                                },
-                            }}
-                        />
-                    </Stack>
-                </div>
+                <PaginationComponent
+                    currentPage={pagination.current_page}
+                    totalPages={pagination.last_page}
+                    handlePageChange={handlePageChange}
+                />
             )}
             {error && <p className="error">{error}</p>}
         </div>

@@ -38,7 +38,7 @@ export default function Navbar({ user }) {
             <div className="navbar-container">
                 <div className="flex items-center">
                     <Link href="/">
-                        <div className="logo-text">TradeNest</div>
+                        <ApplicationLogo />
                     </Link>
                 </div>
 

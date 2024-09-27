@@ -2,12 +2,14 @@ import React, { useState, useEffect } from "react";
 import { usePage, Link } from "@inertiajs/react";
 import axios from "axios";
 import Navbar from "@/Components/Navbar";
+import Footer from "@/Components/Footer";
 import SellerShopNav from "../../../resources/js/Pages/Profile/Partials/SellerShopNav";
 import SellerRating from "@/Components/SellerRating";
 import "../../css/SellerShop.css";
 import Pagination from "@mui/material/Pagination";
 import Stack from "@mui/material/Stack";
 import Loading from "@/Components/Loading";
+import ProductCard from "@/Components/ProductCard";
 
 export default function SellerShop({ sellerId }) {
     const { auth } = usePage().props;
@@ -86,36 +88,10 @@ export default function SellerShop({ sellerId }) {
                             <p>Brak produktów do wyświetlenia.</p>
                         ) : (
                             products.map((product) => (
-                                <div
+                                <ProductCard
+                                    product={product}
                                     key={product.product_id}
-                                    className="product-card"
-                                >
-                                    <Link
-                                        href={`/products/${product.product_id}`}
-                                        className="product-card-link"
-                                    >
-                                        <div className="product-card-content">
-                                            <div className="product-image-container">
-                                                <img
-                                                    src={
-                                                        product
-                                                            .image_products?.[0]
-                                                            ?.path ||
-                                                        "/images/digital-picture.png"
-                                                    }
-                                                    alt={product.name}
-                                                    className="product-image"
-                                                />
-                                            </div>
-                                            <h2 className="product-name">
-                                                {product.name}
-                                            </h2>
-                                            <p className="product-price">
-                                                {product.price} zł
-                                            </p>
-                                        </div>
-                                    </Link>
-                                </div>
+                                />
                             ))
                         )}
                     </div>
@@ -147,6 +123,7 @@ export default function SellerShop({ sellerId }) {
                     </div>
                 </div>
             </div>
+            <Footer />
         </>
     );
 }

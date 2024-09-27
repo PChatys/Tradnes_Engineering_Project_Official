@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { usePage } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
+import Footer from "@/Components/Footer";
 import axios from "axios";
 import "../../css/ShoppingCart.css"; // Import the CSS file
 import Loading from "@/Components/Loading";
@@ -181,6 +182,7 @@ export default function ShoppingCart({ auth }) {
                     </div>
                 )}
             </div>
+            <Footer />
         </>
     );
 }

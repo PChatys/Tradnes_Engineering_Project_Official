@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { usePage } from "@inertiajs/react";
 import { Link } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
+import Footer from "@/Components/Footer";
 import "../../css/ProductDetail.css";
 import SellerRating from "@/Components/SellerRating";
 import axios from "axios";
@@ -257,6 +258,7 @@ export default function ProductDetail({ auth }) {
                     onGoToCart={handleGoToCart}
                 />
             )}
+            <Footer />
         </>
     );
 }

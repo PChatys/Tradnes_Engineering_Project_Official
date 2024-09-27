@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from "react";
 import Navbar from "@/Components/Navbar";
-import { Link } from "@inertiajs/react";
+import Footer from "@/Components/Footer";
 import ProductsNav from "@/Components/ProductsNav";
 import "../../css/Products.css";
-import Pagination from "@mui/material/Pagination";
-import Stack from "@mui/material/Stack";
 import Loading from "@/Components/Loading";
-import ProductRating from "@/Components/ProductRating";
+import ProductCard from "@/Components/ProductCard";
+import PaginationComponent from "@/Components/PaginationComponent";
 
 export default function Products({ auth }) {
     const [loading, setLoading] = useState(true);
@@ -35,7 +34,6 @@ export default function Products({ auth }) {
             }
 
             const data = await response.json();
-            console.log("data: ", data);
 
             // Check if data.data exists and is an array
             if (Array.isArray(data.data)) {
@@ -44,7 +42,6 @@ export default function Products({ auth }) {
                 console.warn("data.data is not an array: ", data.data);
                 setProducts([]); // Set products to empty if data is not an array
             }
-            console.log("setProducts: ", products);
 
             setPagination({
                 current_page: data.current_page,
@@ -103,38 +100,10 @@ export default function Products({ auth }) {
                 {products.length > 0 ? (
                     <div className="product-grid">
                         {products.map((product) => (
-                            <div
-                                className="product-card"
+                            <ProductCard
+                                product={product}
                                 key={product.product_id}
-                            >
-                                <Link href={`/products/${product.product_id}`}>
-                                    <div className="product-card-content">
-                                        <div className="product-image-container">
-                                            <img
-                                                src={
-                                                    product.image_product?.[0]
-                                                        ?.path ||
-                                                    "../../images/digital-picture.png"
-                                                }
-                                                alt={
-                                                    product.name ||
-                                                    "Product image"
-                                                }
-                                                className="product-image"
-                                            />
-                                        </div>
-                                        <h2 className="product-name">
-                                            {product.name}
-                                        </h2>
-                                        <p className="product-price">
-                                            {product.price} zł
-                                        </p>
-                                        <ProductRating
-                                            productId={product.product_id}
-                                        />
-                                    </div>
-                                </Link>
-                            </div>
+                            />
                         ))}
                     </div>
                 ) : (
@@ -143,33 +112,14 @@ export default function Products({ auth }) {
 
                 {/* Pagination for products */}
                 {pagination.total > 0 && (
-                    <div className="pagination-container">
-                        <Stack spacing={2} className="pagination">
-                            <Pagination
-                                count={pagination.last_page}
-                                page={pagination.current_page}
-                                onChange={handlePageChange}
-                                shape="rounded"
-                                variant="outlined"
-                                sx={{
-                                    "& .MuiPaginationItem-root": {
-                                        backgroundColor: "rgb(238, 238, 238)",
-                                        color: "black",
-                                    },
-                                    "& .MuiPaginationItem-root.Mui-selected": {
-                                        backgroundColor: "rgb(238, 238, 238)",
-                                        color: "black",
-                                    },
-                                    "& .MuiPaginationItem-root:hover": {
-                                        backgroundColor:
-                                            "rgba(255, 255, 255, 0.1)",
-                                    },
-                                }}
-                            />
-                        </Stack>
-                    </div>
+                    <PaginationComponent
+                        currentPage={pagination.current_page}
+                        totalPages={pagination.last_page}
+                        handlePageChange={handlePageChange}
+                    />
                 )}
             </div>
+            <Footer />
         </>
     );
 }
