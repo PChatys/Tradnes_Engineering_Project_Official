@@ -5,6 +5,7 @@ import ProductsNav from "@/Components/ProductsNav";
 import "../../css/Products.css";
 import Loading from "@/Components/Loading";
 import ProductCard from "@/Components/ProductCard";
+import SortingOptions from "@/Components/SortingOptions";
 import PaginationComponent from "@/Components/PaginationComponent";
 
 export default function Products({ auth }) {
@@ -17,9 +18,14 @@ export default function Products({ auth }) {
         total: 0,
     });
     const [selectedCategory, setSelectedCategory] = useState(null); // State for selected category
+    const [sortOption, setSortOption] = useState("default");
 
     // Fetch products based on the selected category and page
-    const fetchProducts = async (categoryId = "", page = 1) => {
+    const fetchProducts = async (
+        categoryId = "",
+        page = 1
+        /* sort = "default" */
+    ) => {
         setLoading(true);
         try {
             const response = await fetch(
@@ -97,6 +103,12 @@ export default function Products({ auth }) {
             <ProductsNav onCategoryChange={handleCategoryChange} />{" "}
             {/* Pass function to ProductsNav */}
             <div className="products-page">
+                <SortingOptions
+                    sortOption={sortOption}
+                    setSortOption={setSortOption}
+                    fetchProducts={fetchProducts}
+                    selectedCategory={selectedCategory}
+                />
                 {products.length > 0 ? (
                     <div className="product-grid">
                         {products.map((product) => (

@@ -9,13 +9,14 @@ import {
     faTimes,
 } from "@fortawesome/free-solid-svg-icons";
 import Dropdown from "@/Components/Dropdown";
-import { Link, usePage } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
 import ApplicationLogo from "@/Components/ApplicationLogo";
 import "../../css/Navbar.css";
 
 export default function Navbar({ user }) {
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
+    const [searchTerm, setSearchTerm] = useState("");
 
     // Handle cart button click
     const handleCartClick = () => {
@@ -33,6 +34,10 @@ export default function Navbar({ user }) {
         setShowingNavigationDropdown(!showingNavigationDropdown);
     };
 
+    const handleSearchChange = (event) => {
+        setSearchTerm(event.target.value);
+    };
+
     return (
         <nav className="navbar">
             <div className="navbar-container">
@@ -42,53 +47,77 @@ export default function Navbar({ user }) {
                     </Link>
                 </div>
 
+                {/* Search input */}
+                <div className="search-container">
+                    <input
+                        type="text"
+                        placeholder="Szukaj..."
+                        value={searchTerm}
+                        onChange={handleSearchChange}
+                        className="search-input"
+                    />
+                </div>
+
                 <div className="nav-links">
-                    <button
-                        className="mobile-menu-button"
-                        onClick={toggleMobileMenu}
-                    >
-                        {showingNavigationDropdown ? (
-                            <FontAwesomeIcon icon={faTimes} />
-                        ) : (
-                            <FontAwesomeIcon icon={faBars} />
-                        )}
+                    <Link className="nav-button" href="/">
+                        <FontAwesomeIcon icon={faHome} />
+                    </Link>
+                    <Link className="nav-button" href="/products">
+                        <FontAwesomeIcon icon={faBoxOpen} />
+                    </Link>
+                    <button className="nav-button" onClick={handleCartClick}>
+                        <FontAwesomeIcon icon={faShoppingCart} />
                     </button>
+
+                    {!user ? (
+                        <button
+                            className="mobile-menu-button"
+                            onClick={toggleMobileMenu}
+                        >
+                            {showingNavigationDropdown ? (
+                                <FontAwesomeIcon icon={faTimes} />
+                            ) : (
+                                <FontAwesomeIcon icon={faBars} />
+                            )}
+                        </button>
+                    ) : (
+                        <div className="user-dropdown-mobile">
+                            <Dropdown>
+                                <Dropdown.Trigger>
+                                    <button className="nav-button user-button dropdown-trigger">
+                                        <FontAwesomeIcon icon={faUser} />
+                                    </button>
+                                </Dropdown.Trigger>
+                                <Dropdown.Content className="dropdown-content">
+                                    {user.email}
+                                    <Dropdown.Link href={route("profile.edit")}>
+                                        Profil
+                                    </Dropdown.Link>
+                                    {user.type === 2 && (
+                                        <Dropdown.Link
+                                            href={route("shop.index")}
+                                        >
+                                            Mój sklep
+                                        </Dropdown.Link>
+                                    )}
+                                    <Dropdown.Link
+                                        href={route("logout")}
+                                        method="post"
+                                        as="button"
+                                    >
+                                        Wyloguj
+                                    </Dropdown.Link>
+                                </Dropdown.Content>
+                            </Dropdown>
+                        </div>
+                    )}
 
                     <div
                         className={`nav-links-container ${
                             showingNavigationDropdown ? "active" : ""
                         }`}
                     >
-                        <Link className="nav-button" href="/">
-                            <FontAwesomeIcon icon={faHome} /> Home
-                        </Link>
-                        <Link className="nav-button" href="/products">
-                            <FontAwesomeIcon icon={faBoxOpen} /> Produkty
-                        </Link>
-                        <button
-                            className="nav-button"
-                            onClick={handleCartClick}
-                        >
-                            <FontAwesomeIcon icon={faShoppingCart} /> Koszyk
-                        </button>
-                        {!user && (
-                            <>
-                                <Link
-                                    className="nav-button"
-                                    href={route("login")}
-                                >
-                                    Zaloguj
-                                </Link>
-                                <Link
-                                    className="nav-button"
-                                    href={route("register")}
-                                >
-                                    Zarejestruj
-                                </Link>
-                            </>
-                        )}
-
-                        {user && (
+                        {user ? (
                             <div className="user-dropdown">
                                 <Dropdown>
                                     <Dropdown.Trigger>
@@ -120,9 +149,34 @@ export default function Navbar({ user }) {
                                     </Dropdown.Content>
                                 </Dropdown>
                             </div>
+                        ) : (
+                            <div className="auth-buttons">
+                                <Link
+                                    className="nav-button"
+                                    href={route("login")}
+                                >
+                                    Zaloguj
+                                </Link>
+                                <Link
+                                    className="nav-button"
+                                    href={route("register")}
+                                >
+                                    Zarejestruj
+                                </Link>
+                            </div>
                         )}
                     </div>
                 </div>
+            </div>
+            {/* Mobile view search input */}
+            <div className="mobile-search-container">
+                <input
+                    type="text"
+                    placeholder="Szukaj..."
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                    className="search-input"
+                />
             </div>
         </nav>
     );

@@ -1,11 +1,9 @@
 .navbar {
-    display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 10px 20px;
     background-color: #222831;
     color: #eeeeee;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .navbar-container {
@@ -14,6 +12,7 @@
     display: flex;
     justify-content: space-between;
     width: 100%;
+    position: relative;
 }
 
 .flex.items-center {
@@ -23,13 +22,8 @@
     flex-grow: 1;
 }
 
-.logo {
-    width: 45px;
-    height: 45px;
-}
-
 .logo-image {
-    width: 200px;
+    width: 300px;
 }
 
 .nav-links {
@@ -42,7 +36,14 @@
 
 .nav-links-container {
     display: flex;
-    gap: 20px;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 10px;
 }
 
 .mobile-menu-button {
@@ -53,40 +54,35 @@
     font-size: 1.5em;
     cursor: pointer;
     margin-left: auto;
+    width: 25px;
 }
 
-/* Responsive Styles */
-@media (max-width: 768px) {
-    .nav-links {
-        flex-direction: column;
-        align-items: flex-start;
-        width: 100%;
-    }
+.search-container {
+    margin: 0 20px;
+    flex-grow: 1;
+    width: 100%;
+    margin: 0 50px;
+}
 
-    .nav-links-container {
-        display: none;
-        flex-direction: column;
-        width: 100%;
-        background-color: #1a202c;
-        position: absolute;
-        top: 60px;
-        left: 0;
-        z-index: 1000;
-    }
+.search-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #eeeeee;
+    border-radius: 5px;
+    background-color: #222831;
+    color: #eeeeee;
+    outline: none;
+}
 
-    .nav-links-container.active {
-        display: flex;
-    }
+.search-input:focus {
+    outline: none;
+    border-color: #cccccc;
+}
 
-    .mobile-menu-button {
-        display: block;
-    }
-
-    .nav-button {
-        width: 100%;
-        padding: 15px;
-        text-align: left;
-    }
+.mobile-search-container {
+    display: none;
+    margin-top: 10px;
+    width: 100%;
 }
 
 .nav-button {
@@ -118,21 +114,56 @@
     width: 12px;
 }
 
-/* User dropdown */
-.dropdown-trigger {
-    background-color: transparent; /* Change background color */
-    color: #eeeeee; /* Change text color */
+.user-dropdown-mobile {
+    display: none;
 }
 
-.user-dropdown .dropdown-content {
-    background-color: #222831 !important; /* Dropdown background color */
-    color: #eeeeee !important; /* Dropdown text color */
-}
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .logo-image {
+        width: 200px;
+    }
 
-.user-dropdown .dropdown-content a {
-    color: #eeeeee !important; /* Dropdown link color */
-}
+    .auth-buttons {
+        flex-direction: column;
+    }
 
-.user-dropdown .dropdown-content a:hover {
-    background-color: #1a1f26 !important; /* Hover effect */
+    .user-dropdown-mobile {
+        display: block;
+    }
+
+    .nav-links-container {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        background-color: #1a202c;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        z-index: 1000;
+    }
+
+    .nav-links-container.active {
+        display: flex;
+    }
+
+    .mobile-menu-button {
+        display: block;
+    }
+
+    .nav-button {
+        width: 100%;
+        padding: 15px;
+        text-align: left;
+    }
+
+    .search-container {
+        display: none;
+    }
+
+    .mobile-search-container {
+        display: block;
+        width: 100%;
+        padding: 0 10px;
+    }
 }
