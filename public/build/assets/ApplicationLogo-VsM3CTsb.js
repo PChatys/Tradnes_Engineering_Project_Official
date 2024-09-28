@@ -1,0 +1,1 @@
+import{j as e,b as s}from"./app-CHD6bbOU.js";function o(){return e.jsx(s,{href:"/",children:e.jsx("img",{src:"../../images/TradeNest_logo.webp",alt:"TradeNest",className:"logo-image"})})}export{o as A};

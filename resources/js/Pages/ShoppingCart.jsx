@@ -110,77 +110,87 @@ export default function ShoppingCart({ auth }) {
     return (
         <>
             <Navbar user={auth.user} />
-            <div className="shopping-cart">
-                <h1 className="shopping-cart-title">Koszyk</h1>
-                {cart.length === 0 ? (
-                    <p className="empty-cart">Koszyk jest pusty</p>
-                ) : (
-                    <ul className="cart-items">
-                        {cart.map((item) => (
-                            <li key={item.id} className="cart-item">
-                                <img
-                                    className="cart-item-image"
-                                    src={"/images/digital-picture.png"}
-                                    alt={item.product.name}
-                                />
-                                <div className="cart-item-details">
-                                    <h2 className="cart-item-name">
-                                        {item.product.name}
-                                    </h2>
-                                    <p className="cart-item-price">
-                                        Cena: {item.product.price} zł
-                                    </p>
-                                    <div className="cart-item-controls">
-                                        <div className="cart-item-quantity">
-                                            <button
-                                                className="quantity-button"
-                                                onClick={() =>
-                                                    updateCart(
-                                                        item.id,
-                                                        item.quantity - 1
-                                                    )
-                                                }
-                                            >
-                                                -
-                                            </button>
-                                            <span className="quantity">
-                                                {item.quantity}
-                                            </span>
-                                            <button
-                                                className="quantity-button"
-                                                onClick={() =>
-                                                    updateCart(
-                                                        item.id,
-                                                        item.quantity + 1
-                                                    )
-                                                }
-                                            >
-                                                +
-                                            </button>
+            <div className="shopping-cart-container">
+                <div className="shopping-cart">
+                    {cart.length === 0 ? (
+                        <p className="empty-cart">Koszyk jest pusty</p>
+                    ) : (
+                        <>
+                            <h1 className="shopping-cart-title">Koszyk</h1>
+                            <ul className="cart-items">
+                                {cart.map((item) => (
+                                    <li key={item.id} className="cart-item">
+                                        <img
+                                            className="cart-item-image"
+                                            src={"/images/digital-picture.png"}
+                                            alt={item.product.name}
+                                        />
+                                        <div className="cart-item-details">
+                                            <h2 className="cart-item-name">
+                                                {item.product.name}
+                                            </h2>
+                                            <p className="cart-item-price">
+                                                Cena: {item.product.price} zł
+                                            </p>
+                                            <div className="cart-item-controls">
+                                                <div className="cart-item-quantity">
+                                                    <button
+                                                        className="quantity-button"
+                                                        onClick={() =>
+                                                            updateCart(
+                                                                item.id,
+                                                                item.quantity -
+                                                                    1
+                                                            )
+                                                        }
+                                                    >
+                                                        -
+                                                    </button>
+                                                    <span className="quantity">
+                                                        {item.quantity}
+                                                    </span>
+                                                    <button
+                                                        className="quantity-button"
+                                                        onClick={() =>
+                                                            updateCart(
+                                                                item.id,
+                                                                item.quantity +
+                                                                    1
+                                                            )
+                                                        }
+                                                    >
+                                                        +
+                                                    </button>
+                                                </div>
+                                                <div className="cart-item-actions">
+                                                    <button
+                                                        className="cart-action-button"
+                                                        onClick={() =>
+                                                            removeFromCart(
+                                                                item.id
+                                                            )
+                                                        }
+                                                    >
+                                                        Usuń
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div className="cart-item-actions">
-                                            <button
-                                                className="cart-action-button"
-                                                onClick={() =>
-                                                    removeFromCart(item.id)
-                                                }
-                                            >
-                                                Usuń
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-                {cart.length > 0 && (
-                    <div className="checkout-container">
-                        <button className="checkout-button">
-                            Pokaż podsumowanie
-                        </button>
-                    </div>
-                )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    )}
+                </div>
+                <div className="shopping-cart-panel">
+                    {cart.length > 0 && (
+                        <div className="checkout-container">
+                            <button className="checkout-button">
+                                Pokaż podsumowanie
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
             <Footer />
         </>
