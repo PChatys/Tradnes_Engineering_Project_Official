@@ -1,9 +1,11 @@
 import DeleteUserForm from "./Partials/DeleteUserForm";
 import UpdatePasswordForm from "./Partials/UpdatePasswordForm";
 import UpdateProfileInformationForm from "./Partials/UpdateProfileInformationForm";
+import ShippingAddressesForm from "@/Components/ShippingAddressesForm";
 import { Head } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
+
 export default function Edit({ auth, mustVerifyEmail, status }) {
     return (
         <>
@@ -17,6 +19,11 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                             status={status}
                             className="max-w-xl"
                         />
+                    </div>
+
+                    {/* Add the shipping addresses form */}
+                    <div className="p-4 sm:p-8 bg-[#222831] shadow sm:rounded-lg">
+                        <ShippingAddressesForm userId={auth.user.id} />
                     </div>
 
                     <div className="p-4 sm:p-8 bg-[#222831] shadow sm:rounded-lg">
