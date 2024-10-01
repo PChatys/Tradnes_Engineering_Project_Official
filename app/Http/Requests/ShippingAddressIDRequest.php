@@ -31,7 +31,7 @@ class ShippingAddressIDRequest extends FormRequest
         // Base validation rules
         $rules = [   
 
-            'shipping_addres_id' => 'required|integer|exists:shipping_address_lists,shipping_address_id',
+            'shipping_address_id' => 'required|integer|exists:shipping_address_lists,shipping_address_id',
         ];
         return $rules;
     }
@@ -61,9 +61,9 @@ class ShippingAddressIDRequest extends FormRequest
         
         $rules= [
 
-            'shipping_addres_id.required' => 'Pole shipping_addres_id jest wymagane!',
-            'shipping_addres_id.integer' => 'Pole shipping_addres_id musi być liczbą całkowitą!',
-            'shipping_addres_id.exists' => 'Podane id nie istnieje w bazie danych!',
+            'shipping_address_id.required' => 'Pole shipping_addres_id jest wymagane!',
+            'shipping_address_id.integer' => 'Pole shipping_addres_id musi być liczbą całkowitą!',
+            'shipping_address_id.exists' => 'Podane id nie istnieje w bazie danych!',
         ];
         return $rules;
     }
