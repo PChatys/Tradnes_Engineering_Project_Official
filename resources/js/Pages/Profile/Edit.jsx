@@ -1,7 +1,7 @@
 import DeleteUserForm from "./Partials/DeleteUserForm";
 import UpdatePasswordForm from "./Partials/UpdatePasswordForm";
 import UpdateProfileInformationForm from "./Partials/UpdateProfileInformationForm";
-import ShippingAddressesForm from "@/Components/ShippingAddressesForm";
+import ShippingAddressesForm from "@/Pages/Profile/Partials/ShippingAddressesForm";
 import { Head } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
