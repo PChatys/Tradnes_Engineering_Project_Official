@@ -33,21 +33,28 @@ export default function CategoryFilter({ onCategoryChange }) {
         const filterButton = document.querySelector(".category-select-button");
         const categoryContainer = document.querySelector(".category-container");
 
+        // Check if the elements exist before interacting with them
         if (
-            !filterButton.contains(event.target) && // Click outside CategoryFilter
-            !categoryContainer.contains(event.target) // Click outside CategoryContainer
+            filterButton &&
+            categoryContainer && // Ensure both elements exist
+            !filterButton.contains(event.target) &&
+            !categoryContainer.contains(event.target)
         ) {
             setCategoryContainerOpen(false); // Close container if clicked outside
         }
     };
 
-    // Add event listener for clicks outside the container
     useEffect(() => {
-        document.addEventListener("mousedown", handleClickOutside); // Add listener
+        if (isCategoryContainerOpen) {
+            document.addEventListener("mousedown", handleClickOutside); // Add listener only if open
+        } else {
+            document.removeEventListener("mousedown", handleClickOutside); // Cleanup if closed
+        }
+
         return () => {
-            document.removeEventListener("mousedown", handleClickOutside); // Cleanup
+            document.removeEventListener("mousedown", handleClickOutside); // Cleanup when unmounting
         };
-    }, []);
+    }, [isCategoryContainerOpen]);
 
     return (
         <div className="category-filter">

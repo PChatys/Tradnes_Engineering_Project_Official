@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faHome,
@@ -11,12 +11,30 @@ import {
 import Dropdown from "@/Components/Dropdown";
 import { Link } from "@inertiajs/react";
 import ApplicationLogo from "@/Components/ApplicationLogo";
+import axios from "axios"; // Import axios for API calls
 import "../../css/Navbar.css";
 
 export default function Navbar({ user }) {
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
     const [searchTerm, setSearchTerm] = useState("");
+    const [cartCount, setCartCount] = useState(0);
+
+    useEffect(() => {
+        const fetchCartCount = async () => {
+            if (user) {
+                try {
+                    const response = await axios.get(
+                        `/api/basket/count/${user.id}`
+                    );
+                    setCartCount(response.data.count);
+                } catch (error) {
+                    console.error("Error fetching cart count:", error);
+                }
+            }
+        };
+        fetchCartCount();
+    }, [user]);
 
     // Handle cart button click
     const handleCartClick = () => {
@@ -65,8 +83,15 @@ export default function Navbar({ user }) {
                     <Link className="nav-button" href="/products">
                         <FontAwesomeIcon icon={faBoxOpen} />
                     </Link>
-                    <button className="nav-button" onClick={handleCartClick}>
+
+                    <button
+                        className="nav-button cart-button"
+                        onClick={handleCartClick}
+                    >
                         <FontAwesomeIcon icon={faShoppingCart} />
+                        {user && cartCount > 0 && (
+                            <span className="cart-count">{cartCount}</span> // Display cart count
+                        )}
                     </button>
 
                     {!user ? (
@@ -168,6 +193,7 @@ export default function Navbar({ user }) {
                     </div>
                 </div>
             </div>
+
             {/* Mobile view search input */}
             <div className="mobile-search-container">
                 <input

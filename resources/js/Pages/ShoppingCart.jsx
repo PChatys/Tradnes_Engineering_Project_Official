@@ -14,6 +14,20 @@ export default function ShoppingCart({ auth }) {
     const [loading, setLoading] = useState(true);
     const [totalPrice, setTotalPrice] = useState(0); // State for total price
 
+    // Helper function to calculate total price
+    const calculateTotalPrice = (cartItems) => {
+        return cartItems.reduce((sum, sellerGroup) => {
+            return (
+                sum +
+                sellerGroup.products.reduce(
+                    (groupSum, item) =>
+                        groupSum + item.product.price * item.quantity,
+                    0
+                )
+            );
+        }, 0);
+    };
+
     // Fetch user's cart and product details when the component mounts
     const fetchCart = async () => {
         if (!userId) {
@@ -27,20 +41,8 @@ export default function ShoppingCart({ auth }) {
             );
             const cartItemsGroupedBySeller = cartResponse.data;
 
-            // Calculate total price of all items
-            const total = cartItemsGroupedBySeller.reduce(
-                (sum, sellerGroup) => {
-                    return (
-                        sum +
-                        sellerGroup.products.reduce(
-                            (groupSum, item) =>
-                                groupSum + item.product.price * item.quantity,
-                            0
-                        )
-                    );
-                },
-                0
-            );
+            // Calculate total price using the helper function
+            const total = calculateTotalPrice(cartItemsGroupedBySeller);
             setTotalPrice(total); // Set the total price in state
 
             setCart(cartItemsGroupedBySeller);
@@ -63,34 +65,32 @@ export default function ShoppingCart({ auth }) {
             });
 
             // Update local cart state
-            setCart(
-                (prevCart) =>
-                    prevCart
-                        .map((sellerGroup) => {
-                            const updatedProducts = sellerGroup.products.map(
-                                (item) => {
-                                    if (item.product.id === basketItemId) {
-                                        // Update quantity if the product matches
-                                        return {
-                                            ...item,
-                                            quantity: newQuantity,
-                                        };
-                                    }
-                                    return item; // Return unchanged item
-                                }
-                            );
-
+            const updatedCart = cart
+                .map((sellerGroup) => {
+                    const updatedProducts = sellerGroup.products.map((item) => {
+                        if (item.product.id === basketItemId) {
                             return {
-                                ...sellerGroup,
-                                products: updatedProducts.filter(
-                                    (item) => item.quantity > 0
-                                ), // Remove items with quantity 0
+                                ...item,
+                                quantity: newQuantity,
                             };
-                        })
-                        .filter(
-                            (sellerGroup) => sellerGroup.products.length > 0
-                        ) // Remove empty seller groups
-            );
+                        }
+                        return item;
+                    });
+
+                    return {
+                        ...sellerGroup,
+                        products: updatedProducts.filter(
+                            (item) => item.quantity > 0
+                        ),
+                    };
+                })
+                .filter((sellerGroup) => sellerGroup.products.length > 0);
+
+            setCart(updatedCart);
+
+            // Recalculate total price
+            const newTotalPrice = calculateTotalPrice(updatedCart);
+            setTotalPrice(newTotalPrice);
         } catch (error) {
             console.error("Error updating cart:", error);
             alert("Error updating cart");
@@ -103,31 +103,9 @@ export default function ShoppingCart({ auth }) {
             // Call updateCart to set the quantity to 0
             await updateCart(basketItemId, 0);
 
-            // Update local cart state to remove the item
-            setCart(
-                (prevCart) =>
-                    prevCart
-                        .map((sellerGroup) => {
-                            // Check if the seller group has the item
-                            if (
-                                sellerGroup.products.some(
-                                    (item) => item.product.id === basketItemId
-                                )
-                            ) {
-                                return {
-                                    ...sellerGroup,
-                                    products: sellerGroup.products.filter(
-                                        (item) =>
-                                            item.product.id !== basketItemId
-                                    ),
-                                };
-                            }
-                            return sellerGroup;
-                        })
-                        .filter(
-                            (sellerGroup) => sellerGroup.products.length > 0
-                        ) // Remove empty seller groups
-            );
+            // Recalculate total price after removing the item
+            const newTotalPrice = calculateTotalPrice(cart);
+            setTotalPrice(newTotalPrice);
         } catch (error) {
             console.error("Error removing from cart:", error);
         }
@@ -250,7 +228,7 @@ export default function ShoppingCart({ auth }) {
                                 <p className="total-price">
                                     Wartość produktów:
                                 </p>
-                                <p>{totalPrice} zł</p>
+                                <p>{totalPrice.toFixed(2)} zł</p>
                             </div>
                             <button className="checkout-button">
                                 Dostawa i płatność
