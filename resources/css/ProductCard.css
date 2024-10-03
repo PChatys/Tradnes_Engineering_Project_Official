@@ -5,10 +5,35 @@
     text-decoration: none;
     color: inherit;
     cursor: pointer;
+    position: relative;
 }
 
 .product-card:hover {
     background-color: #181d23;
+}
+
+.cart-icon-container {
+    position: absolute;
+    margin-top: 350px;
+    margin-left: 250px;
+    background-color: #31363f;
+    border-radius: 2px;
+    padding: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s;
+    z-index: 10;
+}
+
+.cart-icon-container:hover {
+    background-color: #76abae;
+}
+
+.cart-icon {
+    color: #eeeeee;
+    font-size: 20px;
 }
 
 .product-card-content {

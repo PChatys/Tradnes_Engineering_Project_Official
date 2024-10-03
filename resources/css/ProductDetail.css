@@ -415,6 +415,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    z-index: 20;
 }
 
 .success-panel-container {
@@ -425,6 +426,7 @@
     max-width: 500px;
     width: 100%;
     color: #eeeeee;
+    z-index: 100;
 }
 
 .success-panel-close {

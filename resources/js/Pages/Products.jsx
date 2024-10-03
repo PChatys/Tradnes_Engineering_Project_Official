@@ -116,6 +116,7 @@ export default function Products({ auth }) {
                                 <ProductCard
                                     product={product}
                                     key={product.product_id}
+                                    auth={auth}
                                 />
                             ))}
                         </div>
