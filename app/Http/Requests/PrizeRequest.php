@@ -35,7 +35,7 @@ class PrizeRequest extends FormRequest
             'name' => 'required|string|max:50',
             'min_points' => 'required|integer',
             'type_discount' => 'required|string|max:50',
-            'discount' => 'required|integer',
+            'discount' => 'required|double',
             'start_date' => 'required|date|before_or_equal:today',
             'end_date' => 'required|date|after_or_equal:start_date',
         
@@ -88,7 +88,7 @@ class PrizeRequest extends FormRequest
                 'type_discount.max' => 'Pole typ zniżki może zawierać maksymalnie 50 znaków',
                 
                 'discount.required' => 'Pole zniżka jest wymagane',
-                'discount.integer' => 'Pole zniżka musi być typu integer',
+                'discount.double' => 'Pole zniżka musi być typu double',
                 
                 'start_date.required' => 'Pole data rozpoczęcia jest wymagane',
                 'start_date.date' => 'Pole data rozpoczęcia musi być typu date',

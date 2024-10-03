@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('name', 50);
             $table->Integer('min_points');
             $table->string('type_discount',50);
-            $table->Integer('discount');
+            $table->double('discount');
             $table->dateTime('start_date');
             $table->dateTime('end_date');
 

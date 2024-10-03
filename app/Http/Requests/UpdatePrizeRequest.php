@@ -35,7 +35,7 @@ class UpdatePrizeRequest extends FormRequest
             'name' => 'string|max:50',
             'min_points' => 'integer',
             'type_discount' => 'string|max:50',
-            'discount' => 'integer',
+            'discount' => 'double',
             'start_date' => 'date|before_or_equal:today',
             'end_date' => 'date|after_or_equal:start_date',
         
@@ -86,7 +86,7 @@ class UpdatePrizeRequest extends FormRequest
                 'type_discount.max' => 'Pole typ zniżki może zawierać maksymalnie 50 znaków',
                 
                 
-                'discount.integer' => 'Pole zniżka musi być typu integer',
+                'discount.double' => 'Pole zniżka musi być typu double',
 
                 
 

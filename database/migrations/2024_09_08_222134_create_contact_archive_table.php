@@ -18,8 +18,8 @@ return new class extends Migration
             $table->string('name_surname' , 70);
             $table->string('phone_number', 15)-> nullable();
             $table->string('street', 50);
-            $table->string('house_number', 10);
-            $table->string('apartment_number', 10)-> nullable();
+            $table->string('house_number', 15);
+            $table->string('apartment_number', 15)-> nullable();
             $table->string('city', 50);
             $table->string('zip_code', 10);
             $table->string('name_company', 50)-> nullable();

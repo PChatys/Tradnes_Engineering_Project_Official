@@ -15,7 +15,7 @@ return new class extends Migration
 
             $table->id();
             $table->integer('seller_id');
-            $table->integer('amount_divisor');
+            $table->double('amount_divisor');
             $table->integer('points');
             $table->date('start_date');
             $table->date('end_date');
