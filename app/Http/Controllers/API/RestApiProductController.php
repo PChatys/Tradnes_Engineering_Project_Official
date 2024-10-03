@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\FilterProductRequest;
 use App\Http\Requests\ProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\Product;
@@ -42,6 +43,78 @@ class RestApiProductController extends Controller
         else{   return response()->json($products);   }
         
     }
+
+
+
+    public function products_filter(FilterProductRequest $request)
+    {
+
+        $data = $request->validated();
+                
+        $products = Product::with([
+            
+            'category'=> function ($query) {
+                $query->select('category_id', 'name');  // Select only the necessary columns
+            }, 
+            'image_product'=> function ($query) {
+                $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
+            }
+            
+        ]);
+
+        if (isset($data['filter_type']) && $data['filter_type'] != null)
+        {
+        
+            switch ($data['filter_type']) 
+            {
+                case 'price_asc':
+                    $products = $products->orderBy('price', 'asc')->orderBy('name', 'asc')->paginate($this->perPage);
+                    break;
+                
+                case 'price_desc':
+                    $products = $products->orderBy('price', 'desc')->orderBy('name', 'asc')->paginate($this->perPage);
+                    break;
+            
+                    case 'rating_asc':
+                        $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
+                                             ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
+                                             ->groupBy('products.product_id')->orderBy('avg_rating', 'asc')->orderBy('name', 'asc')->paginate($this->perPage);
+                        break;
+                    
+                    case 'rating_desc':
+                        $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
+                                             ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
+                                             ->groupBy('products.product_id')->orderBy('avg_rating', 'desc')->orderBy('name', 'asc')->paginate($this->perPage);
+                        break;
+            
+                case 'name_asc':
+                    $products = $products->orderBy('name', 'asc')->paginate($this->perPage);
+                    break;
+            
+                case 'name_desc':
+                    $products = $products->orderBy('name', 'desc')->paginate($this->perPage);
+                    break;
+            
+                default:
+                    $products = $products->paginate($this->perPage);
+                    break;
+            }
+
+        }
+        else{ $products = $products->paginate($this->perPage); }
+        
+        if($products->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów w bazie danych!'], JSON_UNESCAPED_UNICODE, 404);
+        }
+        else{   return response()->json($products);   }
+        
+
+
+    }
+
+
+
 
     /**
      * Store a newly created resource in storage.
@@ -274,6 +347,10 @@ class RestApiProductController extends Controller
         else{   return response()->json($products);   }
         
     }
+
+
+
+    
 
     
 }
