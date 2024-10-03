@@ -32,7 +32,7 @@ class UpdateConditionsForAwardingPointsRequest extends FormRequest
         // Base validation rules
         $rules = [
             'seller_id' => 'integer|exists:sellers,seller_id',
-            'amount_divisor' => 'integer',
+            'amount_divisor' => 'double',
             'points' => 'integer',
             'start_date' => 'date|before_or_equal:today',
             'end_date' => 'date',
@@ -82,7 +82,7 @@ class UpdateConditionsForAwardingPointsRequest extends FormRequest
             'seller_id.exists' => 'Podany seller_id nie istnieje',
 
             
-            'amount_divisor.integer' => 'Pole amount_divisor musi być liczbą całkowitą',
+            'amount_divisor.double' => 'Pole amount_divisor musi być liczbą zmiennoprzecinkową',
 
             
             'points.integer' => 'Pole points musi być liczbą całkowitą',

@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Models\Content_Basket;
 use Carbon\Carbon ;
+use App\Models\User;
 use App\Http\Requests\UpdateBasketRequest;
 use App\Models\Product;
 
@@ -30,6 +31,34 @@ class RestApiBasketController extends Controller
         }
         else{   return response()->json($basket);   }
         
+    }
+
+    public function count_product_in_basket($id)
+    {
+        $find_shopping_session = Shopping_Session::where('user_id', $id)->first();
+        if ($find_shopping_session != null) 
+        {
+            $find_basket = Basket::where('session_id', $find_shopping_session->session_id)->first();
+            if ($find_basket != null) 
+            {
+                $content_basket = Content_Basket::where('basket_id', $find_basket->basket_id)->get();
+                $count = $content_basket->count();
+                return response()->json(['count' => $count]);
+            } 
+            else 
+            {
+                return response()->json(['count' => 0]);
+            }
+        }
+        else 
+        {
+            $user = User::find($id);
+            if($user == null)
+            {
+                return $responseContent = json_encode(['success' => false, 'message' => 'Użytkownik nie został znaleziony'], JSON_UNESCAPED_UNICODE, 404);
+            }
+            return response()->json(['count' => 0]);
+        }
     }
 
     /**

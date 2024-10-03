@@ -59,7 +59,8 @@ Route::middleware(['auth:api'])->group(function () {
 
 
 
-
+        //Filter products
+        Route::get('/products/filter', [RestApiProductController::class, 'products_filter']);
         
         //Products
         Route::get('/products/list', [RestApiProductController::class, 'index']);   // List products
@@ -70,6 +71,8 @@ Route::middleware(['auth:api'])->group(function () {
         Route::patch('/products/update/{id}', [RestApiProductController::class, 'update']); // Update product
         Route::get('/products/list_seller/{id}', [RestApiProductController::class, 'showBySeller']); // Show product by id_seller
         Route::get('/products/list_category/{id}', [RestApiProductController::class, 'showByCategory']); // Show product by id_category
+
+        
 
         //Rating products 
         Route::get('/rating_products/list', [RestApiProductRatingController::class, 'index']); // List rating products
@@ -137,6 +140,9 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/messages/show_chat_by_user_id/{id}', [RestApiMessageController::class, 'show_chat_by_user_id']); // Show message by chat_id
         Route::get('/messages/show_chat_id/{id}', [RestApiMessageController::class, 'show_chat_id']); // Show message by sender_id
 
+        //Basket count
+
+        Route::get('/basket/count/{id}', [RestApiBasketController::class, 'count_product_in_basket']);  // Count product in basket
         //Basket 
         Route::get('/basket/list', [RestApiBasketController::class, 'index']);  // List basket
         Route::post('/basket/add', [RestApiBasketController::class, 'store']);  // Add basket and update
