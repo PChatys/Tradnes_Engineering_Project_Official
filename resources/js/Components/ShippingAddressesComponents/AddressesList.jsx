@@ -1,7 +1,13 @@
 import React from "react";
 import axios from "axios";
+import Loading from "@/Components/Loading";
 
-export default function AddressesList({ addresses, loading, setAddresses }) {
+export default function AddressesList({
+    addresses,
+    loading,
+    setAddresses,
+    onEditAddress,
+}) {
     const handleDeleteAddressClick = async (addressId) => {
         const confirmed = window.confirm(
             "Czy na pewno chcesz usunąć ten adres?"
@@ -16,7 +22,6 @@ export default function AddressesList({ addresses, loading, setAddresses }) {
                 );
 
                 if (response.data.success) {
-                    // Filter out the deleted address from the list
                     setAddresses((prevAddresses) =>
                         prevAddresses.filter(
                             (address) =>
@@ -35,7 +40,7 @@ export default function AddressesList({ addresses, loading, setAddresses }) {
     return (
         <div className="addresses-list">
             {loading ? (
-                <p>Ładowanie adresów...</p>
+                <Loading />
             ) : addresses.length === 0 ? (
                 <p>Brak adresów dostawy</p>
             ) : (
@@ -73,7 +78,7 @@ export default function AddressesList({ addresses, loading, setAddresses }) {
                             </button>
                             <button
                                 className="address-buttons-edit"
-                                //onClick={handleEditAddressClick}
+                                onClick={() => onEditAddress(address)}
                             >
                                 Edytuj
                             </button>

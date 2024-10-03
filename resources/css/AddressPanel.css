@@ -20,6 +20,23 @@
     max-width: 700px;
     width: 100%;
     color: #eeeeee;
+    z-index: 1001;
+}
+
+.close-modal-button {
+    position: absolute;
+    background: none;
+    border: none;
+    margin-left: 630px;
+    cursor: pointer;
+}
+
+.close-modal-button svg {
+    font-size: 24px;
+}
+
+.close-modal-button:hover {
+    color: #76abae;
 }
 
 .address-buttons-add {
@@ -104,7 +121,7 @@
     color: #76abae;
 }
 
-/* ---------------------- AddAddressForm ---------------------- */
+/* ---------------------- AddAddressForm/EditAddressForm  ---------------------- */
 .address-form {
     background: #222831;
     padding: 20px;
