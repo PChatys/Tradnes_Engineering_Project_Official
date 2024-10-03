@@ -120,7 +120,7 @@ class RestApiBasketController extends Controller
                 /////////////////////////////////////////////
                 $content_basket = Content_Basket::with(['product.image_product'])
                 ->where('basket_id', $find_basket->basket_id)
-                ->get(['basket_id', 'product_id', 'quantity', 'price']);
+                ->get(['id','basket_id', 'product_id', 'quantity', 'price']);
 
                 // Group products by seller
                 $grouped_items = $content_basket->mapToGroups(function ($item) {
@@ -130,6 +130,7 @@ class RestApiBasketController extends Controller
                             'quantity' => $item->quantity,
                             'price' => $item->price,
                             'product' => [
+                                'id' => $item->id,
                                 'price' => $product->price,
                                 'name' => $product->name,
                                 'image' => [
