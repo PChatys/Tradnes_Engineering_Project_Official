@@ -57,6 +57,13 @@ Route::get('/cart', function () {
     ]);
 })->middleware(['auth', 'verified'])->name('cart');
 
+Route::get('/delivery-and-payment', function () {
+    return Inertia::render('DeliveryAndPayment', [
+        'userId' => auth()->id(), 
+    ]);
+})->middleware(['auth', 'verified'])->name('delivery-and-payment');
+
+
 Route::get('/seller-shop', [SellerShopController::class, 'index'])->name('seller.shop');
 
 route::get('/seller/{seller_id}/opinions', function ($seller_id) {   

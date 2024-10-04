@@ -6,13 +6,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"; // Import Font
 import { faTimes } from "@fortawesome/free-solid-svg-icons"; // Import the "times" (X) icon
 import "../../../css/AddressPanel.css";
 
-export default function AddressPanel({
-    closeModal,
-    userId,
-    fetchAddresses,
-    addresses,
-    loading,
-}) {
+export default function AddressPanel({ closeModal, userId, fetchAddresses }) {
     const [showForm, setShowForm] = useState(false); // State to toggle between forms and list
     const [editingAddress, setEditingAddress] = useState(null); // State to track editing address
 
@@ -23,6 +17,7 @@ export default function AddressPanel({
 
     const handleFormClose = () => {
         setShowForm(false); // Close form and return to addresses list
+        fetchAddresses(); // Fetch addresses after closing the form to get updated list
     };
 
     const handleEditAddressClick = (address) => {
@@ -51,21 +46,17 @@ export default function AddressPanel({
                         <EditAddressForm
                             address={editingAddress}
                             onClose={handleFormClose}
-                            setAddresses={fetchAddresses} // Pass the fetch function to update the list
                         />
                     ) : (
                         <AddAddressForm
                             userId={userId}
                             onClose={handleFormClose}
-                            setAddresses={fetchAddresses} // Update addresses on success
                         />
                     )
                 ) : (
                     <AddressesList
-                        addresses={addresses}
-                        loading={loading}
-                        setAddresses={fetchAddresses} // Pass the fetch function to update the list
-                        onEditAddress={handleEditAddressClick} // Handle the edit click
+                        userId={userId}
+                        onEditAddress={handleEditAddressClick}
                     />
                 )}
                 {!showForm && (

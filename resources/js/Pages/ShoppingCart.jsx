@@ -111,6 +111,10 @@ export default function ShoppingCart({ auth }) {
         }
     };
 
+    const handleSummaryClick = () => {
+        window.location.href = route("delivery-and-payment");
+    };
+
     if (loading) {
         return (
             <>
@@ -230,7 +234,10 @@ export default function ShoppingCart({ auth }) {
                                 </p>
                                 <p>{totalPrice.toFixed(2)} zł</p>
                             </div>
-                            <button className="checkout-button">
+                            <button
+                                className="checkout-button"
+                                onClick={handleSummaryClick}
+                            >
                                 Dostawa i płatność
                             </button>
                         </div>

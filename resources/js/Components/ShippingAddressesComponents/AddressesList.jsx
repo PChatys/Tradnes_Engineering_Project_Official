@@ -1,13 +1,32 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Loading from "@/Components/Loading";
 
-export default function AddressesList({
-    addresses,
-    loading,
-    setAddresses,
-    onEditAddress,
-}) {
+export default function AddressesList({ userId, onEditAddress }) {
+    const [loading, setLoading] = useState(true);
+    const [addresses, setAddresses] = useState([]);
+
+    useEffect(() => {
+        fetchAddresses();
+    }, []);
+
+    const fetchAddresses = async () => {
+        try {
+            const response = await axios.get(
+                `/api/shipping_address/show_by_user_id?user_id=${userId}`
+            );
+            if (response.data.success) {
+                setAddresses(response.data.data);
+            } else {
+                setAddresses([]);
+            }
+            setLoading(false);
+        } catch (error) {
+            console.error("Error fetching addresses:", error);
+            setLoading(false);
+        }
+    };
+
     const handleDeleteAddressClick = async (addressId) => {
         const confirmed = window.confirm(
             "Czy na pewno chcesz usunąć ten adres?"
@@ -15,7 +34,7 @@ export default function AddressesList({
         if (confirmed) {
             try {
                 const response = await axios.delete(
-                    `/api/shipping_address/delete`,
+                    "/api/shipping_address/delete",
                     {
                         data: { shipping_address_id: addressId },
                     }

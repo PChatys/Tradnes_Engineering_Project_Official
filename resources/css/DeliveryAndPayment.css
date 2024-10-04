@@ -1,0 +1,60 @@
+/* ---------------------- DeliveryAndPayment-container ---------------------- */
+.DeliveryAndPayment-container {
+    display: flex;
+    max-width: 1400px;
+    margin: auto;
+}
+
+.DeliveryAndPayment-container h1 {
+    font-weight: bold;
+    font-size: 20px;
+}
+
+/* ---------------------- left-container ---------------------- */
+.left-container {
+    flex: 60%;
+    margin: 0 auto;
+    color: #eeeeee;
+    margin-top: 40px;
+}
+
+.recipient-cart {
+    padding: 20px;
+    background-color: #222831;
+    width: 100%;
+}
+
+.recipient-cart .shipping-address {
+    font-size: 14px;
+    margin: 20px 0;
+}
+
+.delivery-cart {
+    padding: 20px;
+    margin-top: 20px;
+    background-color: #222831;
+    width: 100%;
+}
+
+.payment-cart {
+    padding: 20px;
+    margin-top: 20px;
+    background-color: #222831;
+    width: 100%;
+}
+
+/* ---------------------- right-container ---------------------- */
+.right-container {
+    flex: 40%;
+    max-width: 400px;
+    margin: auto;
+    color: #eeeeee;
+    margin-top: 40px;
+    margin-left: 20px;
+}
+
+.summary-cart {
+    padding: 20px;
+    background-color: #222831;
+    width: 100%;
+}
