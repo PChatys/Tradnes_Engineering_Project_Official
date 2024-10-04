@@ -1,33 +1,35 @@
 import React, { useState } from "react";
 import AddressesList from "./AddressesList";
 import AddAddressForm from "./AddAddressForm";
-import EditAddressForm from "./EditAddressForm"; // Import the new component
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"; // Import FontAwesomeIcon
-import { faTimes } from "@fortawesome/free-solid-svg-icons"; // Import the "times" (X) icon
+import EditAddressForm from "./EditAddressForm";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import "../../../css/AddressPanel.css";
 
-export default function AddressPanel({ closeModal, userId, fetchAddresses }) {
-    const [showForm, setShowForm] = useState(false); // State to toggle between forms and list
-    const [editingAddress, setEditingAddress] = useState(null); // State to track editing address
+export default function AddressPanel({
+    closeModal,
+    userId,
+    setdeliveryAddress,
+}) {
+    const [showForm, setShowForm] = useState(false);
+    const [editingAddress, setEditingAddress] = useState(null);
+    const [addressCount, setAddressCount] = useState(0); // Stan dla liczby adresów
 
     const handleAddAddressClick = () => {
-        setEditingAddress(null); // Reset editing state if adding a new address
-        setShowForm(true); // Show form when button is clicked
+        setEditingAddress(null);
+        setShowForm(true);
     };
 
     const handleFormClose = () => {
-        setShowForm(false); // Close form and return to addresses list
-        fetchAddresses(); // Fetch addresses after closing the form to get updated list
+        setShowForm(false);
     };
 
     const handleEditAddressClick = (address) => {
-        setEditingAddress(address); // Set the address to be edited
-        setShowForm(true); // Show edit form
+        setEditingAddress(address);
+        setShowForm(true);
     };
 
-    // Function to handle clicks outside the modal to close it
     const handleOverlayClick = (e) => {
-        // If the click is on the overlay (outside the modal content), close the modal
         if (e.target.classList.contains("address-panel-overlay")) {
             closeModal();
         }
@@ -57,9 +59,12 @@ export default function AddressPanel({ closeModal, userId, fetchAddresses }) {
                     <AddressesList
                         userId={userId}
                         onEditAddress={handleEditAddressClick}
+                        setdeliveryAddress={setdeliveryAddress}
+                        setAddressCount={setAddressCount} // Przekazanie funkcji do ustawienia liczby adresów
                     />
                 )}
-                {!showForm && (
+                {/* Ukrycie przycisku, jeśli liczba adresów >= 3 */}
+                {!showForm && addressCount < 3 && (
                     <button
                         className="address-buttons-add"
                         onClick={handleAddAddressClick}

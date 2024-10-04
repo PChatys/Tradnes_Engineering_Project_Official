@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import AddressPanel from "@/Components/ShippingAddressesComponents/AddressPanel";
-import Loading from "@/Components/Loading"; // Make sure Loading is imported
-import axios from "axios"; // Import axios if not already imported
+import Loading from "@/Components/Loading";
+import axios from "axios";
 import "../../../../../css/AddressPanel.css";
 import "../../../../../css/ShippingAddressesForm.css";
 
 export default function RecipientCart({ userId }) {
-    const [deliveryAddress, setdeliveryAddress] = useState(null); // Use only a single address state
+    const [deliveryAddress, setdeliveryAddress] = useState(null);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -20,9 +20,9 @@ export default function RecipientCart({ userId }) {
                 `/api/shipping_address/show_by_user_id?user_id=${userId}`
             );
             if (response.data.success && response.data.data.length > 0) {
-                setdeliveryAddress(response.data.data[0]); // Set only the first address
+                setdeliveryAddress(response.data.data[0]);
             } else {
-                setdeliveryAddress(null); // No addresses available
+                setdeliveryAddress(null);
             }
             setLoading(false);
         } catch (error) {
@@ -32,11 +32,11 @@ export default function RecipientCart({ userId }) {
     };
 
     const handleAddAddressClick = () => {
-        setIsModalOpen(true); // Show the modal when button is clicked
+        setIsModalOpen(true);
     };
 
     const closeModal = () => {
-        setIsModalOpen(false); // Close the modal when done
+        setIsModalOpen(false);
     };
 
     return (
@@ -77,7 +77,7 @@ export default function RecipientCart({ userId }) {
                 <AddressPanel
                     closeModal={closeModal}
                     userId={userId}
-                    loading={loading}
+                    setdeliveryAddress={setdeliveryAddress} // Przekaż funkcję do panelu adresów
                 />
             )}
         </div>

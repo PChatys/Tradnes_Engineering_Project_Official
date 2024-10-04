@@ -2,9 +2,15 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Loading from "@/Components/Loading";
 
-export default function AddressesList({ userId, onEditAddress }) {
+export default function AddressesList({
+    userId,
+    onEditAddress,
+    setdeliveryAddress,
+    setAddressCount, // Otrzymuje funkcję z AddressPanel
+}) {
     const [loading, setLoading] = useState(true);
     const [addresses, setAddresses] = useState([]);
+    const [selectedAddressId, setSelectedAddressId] = useState(null);
 
     useEffect(() => {
         fetchAddresses();
@@ -17,8 +23,10 @@ export default function AddressesList({ userId, onEditAddress }) {
             );
             if (response.data.success) {
                 setAddresses(response.data.data);
+                setAddressCount(response.data.data.length); // Aktualizuje liczbę adresów
             } else {
                 setAddresses([]);
+                setAddressCount(0); // Ustaw 0, jeśli brak adresów
             }
             setLoading(false);
         } catch (error) {
@@ -41,19 +49,26 @@ export default function AddressesList({ userId, onEditAddress }) {
                 );
 
                 if (response.data.success) {
-                    setAddresses((prevAddresses) =>
-                        prevAddresses.filter(
+                    setAddresses((prevAddresses) => {
+                        const updatedAddresses = prevAddresses.filter(
                             (address) =>
                                 address.shipping_address_id !== addressId
-                        )
-                    );
+                        );
+                        setAddressCount(updatedAddresses.length); // Aktualizuje liczbę adresów po usunięciu
+                        return updatedAddresses;
+                    });
                 } else {
-                    alert(response.data.message); // Handle API error message
+                    alert(response.data.message);
                 }
             } catch (error) {
-                alert("Wystąpił błąd przy usuwaniu adresu."); // Handle network error
+                alert("Wystąpił błąd przy usuwaniu adresu.");
             }
         }
+    };
+
+    const handleSelectAddressClick = (address) => {
+        setdeliveryAddress(address); // Ustaw wybrany adres
+        setSelectedAddressId(address.shipping_address_id); // Ustaw wybrany ID adresu
     };
 
     return (
@@ -66,7 +81,13 @@ export default function AddressesList({ userId, onEditAddress }) {
                 addresses.map((address) => (
                     <div
                         key={address.shipping_address_id}
-                        className="address-card"
+                        className={`address-card ${
+                            selectedAddressId === address.shipping_address_id
+                                ? "selected"
+                                : ""
+                        }`}
+                        onClick={() => handleSelectAddressClick(address)}
+                        style={{ cursor: "pointer" }}
                     >
                         <div className="address-info">
                             <p>
@@ -87,17 +108,21 @@ export default function AddressesList({ userId, onEditAddress }) {
                         <div className="address-buttons">
                             <button
                                 className="address-buttons-delete"
-                                onClick={() =>
+                                onClick={(e) => {
+                                    e.stopPropagation();
                                     handleDeleteAddressClick(
                                         address.shipping_address_id
-                                    )
-                                }
+                                    );
+                                }}
                             >
                                 Usuń
                             </button>
                             <button
                                 className="address-buttons-edit"
-                                onClick={() => onEditAddress(address)}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onEditAddress(address);
+                                }}
                             >
                                 Edytuj
                             </button>

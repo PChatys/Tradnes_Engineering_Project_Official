@@ -103,6 +103,11 @@
     border: 1px solid #76abae90;
     width: 100%;
     color: #eeeeee;
+    transition: border 0.3s ease;
+}
+
+.address-panel-modal .address-card.selected {
+    border-color: yellow;
 }
 
 .address-panel-modal .address-buttons {
