@@ -42,7 +42,11 @@ class RestApiBasketController extends Controller
             if ($find_basket != null) 
             {
                 $content_basket = Content_Basket::where('basket_id', $find_basket->basket_id)->get();
-                $count = $content_basket->count();
+                $count = 0;
+                foreach ($content_basket as $content) 
+                {
+                    $count += $content->quantity;
+                }
                 return response()->json(['count' => $count]);
             } 
             else 

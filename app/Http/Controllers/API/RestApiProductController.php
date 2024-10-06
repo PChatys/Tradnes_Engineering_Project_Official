@@ -47,72 +47,65 @@ class RestApiProductController extends Controller
 
 
     public function products_filter(FilterProductRequest $request)
-    {
-
-        $data = $request->validated();
+{
+    $data = $request->validated();
                 
-        $products = Product::with([
-            
-            'category'=> function ($query) {
-                $query->select('category_id', 'name');  // Select only the necessary columns
-            }, 
-            'image_product'=> function ($query) {
-                $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
-            }
-            
-        ]);
+    $products = Product::query();  // Standardowy query builder
 
-        if (isset($data['filter_type']) && $data['filter_type'] != null)
-        {
-        
-            switch ($data['filter_type']) 
-            {
-                case 'price_asc':
-                    $products = $products->orderBy('price', 'asc')->orderBy('name', 'asc')->paginate($this->perPage);
-                    break;
-                
-                case 'price_desc':
-                    $products = $products->orderBy('price', 'desc')->orderBy('name', 'asc')->paginate($this->perPage);
-                    break;
-            
-                    case 'rating_asc':
-                        $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
-                                             ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
-                                             ->groupBy('products.product_id')->orderBy('avg_rating', 'asc')->orderBy('name', 'asc')->paginate($this->perPage);
-                        break;
-                    
-                    case 'rating_desc':
-                        $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
-                                             ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
-                                             ->groupBy('products.product_id')->orderBy('avg_rating', 'desc')->orderBy('name', 'asc')->paginate($this->perPage);
-                        break;
-            
-                case 'name_asc':
-                    $products = $products->orderBy('name', 'asc')->paginate($this->perPage);
-                    break;
-            
-                case 'name_desc':
-                    $products = $products->orderBy('name', 'desc')->paginate($this->perPage);
-                    break;
-            
-                default:
-                    $products = $products->paginate($this->perPage);
-                    break;
-            }
-
-        }
-        else{ $products = $products->paginate($this->perPage); }
-        
-        if($products->isEmpty())
-        {
-            return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów w bazie danych!'], JSON_UNESCAPED_UNICODE, 404);
-        }
-        else{   return response()->json($products);   }
-        
-
-
+    // Add filters by category if provided
+    if (isset($data['category_id']) && $data['category_id'] != null) {
+        $products = $products->where('category_id', $data['category_id']);
     }
 
+    // Process filter type if provided 
+    if (isset($data['filter_type']) && $data['filter_type'] != null) {
+        switch ($data['filter_type']) {
+            case 'price_asc':
+                $products = $products->orderBy('price', 'asc')->orderBy('name', 'asc');
+                break;
+            case 'price_desc':
+                $products = $products->orderBy('price', 'desc')->orderBy('name', 'asc');
+                break;
+            case 'rating_asc':
+                $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
+                                     ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
+                                     ->groupBy('products.product_id')
+                                     ->orderBy('avg_rating', 'asc')->orderBy('name', 'asc');
+                break;
+            case 'rating_desc':
+                $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
+                                     ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
+                                     ->groupBy('products.product_id')
+                                     ->orderBy('avg_rating', 'desc')->orderBy('name', 'asc');
+                break;
+            case 'name_asc':
+                $products = $products->orderBy('name', 'asc');
+                break;
+            case 'name_desc':
+                $products = $products->orderBy('name', 'desc');
+                break;
+            default:
+                
+                break;
+        }
+    }
+
+    $products = $products->with([
+        'category' => function ($query) {
+            $query->select('category_id', 'name');  // Select only the necessary columns
+        }, 
+        'image_product' => function ($query) {
+            $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name'); // Select only the necessary column
+        }
+    ])->paginate($this->perPage);
+
+    // Return a response if no products are found
+    if ($products->total() === 0) {
+        return response()->json(['success' => false, 'message' => 'Brak produktów w bazie danych!'], 404, [], JSON_UNESCAPED_UNICODE);
+    } else {
+        return response()->json($products);
+    }
+}
 
 
 
