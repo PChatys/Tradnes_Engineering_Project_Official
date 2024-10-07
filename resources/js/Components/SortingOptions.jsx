@@ -1,16 +1,10 @@
 import React from "react";
 import "../../css/SortingOptions.css";
 
-export default function SortingOptions({
-    sortOption,
-    setSortOption,
-    fetchProducts,
-    selectedCategory,
-}) {
+export default function SortingOptions({ sortOption, setSortOption }) {
     const handleSortChange = (event) => {
         const sortValue = event.target.value;
         setSortOption(sortValue); // Update the state
-        fetchProducts(selectedCategory, 1, sortValue); // Fetch products with the selected sort option
     };
 
     return (

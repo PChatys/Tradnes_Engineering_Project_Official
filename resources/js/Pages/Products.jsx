@@ -53,16 +53,22 @@ export default function Products({ auth }) {
     };
 
     useEffect(() => {
-        fetchProducts(selectedCategory);
-    }, [selectedCategory]);
+        fetchProducts(selectedCategory, pagination.current_page, sortOption);
+    }, [selectedCategory, pagination.current_page, sortOption]); // Updated dependencies
 
     const handlePageChange = (event, value) => {
-        fetchProducts(selectedCategory, value, sortOption);
+        setPagination((prev) => ({ ...prev, current_page: value })); // Update current page
     };
 
     const handleCategoryChange = (categoryId) => {
         setSelectedCategory(categoryId);
-        fetchProducts(categoryId, 1, sortOption);
+        setPagination((prev) => ({ ...prev, current_page: 1 })); // Reset to first page on category change
+    };
+
+    const handleSortChange = (newSortOption) => {
+        setSortOption(newSortOption);
+        setPagination((prev) => ({ ...prev, current_page: 1 })); // Reset to first page on sort change
+        fetchProducts(selectedCategory, 1, newSortOption); // Fetch products with new sort option
     };
 
     if (loading) {
@@ -92,9 +98,7 @@ export default function Products({ auth }) {
                 <div className="products-page">
                     <SortingOptions
                         sortOption={sortOption}
-                        setSortOption={setSortOption}
-                        fetchProducts={fetchProducts}
-                        selectedCategory={selectedCategory}
+                        setSortOption={handleSortChange} // Update to use handleSortChange
                     />
                     {products.length > 0 ? (
                         <div className="product-grid">
