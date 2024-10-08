@@ -61,8 +61,8 @@ class ShippingAddressIDRequest extends FormRequest
         
         $rules= [
 
-            'shipping_address_id.required' => 'Pole shipping_addres_id jest wymagane!',
-            'shipping_address_id.integer' => 'Pole shipping_addres_id musi być liczbą całkowitą!',
+            'shipping_address_id.required' => 'Pole shipping_address_id jest wymagane!',
+            'shipping_address_id.integer' => 'Pole shipping_address_id musi być liczbą całkowitą!',
             'shipping_address_id.exists' => 'Podane id nie istnieje w bazie danych!',
         ];
         return $rules;
