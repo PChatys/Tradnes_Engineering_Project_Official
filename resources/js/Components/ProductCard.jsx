@@ -68,6 +68,7 @@ const ProductCard = ({ product, auth }) => {
                                 }
                                 alt={product.name || "Product image"}
                                 className="product-image"
+                                
                             />
                         </div>
                         <h2 className="product-name">{product.name}</h2>

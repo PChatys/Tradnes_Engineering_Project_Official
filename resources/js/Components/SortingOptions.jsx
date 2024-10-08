@@ -18,8 +18,8 @@ export default function SortingOptions({ sortOption, setSortOption }) {
                 <option value="price_desc">
                     Cena: od najwyższej do najniższej
                 </option>
-                <option value="rating_asc">Najwyżej oceniane</option>
-                <option value="rating_desc">Najniżej oceniane</option>
+                <option value="rating_desc">Najwyżej oceniane</option>
+                <option value="rating_asc">Najniżej oceniane</option>
                 <option value="name_asc">Nazwa: A do Z</option>
                 <option value="name_desc">Nazwa: Z do A</option>
             </select>
