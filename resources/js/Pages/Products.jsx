@@ -29,7 +29,7 @@ export default function Products({ auth }) {
         try {
             const response = await fetch(
                 categoryId
-                    ? `/api/products/filter?page=${page}&category_id=${categoryId}` // Updated route
+                    ? `/api/products/filter?page=${page}&category_id=${categoryId}&filter_type=${sort}` // Updated route
                     : `/api/products/filter?page=${page}&filter_type=${sort}` // Default route
             );
 
