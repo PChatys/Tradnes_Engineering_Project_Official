@@ -97,7 +97,9 @@ export default function SellerShop({ sellerId }) {
                     </div>
 
                     <div className="pagination-container">
+                       
                         <Stack spacing={2} className="pagination">
+                        
                             <Pagination
                                 count={pagination.last_page}
                                 page={pagination.current_page}

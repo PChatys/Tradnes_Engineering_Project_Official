@@ -141,7 +141,7 @@ export default function ShoppingCart({ auth }) {
                                 className="seller-group"
                             >
                                 <h2 className="seller-name">
-                                    Sprzedawca {sellerGroup.seller_id}
+                                    Sprzedawca {sellerGroup.seller_name_company}
                                 </h2>
                                 <ul className="cart-items">
                                     {sellerGroup.products.map((item, index) => (

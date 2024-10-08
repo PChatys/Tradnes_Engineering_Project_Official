@@ -31,7 +31,7 @@ class ShippingAddressIDRequest extends FormRequest
         // Base validation rules
         $rules = [   
 
-            'shipping_address_id' => 'required|integer|exists:shipping_address_lists,shipping_address_id',
+            'shipping_address_id' => 'required|integer|exists:shipping_addresses_list,shipping_address_id',
         ];
         return $rules;
     }

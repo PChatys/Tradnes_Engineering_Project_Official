@@ -118,6 +118,7 @@ class RestApiProductController extends Controller
         try {
             $data = $request->validated();
 
+            ///////////////////////////////////////////////////////////////////////////
             // Temporarily commented out code for image extension handling
             /*
             $extension = pathinfo($data['image_name'], PATHINFO_EXTENSION);
@@ -133,9 +134,16 @@ class RestApiProductController extends Controller
             }
             */
 
+            
+
+
             // Create a new product using the validated data
             $generateProperName = $this->generateProperName();
             $path = $this->path_defult . $generateProperName;
+
+
+
+            ///////////////////////////////////////////////////////////////////////////
 
             $product = Product::create([
                 'seller_id' => $data['seller_id'],

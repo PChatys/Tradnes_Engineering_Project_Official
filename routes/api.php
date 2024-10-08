@@ -170,7 +170,7 @@ Route::middleware(['auth:api'])->group(function () {
         Route::post('/archive_users/add', [RestApiUserArchiveController::class, 'store']);  // Delete user and add user to archive_users table 
 
         //Order details
-        Route::post('/order_details/add', [RestApiOrderController::class, 'store']);  // Add order details [###### W trakcie testów !!!!!!!######]
+        Route::post('/order_details/add', [RestApiOrderController::class, 'store']);  // Add order details 
         Route::get('/order_details/list', [RestApiOrderController::class, 'index']);  // List order details [Employee] - All orders
         Route::get('/order_details/seller', [RestApiOrderController::class, 'index_order_seller_id']);  // Show order details by seller_id 
         

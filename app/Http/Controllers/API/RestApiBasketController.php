@@ -151,7 +151,7 @@ class RestApiBasketController extends Controller
                 //return response()->json($content_basket);
                 
                 /////////////////////////////////////////////
-                $content_basket = Content_Basket::with(['product.image_product'])
+                $content_basket = Content_Basket::with(['product.image_product','product.seller.company'])
                 ->where('basket_id', $find_basket->basket_id)
                 ->get(['id','basket_id', 'product_id', 'quantity', 'price']);
 
@@ -159,7 +159,7 @@ class RestApiBasketController extends Controller
                 $grouped_items = $content_basket->mapToGroups(function ($item) {
                     $product = $item->product;
                     return [
-                        $product->seller_id => [
+                        $product->seller->company->name => [
                             'quantity' => $item->quantity,
                             'price' => $item->price,
                             'product' => [
@@ -175,7 +175,7 @@ class RestApiBasketController extends Controller
                 })
                 ->map(function ($Items, $Seller) {
                     return [
-                        'seller_id' => $Seller,
+                        'seller_name_company' => $Seller,
                         'products' => $Items->all(),
                     ];
                 });
