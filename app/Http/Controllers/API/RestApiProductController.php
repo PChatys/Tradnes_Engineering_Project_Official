@@ -12,12 +12,18 @@ use Illuminate\Http\Request;
 use App\Models\Product_Rating;
 use Illuminate\Support\Facades\DB;
 USE Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Intervention\Image\ImageManager;
+use Illuminate\Support\Facades\Crypt;
+
+
+
 
 
 
 class RestApiProductController extends Controller
 {
-    protected $path_defult = '/Default/img/src/'; // Default path for the image
+    protected $path_defult = 'product_img/'; // Default path for the image
     protected $perPage = 21; // Number of products per page
     /**
      * Display a listing of the resource.
@@ -119,29 +125,41 @@ class RestApiProductController extends Controller
             $data = $request->validated();
 
             ///////////////////////////////////////////////////////////////////////////
-            // Temporarily commented out code for image extension handling
-            /*
-            $extension = pathinfo($data['image_name'], PATHINFO_EXTENSION);
-            dd($extension);
-
-            if ($extension === 'jpg' || $extension === 'jpeg') {
-                $extension = 'jpg';
-            } elseif ($extension === 'png') {
-                $extension = 'png';
-            } else {
-                // If the extension is neither jpg nor png, default to jpg
-                $extension = 'jpg';
-            }
-            */
-
             
+            $file = $request->file('image_file');
+
+            if (!$file) 
+            {
+                return response()->json(['success' => false, 'message' => 'Plik nie został przesłany'], 400);
+            }
+            $size = $file->getSize();
+
+            if($size >1500000)
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE,500);
+            }
+            
+
+            if (!Storage::disk('public')->exists($this->path_defult)) 
+            {
+                 Storage::disk('public')->makeDirectory($this->path_defult);
+            }
 
 
             // Create a new product using the validated data
-            $generateProperName = $this->generateProperName();
-            $path = $this->path_defult . $generateProperName;
+            $generateProperName = $this->generateProperName(). '.webp';
+            $path =asset('storage/' . $this->path_defult . $generateProperName); 
 
-
+            $encrypt_path = Crypt::encryptString($path);
+            return $responseContent = json_encode(['success' => false,'message' => $encrypt_path], JSON_UNESCAPED_UNICODE,500);
+            $manager = ImageManager::gd();
+            
+            $image = $manager->read($data['image_file']);
+            
+            $encoded_file =$image->toWebp(90);
+            
+            Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
+        
 
             ///////////////////////////////////////////////////////////////////////////
 
