@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "@inertiajs/react";
 import ApplicationLogo from "@/Components/ApplicationLogo";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -10,15 +10,37 @@ import {
     faTimes,
 } from "@fortawesome/free-solid-svg-icons";
 import Dropdown from "@/Components/Dropdown";
+import axios from "axios"; // Make sure to import axios
 
 export default function MyShopNav({ user }) {
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
+    const [shopName, setShopName] = useState(""); // Default name
 
     // Toggle mobile menu
     const toggleMobileMenu = () => {
         setShowingNavigationDropdown(!showingNavigationDropdown);
     };
+
+    // Fetch store name on component mount
+    useEffect(() => {
+        if (user) {
+            const fetchShopName = async () => {
+                try {
+                    const response = await axios.get(
+                        `/api/sellers/show?user_id=${user.id}`
+                    );
+                    if (response.data.success && response.data.seller) {
+                        setShopName(response.data.seller.company.name); // Assuming the company name is the store name
+                    }
+                } catch (error) {
+                    console.error("Failed to fetch shop name:", error);
+                }
+            };
+
+            fetchShopName();
+        }
+    }, [user]);
 
     return (
         <div className="myShop-nav">
@@ -27,7 +49,8 @@ export default function MyShopNav({ user }) {
                     <Link href="/">
                         <ApplicationLogo />
                     </Link>
-                    <div className="shop-name">Nazwa Sklepu</div>
+                    <div className="shop-name">{shopName}</div>{" "}
+                    {/* Updated shop name */}
                 </div>
 
                 <div className="nav-links">

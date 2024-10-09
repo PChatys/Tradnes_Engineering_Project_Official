@@ -66,9 +66,7 @@ export default function MyShop({ auth }) {
                     </div>
                 </div>
                 <div className="myshop-right-container">
-                    <div className="products-list">
-                        {/* Render the list of products */}
-                    </div>
+                    <div className="products-list"></div>
                 </div>
             </div>
 

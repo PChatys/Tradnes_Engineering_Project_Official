@@ -5,10 +5,8 @@ import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import "../../../../../css/MyShop.css";
 
 export default function AddProduct({ auth, onClose, onProductAdded }) {
-    const sellerId = auth.user.seller ? auth.user.seller.seller_id : null;
-
     const [productData, setProductData] = useState({
-        seller_id: sellerId,
+        seller_id: "",
         name: "",
         price: "",
         quantity: "",
@@ -20,6 +18,28 @@ export default function AddProduct({ auth, onClose, onProductAdded }) {
 
     const [categories, setCategories] = useState([]);
     const [error, setError] = useState("");
+
+    // Fetch seller information on component mount
+    useEffect(() => {
+        const userId = auth.user.id; // Adjust according to your auth structure
+        axios
+            .get(`/api/sellers/show?user_id=${userId}`)
+            .then((response) => {
+                const sellerData = response.data.seller; // Access seller from the response
+                if (sellerData && sellerData.seller_id) {
+                    setProductData((prevData) => ({
+                        ...prevData,
+                        seller_id: sellerData.seller_id, // Set seller_id in productData
+                    }));
+                } else {
+                    setError("Seller ID is missing!");
+                }
+            })
+            .catch((error) => {
+                console.error("Failed to fetch seller ID:", error);
+                setError("Failed to fetch seller information.");
+            });
+    }, [auth.user.id]); // Fetch seller ID when user ID changes
 
     useEffect(() => {
         axios
@@ -39,15 +59,13 @@ export default function AddProduct({ auth, onClose, onProductAdded }) {
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        if (!sellerId) {
+        if (!productData.seller_id) {
             setError("Seller ID is missing!");
             return;
         }
 
-        const updatedProductData = { ...productData, seller_id: sellerId };
-
         axios
-            .post("/api/products/add", updatedProductData)
+            .post("/api/products/add", productData)
             .then((response) => {
                 alert("Produkt dodany pomyślnie!");
                 setError("");

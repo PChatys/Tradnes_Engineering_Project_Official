@@ -30,6 +30,14 @@
     width: 200px;
 }
 
+.shop-name {
+    margin-left: 20px;
+    padding-left: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    border-left: 2px solid #959595;
+}
+
 .nav-links {
     display: flex;
     align-items: center;
@@ -124,12 +132,6 @@
 
     .mobile-menu-button {
         display: block;
-    }
-
-    .nav-button {
-        width: 100%;
-        padding: 15px;
-        text-align: left;
     }
 }
 
@@ -227,6 +229,10 @@
     border: 1px solid #ccc;
     border-radius: 4px;
     background-color: transparent;
+}
+
+.form-group select option {
+    color: black;
 }
 
 textarea {
