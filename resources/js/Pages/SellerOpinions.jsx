@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { usePage } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
-import SellerShopNav from "../Pages/Profile/Partials/SellerShopNav";
+import SellerShopNav from "./Profile/Partials/SellerShopPartials/SellerShopNav";
 import RatingForm from "./Profile/Partials/SellerShopPartials/SellerRatingForm";
 import SellerRating from "@/Components/SellerRating";
 import SellerRatingList from "./Profile/Partials/SellerShopPartials/SellerRatingList";

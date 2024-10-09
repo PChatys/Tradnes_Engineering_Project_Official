@@ -44,12 +44,8 @@ Route::prefix('api')->group(function () {
 
 
 route::get('/my-shop', function () {    
-    return Inertia::render('Profile/MyShop');
+    return Inertia::render('MyShop');
 })->middleware(['auth', 'verified'])->name('shop.index');
-
-route::get('/add-product', function () {   
-    return Inertia::render('AddProduct');
-})->name('add-product');
 
 Route::get('/cart', function () {
     return Inertia::render('ShoppingCart', [

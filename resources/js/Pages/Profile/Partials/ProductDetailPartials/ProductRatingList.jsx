@@ -1,4 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, {
+    useEffect,
+    useState,
+    forwardRef,
+    useImperativeHandle,
+} from "react";
 import axios from "axios";
 import Loading from "@/Components/Loading";
 import PaginationComponent from "@/Components/PaginationComponent";
@@ -43,88 +48,97 @@ const renderStars = (rating) => {
     return <div className="star-rating">{stars}</div>;
 };
 
-export default function ProductRatingList({
-    productId,
-    currentPage,
-    setCurrentPage,
-}) {
-    const [ratings, setRatings] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [pagination, setPagination] = useState({
-        current_page: 1,
-        last_page: 1,
-        total: 0,
-    });
-    const [error, setError] = useState(null);
+const ProductRatingList = forwardRef(
+    ({ productId, currentPage, setCurrentPage }, ref) => {
+        const [ratings, setRatings] = useState([]);
+        const [loading, setLoading] = useState(true);
+        const [pagination, setPagination] = useState({
+            current_page: 1,
+            last_page: 1,
+            total: 0,
+        });
+        const [error, setError] = useState(null);
 
-    const fetchRatings = async (page = 1) => {
-        setLoading(true);
-        try {
-            const response = await axios.get(
-                `/api/rating_products/show_product/${productId}?page=${page}`
-            );
+        const fetchRatings = async (page = 1) => {
+            setLoading(true);
+            try {
+                const response = await axios.get(
+                    `/api/rating_products/show_product/${productId}?page=${page}`
+                );
 
-            const sortedRatings = response.data.data.sort(
-                (a, b) => new Date(b.created_at) - new Date(a.created_at)
-            );
-            setRatings(sortedRatings);
-            setPagination({
-                current_page: response.data.current_page,
-                last_page: response.data.last_page,
-                total: response.data.total,
-            });
-        } catch (error) {
-            console.error("Error fetching ratings:", error);
-            setError("Nie udało się pobrać opinii.");
-        } finally {
-            setLoading(false);
+                const sortedRatings = response.data.data.sort(
+                    (a, b) => new Date(b.created_at) - new Date(a.created_at)
+                );
+                setRatings(sortedRatings);
+                setPagination({
+                    current_page: response.data.current_page,
+                    last_page: response.data.last_page,
+                    total: response.data.total,
+                });
+            } catch (error) {
+                console.error("Error fetching ratings:", error);
+                setError("Wystąpił błąd podczas pobierania opinii.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        // Umożliwia wywołanie funkcji z komponentu nadrzędnego przez ref
+        useImperativeHandle(ref, () => ({
+            fetchRatings: () => {
+                fetchRatings(currentPage); // Odświeżanie ocen
+            },
+        }));
+
+        useEffect(() => {
+            fetchRatings(currentPage);
+        }, [productId, currentPage]);
+
+        const handlePageChange = (event, value) => {
+            setCurrentPage(value);
+        };
+
+        if (loading) {
+            return <Loading />;
         }
-    };
 
-    useEffect(() => {
-        fetchRatings(currentPage);
-    }, [productId, currentPage]);
-
-    const handlePageChange = (event, value) => {
-        setCurrentPage(value);
-    };
-
-    if (loading) {
-        return <Loading />;
-    }
-
-    return (
-        <div className="ratings-list">
-            {Array.isArray(ratings) && ratings.length > 0 ? (
-                ratings.map((rating) => (
-                    <div key={rating.rating_id} className="rating-item">
-                        <div className="rating-header">
-                            <p className="rating-meta">
-                                <strong>Dodane przez:</strong>{" "}
-                                {rating.user?.name || "Anonimowy"} |{" "}
-                                {new Date(
-                                    rating.created_at
-                                ).toLocaleDateString()}{" "}
-                            </p>
-                            <div className="star-rating-display">
-                                {renderStars(rating.rating)}
+        return (
+            <div className="ratings-list">
+                {Array.isArray(ratings) && ratings.length > 0 ? (
+                    ratings.map((rating) => (
+                        <div key={rating.rating_id} className="rating-item">
+                            <div className="rating-header">
+                                <p className="rating-meta">
+                                    <strong>Dodane przez:</strong>{" "}
+                                    {rating.user?.name || "Anonimowy"} |{" "}
+                                    {new Date(
+                                        rating.created_at
+                                    ).toLocaleDateString()}{" "}
+                                </p>
+                                <div className="star-rating-display">
+                                    {renderStars(rating.rating)}
+                                </div>
                             </div>
+                            <p className="rating-content">{rating.content}</p>
                         </div>
-                        <p className="rating-content">{rating.content}</p>
-                    </div>
-                ))
-            ) : (
-                <p className="no-ratings-message">Brak opinii o produkcie.</p>
-            )}
+                    ))
+                ) : (
+                    <p className="no-ratings-message">
+                        Brak opinii o produkcie.
+                    </p>
+                )}
 
-            {pagination.total > 0 && (
-                <PaginationComponent
-                    currentPage={pagination.current_page}
-                    totalPages={pagination.last_page}
-                    handlePageChange={handlePageChange}
-                />
-            )}
-            {error && <p className="error">{error}</p>}
-        </div>
-    );
-}
+                {pagination.total > 0 && (
+                    <PaginationComponent
+                        currentPage={pagination.current_page}
+                        totalPages={pagination.last_page}
+                        handlePageChange={handlePageChange}
+                    />
+                )}
+                {error && <p className="error">{error}</p>}
+            </div>
+        );
+    }
+);
+
+export default ProductRatingList;

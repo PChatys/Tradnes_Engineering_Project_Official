@@ -3,7 +3,7 @@ import { usePage, Link } from "@inertiajs/react";
 import axios from "axios";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
-import SellerShopNav from "../../../resources/js/Pages/Profile/Partials/SellerShopNav";
+import SellerShopNav from "./Profile/Partials/SellerShopPartials/SellerShopNav";
 import SellerRating from "@/Components/SellerRating";
 import "../../css/SellerShop.css";
 import Pagination from "@mui/material/Pagination";
@@ -97,9 +97,7 @@ export default function SellerShop({ sellerId }) {
                     </div>
 
                     <div className="pagination-container">
-                       
                         <Stack spacing={2} className="pagination">
-                        
                             <Pagination
                                 count={pagination.last_page}
                                 page={pagination.current_page}

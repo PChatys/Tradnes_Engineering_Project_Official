@@ -147,7 +147,6 @@ export default function ProductDetail({ auth }) {
 
                     {/* ------------- Product Rating Section ------------- */}
                     <div ref={ratingSectionRef}>
-                        {" "}
                         <ProductRatingSection
                             productId={productId}
                             user={auth.user}

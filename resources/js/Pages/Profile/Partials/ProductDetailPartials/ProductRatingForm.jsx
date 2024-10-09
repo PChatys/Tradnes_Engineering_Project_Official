@@ -21,13 +21,6 @@ export default function ProductRatingForm({
         }
 
         try {
-            console.log("Dodawanie opinii:", {
-                product_id: productId,
-                user_id: user.id,
-                rating: newRating.rating,
-                content: newRating.content,
-            });
-
             const response = await axios.post("/api/rating_products/add", {
                 product_id: productId,
                 user_id: user.id,
@@ -35,10 +28,8 @@ export default function ProductRatingForm({
                 content: newRating.content,
             });
 
-            console.log("Odpowiedź z serwera:", response.data);
-
             if (response.data.success) {
-                refreshRatings(1);
+                refreshRatings();
                 setNewRating({ rating: 0, content: "" });
             } else {
                 alert("Nie udało się dodać opinii.");
@@ -49,13 +40,11 @@ export default function ProductRatingForm({
         }
     };
 
-    // Funkcja renderująca gwiazdki z odpowiednim kolorem
     const renderStars = () => {
         const stars = [];
         for (let i = 1; i <= 5; i++) {
-            let starColor = "#e0e0e0"; // Domyślny kolor (szary)
+            let starColor = "#e0e0e0";
 
-            // Ustalamy kolor gwiazdki na podstawie oceny
             if (i <= newRating.rating) {
                 switch (newRating.rating) {
                     case 1:

@@ -1,12 +1,16 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import ProductRatingForm from "./ProductRatingForm";
 import ProductRatingList from "./ProductRatingList";
 
 export default function ProductRatingSection({ productId, user }) {
     const [currentPage, setCurrentPage] = useState(1);
+    const listRef = useRef(null);
 
-    const refreshRatings = (page) => {
-        setCurrentPage(page);
+    const refreshRatings = () => {
+        setCurrentPage(1);
+        if (listRef.current) {
+            listRef.current.fetchRatings();
+        }
     };
 
     return (
@@ -16,11 +20,11 @@ export default function ProductRatingSection({ productId, user }) {
             <ProductRatingForm
                 productId={productId}
                 user={user}
-                currentPage={currentPage}
                 refreshRatings={refreshRatings}
             />
 
             <ProductRatingList
+                ref={listRef}
                 productId={productId}
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPage}
