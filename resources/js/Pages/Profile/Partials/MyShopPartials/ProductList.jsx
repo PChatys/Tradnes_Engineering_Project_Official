@@ -1,7 +1,6 @@
-// src/Pages/Profile/Partials/MyShopPartials/ProductList.jsx
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { Link } from "@inertiajs/react";
 import PaginationComponent from "@/Components/PaginationComponent";
 import Loading from "@/Components/Loading";
 
@@ -85,7 +84,13 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
                     <tbody>
                         {products.map((product) => (
                             <tr key={product.product_id} className="table-row">
-                                <td className="table-cell">{product.name}</td>
+                                <td className="table-cell table-cell-link">
+                                    <Link
+                                        href={`/products/${product.product_id}`}
+                                    >
+                                        {product.name}
+                                    </Link>
+                                </td>
                                 <td className="table-cell">
                                     {product.price} zł
                                 </td>

@@ -54,7 +54,13 @@ export default function MyShop({ auth }) {
     };
 
     if (loading) {
-        return <Loading />;
+        return (
+            <>
+                <MyShopNav user={auth.user} sellerId={sellerId} />
+                <Loading />
+                <Footer />
+            </>
+        );
     }
 
     if (error) {
@@ -63,7 +69,7 @@ export default function MyShop({ auth }) {
 
     return (
         <>
-            <MyShopNav user={auth.user} sellerId={sellerId} />{" "}
+            <MyShopNav user={auth.user} sellerId={sellerId} />
             <div className="myshop-container">
                 <div className="myshop-left-container">
                     <div className="navigation">
