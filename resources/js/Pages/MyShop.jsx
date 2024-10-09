@@ -1,34 +1,44 @@
+// src/Pages/Profile/MyShop.jsx
+
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import "../../css/MyShop.css";
 import Footer from "@/Components/Footer";
-import ProductList from "@/Pages/Profile/Partials/MyShopPartials/ProductList";
 import MyShopNav from "./Profile/Partials/MyShopPartials/MyShopNav";
 import Loading from "@/Components/Loading";
-import AddProduct from "@/Pages/Profile/Partials/MyShopPartials/AddProduct"; // Import modal
+import AddProduct from "@/Pages/Profile/Partials/MyShopPartials/AddProduct";
+import ProductsList from "@/Pages/Profile/Partials/MyShopPartials/ProductList";
 
 export default function MyShop({ auth }) {
-    const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false); // Modal state
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [sellerId, setSellerId] = useState(null);
+
+    // State to manage product refresh
+    const [refreshProducts, setRefreshProducts] = useState(false);
 
     useEffect(() => {
-        fetchProducts();
-    }, [auth.user.id]);
+        const fetchSellerInfo = async () => {
+            setLoading(true);
+            try {
+                const response = await axios.get(
+                    `/api/sellers/show?user_id=${auth.user.id}`
+                );
+                if (response.data.success && response.data.seller) {
+                    setSellerId(response.data.seller.seller_id);
+                } else {
+                    setError("Nie znaleziono sprzedawcy.");
+                }
+            } catch (error) {
+                console.error("Failed to fetch seller information:", error);
+                setError("Błąd podczas pobierania informacji o sprzedawcy.");
+            } finally {
+                setLoading(false);
+            }
+        };
 
-    const fetchProducts = () => {
-        axios
-            .get(`/api/products/list_seller/${auth.user.id}`)
-            .then((response) => {
-                setProducts(response.data);
-                setLoading(false);
-            })
-            .catch((err) => {
-                setError("Failed to fetch products");
-                setLoading(false);
-            });
-    };
+        fetchSellerInfo();
+    }, [auth.user.id]);
 
     const handleAddProductClick = () => {
         setIsModalOpen(true);
@@ -39,7 +49,8 @@ export default function MyShop({ auth }) {
     };
 
     const handleProductAdded = () => {
-        fetchProducts();
+        setRefreshProducts((prev) => !prev); // Toggle the refresh state
+        handleModalClose(); // Close the modal
     };
 
     if (loading) {
@@ -52,8 +63,7 @@ export default function MyShop({ auth }) {
 
     return (
         <>
-            <MyShopNav user={auth.user} />
-
+            <MyShopNav user={auth.user} sellerId={sellerId} />{" "}
             <div className="myshop-container">
                 <div className="myshop-left-container">
                     <div className="navigation">
@@ -66,18 +76,20 @@ export default function MyShop({ auth }) {
                     </div>
                 </div>
                 <div className="myshop-right-container">
-                    <div className="products-list"></div>
+                    <ProductsList
+                        sellerId={sellerId}
+                        refreshProducts={refreshProducts}
+                    />
                 </div>
             </div>
-
             {isModalOpen && (
                 <AddProduct
                     auth={auth}
+                    sellerId={sellerId}
                     onClose={handleModalClose}
                     onProductAdded={handleProductAdded}
                 />
             )}
-
             <Footer />
         </>
     );

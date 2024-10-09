@@ -4,9 +4,14 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import "../../../../../css/MyShop.css";
 
-export default function AddProduct({ auth, onClose, onProductAdded }) {
+export default function AddProduct({
+    auth,
+    sellerId,
+    onClose,
+    onProductAdded,
+}) {
     const [productData, setProductData] = useState({
-        seller_id: "",
+        seller_id: sellerId,
         name: "",
         price: "",
         quantity: "",
@@ -19,63 +24,60 @@ export default function AddProduct({ auth, onClose, onProductAdded }) {
     const [categories, setCategories] = useState([]);
     const [error, setError] = useState("");
 
-    // Fetch seller information on component mount
     useEffect(() => {
-        const userId = auth.user.id; // Adjust according to your auth structure
-        axios
-            .get(`/api/sellers/show?user_id=${userId}`)
-            .then((response) => {
-                const sellerData = response.data.seller; // Access seller from the response
-                if (sellerData && sellerData.seller_id) {
-                    setProductData((prevData) => ({
-                        ...prevData,
-                        seller_id: sellerData.seller_id, // Set seller_id in productData
-                    }));
-                } else {
-                    setError("Seller ID is missing!");
-                }
-            })
-            .catch((error) => {
-                console.error("Failed to fetch seller ID:", error);
-                setError("Failed to fetch seller information.");
-            });
-    }, [auth.user.id]); // Fetch seller ID when user ID changes
+        // Initialize seller_id in the productData
+        setProductData((prevData) => ({
+            ...prevData,
+            seller_id: sellerId,
+        }));
+    }, [sellerId]);
 
     useEffect(() => {
-        axios
-            .get("/api/categories/list")
-            .then((response) => {
+        // Fetch categories
+        const fetchCategories = async () => {
+            try {
+                const response = await axios.get("/api/categories/list");
                 setCategories(response.data);
-            })
-            .catch((error) => {
+            } catch (error) {
                 console.error("Failed to fetch categories:", error);
-            });
+                setError("Błąd podczas pobierania kategorii.");
+            }
+        };
+
+        fetchCategories();
     }, []);
 
     const handleChange = (e) => {
         setProductData({ ...productData, [e.target.name]: e.target.value });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
+        // Validate product data before submitting
         if (!productData.seller_id) {
-            setError("Seller ID is missing!");
+            setError("ID sprzedawcy jest wymagane!");
             return;
         }
 
-        axios
-            .post("/api/products/add", productData)
-            .then((response) => {
-                alert("Produkt dodany pomyślnie!");
+        // Post the product data
+        try {
+            const response = await axios.post("/api/products/add", productData);
+            if (response.data.success) {
                 setError("");
-                onProductAdded();
-                onClose();
-            })
-            .catch((error) => {
-                console.error("Failed to add product:", error.response.data);
-                setError("Błąd: " + error.response.data.message);
-            });
+                onProductAdded(); // Notify the parent component
+                onClose(); // Close the modal
+            } else {
+                setError("Błąd: " + response.data.message);
+            }
+        } catch (error) {
+            console.error("Failed to add product:", error.response.data);
+            setError(
+                "Błąd: " +
+                    (error.response?.data.message ||
+                        "Wystąpił nieoczekiwany błąd.")
+            );
+        }
     };
 
     const handleOverlayClick = (e) => {

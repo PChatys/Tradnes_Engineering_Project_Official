@@ -255,7 +255,7 @@ textarea {
 
 button[type="submit"] {
     background-color: #e53e3e;
-    color: white;
+    color: #eeeeee;
     padding: 10px;
     font-size: 16px;
     border: none;
@@ -321,4 +321,45 @@ button[type="submit"]:hover {
     background-color: #222831;
     width: 100%;
     border-radius: 10px;
+}
+
+.products-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-header {
+    background-color: #31363f;
+    color: #eeeeee;
+}
+
+.table-header-item {
+    padding: 12px;
+}
+
+.table-cell {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+.action-buttons-cell {
+    width: 140px;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.action-button {
+    margin: 0 5px;
+    background-color: #31363f;
+    color: #eeeeee;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.action-button:hover {
+    background-color: #76abae;
 }
