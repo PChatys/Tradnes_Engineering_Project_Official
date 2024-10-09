@@ -157,6 +157,10 @@
     border-radius: 10px;
 }
 
+.navigation button:hover {
+    color: #76abae;
+}
+
 /* -------------------- AddProduct -------------------- */
 .modal-overlay {
     position: fixed;
