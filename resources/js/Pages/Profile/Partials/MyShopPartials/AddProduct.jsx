@@ -19,15 +19,14 @@ export default function AddProduct({
         condition: "",
         description: "",
         category_id: "",
-        image_name: "",
     });
 
-    const [imageFile, setImageFile] = useState(null); // Set the image file
+    const [imageFiles, setImageFiles] = useState([]); // Tablica plików
+    const [imageNames, setImageNames] = useState([]); // Tablica nazw obrazów
     const [categories, setCategories] = useState([]);
     const [error, setError] = useState("");
 
     useEffect(() => {
-        // Initialize seller_id in the productData
         setProductData((prevData) => ({
             ...prevData,
             seller_id: sellerId,
@@ -35,7 +34,6 @@ export default function AddProduct({
     }, [sellerId]);
 
     useEffect(() => {
-        // Fetch categories
         const fetchCategories = async () => {
             try {
                 const response = await axios.get("/api/categories/list");
@@ -53,23 +51,26 @@ export default function AddProduct({
         setProductData({ ...productData, [e.target.name]: e.target.value });
     };
 
+    const handleImageChange = (files) => {
+        setImageFiles(files); // Ustaw pliki obrazu
+        const names = Array.from(files).map((file) => file.name); // Zbieranie nazw plików
+        setImageNames(names); // Ustaw nazwy obrazów
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        // Validate product data before submitting
         if (!productData.seller_id) {
             setError("ID sprzedawcy jest wymagane!");
             return;
         }
 
-        if (!productData.image_name) {
-            // Check if the image name is set
+        if (imageNames.length === 0) {
             setError("Nazwa obrazu jest wymagana!");
             return;
         }
 
-        if (!imageFile) {
-            // Check if the image file is set
+        if (imageFiles.length === 0) {
             setError("Plik obrazu jest wymagany!");
             return;
         }
@@ -80,7 +81,16 @@ export default function AddProduct({
             Object.keys(productData).forEach((key) => {
                 formData.append(key, productData[key]);
             });
-            formData.append("image_file", imageFile); // Add the image file to the form data
+
+            // Dodanie wszystkich plików do formData
+            Array.from(imageFiles).forEach((file) => {
+                formData.append("image_file[]", file); // Użyj 'image_file[]' dla wielu plików
+            });
+
+            // Dodanie nazw obrazów do formData jako tablica
+            imageNames.forEach((name) => {
+                formData.append("image_name[]", name); // Użyj 'image_name[]' dla wielu nazw
+            });
 
             const response = await axios.post("/api/products/add", formData, {
                 headers: {
@@ -89,8 +99,8 @@ export default function AddProduct({
             });
             if (response.data.success) {
                 setError("");
-                onProductAdded(); // Notify the parent component
-                onClose(); // Close the modal
+                onProductAdded();
+                onClose();
             } else {
                 setError("Błąd: " + response.data.message);
             }
@@ -98,8 +108,7 @@ export default function AddProduct({
             console.error("Failed to add product:", error.response.data);
             setError(
                 "Błąd: " +
-                    (error.response?.data.message ||
-                        "Wystąpił nieoczekiwany błąd.")
+                    (error.response?.data.message || "Wystąpił nieoczekiwany błąd.")
             );
         }
     };
@@ -108,14 +117,6 @@ export default function AddProduct({
         if (e.target.classList.contains("modal-overlay")) {
             onClose();
         }
-    };
-
-    const handleImageChange = (file) => {
-        setImageFile(file); // Set the image file
-        setProductData((prevData) => ({
-            ...prevData,
-            image_name: file.name, // Set the image name
-        }));
     };
 
     return (
@@ -205,9 +206,8 @@ export default function AddProduct({
                     </div>
 
                     <ImageNameInput
-                        imageName={productData.image_name}
-                        onChange={handleChange}
-                        onImageChange={handleImageChange}
+                        imageNames={imageNames} // Zmienione z imageName na imageNames
+                        onImageChange={handleImageChange} // Przekazanie nowej funkcji do zmiany
                     />
 
                     <button type="submit" className="btn btn-primary">

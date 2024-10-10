@@ -28,6 +28,7 @@ class RestApiProductController extends Controller
     /**
      * Display a listing of the resource.
      */
+    
     public function index()
     {
         // Fetch all products with their related category and image products
@@ -39,6 +40,9 @@ class RestApiProductController extends Controller
             }, 
             'image_product'=> function ($query) {
                 $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
+            },
+            'product_rating'=> function ($query) {
+                $query->select('product_rating_id', 'product_id', 'rating');  // Select only the necessary columns
             }
             
             ])->paginate($this->perPage);
@@ -49,6 +53,33 @@ class RestApiProductController extends Controller
         else{   return response()->json($products);   }
         
     }
+        
+
+    /* Przyspiesz czas odpowiedzi !!!!!!!!!!
+    public function index()
+    {
+        // Fetch all products with their related category, image products, and average product rating
+        $products = Product::with([
+            'category' => function ($query) {
+                $query->select('category_id', 'name');  // Select only the necessary columns
+            }, 
+            'image_product' => function ($query) {
+                $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
+            },
+            'product_rating' => function ($query) {
+                $query->select('product_id', DB::raw('AVG(rating) as average_rating'))  // Calculate the average rating
+                    ->groupBy('product_id');  // Group by product ID
+            }
+        ])->paginate($this->perPage);
+
+        // Check if products are empty
+        if ($products->isEmpty()) 
+        {
+            return response()->json(['success' => false, 'message' => 'Brak produktów w bazie danych!'], 404);
+        } 
+        else {   return response()->json($products); }
+    }
+        */ 
 
 
 
@@ -120,47 +151,55 @@ class RestApiProductController extends Controller
      */
     public function store(ProductRequest $request)
     {
+        $table_image_name = [] ;
+        $table_path =[];
         DB::beginTransaction();  
         try {
+            
             $data = $request->validated();
-
+            $imagesNames = $request->input('image_name');
+    
+           
             ///////////////////////////////////////////////////////////////////////////
             
-            $file = $request->file('image_file');
-
-            if (!$file) 
+            $files = $request->file('image_file');
+            
+            if (!$files) 
             {
                 return response()->json(['success' => false, 'message' => 'Plik nie został przesłany'], 400);
             }
-            $size = $file->getSize();
-
-            if($size >1500000)
-            {
-                return $responseContent = json_encode(['success' => false,'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE,500);
-            }
-            
 
             if (!Storage::disk('public')->exists($this->path_defult)) 
             {
                  Storage::disk('public')->makeDirectory($this->path_defult);
             }
+            foreach($files as $file)
+            {
 
+                $size = $file->getSize();
 
-            // Create a new product using the validated data
-            $generateProperName = $this->generateProperName(). '.webp';
-            $path =asset('storage/' . $this->path_defult . $generateProperName); 
+                if($size >1500000)
+                {
+                    return $responseContent = json_encode(['success' => false,'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE,500);
+                }
+                
+                // Create a new product using the validated data
+                $generateProperName = $this->generateProperName(). '.webp';
+                $path =asset('storage/' . $this->path_defult . $generateProperName); 
+                
+                $table_image_name[] = $generateProperName;
+                $table_path[] = $path;
 
-            //$encrypt_path = Crypt::encryptString($path);
-            //return $responseContent = json_encode(['success' => false,'message' => $encrypt_path], JSON_UNESCAPED_UNICODE,500);
-            $manager = ImageManager::gd();
+                $manager = ImageManager::gd();
+                
+                $image = $manager->read($file);
+                $encoded_file =$image->toWebp(90);
+                
+                Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
+            }
             
-            $image = $manager->read($data['image_file']);
-            
-            $encoded_file =$image->toWebp(90);
-            
-            Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
+            $length = count($table_image_name);
         
-
             ///////////////////////////////////////////////////////////////////////////
 
             $product = Product::create([
@@ -173,13 +212,17 @@ class RestApiProductController extends Controller
                 'category_id' => $data['category_id']
             ]);
             // Create a new image associated with the product
-            Image_Product::create([
-                'product_id' => $product->product_id,
-                'image_name' => $data['image_name'],
-                'path' => $path,
-                'image_proper_name' => $generateProperName, // Generate the proper image name
-            ]);
+            for( $i=0; $i <$length; $i++)
+            {
             
+                Image_Product::create([
+                    'product_id' => $product->product_id,
+                    'image_name' => $imagesNames[$i],
+                    'path' => $table_path[$i],
+                    'image_proper_name' => $table_image_name[$i], // Generate proper name
+                ]);
+            
+            }
             DB::commit();
             return  $responseContent = json_encode(['success' => true,'message' => 'Produkt utworzony pomyślnie'], JSON_UNESCAPED_UNICODE,200);
         } catch (\Exception $e) {
@@ -252,7 +295,20 @@ class RestApiProductController extends Controller
                 $product->save();
 
                 // Find or create an associated image record
-                $image = Image_Product::where('product_id', $product->product_id)->first();
+
+                $images = Image_Product::where('product_id', $product->product_id)->get();
+
+
+
+                foreach($images as $image)
+                {
+
+
+
+
+
+                }
+                //////////////////////////////////////////////////////////////////
                 if ($image) 
                 {
                     // If the image exists, update it
@@ -273,6 +329,7 @@ class RestApiProductController extends Controller
                         'image_proper_name' => $generateProperName, // Generate proper name
                     ]);
                 }
+                //////////////////////////////////////////////////////////////////
                 DB::commit();
                 return  $responseContent = json_encode(['success' => true,'message' => 'Produkt został zaktualizowany'], JSON_UNESCAPED_UNICODE,200);   
             } 

@@ -39,8 +39,8 @@ class ProductRequest extends FormRequest
             'quantity' => 'required|integer',
             'condition' => 'required|string',
             'category_id' => 'required|integer|exists:categories,category_id',
-            'image_name' => 'required|string|max:255',
-            'image_file' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'image_name.*' => 'required|string|max:255', // Allows an array of image names
+            'image_file.*' => 'required|image|mimes:jpeg,png,jpg|max:1536', // Allows an array of image files
             
         ];
 
@@ -94,6 +94,12 @@ class ProductRequest extends FormRequest
             'category_id.exists' => 'Id kategorii musi istnieć w tabeli kategorii',
             
             'image_name.required' => 'Nazwa obrazka jest wymagana',
+            'image_name.max' => 'Nazwa obrazka nie może być dłuższa niż 255 znaków',
+            'image_file.required' => 'Plik obrazka jest wymagany',
+            'image_file.image' => 'Plik obrazka musi być obrazem',
+            'image_file.mimes' => 'Plik obrazka musi być w formacie jpeg, png lub jpg',
+            'image_file.max' => 'Plik obrazka nie może być większy niż 1.5 MB',
+            
 
         ];
 
