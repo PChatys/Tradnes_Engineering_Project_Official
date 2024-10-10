@@ -248,7 +248,7 @@ export default function ProductDetail({ auth }) {
                 <SuccessPanel
                     item={{
                         name: product.name,
-                        image: product.image_products?.[0]?.path || null,
+                        image: product.image_product?.[0]?.path || null,
                         price: product.price,
                         quantity: quantity,
                     }}
