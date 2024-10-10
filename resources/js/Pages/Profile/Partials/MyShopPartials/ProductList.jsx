@@ -3,6 +3,7 @@ import axios from "axios";
 import { Link } from "@inertiajs/react";
 import PaginationComponent from "@/Components/PaginationComponent";
 import Loading from "@/Components/Loading";
+import EditProduct from "@/Pages/Profile/Partials/MyShopPartials/EditProduct"; // Import EditProduct modal
 
 const ProductsList = ({ sellerId, refreshProducts }) => {
     const [products, setProducts] = useState([]);
@@ -10,6 +11,8 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
     const [error, setError] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false); // Manage Edit modal
+    const [selectedProduct, setSelectedProduct] = useState(null); // Track the selected product for editing
 
     useEffect(() => {
         const fetchProducts = async (page = 1) => {
@@ -58,6 +61,16 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
         }
     };
 
+    const openEditModal = (product) => {
+        setSelectedProduct(product); // Set the selected product for editing
+        setIsEditModalOpen(true); // Open the Edit modal
+    };
+
+    const closeEditModal = () => {
+        setIsEditModalOpen(false); // Close the Edit modal
+        setSelectedProduct(null); // Clear selected product
+    };
+
     if (loading) {
         return <Loading />;
     }
@@ -101,7 +114,10 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
                                     {product.condition}
                                 </td>
                                 <td className="table-cell action-buttons-cell">
-                                    <button className="action-button">
+                                    <button
+                                        className="action-button"
+                                        onClick={() => openEditModal(product)}
+                                    >
                                         Edytuj
                                     </button>
                                     <button
@@ -127,6 +143,19 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
                 totalPages={totalPages}
                 handlePageChange={handlePageChange}
             />
+
+            {/* Show EditProduct modal */}
+            {isEditModalOpen && (
+                <EditProduct
+                    sellerId={sellerId}
+                    product={selectedProduct}
+                    onClose={closeEditModal}
+                    onProductUpdated={() => {
+                        closeEditModal();
+                        setRefreshProducts((prev) => !prev); // Refresh product list after editing
+                    }}
+                />
+            )}
         </div>
     );
 };
