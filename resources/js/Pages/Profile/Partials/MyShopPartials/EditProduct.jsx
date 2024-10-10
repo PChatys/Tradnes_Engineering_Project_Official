@@ -12,7 +12,7 @@ export default function EditProduct({
     sellerId,
 }) {
     const [productData, setProductData] = useState({
-        sellerId: sellerId,
+        seller_id: sellerId,
         name: product.name || "",
         price: product.price || "",
         quantity: product.quantity || "",
