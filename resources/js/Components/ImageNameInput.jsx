@@ -38,7 +38,7 @@ const ImageNameInput = ({ onImageChange }) => {
         Promise.all(previews).then((previewsData) => {
             const newImages = [...imagePreviews, ...previewsData];
             setImagePreviews(newImages);
-            // Przesyłanie tablicy plików do komponentu nadrzędnego
+            // Sending the file array to the parent component
             onImageChange(newImages.map((img) => img.file)); 
         });
     };
@@ -46,7 +46,7 @@ const ImageNameInput = ({ onImageChange }) => {
     const handleRemoveImage = (index) => {
         const updatedImages = imagePreviews.filter((_, i) => i !== index);
         setImagePreviews(updatedImages);
-        onImageChange(updatedImages.map((img) => img.file)); // Przesyłanie zaktualizowanej tablicy plików
+        onImageChange(updatedImages.map((img) => img.file)); // Sending the updated file array
     };
 
     const handleSetMainImage = (index) => {
@@ -54,7 +54,7 @@ const ImageNameInput = ({ onImageChange }) => {
         const [mainImage] = updatedImages.splice(index, 1);
         updatedImages.unshift(mainImage);
         setImagePreviews(updatedImages);
-        onImageChange(updatedImages.map((img) => img.file)); // Przesyłanie zaktualizowanej tablicy plików
+        onImageChange(updatedImages.map((img) => img.file)); // Sending the updated file array
     };
 
     return (

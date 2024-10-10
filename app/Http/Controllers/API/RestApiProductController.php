@@ -159,20 +159,22 @@ class RestApiProductController extends Controller
             $data = $request->validated();
             $imagesNames = $request->input('image_name');
     
-           
+           // Upload the image file to the server
             ///////////////////////////////////////////////////////////////////////////
-            
+            // Check if the image file was uploaded
             $files = $request->file('image_file');
             
             if (!$files) 
             {
                 return response()->json(['success' => false, 'message' => 'Plik nie został przesłany'], 400);
             }
-
+            // Check if the default path exists, if not, create it
             if (!Storage::disk('public')->exists($this->path_defult)) 
             {
                  Storage::disk('public')->makeDirectory($this->path_defult);
             }
+
+            // Check if the image file is valid
             foreach($files as $file)
             {
 
@@ -190,11 +192,13 @@ class RestApiProductController extends Controller
                 $table_image_name[] = $generateProperName;
                 $table_path[] = $path;
 
+                // Convert the image to WebP format
                 $manager = ImageManager::gd();
-                
                 $image = $manager->read($file);
                 $encoded_file =$image->toWebp(90);
                 
+
+                // Save the image file to the server
                 Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
             }
             

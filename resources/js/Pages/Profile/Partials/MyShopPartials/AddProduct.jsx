@@ -21,8 +21,8 @@ export default function AddProduct({
         category_id: "",
     });
 
-    const [imageFiles, setImageFiles] = useState([]); // Tablica plików
-    const [imageNames, setImageNames] = useState([]); // Tablica nazw obrazów
+    const [imageFiles, setImageFiles] = useState([]); // Table of image files
+    const [imageNames, setImageNames] = useState([]); // Table of image names
     const [categories, setCategories] = useState([]);
     const [error, setError] = useState("");
 
@@ -52,9 +52,9 @@ export default function AddProduct({
     };
 
     const handleImageChange = (files) => {
-        setImageFiles(files); // Ustaw pliki obrazu
-        const names = Array.from(files).map((file) => file.name); // Zbieranie nazw plików
-        setImageNames(names); // Ustaw nazwy obrazów
+        setImageFiles(files); // Set the image files
+        const names = Array.from(files).map((file) => file.name); // Create an array of image names
+        setImageNames(names); // Set the image names
     };
 
     const handleSubmit = async (e) => {
@@ -82,14 +82,14 @@ export default function AddProduct({
                 formData.append(key, productData[key]);
             });
 
-            // Dodanie wszystkich plików do formData
+            // Add image files to formData as an array
             Array.from(imageFiles).forEach((file) => {
-                formData.append("image_file[]", file); // Użyj 'image_file[]' dla wielu plików
+                formData.append("image_file[]", file); 
             });
 
-            // Dodanie nazw obrazów do formData jako tablica
+            // Add image names to formData as an array
             imageNames.forEach((name) => {
-                formData.append("image_name[]", name); // Użyj 'image_name[]' dla wielu nazw
+                formData.append("image_name[]", name); 
             });
 
             const response = await axios.post("/api/products/add", formData, {
@@ -206,8 +206,8 @@ export default function AddProduct({
                     </div>
 
                     <ImageNameInput
-                        imageNames={imageNames} // Zmienione z imageName na imageNames
-                        onImageChange={handleImageChange} // Przekazanie nowej funkcji do zmiany
+                        imageNames={imageNames} // change to imageNames
+                        onImageChange={handleImageChange} // function to handle image change
                     />
 
                     <button type="submit" className="btn btn-primary">

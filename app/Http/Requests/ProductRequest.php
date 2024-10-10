@@ -95,11 +95,12 @@ class ProductRequest extends FormRequest
             
             'image_name.required' => 'Nazwa obrazka jest wymagana',
             'image_name.max' => 'Nazwa obrazka nie może być dłuższa niż 255 znaków',
+            
             'image_file.required' => 'Plik obrazka jest wymagany',
             'image_file.image' => 'Plik obrazka musi być obrazem',
             'image_file.mimes' => 'Plik obrazka musi być w formacie jpeg, png lub jpg',
             'image_file.max' => 'Plik obrazka nie może być większy niż 1.5 MB',
-            
+
 
         ];
 
