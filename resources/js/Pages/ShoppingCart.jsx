@@ -154,7 +154,10 @@ export default function ShoppingCart({ auth }) {
                                                 <img
                                                     className="cart-item-image"
                                                     src={
-                                                        "/images/digital-picture.png"
+                                                        item.product
+                                                            .image_product?.[0]
+                                                            ?.path ||
+                                                        "../../images/digital-picture.png"
                                                     }
                                                     alt={item.product.name}
                                                 />

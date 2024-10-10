@@ -126,7 +126,7 @@ export default function ProductDetail({ auth }) {
                             />
                             <img
                                 src={
-                                    product.image_products?.[0]?.path ||
+                                    product.image_product?.[0]?.path ||
                                     "/images/digital-picture.png"
                                 }
                                 alt={product.name}
