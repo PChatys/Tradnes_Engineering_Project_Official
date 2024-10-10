@@ -42,7 +42,7 @@ class RestApiProductController extends Controller
                 $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
             },
             'product_rating'=> function ($query) {
-                $query->select('product_rating_id', 'product_id', 'rating');  // Select only the necessary columns
+                $query->select('rating_id', 'product_id', 'rating');  // Select only the necessary columns
             }
             
             ])->paginate($this->perPage);
