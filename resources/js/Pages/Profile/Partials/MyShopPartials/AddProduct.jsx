@@ -3,6 +3,7 @@ import axios from "axios";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import "../../../../../css/MyShop.css";
+import ImageNameInput from "../../../../Components/ImageNameInput";
 
 export default function AddProduct({
     auth,
@@ -18,10 +19,10 @@ export default function AddProduct({
         condition: "",
         description: "",
         category_id: "",
-        image_name: "", // Image name
-        image_file: null, // Image file
+        image_name: "",
     });
 
+    const [imageFile, setImageFile] = useState(null); // Set the image file
     const [categories, setCategories] = useState([]);
     const [error, setError] = useState("");
 
@@ -49,20 +50,7 @@ export default function AddProduct({
     }, []);
 
     const handleChange = (e) => {
-        const { name, value, type, files } = e.target;
-        if (type === "file") {
-            // Set image_file to the selected file
-            setProductData((prevData) => ({
-                ...prevData,
-                image_file: files[0], // Store the file object
-                image_name: files[0]?.name || "", // Set image_name to the filename
-            }));
-        } else {
-            setProductData((prevData) => ({
-                ...prevData,
-                [name]: value,
-            }));
-        }
+        setProductData({ ...productData, [e.target.name]: e.target.value });
     };
 
     const handleSubmit = async (e) => {
@@ -73,22 +61,30 @@ export default function AddProduct({
             setError("ID sprzedawcy jest wymagane!");
             return;
         }
-        if (!productData.image_file) {
-            setError("Obrazek jest wymagany!");
+
+        if (!productData.image_name) {
+            // Check if the image name is set
+            setError("Nazwa obrazu jest wymagana!");
             return;
         }
 
-        // Create FormData to send both text and file
-        const formData = new FormData();
-        for (const key in productData) {
-            formData.append(key, productData[key]);
+        if (!imageFile) {
+            // Check if the image file is set
+            setError("Plik obrazu jest wymagany!");
+            return;
         }
 
         // Post the product data
         try {
+            const formData = new FormData();
+            Object.keys(productData).forEach((key) => {
+                formData.append(key, productData[key]);
+            });
+            formData.append("image_file", imageFile); // Add the image file to the form data
+
             const response = await axios.post("/api/products/add", formData, {
                 headers: {
-                    "Content-Type": "multipart/form-data", // Set content type for FormData
+                    "Content-Type": "multipart/form-data",
                 },
             });
             if (response.data.success) {
@@ -112,6 +108,14 @@ export default function AddProduct({
         if (e.target.classList.contains("modal-overlay")) {
             onClose();
         }
+    };
+
+    const handleImageChange = (file) => {
+        setImageFile(file); // Set the image file
+        setProductData((prevData) => ({
+            ...prevData,
+            image_name: file.name, // Set the image name
+        }));
     };
 
     return (
@@ -200,25 +204,15 @@ export default function AddProduct({
                         </select>
                     </div>
 
-                    <div className="form-group">
-                        <label>Plik obrazka:</label>
-                        <input
-                            type="file"
-                            name="image_file"
-                            accept=".jpg,.jpeg,.png"
-                            onChange={handleChange}
-                            required
-                        />
-                        <input
-                            type="text"
-                            name="image_name"
-                            value={productData.image_name}
-                            readOnly
-                            required
-                            style={{ display: "none" }}
-                        />
-                    </div>
-                    <button type="submit">Dodaj Produkt</button>
+                    <ImageNameInput
+                        imageName={productData.image_name}
+                        onChange={handleChange}
+                        onImageChange={handleImageChange}
+                    />
+
+                    <button type="submit" className="btn btn-primary">
+                        Dodaj Produkt
+                    </button>
                 </form>
             </div>
         </div>

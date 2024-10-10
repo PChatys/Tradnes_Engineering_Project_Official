@@ -39,7 +39,8 @@ class ProductRequest extends FormRequest
             'quantity' => 'required|integer',
             'condition' => 'required|string',
             'category_id' => 'required|integer|exists:categories,category_id',
-            'image_name' => 'required|string',
+            'image_name' => 'required|string|max:255',
+            'image_file' => 'required|image|mimes:jpeg,png,jpg|max:2048',
             
         ];
 
