@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { usePage } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
 import axios from "axios";
@@ -147,17 +148,25 @@ export default function ShoppingCart({ auth }) {
                                 <ul className="cart-items">
                                     {sellerGroup.products.map((item, index) => (
                                         <li key={index} className="cart-item">
-                                            <img
-                                                className="cart-item-image"
-                                                src={
-                                                    "/images/digital-picture.png"
-                                                }
-                                                alt={item.product.name}
-                                            />
+                                            <Link
+                                                href={`/products/${item.product.product_id}`}
+                                            >
+                                                <img
+                                                    className="cart-item-image"
+                                                    src={
+                                                        "/images/digital-picture.png"
+                                                    }
+                                                    alt={item.product.name}
+                                                />
+                                            </Link>
                                             <div className="cart-item-details">
-                                                <h2 className="cart-item-name">
-                                                    {item.product.name}
-                                                </h2>
+                                                <Link
+                                                    href={`/products/${item.product.product_id}`}
+                                                >
+                                                    <h2 className="cart-item-name">
+                                                        {item.product.name}
+                                                    </h2>
+                                                </Link>
                                                 <p className="cart-item-price">
                                                     Cena: {item.product.price}{" "}
                                                     zł

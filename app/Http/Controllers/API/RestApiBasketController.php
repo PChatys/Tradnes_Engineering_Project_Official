@@ -164,6 +164,7 @@ class RestApiBasketController extends Controller
                             'price' => $item->price,
                             'product' => [
                                 'id' => $item->id,
+                                'product_id' => $product->product_id,
                                 'price' => $product->price,
                                 'name' => $product->name,
                                 'image' => [

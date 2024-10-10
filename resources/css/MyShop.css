@@ -1,12 +1,10 @@
 /* -------------------------------- MyShopNav -------------------------------- */
 .myShop-nav {
-    align-items: center;
     padding: 10px 20px;
     background-color: #222831;
     color: #eeeeee;
     height: 100px;
     display: flex;
-    align-items: center;
     vertical-align: middle;
     justify-content: center;
 }
@@ -27,7 +25,7 @@
 }
 
 .logo-image {
-    width: 200px;
+    width: 150px;
 }
 
 .shop-name {

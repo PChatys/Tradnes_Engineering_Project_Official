@@ -12,12 +12,13 @@ use Illuminate\Http\Request;
 use App\Models\Product_Rating;
 use Illuminate\Support\Facades\DB;
 USE Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 
 
 class RestApiProductController extends Controller
 {
-    protected $path_defult = '/Default/img/src/'; // Default path for the image
+    protected $path_defult = '../../productsImages/'; // Default path for the image
     protected $perPage = 21; // Number of products per page
     /**
      * Display a listing of the resource.
@@ -118,7 +119,18 @@ class RestApiProductController extends Controller
         try {
             $data = $request->validated();
 
+            $product = Product::create([
+                'seller_id' => $data['seller_id'],
+                'name' => $data['name'],
+                'price' => $data['price'],
+                'quantity' => $data['quantity'],
+                'condition' => $data['condition'],
+                'description' => $data['description'],
+                'category_id' => $data['category_id']
+            ]);
+
             ///////////////////////////////////////////////////////////////////////////
+            
             // Temporarily commented out code for image extension handling
             /*
             $extension = pathinfo($data['image_name'], PATHINFO_EXTENSION);
@@ -134,39 +146,49 @@ class RestApiProductController extends Controller
             }
             */
 
-            
-
-
-            // Create a new product using the validated data
-            $generateProperName = $this->generateProperName();
-            $path = $this->path_defult . $generateProperName;
-
-
-
             ///////////////////////////////////////////////////////////////////////////
 
-            $product = Product::create([
-                'seller_id' => $data['seller_id'],
-                'name' => $data['name'],
-                'price' => $data['price'],
-                'quantity' => $data['quantity'],
-                'condition' => $data['condition'],
-                'description' => $data['description'],
-                'category_id' => $data['category_id']
-            ]);
             // Create a new image associated with the product
-            Image_Product::create([
-                'product_id' => $product->product_id,
-                'image_name' => $data['image_name'],
-                'path' => $path,
-                'image_proper_name' => $generateProperName, // Generate the proper image name
-            ]);
+            if ($request->hasFile('image_file')) {
+                $image = $request->file('image_file');
+                $generateProperName = $this->generateProperName();
+                $path = $this->path_defult . $generateProperName . '.webp';
+
+                // Use GD Library to convert and save the image
+                $imageResource = imagecreatefromstring(file_get_contents($image->getRealPath()));
+                if ($imageResource === false) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Invalid image data.'
+                    ], 400);
+                }
+
+                // Convert to webp and save
+                imagepalettetotruecolor($imageResource);
+                imagewebp($imageResource, public_path($path), 90);
+                imagedestroy($imageResource);
+
+                // Create a new image associated with the product
+                Image_Product::create([
+                    'product_id' => $product->product_id,
+                    'image_name' => $data['image_name'],
+                    'path' => $path,
+                    'image_proper_name' => $generateProperName,
+                ]);
+            } else {
+                // Return an error if no file is uploaded
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Nie przesłano pliku obrazu.'
+                ], 400);
+            } 
             
             DB::commit();
             return  $responseContent = json_encode(['success' => true,'message' => 'Produkt utworzony pomyślnie'], JSON_UNESCAPED_UNICODE,200);
         } catch (\Exception $e) {
             
             DB::rollBack();
+            Log::error('Product creation error: ' . $e->getMessage());
             return  $responseContent = json_encode(['success' => false,'message' => 'Błąd podczas tworzenia produktu'], JSON_UNESCAPED_UNICODE,500);
         }
     }

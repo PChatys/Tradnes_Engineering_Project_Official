@@ -50,7 +50,6 @@ export default function MyShopNav({ user }) {
                         <ApplicationLogo />
                     </Link>
                     <div className="shop-name">{shopName}</div>{" "}
-                    {/* Updated shop name */}
                 </div>
 
                 <div className="nav-links">

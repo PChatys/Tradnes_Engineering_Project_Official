@@ -18,7 +18,8 @@ export default function AddProduct({
         condition: "",
         description: "",
         category_id: "",
-        image_name: "",
+        image_name: "", // Image name
+        image_file: null, // Image file
     });
 
     const [categories, setCategories] = useState([]);
@@ -48,7 +49,20 @@ export default function AddProduct({
     }, []);
 
     const handleChange = (e) => {
-        setProductData({ ...productData, [e.target.name]: e.target.value });
+        const { name, value, type, files } = e.target;
+        if (type === "file") {
+            // Set image_file to the selected file
+            setProductData((prevData) => ({
+                ...prevData,
+                image_file: files[0], // Store the file object
+                image_name: files[0]?.name || "", // Set image_name to the filename
+            }));
+        } else {
+            setProductData((prevData) => ({
+                ...prevData,
+                [name]: value,
+            }));
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -59,10 +73,24 @@ export default function AddProduct({
             setError("ID sprzedawcy jest wymagane!");
             return;
         }
+        if (!productData.image_file) {
+            setError("Obrazek jest wymagany!");
+            return;
+        }
+
+        // Create FormData to send both text and file
+        const formData = new FormData();
+        for (const key in productData) {
+            formData.append(key, productData[key]);
+        }
 
         // Post the product data
         try {
-            const response = await axios.post("/api/products/add", productData);
+            const response = await axios.post("/api/products/add", formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data", // Set content type for FormData
+                },
+            });
             if (response.data.success) {
                 setError("");
                 onProductAdded(); // Notify the parent component
@@ -171,14 +199,23 @@ export default function AddProduct({
                             ))}
                         </select>
                     </div>
+
                     <div className="form-group">
-                        <label>Nazwa obrazka:</label>
+                        <label>Plik obrazka:</label>
+                        <input
+                            type="file"
+                            name="image_file"
+                            accept=".jpg,.jpeg,.png"
+                            onChange={handleChange}
+                            required
+                        />
                         <input
                             type="text"
                             name="image_name"
                             value={productData.image_name}
-                            onChange={handleChange}
+                            readOnly
                             required
+                            style={{ display: "none" }}
                         />
                     </div>
                     <button type="submit">Dodaj Produkt</button>
