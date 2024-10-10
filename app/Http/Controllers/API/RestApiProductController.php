@@ -150,8 +150,8 @@ class RestApiProductController extends Controller
             $generateProperName = $this->generateProperName(). '.webp';
             $path =asset('storage/' . $this->path_defult . $generateProperName); 
 
-            $encrypt_path = Crypt::encryptString($path);
-            return $responseContent = json_encode(['success' => false,'message' => $encrypt_path], JSON_UNESCAPED_UNICODE,500);
+            //$encrypt_path = Crypt::encryptString($path);
+            //return $responseContent = json_encode(['success' => false,'message' => $encrypt_path], JSON_UNESCAPED_UNICODE,500);
             $manager = ImageManager::gd();
             
             $image = $manager->read($data['image_file']);
