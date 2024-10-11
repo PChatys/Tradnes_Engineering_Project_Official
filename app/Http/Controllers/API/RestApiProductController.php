@@ -289,12 +289,13 @@ class RestApiProductController extends Controller
     {
         DB::beginTransaction();  
         try {
-            $product = Product::find($id);
-
+            $product = Product::with('image_product')->find($id);
+            
             if ($product) {
                 $data = $request->validated();
 
                 // Update the product with the validated data
+                
                 $product->seller_id = $data['seller_id'] ?? $product->seller_id;
                 $product->name = $data['name'] ?? $product->name;
                 $product->price = $data['price'] ?? $product->price;
@@ -306,18 +307,11 @@ class RestApiProductController extends Controller
 
                 // Find or create an associated image record
 
-                $images = Image_Product::where('product_id', $product->product_id)->get();
+                $images =$product->image_product ;//Image_Product::where('product_id', $product->product_id)->get();
+                //dd($images, count($images));
 
 
-
-                foreach($images as $image)
-                {
-
-
-
-
-
-                }
+                /*
                 //////////////////////////////////////////////////////////////////
                 if ($image) 
                 {
@@ -339,6 +333,7 @@ class RestApiProductController extends Controller
                         'image_proper_name' => $generateProperName, // Generate proper name
                     ]);
                 }
+                */
                 //////////////////////////////////////////////////////////////////
                 DB::commit();
                 return  $responseContent = json_encode(['success' => true,'message' => 'Produkt został zaktualizowany'], JSON_UNESCAPED_UNICODE,200);   

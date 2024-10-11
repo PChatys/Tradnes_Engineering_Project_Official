@@ -1,1 +1,5 @@
+<<<<<<<< HEAD:public/build/assets/PrimaryButton-BwBiD3lj.js
 import{j as r}from"./app-B4N6yUzd.js";function s({className:t="",disabled:e,children:o,...n}){return r.jsx("button",{...n,className:`inline-flex items-center px-4 py-2 bg-[#31363f] border border-transparent rounded-md font-semibold text-xs text-[#eeeeee] uppercase tracking-widest hover:bg-[#76abae] focus:bg-[#eeeee] active:bg-[#eeeee] focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 ${e&&"opacity-25"} `+t,disabled:e,children:o})}export{s as P};
+========
+import{j as r}from"./app-BImo_Mb1.js";function s({className:t="",disabled:e,children:o,...n}){return r.jsx("button",{...n,className:`inline-flex items-center px-4 py-2 bg-[#31363f] border border-transparent rounded-md font-semibold text-xs text-[#eeeeee] uppercase tracking-widest hover:bg-[#76abae] focus:bg-[#eeeee] active:bg-[#eeeee] focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 ${e&&"opacity-25"} `+t,disabled:e,children:o})}export{s as P};
+>>>>>>>> 3ae783f (1):public/build/assets/PrimaryButton-DXdGvx-M.js
