@@ -30,7 +30,7 @@ class UpdateProductRequest extends FormRequest
         $rules = [
 
             //'email' => 'required|string|lowercase|email|max:255|unique:users,email',
-            'seller_id' => 'required|integer|exists:sellers,seller_id',
+            'seller_id' => 'integer|exists:sellers,seller_id',
             'name' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:2000',
             'price' => 'nullable|numeric',

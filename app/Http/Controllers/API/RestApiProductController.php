@@ -289,6 +289,8 @@ class RestApiProductController extends Controller
     {
         $table_image_name = [] ;
         $table_path =[];
+        $data = $request->validated();
+        dd($data);
 
         DB::beginTransaction();  
         try {
