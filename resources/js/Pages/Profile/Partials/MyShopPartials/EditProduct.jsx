@@ -116,16 +116,6 @@ export default function EditProduct({
                 {error && <div className="error-message">{error}</div>}
                 <form onSubmit={handleSubmit}>
                     <div className="form-group">
-                        <label>Seller ID:</label>
-                        <input
-                            type="text"
-                            name="sellerId"
-                            value={sellerId}
-                            required
-                            readOnly
-                        />
-                    </div>
-                    <div className="form-group">
                         <label>Nazwa Produktu:</label>
                         <input
                             type="text"
