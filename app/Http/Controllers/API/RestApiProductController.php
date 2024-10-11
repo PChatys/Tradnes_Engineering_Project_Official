@@ -68,7 +68,7 @@ class RestApiProductController extends Controller
                 $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
             },
             'product_rating' => function ($query) {
-                $query->select('product_id', DB::raw('AVG(rating) as average_rating'))  // Calculate the average rating
+                $query->select('product_id', DB::raw('AVG(rating) as average_rating'), DB::RAW('COUNT(rating) as count_rating'))  // Calculate the average rating
                     ->groupBy('product_id');  // Group by product ID
             }
         ])->paginate($this->perPage);
