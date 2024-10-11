@@ -90,7 +90,6 @@ export default function MyShop({ auth }) {
             </div>
             {isModalOpen && (
                 <AddProduct
-                    auth={auth}
                     sellerId={sellerId}
                     onClose={handleModalClose}
                     onProductAdded={handleProductAdded}

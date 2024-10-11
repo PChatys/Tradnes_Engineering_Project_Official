@@ -5,12 +5,7 @@ import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import "../../../../../css/MyShop.css";
 import ImageNameInput from "../../../../Components/ImageNameInput";
 
-export default function AddProduct({
-    auth,
-    sellerId,
-    onClose,
-    onProductAdded,
-}) {
+export default function AddProduct({ sellerId, onClose, onProductAdded }) {
     const [productData, setProductData] = useState({
         seller_id: sellerId,
         name: "",
@@ -84,12 +79,12 @@ export default function AddProduct({
 
             // Add image files to formData as an array
             Array.from(imageFiles).forEach((file) => {
-                formData.append("image_file[]", file); 
+                formData.append("image_file[]", file);
             });
 
             // Add image names to formData as an array
             imageNames.forEach((name) => {
-                formData.append("image_name[]", name); 
+                formData.append("image_name[]", name);
             });
 
             const response = await axios.post("/api/products/add", formData, {
@@ -108,7 +103,8 @@ export default function AddProduct({
             console.error("Failed to add product:", error.response.data);
             setError(
                 "Błąd: " +
-                    (error.response?.data.message || "Wystąpił nieoczekiwany błąd.")
+                    (error.response?.data.message ||
+                        "Wystąpił nieoczekiwany błąd.")
             );
         }
     };
