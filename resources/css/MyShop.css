@@ -309,6 +309,10 @@ button[type="submit"]:hover {
 }
 
 /* -------------------- ImageNameInput -------------------- */
+.image-name-input {
+    margin: 50px 0;
+}
+
 .input-image {
     position: relative;
 }
@@ -322,10 +326,8 @@ button[type="submit"]:hover {
     margin-top: 10px;
 }
 
-.image-previews {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+.image-previews h5 {
+    flex: 100%;
 }
 
 .main-image-container,
@@ -352,14 +354,8 @@ button[type="submit"]:hover {
     object-fit: contain;
 }
 
-.other-images-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
 .other-images-container .other-images {
-    position: relative; /* Make the container position relative */
+    position: relative;
     width: 150px;
     height: 150px;
     background-color: #e3e3e3;
@@ -375,52 +371,58 @@ button[type="submit"]:hover {
     object-fit: contain;
 }
 
-/* Styling for the remove button */
+.other-image-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 45px;
+}
+
 .remove-button {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    background: red;
+    background: #31363f;
     color: white;
     cursor: pointer;
     padding: 5px;
-    font-size: 10px;
-    opacity: 1; /* Initially hidden */
-    transition: opacity 0.3s; /* Transition for smooth appearance */
+    font-size: 20px;
+    opacity: 0;
+    transition: opacity 0.2s;
 }
 
-.other-images-container .other-images:hover .remove-button {
-    opacity: 1; /* Show on hover */
+.remove-button:hover {
+    background-color: #454c58;
 }
 
-.thumbnail-container {
-    position: relative;
-    display: inline-block;
+.main-image .remove-button {
+    top: 78px;
+    right: 393px;
 }
 
-.thumbnail-container button {
+.other-images .remove-button {
+    top: 0px;
+    right: 0px;
+}
+
+.main-image-button {
     position: absolute;
-    bottom: 5px; /* Position at the bottom of the container */
-    left: 50%;
-    transform: translateX(-50%); /* Center horizontally */
-    padding: 5px;
-    font-size: 10px;
-    background-color: #007bff;
-    color: white;
-    border: none;
+    bottom: 0;
     cursor: pointer;
-    border-radius: 4px;
-    opacity: 0; /* Initially hidden */
-    transition: opacity 0.3s; /* Transition for smooth appearance */
+    margin: auto;
+    width: 100%;
+    background-color: #31363f;
+    opacity: 0;
+    padding: 2px;
+    transition: opacity 0.2s;
 }
 
-.other-images-container .other-images:hover .thumbnail-container button {
-    opacity: 1; /* Show on hover */
+.main-image-button:hover {
+    background-color: #454c58;
 }
 
-.thumbnail-container img {
-    width: 150px;
-    height: auto;
+.other-images:hover .remove-button,
+.other-images:hover .main-image-button,
+.main-image:hover .remove-button {
+    opacity: 1;
 }
 
 /* -------------------------------- myshop-right-container -------------------------------- */

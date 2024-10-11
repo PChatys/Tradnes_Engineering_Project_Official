@@ -94,36 +94,43 @@ const ImageNameInput = ({ onImageChange }) => {
 
                             <div className="other-images-container">
                                 <h5>Pozostałe zdjęcia:</h5>
-                                {imagePreviews.map(
-                                    (image, index) =>
-                                        index !== 0 && (
-                                            <div
-                                                key={index}
-                                                className="other-images"
-                                            >
-                                                <img
-                                                    src={image.preview}
-                                                    alt={`Zdjęcie ${index + 1}`}
-                                                />
-                                                <FontAwesomeIcon
-                                                    icon={faTimes}
-                                                    className="remove-button"
-                                                    onClick={() =>
-                                                        handleRemoveImage(index)
-                                                    }
-                                                />
-                                                <button
-                                                    onClick={() =>
-                                                        handleSetMainImage(
-                                                            index
-                                                        )
-                                                    }
+                                <div className="other-image-grid">
+                                    {imagePreviews.map(
+                                        (image, index) =>
+                                            index !== 0 && (
+                                                <div
+                                                    key={index}
+                                                    className="other-images"
                                                 >
-                                                    Ustaw jako główne
-                                                </button>
-                                            </div>
-                                        )
-                                )}
+                                                    <img
+                                                        src={image.preview}
+                                                        alt={`Zdjęcie ${
+                                                            index + 1
+                                                        }`}
+                                                    />
+                                                    <FontAwesomeIcon
+                                                        icon={faTimes}
+                                                        className="remove-button"
+                                                        onClick={() =>
+                                                            handleRemoveImage(
+                                                                index
+                                                            )
+                                                        }
+                                                    />
+                                                    <span
+                                                        className="main-image-button"
+                                                        onClick={() =>
+                                                            handleSetMainImage(
+                                                                index
+                                                            )
+                                                        }
+                                                    >
+                                                        Ustaw jako główne
+                                                    </span>
+                                                </div>
+                                            )
+                                    )}
+                                </div>
                             </div>
                         </div>
                     )}
