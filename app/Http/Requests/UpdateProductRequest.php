@@ -30,14 +30,14 @@ class UpdateProductRequest extends FormRequest
         $rules = [
 
             //'email' => 'required|string|lowercase|email|max:255|unique:users,email',
-            'seller_id' => 'integer|exists:sellers,seller_id',
+            'seller_id' => 'required|integer|exists:sellers,seller_id',
             'name' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:2000',
             'price' => 'nullable|numeric',
             'quantity' => 'nullable|integer',
             'condition' => 'nullable|string',
             'category_id' => 'integer|exists:categories,category_id',
-            'image_name*' => 'string|max:255', // Allows an array of image names
+            'image_name.*' => 'string|max:255', // Allows an array of image names
             'image_file.*' => 'image|mimes:jpeg,png,jpg|max:1536', // Allows an array of image files
             
         ];

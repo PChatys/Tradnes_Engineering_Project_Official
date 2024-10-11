@@ -290,14 +290,15 @@ class RestApiProductController extends Controller
         $table_image_name = [] ;
         $table_path =[];
         $data = $request->validated();
-        dd($data);
+        dd($request);
+        
 
         DB::beginTransaction();  
         try {
 
             $product = Product::with('image_product')->find($id);
             
-            dd($product);
+            
 
             if ($product) 
             {
@@ -342,7 +343,7 @@ class RestApiProductController extends Controller
                 //Chceck mian image
                
 
-                
+                /*
                 //////////////////////////////////////////////////////////////////
                 if ($image) 
                 {
@@ -364,6 +365,7 @@ class RestApiProductController extends Controller
                         'image_proper_name' => $generateProperName, // Generate proper name
                     ]);
                 }
+                    */
                 
                 //////////////////////////////////////////////////////////////////
                 DB::commit();
