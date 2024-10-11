@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "../../../css/ProductGallery.css";
 
 const ProductGallery = ({
@@ -10,29 +10,46 @@ const ProductGallery = ({
     setGalleryStartIndex,
     product,
 }) => {
+    const [imageLoaded, setImageLoaded] = useState(false);
+    const [isFadingOut, setIsFadingOut] = useState(false); // Nowy stan na animację fade-out
+
+    useEffect(() => {
+        if (currentImageIndex < galleryStartIndex) {
+            setGalleryStartIndex(currentImageIndex);
+        } else if (currentImageIndex >= galleryStartIndex + 4) {
+            setGalleryStartIndex(currentImageIndex - 3);
+        }
+    }, [currentImageIndex, galleryStartIndex, setGalleryStartIndex]);
+
     const handleImageClick = (imagePath, index) => {
-        setSelectedImage(imagePath);
-        setCurrentImageIndex(index);
+        triggerImageChange(() => {
+            setSelectedImage(imagePath);
+            setCurrentImageIndex(index);
+        });
     };
 
     const handleNextImage = () => {
         if (currentImageIndex < product.image_product.length - 1) {
             const nextIndex = currentImageIndex + 1;
-            setSelectedImage(product.image_product[nextIndex].path);
-            setCurrentImageIndex(nextIndex);
+            triggerImageChange(() => {
+                setSelectedImage(product.image_product[nextIndex].path);
+                setCurrentImageIndex(nextIndex);
+            });
         }
     };
 
     const handlePrevImage = () => {
         if (currentImageIndex > 0) {
             const prevIndex = currentImageIndex - 1;
-            setSelectedImage(product.image_product[prevIndex].path);
-            setCurrentImageIndex(prevIndex);
+            triggerImageChange(() => {
+                setSelectedImage(product.image_product[prevIndex].path);
+                setCurrentImageIndex(prevIndex);
+            });
         }
     };
 
     const handleNextGallery = () => {
-        if (galleryStartIndex < product.image_product.length - 4) {
+        if (galleryStartIndex + 4 < product.image_product.length) {
             setGalleryStartIndex(galleryStartIndex + 1);
         }
     };
@@ -41,6 +58,20 @@ const ProductGallery = ({
         if (galleryStartIndex > 0) {
             setGalleryStartIndex(galleryStartIndex - 1);
         }
+    };
+
+    // Trigger fade-out, change image, then fade-in
+    const triggerImageChange = (changeImageFn) => {
+        setIsFadingOut(true);
+        setTimeout(() => {
+            changeImageFn();
+            setImageLoaded(false);
+            setIsFadingOut(false);
+        }, 200); // fade-out (ms)
+    };
+
+    const handleImageLoad = () => {
+        setImageLoaded(true);
     };
 
     return (
@@ -57,7 +88,10 @@ const ProductGallery = ({
                 <img
                     src={selectedImage || "/images/digital-picture.png"}
                     alt={product.name}
-                    className="product-detail-image"
+                    className={`product-detail-image ${
+                        imageLoaded ? "loaded" : ""
+                    } ${isFadingOut ? "fading-out" : ""}`} // Dodanie klasy fading-out
+                    onLoad={handleImageLoad}
                 />
                 <button
                     className="right-arrow"

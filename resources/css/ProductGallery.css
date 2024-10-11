@@ -1,15 +1,16 @@
+.product-gallery {
+    max-width: 100%; /* Ensure it takes up the full width of its container */
+    margin: 0 auto; /* Center the gallery within its container */
+}
+
 .product-detail-image-container {
     position: relative;
     width: 100%;
     height: 450px;
-    background-color: #e3e3e3;
-    display: flex;
-    justify-items: center;
-    align-items: center;
-    overflow: hidden;
     margin: auto;
     border-radius: 10px;
     margin-bottom: 20px;
+    background-color: #e3e3e3;
 }
 
 /* Product image styling */
@@ -17,6 +18,17 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.product-detail-image.loaded {
+    opacity: 1;
+}
+
+.product-detail-image.fading-out {
+    opacity: 0;
+    transition: opacity 0.2s ease;
 }
 
 .left-arrow,
@@ -78,7 +90,28 @@
     background: none;
     border: none;
     color: #eeeeee;
-    font-size: 24px; /* Adjust size as needed */
+    font-size: 24px;
+    background-color: rgba(0, 0, 0, 0.4);
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.gallery-arrow:hover {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+.left-arrow-gallery {
+    position: absolute;
+    left: 120px;
+    top: 12px;
+    z-index: 10;
+}
+
+.right-arrow-gallery {
+    position: absolute;
+    right: 120px;
+    top: 12px;
+    z-index: 10;
 }
 
 .product-image-thumbnail {
@@ -91,8 +124,19 @@
     transition: opacity 0.5s ease;
 }
 
+.product-image-thumbnail.active {
+    border: 2px solid yellow;
+}
+
 .thumbnail-image {
     width: 100%;
     height: 100%;
     object-fit: contain;
+}
+
+.each-slide {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 450px; /* Adjust based on your needs */
 }
