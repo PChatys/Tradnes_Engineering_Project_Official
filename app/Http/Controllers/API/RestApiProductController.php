@@ -28,7 +28,7 @@ class RestApiProductController extends Controller
     /**
      * Display a listing of the resource.
      */
-    
+    /*
     public function index()
     {
         // Fetch all products with their related category and image products
@@ -53,9 +53,10 @@ class RestApiProductController extends Controller
         else{   return response()->json($products);   }
         
     }
+        */
         
 
-    /* Przyspiesz czas odpowiedzi !!!!!!!!!!
+    
     public function index()
     {
         // Fetch all products with their related category, image products, and average product rating
@@ -79,7 +80,7 @@ class RestApiProductController extends Controller
         } 
         else {   return response()->json($products); }
     }
-        */ 
+       
 
 
 
