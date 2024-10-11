@@ -78,7 +78,8 @@ class RestApiProductController extends Controller
         {
             return response()->json(['success' => false, 'message' => 'Brak produktów w bazie danych!'], 404);
         } 
-        else {   return response()->json($products); }
+        else {  
+             return response()->json($products); }
     }
        
 
@@ -134,7 +135,11 @@ class RestApiProductController extends Controller
         }, 
         'image_product' => function ($query) {
             $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name'); // Select only the necessary column
-        }
+        },
+        'product_rating' => function ($query) {
+                $query->select('product_id', DB::raw('AVG(rating) as average_rating'), DB::RAW('COUNT(rating) as count_rating'))  // Calculate the average rating
+                    ->groupBy('product_id');  // Group by product ID
+            }
     ])->paginate($this->perPage);
 
     // Return a response if no products are found
