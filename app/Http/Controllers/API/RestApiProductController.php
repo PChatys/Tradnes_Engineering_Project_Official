@@ -287,12 +287,15 @@ class RestApiProductController extends Controller
      */
     public function update($id, UpdateProductRequest $request)
     {
+        $data = $request->validated();
+        dd($data['seller_id']);
         DB::beginTransaction();  
         try {
             $product = Product::with('image_product')->find($id);
             
             if ($product) {
                 $data = $request->validated();
+                
 
                 // Update the product with the validated data
                 

@@ -37,8 +37,9 @@ class UpdateProductRequest extends FormRequest
             'quantity' => 'nullable|integer',
             'condition' => 'nullable|string',
             'category_id' => 'integer|exists:categories,category_id',
-            'image_name' => 'nullable|string',
-
+            'image_name*' => 'string|max:255', // Allows an array of image names
+            'image_file.*' => 'image|mimes:jpeg,png,jpg|max:1536', // Allows an array of image files
+            
         ];
 
         return $rules;
