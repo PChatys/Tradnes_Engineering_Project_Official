@@ -287,16 +287,22 @@ class RestApiProductController extends Controller
      */
     public function update($id, UpdateProductRequest $request)
     {
-        $data = $request->validated();
-        dd($data['seller_id']);
+        $table_image_name = [] ;
+        $table_path =[];
+
         DB::beginTransaction();  
         try {
+
             $product = Product::with('image_product')->find($id);
             
-            if ($product) {
-                $data = $request->validated();
-                
+            dd($product);
 
+            if ($product) 
+            {
+                $data = $request->validated();
+                $imagesNames = $request->input('image_name');
+                $files = $request->file('image_file');
+                
                 // Update the product with the validated data
                 
                 $product->seller_id = $data['seller_id'] ?? $product->seller_id;
@@ -311,10 +317,30 @@ class RestApiProductController extends Controller
                 // Find or create an associated image record
 
                 $images =$product->image_product ;//Image_Product::where('product_id', $product->product_id)->get();
-                //dd($images, count($images));
+                
+
+                //Chceck main image
+                if($images[0]->image_proper_name == $table_image_name[0])
+                {   
+                    
+
+                }
+
+                for($i=1; $i<count($images); $i++)
+                {
+                    
+
+                    
+
+                }
+                
 
 
-                /*
+                    
+                //Chceck mian image
+               
+
+                
                 //////////////////////////////////////////////////////////////////
                 if ($image) 
                 {
@@ -336,7 +362,7 @@ class RestApiProductController extends Controller
                         'image_proper_name' => $generateProperName, // Generate proper name
                     ]);
                 }
-                */
+                
                 //////////////////////////////////////////////////////////////////
                 DB::commit();
                 return  $responseContent = json_encode(['success' => true,'message' => 'Produkt został zaktualizowany'], JSON_UNESCAPED_UNICODE,200);   
