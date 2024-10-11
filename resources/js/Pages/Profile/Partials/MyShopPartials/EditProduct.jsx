@@ -54,6 +54,8 @@ export default function EditProduct({
             return;
         }
 
+        
+
         // Post the updated product data
         try {
             const formData = new FormData();
