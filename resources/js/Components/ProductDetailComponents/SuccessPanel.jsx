@@ -21,11 +21,13 @@ const SuccessPanel = ({ item, onClose, onContinueShopping, onGoToCart }) => {
                 </button>
                 <h2>Dodano do koszyka!</h2>
                 <div className="success-panel-item">
-                    <img
-                        src={item.image || "/images/digital-picture.png"}
-                        alt={item.name}
-                        className="success-panel-item-image"
-                    />
+                    <div className="success-panel-item-image-container">
+                        <img
+                            src={item.image || "/images/digital-picture.png"}
+                            alt={item.name}
+                            className="success-panel-item-image"
+                        />
+                    </div>
                     <div className="success-panel-item-details">
                         <h3>{item.name}</h3>
                         <p>Cena: {item.price} zł</p>

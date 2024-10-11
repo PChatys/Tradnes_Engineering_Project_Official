@@ -10,6 +10,7 @@ import SuccessPanel from "@/Components/ProductDetailComponents/SuccessPanel";
 import ProductRatingSection from "@/Pages/Profile/Partials/ProductDetailPartials/ProductRatingSection";
 import Loading from "@/Components/Loading";
 import ProductRating from "@/Components/ProductRating";
+import ProductGallery from "@/Components/ProductDetailComponents/ProductGallery";
 
 export default function ProductDetail({ auth }) {
     const { productId } = usePage().props;
@@ -18,6 +19,9 @@ export default function ProductDetail({ auth }) {
     const [quantity, setQuantity] = useState(1); // Default quantity is 1
     const [error, setError] = useState(null);
     const [showSuccessPanel, setShowSuccessPanel] = useState(false);
+    const [selectedImage, setSelectedImage] = useState(null); // To store the selected image
+    const [currentImageIndex, setCurrentImageIndex] = useState(0); // To track the current image index
+    const [galleryStartIndex, setGalleryStartIndex] = useState(0); // Start index for the gallery display
     const ratingSectionRef = useRef(null);
 
     const fetchProductData = async (productId) => {
@@ -30,6 +34,9 @@ export default function ProductDetail({ auth }) {
         try {
             const data = await fetchProductData(productId);
             setProduct(data);
+            setSelectedImage(data.image_product?.[0]?.path); // Set initial selected image
+            setCurrentImageIndex(0); // Reset index when fetching new product
+            setGalleryStartIndex(0); // Reset gallery start index
         } catch (error) {
             console.error("Error fetching product:", error);
             setError("Error fetching product details");
@@ -124,13 +131,14 @@ export default function ProductDetail({ auth }) {
                                     }
                                 }}
                             />
-                            <img
-                                src={
-                                    product.image_product?.[0]?.path ||
-                                    "/images/digital-picture.png"
-                                }
-                                alt={product.name}
-                                className="product-detail-image"
+                            <ProductGallery
+                                selectedImage={selectedImage}
+                                setSelectedImage={setSelectedImage}
+                                currentImageIndex={currentImageIndex}
+                                setCurrentImageIndex={setCurrentImageIndex}
+                                galleryStartIndex={galleryStartIndex}
+                                setGalleryStartIndex={setGalleryStartIndex}
+                                product={product}
                             />
 
                             <p className="product-detail-condition">

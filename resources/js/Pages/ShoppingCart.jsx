@@ -101,12 +101,12 @@ export default function ShoppingCart({ auth }) {
     // Remove a product from the cart by setting its quantity to 0
     const removeFromCart = async (basketItemId) => {
         try {
-            // Call updateCart to set the quantity to 0
-            await updateCart(basketItemId, 0);
-
             // Recalculate total price after removing the item
             const newTotalPrice = calculateTotalPrice(cart);
             setTotalPrice(newTotalPrice);
+
+            // Call updateCart to set the quantity to 0
+            await updateCart(basketItemId, 0);
         } catch (error) {
             console.error("Error removing from cart:", error);
         }
@@ -151,15 +151,17 @@ export default function ShoppingCart({ auth }) {
                                             <Link
                                                 href={`/products/${item.product.product_id}`}
                                             >
-                                                <img
-                                                    className="cart-item-image"
-                                                    src={
-                                                        item.product.image
-                                                            .path ||
-                                                        "../../images/digital-picture.png"
-                                                    }
-                                                    alt={item.product.name}
-                                                />
+                                                <div className="cart-item-image-container">
+                                                    <img
+                                                        className="cart-item-image"
+                                                        src={
+                                                            item.product.image
+                                                                .path ||
+                                                            "../../images/digital-picture.png"
+                                                        }
+                                                        alt={item.product.name}
+                                                    />
+                                                </div>
                                             </Link>
                                             <div className="cart-item-details">
                                                 <Link

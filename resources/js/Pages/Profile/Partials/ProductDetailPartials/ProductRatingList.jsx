@@ -66,10 +66,11 @@ const ProductRatingList = forwardRef(
                     `/api/rating_products/show_product/${productId}?page=${page}`
                 );
 
-                const sortedRatings = response.data.data.sort(
-                    (a, b) => new Date(b.created_at) - new Date(a.created_at)
-                );
-                setRatings(sortedRatings);
+                const ratingsData = Array.isArray(response.data.data)
+                    ? response.data.data
+                    : [];
+
+                setRatings(ratingsData);
                 setPagination({
                     current_page: response.data.current_page,
                     last_page: response.data.last_page,
@@ -83,10 +84,9 @@ const ProductRatingList = forwardRef(
             }
         };
 
-        // Umożliwia wywołanie funkcji z komponentu nadrzędnego przez ref
         useImperativeHandle(ref, () => ({
             fetchRatings: () => {
-                fetchRatings(currentPage); // Odświeżanie ocen
+                fetchRatings(currentPage);
             },
         }));
 
