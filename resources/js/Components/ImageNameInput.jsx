@@ -15,7 +15,9 @@ const ImageNameInput = ({ onImageChange }) => {
 
         const validFiles = files.filter((file) => {
             if (file.size > 1.5 * 1024 * 1024) {
-                setError(`Plik ${file.name} jest za duży. Maksymalny rozmiar to 1,5 MB.`);
+                setError(
+                    `Plik ${file.name} jest za duży. Maksymalny rozmiar to 1,5 MB.`
+                );
                 return false;
             }
             return true;
@@ -39,7 +41,7 @@ const ImageNameInput = ({ onImageChange }) => {
             const newImages = [...imagePreviews, ...previewsData];
             setImagePreviews(newImages);
             // Sending the file array to the parent component
-            onImageChange(newImages.map((img) => img.file)); 
+            onImageChange(newImages.map((img) => img.file));
         });
     };
 
@@ -60,7 +62,7 @@ const ImageNameInput = ({ onImageChange }) => {
     return (
         <div>
             <div className="form-group">
-                <label>Wybierz zdjęcia (do 10):</label>
+                <label>Wybierz zdjęcia {imagePreviews.length} / 10:</label>
                 <div className="input-image">
                     <input
                         type="file"
@@ -71,13 +73,23 @@ const ImageNameInput = ({ onImageChange }) => {
                     />
                     {error && <div className="error-message">{error}</div>}
 
-                    <p>
-                        Liczba wybranych zdjęć: {imagePreviews.length} / 10
-                    </p>
-
                     {imagePreviews.length > 0 && (
-                        <div className="image-previews" style={{ display: "flex", flexWrap: "wrap", gap: "20px", alignItems: "flex-start" }}>
-                            <div className="main-image" style={{ position: "relative", display: "inline-block" }}>
+                        <div
+                            className="image-previews"
+                            style={{
+                                display: "flex",
+                                flexWrap: "wrap",
+                                gap: "20px",
+                                alignItems: "flex-start",
+                            }}
+                        >
+                            <div
+                                className="main-image"
+                                style={{
+                                    position: "relative",
+                                    display: "inline-block",
+                                }}
+                            >
                                 <h5>Główne zdjęcie:</h5>
                                 <img
                                     src={imagePreviews[0].preview}
@@ -105,54 +117,75 @@ const ImageNameInput = ({ onImageChange }) => {
                                 </span>
                             </div>
 
-                            <div className="other-images" style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
-                                {imagePreviews.map((image, index) =>
-                                    index !== 0 && (
-                                        <div key={index} style={{ position: "relative", display: "inline-block" }}>
-                                            <h5>Pozostałe zdjęcia:</h5>
-                                            <img
-                                                src={image.preview}
-                                                alt={`Zdjęcie ${index + 1}`}
+                            <div
+                                className="other-images"
+                                style={{
+                                    display: "flex",
+                                    gap: "20px",
+                                    flexWrap: "wrap",
+                                }}
+                            >
+                                <h5>Pozostałe zdjęcia:</h5>
+                                {imagePreviews.map(
+                                    (image, index) =>
+                                        index !== 0 && (
+                                            <div
+                                                key={index}
                                                 style={{
-                                                    width: "150px",
-                                                    height: "auto",
-                                                    border: "1px solid #ccc",
+                                                    position: "relative",
+                                                    display: "inline-block",
                                                 }}
-                                            />
-                                            <span
-                                                style={{
-                                                    position: "absolute",
-                                                    top: "25px",
-                                                    right: "1px",
-                                                    background: "red",
-                                                    color: "white",
-                                                    cursor: "pointer",
-                                                    padding: "5px",
-                                                    fontSize: "10px",
-                                                }}
-                                                onClick={() => handleRemoveImage(index)}
                                             >
-                                                X
-                                            </span>
-                                            <button
-                                                style={{
-                                                    position: "absolute",
-                                                    top: "25px",
-                                                    right: "30px",
-                                                    padding: "5px",
-                                                    fontSize: "10px",
-                                                    backgroundColor: "#007bff",
-                                                    color: "white",
-                                                    border: "none",
-                                                    cursor: "pointer",
-                                                    borderRadius: "4px",
-                                                }}
-                                                onClick={() => handleSetMainImage(index)}
-                                            >
-                                                Ustaw jako główne
-                                            </button>
-                                        </div>
-                                    )
+                                                <img
+                                                    src={image.preview}
+                                                    alt={`Zdjęcie ${index + 1}`}
+                                                    style={{
+                                                        width: "150px",
+                                                        height: "auto",
+                                                        border: "1px solid #ccc",
+                                                    }}
+                                                />
+                                                <span
+                                                    style={{
+                                                        position: "absolute",
+                                                        top: "25px",
+                                                        right: "1px",
+                                                        background: "red",
+                                                        color: "white",
+                                                        cursor: "pointer",
+                                                        padding: "5px",
+                                                        fontSize: "10px",
+                                                    }}
+                                                    onClick={() =>
+                                                        handleRemoveImage(index)
+                                                    }
+                                                >
+                                                    X
+                                                </span>
+                                                <button
+                                                    style={{
+                                                        position: "absolute",
+                                                        top: "25px",
+                                                        right: "30px",
+                                                        padding: "5px",
+                                                        fontSize: "10px",
+                                                        backgroundColor:
+                                                            "#007bff",
+                                                        color: "white",
+                                                        border: "none",
+                                                        cursor: "pointer",
+                                                        borderRadius: "4px",
+                                                    }}
+                                                    onClick={() =>
+                                                        handleSetMainImage(
+                                                            index
+                                                        )
+                                                    }
+                                                >
+                                                    Ustaw jako główne
+                                                </button>
+                                            </div>
+                                        )
                                 )}
                             </div>
                         </div>

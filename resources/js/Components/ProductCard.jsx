@@ -49,6 +49,43 @@ const ProductCard = ({ product, auth }) => {
         window.location.href = route("cart");
     };
 
+    // Helper function to render stars based on the average rating
+    const renderStars = (rating) => {
+        const fullStars = Math.floor(rating);
+        const halfStar = rating % 1 >= 0.5 ? 1 : 0;
+        const emptyStars = 5 - fullStars - halfStar;
+
+        return (
+            <div className="star-rating">
+                {Array(fullStars)
+                    .fill()
+                    .map((_, i) => (
+                        <span key={`full-${i}`} className="star full">
+                            &#9733;
+                        </span>
+                    ))}
+                {halfStar === 1 && <span className="star half">&#9733;</span>}
+                {Array(emptyStars)
+                    .fill()
+                    .map((_, i) => (
+                        <span key={`empty-${i}`} className="star empty">
+                            &#9733;
+                        </span>
+                    ))}
+            </div>
+        );
+    };
+
+    const averageRating =
+        product.product_rating && product.product_rating.length > 0
+            ? parseFloat(product.product_rating[0].average_rating).toFixed(1)
+            : 0; // Default to 0 if no rating is available
+
+    const ratingCount =
+        product.product_rating && product.product_rating.length > 0
+            ? product.product_rating[0].count_rating
+            : 0; // Default to 0 if no count is available
+
     return (
         <>
             <div
@@ -58,25 +95,33 @@ const ProductCard = ({ product, auth }) => {
                 onMouseEnter={() => setShowCartIcon(true)} // Show cart icon on hover
                 onMouseLeave={() => setShowCartIcon(false)} // Hide cart icon on leave
             >
-                <Link href={`/products/${product.product_id}`}>
-                    <div className="product-card-content">
-                        <div className="product-image-container">
-                            <img
-                                src={
-                                    product.image_product?.[0]?.path ||
-                                    "../../images/digital-picture.png"
-                                }
-                                alt={product.name || "Product image"}
-                                className="product-image"
-                            />
+                {isInView && (
+                    <Link href={`/products/${product.product_id}`}>
+                        <div className="product-card-content">
+                            <div className="product-image-container">
+                                <img
+                                    src={
+                                        product.image_product?.[0]?.path ||
+                                        "../../images/digital-picture.png"
+                                    }
+                                    alt={product.name || "Product image"}
+                                    className="product-image"
+                                />
+                            </div>
+                            <h2 className="product-name">{product.name}</h2>
+                            <p className="product-price">{product.price} zł</p>
+
+                            <div
+                                className="product-rating"
+                                style={{ cursor: "pointer" }}
+                            >
+                                <p>{averageRating}</p>
+                                <p>{renderStars(averageRating)}</p>
+                                <p>({ratingCount} ocen)</p>
+                            </div>
                         </div>
-                        <h2 className="product-name">{product.name}</h2>
-                        <p className="product-price">{product.price} zł</p>
-                        {isInView && (
-                            <ProductRating productId={product.product_id} />
-                        )}
-                    </div>
-                </Link>
+                    </Link>
+                )}
 
                 {showCartIcon && ( // Conditionally render cart icon
                     <div className="cart-icon-container">
@@ -93,7 +138,7 @@ const ProductCard = ({ product, auth }) => {
                 <SuccessPanel
                     item={{
                         name: product.name,
-                        image: product.image_products?.[0]?.path || null,
+                        image: product.image_product?.[0]?.path || null,
                         price: product.price,
                         quantity: 1,
                     }}
