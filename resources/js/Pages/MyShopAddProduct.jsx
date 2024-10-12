@@ -211,15 +211,6 @@ export default function MyShopAddProduct({ auth }) {
                                 </div>
                             </div>
                             <div className="form-group">
-                                <label>Opis:</label>
-                                <textarea
-                                    name="description"
-                                    value={productData.description}
-                                    onChange={handleChange}
-                                    required
-                                />
-                            </div>
-                            <div className="form-group">
                                 <label>Kategoria:</label>
                                 <select
                                     name="category_id"
@@ -237,6 +228,15 @@ export default function MyShopAddProduct({ auth }) {
                                         </option>
                                     ))}
                                 </select>
+                            </div>
+                            <div className="form-group">
+                                <label>Opis:</label>
+                                <textarea
+                                    name="description"
+                                    value={productData.description}
+                                    onChange={handleChange}
+                                    required
+                                />
                             </div>
 
                             <ImageNameInput
