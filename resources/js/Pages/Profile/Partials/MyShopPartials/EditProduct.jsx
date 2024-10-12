@@ -46,18 +46,13 @@ export default function EditProduct({
     const handleChange = (e) => {
         setProductData({ ...productData, [e.target.name]: e.target.value });
     };
-/*
+
     const handleImageChange = (files) => {
         setImageFiles(files); // Zapisz nowe pliki obrazów
         const names = Array.from(files).map((file) => file.name); // Tworzymy nową tablicę nazw plików
         setImageNames((prevImageNames) => [...prevImageNames, ...names]); // Dodajemy nowe nazwy obrazów
     };
-    */
-    const handleImageChange = (files) => {
-        setImageFiles(files); // Set the image files
-        const names = Array.from(files).map((file) => file.name); // Create an array of image names
-        setImageNames(names); // Set the image names
-    };
+    
 
     const handleImageOrderChange = (updatedImages, updatedPaths) => {
         setImageNames(updatedImages); // Zaktualizuj kolejność nazw obrazów
