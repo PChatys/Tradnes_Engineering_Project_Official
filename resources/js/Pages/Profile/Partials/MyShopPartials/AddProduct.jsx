@@ -61,12 +61,12 @@ export default function AddProduct({ sellerId, onClose, onProductAdded }) {
         }
 
         if (imageNames.length === 0) {
-            setError("Nazwa obrazu jest wymagana!");
+            setError("Dodaj zdjęcie produktu!");
             return;
         }
 
         if (imageFiles.length === 0) {
-            setError("Plik obrazu jest wymagany!");
+            setError("!");
             return;
         }
 
