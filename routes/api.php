@@ -71,6 +71,8 @@ Route::middleware(['auth:api'])->group(function () {
         Route::patch('/products/update/{id}', [RestApiProductController::class, 'update']); // Update product
         Route::get('/products/list_seller/{id}', [RestApiProductController::class, 'showBySeller']); // Show product by id_seller
         Route::get('/products/list_category/{id}', [RestApiProductController::class, 'showByCategory']); // Show product by id_category
+        Route::post('/products/update_photo/{id}', [RestApiProductController::class, 'update_photo']); // Update photo product
+        
 
         
 

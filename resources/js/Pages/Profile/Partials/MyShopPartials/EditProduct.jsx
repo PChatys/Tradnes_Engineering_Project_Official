@@ -19,15 +19,16 @@ export default function EditProduct({
         condition: product.condition || "",
         description: product.description || "",
         category_id: product.category_id || "",
-        image_name: product.image_name || "",
+        image_name: product.image_product.map(image => image.image_proper_name) || [],
+        path: product.image_product.map(image => image.path) || [],
     });
 
-    const [imageFile, setImageFile] = useState(null); // Set the image file
+    const [imageFiles, setImageFiles] = useState([]); // Table of image files
+    const [imageNames, setImageNames] = useState([]); // Table of image names
     const [categories, setCategories] = useState([]);
     const [error, setError] = useState("");
 
     useEffect(() => {
-        // Fetch categories
         const fetchCategories = async () => {
             try {
                 const response = await axios.get("/api/categories/list");
@@ -45,14 +46,40 @@ export default function EditProduct({
         setProductData({ ...productData, [e.target.name]: e.target.value });
     };
 
+    const handleImageChange = (files) => {
+        setImageFiles(files); // Set the image files
+        const names = Array.from(files).map((file) => file.name); // Create an array of image names
+        setImageNames(names); // Set the image names
+    };
+
+    
+
+
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        const imageArray = productData.image_name.join(',').split(',');
+        
         // Validate product data before submitting
         if (!productData.name || !productData.price || !productData.quantity) {
             setError("Wszystkie pola są wymagane!");
             return;
         }
+
+        if (!productData.seller_id) {
+            setError("ID sprzedawcy jest wymagane!");
+            return;
+        }
+
+        if (imageArray.length === 0) {
+            setError("Nazwa obrazu jest wymagana!");
+            return;
+        }
+        
+        
+
+        
 
         // Post the updated product data
         try {
@@ -60,47 +87,73 @@ export default function EditProduct({
             Object.keys(productData).forEach((key) => {
                 formData.append(key, productData[key]);
             });
-            if (imageFile) {
-                formData.append("image_file", imageFile); // Add the image file to the form data if changed
-            }
 
-            const response = await axios.put(
-                `/api/products/update/${product.product_id}`,
-                formData,
+            // Add image files to formData as an array
+            Array.from(imageFiles).forEach((file) => {
+                formData.append("image_file[]", file);
+            });
+
+            // Add image names to formData as an array
+            imageNames.forEach((name) => {
+                formData.append("image_name_new[]", name);
+            });
+            /*
+            const response = await axios.put(`/api/products/update/${product.product_id}`,formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            });
+            */
+            console.log("Wysyłane dane:", Array.from(formData.entries())); // Logowanie danych
+            
+            console.log("Ilość obrazów:", imageArray.length);
+
+
+            const response = await axios.put(`/api/products/update/${product.product_id}`,
                 {
-                    headers: {
-                        "Content-Type": "multipart/form-data",
-                    },
+                    name: productData.name,
+                    price: productData.price,
+                    quantity: productData.quantity,
+                    condition: productData.condition,
+                    description: productData.description,
+                    category_id: productData.category_id,
+                    image_name: productData.image_name,
+                    seller_id: productData.seller_id    
+                    
+                    
                 }
-            );
-            if (response.data.success) {
-                setError("");
-                onProductUpdated(); // Notify parent to refresh product list
-            } else {
-                setError("Błąd: " + response.data.message);
+                );
+
+                if (response.data.success) {
+                    // Now send the image data
+                    console.log("Wysyłane dane zdjęć:", Array.from(formData.entries()));
+                    const response2 = await axios.post(`/api/products/update_photo/${product.product_id}`, formData, {
+                        headers: {
+                            "Content-Type": "multipart/form-data",
+                        },
+                    });
+        
+                    // Handle the second response if needed
+                    if (response2.data.success) {
+                        setError("");
+                        onProductUpdated(); // Ensure this is the correct function to call on success
+                        onClose();
+                    } else {
+                        setError("Błąd przy przesyłaniu zdjęć: " + response2.data.message);
+                    }
+                } else {
+                    setError("Błąd: " + response.data.message);
+                }
+            } catch (error) {
+                console.error("Failed to update product:", error.response.data);
+                setError("Błąd: " + (error.response?.data.message || "Wystąpił nieoczekiwany błąd."));
             }
-        } catch (error) {
-            console.error("Failed to update product:", error.response.data);
-            setError(
-                "Błąd: " +
-                    (error.response?.data.message ||
-                        "Wystąpił nieoczekiwany błąd.")
-            );
-        }
     };
 
     const handleOverlayClick = (e) => {
         if (e.target.classList.contains("modal-overlay")) {
             onClose();
         }
-    };
-
-    const handleImageChange = (file) => {
-        setImageFile(file); // Set the image file
-        setProductData((prevData) => ({
-            ...prevData,
-            image_name: file.name, // Set the image name
-        }));
     };
 
     return (

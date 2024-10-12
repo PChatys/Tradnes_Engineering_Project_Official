@@ -68,7 +68,7 @@ class UpdateProductRequest extends FormRequest
 
     public function messages()
     {
-        $user_account_type = $this->input('user_type');
+        
         $rules= [
 
             'seller_id.required' => 'Id sprzedawcy jest wymagane',

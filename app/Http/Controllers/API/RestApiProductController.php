@@ -15,6 +15,7 @@ USE Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManager;
 use Illuminate\Support\Facades\Crypt;
+use App\Http\Requests\UpdateProductPhotoRequest;
 
 
 
@@ -286,26 +287,17 @@ class RestApiProductController extends Controller
      * Update the specified resource in storage.
      */
     public function update($id, UpdateProductRequest $request)
-    {
-        $table_image_name = [] ;
-        $table_path =[];
+    {     
         $data = $request->validated();
-        dd($request);
-        
-
+       
         DB::beginTransaction();  
         try {
 
             $product = Product::with('image_product')->find($id);
-            
-            
 
             if ($product) 
             {
                 $data = $request->validated();
-                $imagesNames = $request->input('image_name');
-                $files = $request->file('image_file');
-                
                 // Update the product with the validated data
                 
                 $product->seller_id = $data['seller_id'] ?? $product->seller_id;
@@ -316,32 +308,6 @@ class RestApiProductController extends Controller
                 $product->description = $data['description'] ?? $product->description;
                 $product->category_id = $data['category_id'] ?? $product->category_id;
                 $product->save();
-
-                // Find or create an associated image record
-
-                $images =$product->image_product ;//Image_Product::where('product_id', $product->product_id)->get();
-                
-
-                //Chceck main image
-                if($images[0]->image_proper_name == $table_image_name[0])
-                {   
-                    
-
-                }
-
-                for($i=1; $i<count($images); $i++)
-                {
-                    
-
-                    
-
-                }
-                
-
-
-                    
-                //Chceck mian image
-               
 
                 /*
                 //////////////////////////////////////////////////////////////////
@@ -381,6 +347,89 @@ class RestApiProductController extends Controller
             DB::rollBack();
             return  $responseContent = json_encode(['success' => false,'message' => 'Błąd podczas aktualizacji produktu'], JSON_UNESCAPED_UNICODE,500);
         }
+    }
+
+    public function update_photo($id , UpdateProductPhotoRequest $request)
+    {
+        $data = $request->validated();
+        $table_image_name = [];
+        $table_path = [];
+        $imagesNamesNew = $request->input('image_name_new');
+        $files = $request->file('image_file');
+
+        if (isset($data['image_name'])) {
+            $imagesNames = $data['image_name']; 
+        
+            
+            if (is_string($imagesNames)) {
+                $imagesNames = trim($imagesNames); 
+               
+                $imageNames = explode(',', $imagesNames); 
+            } else {
+               
+                $imageNames = $imagesNames; 
+            }
+        } else {
+            $imageNames = [];
+        }
+
+
+        if (!$files) 
+        {
+            return response()->json(['success' => false, 'message' => 'Plik nie został przesłany'], 400);
+        }
+        // Check if the default path exists, if not, create it
+        if (!Storage::disk('public')->exists($this->path_defult)) 
+        {
+             Storage::disk('public')->makeDirectory($this->path_defult);
+        }
+
+
+        // Check main image
+        
+
+
+
+
+        //Add new images to the product
+        if(!$files)
+        {
+            foreach($files as $file)
+            {
+
+                $size = $file->getSize();
+
+                if($size >1500000)
+                {
+                    return $responseContent = json_encode(['success' => false,'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE,500);
+                }
+                
+                // Create a new product using the validated data
+                $generateProperName = $this->generateProperName(). '.webp';
+                $path =asset('storage/' . $this->path_defult . $generateProperName); 
+                
+                $table_image_name[] = $generateProperName;
+                $table_path[] = $path;
+
+                // Convert the image to WebP format
+                $manager = ImageManager::gd();
+                $image = $manager->read($file);
+                $encoded_file =$image->toWebp(90);
+                
+
+                // Save the image file to the server
+                Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
+            }
+        }
+
+
+
+
+        dd("Kontroler do zdjec ", $data);
+
+
+        DB::beginTransaction();
+
     }
 
     /**
