@@ -351,7 +351,9 @@ class RestApiProductController extends Controller
 
     public function update_photo($id , UpdateProductPhotoRequest $request)
     {
+        
         $data = $request->validated();
+        dd("Kontroler do zdjec ", $data);
         $table_image_name = [];
         $table_path = [];
         $imagesNamesNew = $request->input('image_name_new');
@@ -374,10 +376,7 @@ class RestApiProductController extends Controller
         }
 
 
-        if (!$files) 
-        {
-            return response()->json(['success' => false, 'message' => 'Plik nie został przesłany'], 400);
-        }
+
         // Check if the default path exists, if not, create it
         if (!Storage::disk('public')->exists($this->path_defult)) 
         {

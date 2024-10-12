@@ -3,7 +3,7 @@ import axios from "axios";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import "../../../../../css/MyShop.css";
-import ImageNameInput from "../../../../Components/ImageNameInput";
+import ImageNameInputEditor from "../../../../Components/ImageNameInputEditor";
 
 export default function EditProduct({
     product,
@@ -23,8 +23,9 @@ export default function EditProduct({
         path: product.image_product.map(image => image.path) || [],
     });
 
-    const [imageFiles, setImageFiles] = useState([]); // Table of image files
-    const [imageNames, setImageNames] = useState([]); // Table of image names
+    const [imageFiles, setImageFiles] = useState([]); // Nowe pliki obrazów
+    const [imageNames, setImageNames] = useState(productData.image_name); // Nazwy obrazów
+    const [imagePaths, setImagePaths] = useState(productData.path); // Ścieżki istniejących obrazów
     const [categories, setCategories] = useState([]);
     const [error, setError] = useState("");
 
@@ -45,11 +46,38 @@ export default function EditProduct({
     const handleChange = (e) => {
         setProductData({ ...productData, [e.target.name]: e.target.value });
     };
-
+/*
+    const handleImageChange = (files) => {
+        setImageFiles(files); // Zapisz nowe pliki obrazów
+        const names = Array.from(files).map((file) => file.name); // Tworzymy nową tablicę nazw plików
+        setImageNames((prevImageNames) => [...prevImageNames, ...names]); // Dodajemy nowe nazwy obrazów
+    };
+    */
     const handleImageChange = (files) => {
         setImageFiles(files); // Set the image files
         const names = Array.from(files).map((file) => file.name); // Create an array of image names
         setImageNames(names); // Set the image names
+    };
+
+    const handleImageOrderChange = (updatedImages, updatedPaths) => {
+        setImageNames(updatedImages); // Zaktualizuj kolejność nazw obrazów
+        setImagePaths(updatedPaths);   // Zaktualizuj kolejność ścieżek obrazów
+    };
+
+    const handleDeleteImage = (updatedImages, updatedPaths) => {
+        setImageNames(updatedImages); // Aktualizujemy listę nazw obrazów po usunięciu
+        setImagePaths(updatedPaths); // Aktualizujemy listę ścieżek obrazów po usunięciu
+    };
+
+    const handleMainImageChange = (mainImageIndex) => {
+        const reorderedImages = [...imageNames];
+        const reorderedPaths = [...imagePaths];
+        const [mainImage] = reorderedImages.splice(mainImageIndex, 1);
+        const [mainPath] = reorderedPaths.splice(mainImageIndex, 1);
+        reorderedImages.unshift(mainImage); // Ustaw główne zdjęcie jako pierwsze
+        reorderedPaths.unshift(mainPath); // Ustaw główną ścieżkę jako pierwszą
+        setImageNames(reorderedImages);
+        setImagePaths(reorderedPaths);
     };
 
     
@@ -88,22 +116,20 @@ export default function EditProduct({
                 formData.append(key, productData[key]);
             });
 
-            // Add image files to formData as an array
+            // Dodanie nowych plików obrazów do formData
             Array.from(imageFiles).forEach((file) => {
+                
                 formData.append("image_file[]", file);
+                
             });
 
-            // Add image names to formData as an array
-            imageNames.forEach((name) => {
+            // Dodanie nazw i ścieżek istniejących obrazów
+            imageNames.forEach((name, index) => {
                 formData.append("image_name_new[]", name);
+                formData.append("image_path[]", imagePaths[index]); // Dodajemy ścieżki obrazów
+                
             });
-            /*
-            const response = await axios.put(`/api/products/update/${product.product_id}`,formData, {
-                headers: {
-                    "Content-Type": "multipart/form-data",
-                },
-            });
-            */
+
             console.log("Wysyłane dane:", Array.from(formData.entries())); // Logowanie danych
             
             console.log("Ilość obrazów:", imageArray.length);
@@ -242,10 +268,12 @@ export default function EditProduct({
                         </select>
                     </div>
 
-                    <ImageNameInput
-                        imageName={productData.image_name}
-                        onChange={handleChange}
+                    <ImageNameInputEditor
+                        imageName={imageNames}
+                        imagePaths={imagePaths}
                         onImageChange={handleImageChange}
+                        onImageOrderChange={handleImageOrderChange}
+                        onDeleteImage={handleDeleteImage}
                     />
 
                     <button type="submit" className="btn btn-primary">
