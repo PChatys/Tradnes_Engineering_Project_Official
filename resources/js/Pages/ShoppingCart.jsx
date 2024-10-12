@@ -116,6 +116,13 @@ export default function ShoppingCart({ auth }) {
         window.location.href = route("delivery-and-payment");
     };
 
+    const formatProductNameToSlug = (name) => {
+        return name
+            .toLowerCase()
+            .replace(/\s+/g, "-")
+            .replace(/[^\w-]+/g, "");
+    };
+
     if (loading) {
         return (
             <>
@@ -149,7 +156,11 @@ export default function ShoppingCart({ auth }) {
                                     {sellerGroup.products.map((item, index) => (
                                         <li key={index} className="cart-item">
                                             <Link
-                                                href={`/products/${item.product.product_id}`}
+                                                href={`/produkt/${
+                                                    item.product.product_id
+                                                }/${formatProductNameToSlug(
+                                                    item.product.name
+                                                )}`}
                                             >
                                                 <div className="cart-item-image-container">
                                                     <img
@@ -165,7 +176,11 @@ export default function ShoppingCart({ auth }) {
                                             </Link>
                                             <div className="cart-item-details">
                                                 <Link
-                                                    href={`/products/${item.product.product_id}`}
+                                                    href={`/produkt/${
+                                                        item.product.product_id
+                                                    }/${formatProductNameToSlug(
+                                                        item.product.name
+                                                    )}`}
                                                 >
                                                     <h2 className="cart-item-name">
                                                         {item.product.name}

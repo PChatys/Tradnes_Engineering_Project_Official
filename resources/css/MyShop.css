@@ -1,4 +1,4 @@
-/* -------------------------------- MyShopNav -------------------------------- */
+/* -------------------------------- MyShopNavbar -------------------------------- */
 .myShop-nav {
     padding: 10px 20px;
     background-color: #222831;
@@ -37,11 +37,11 @@
 }
 
 .nav-links {
-    display: flex;
-    align-items: center;
     position: relative;
+    display: flex;
     justify-content: flex-end;
-    flex-grow: 1;
+    align-items: flex-end;
+    text-align: right;
 }
 
 .nav-links-container {
@@ -153,10 +153,35 @@
     background-color: #222831;
     width: 100%;
     border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    text-align: left;
+    gap: 2px;
 }
 
-.navigation button:hover {
+.navigation h1 {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #393e46;
+    font-size: 18px;
+    font-weight: bold;
+    width: 100%;
+}
+
+.navigation .myShop-link {
+    padding: 10px 10px;
+    margin: 0;
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    text-align: left;
+}
+
+.navigation .myShop-link:hover {
     color: #76abae;
+    background-color: #31363f;
 }
 
 /* -------------------- AddProduct -------------------- */
@@ -440,6 +465,11 @@ button[type="submit"]:hover {
     width: 100%;
     border-radius: 10px;
     font-size: 13px;
+}
+
+.products-list h1 {
+    margin: 20px 0;
+    font-size: 20px;
 }
 
 .products-table {

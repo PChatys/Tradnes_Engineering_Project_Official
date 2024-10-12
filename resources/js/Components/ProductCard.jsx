@@ -76,6 +76,13 @@ const ProductCard = ({ product, auth }) => {
         );
     };
 
+    const formatProductNameToSlug = (name) => {
+        return name
+            .toLowerCase()
+            .replace(/\s+/g, "-")
+            .replace(/[^\w-]+/g, "");
+    };
+
     const averageRating =
         product.product_rating && product.product_rating.length > 0
             ? parseFloat(product.product_rating[0].average_rating).toFixed(1)
@@ -96,7 +103,11 @@ const ProductCard = ({ product, auth }) => {
                 onMouseLeave={() => setShowCartIcon(false)} // Hide cart icon on leave
             >
                 {isInView && (
-                    <Link href={`/products/${product.product_id}`}>
+                    <Link
+                        href={`/produkt/${
+                            product.product_id
+                        }/${formatProductNameToSlug(product.name)}`}
+                    >
                         <div className="product-card-content">
                             <div className="product-image-container">
                                 <img

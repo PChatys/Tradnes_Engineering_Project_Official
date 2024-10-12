@@ -1,17 +1,14 @@
-// src/Pages/Profile/MyShop.jsx
-
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Footer from "@/Components/Footer";
-import MyShopNav from "./Profile/Partials/MyShopPartials/MyShopNav";
+import MyShopNavbar from "./Profile/Partials/MyShopPartials/MyShopNavbar";
 import Loading from "@/Components/Loading";
-import AddProduct from "@/Pages/Profile/Partials/MyShopPartials/AddProduct";
 import ProductsList from "@/Pages/Profile/Partials/MyShopPartials/ProductList";
+import MyShopNavigation from "./Profile/Partials/MyShopPartials/MyShopNavigation";
 
 export default function MyShop({ auth }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
     const [sellerId, setSellerId] = useState(null);
 
     // State to manage product refresh
@@ -40,23 +37,14 @@ export default function MyShop({ auth }) {
         fetchSellerInfo();
     }, [auth.user.id]);
 
-    const handleAddProductClick = () => {
-        setIsModalOpen(true);
-    };
-
-    const handleModalClose = () => {
-        setIsModalOpen(false);
-    };
-
     const handleProductAdded = () => {
         setRefreshProducts((prev) => !prev); // Toggle the refresh state
-        handleModalClose(); // Close the modal
     };
 
     if (loading) {
         return (
             <>
-                <MyShopNav user={auth.user} sellerId={sellerId} />
+                <MyShopNavbar user={auth.user} sellerId={sellerId} />
                 <Loading />
                 <Footer />
             </>
@@ -69,18 +57,12 @@ export default function MyShop({ auth }) {
 
     return (
         <>
-            <MyShopNav user={auth.user} sellerId={sellerId} />
+            <MyShopNavbar user={auth.user} sellerId={sellerId} />
             <div className="myshop-container">
-                <div className="myshop-left-container">
-                    <div className="navigation">
-                        <button
-                            className="myShop-link"
-                            onClick={handleAddProductClick}
-                        >
-                            Dodaj Produkt
-                        </button>
-                    </div>
-                </div>
+                <MyShopNavigation
+                    sellerId={sellerId}
+                    onProductAdded={handleProductAdded}
+                />
                 <div className="myshop-right-container">
                     <ProductsList
                         sellerId={sellerId}
@@ -88,13 +70,6 @@ export default function MyShop({ auth }) {
                     />
                 </div>
             </div>
-            {isModalOpen && (
-                <AddProduct
-                    sellerId={sellerId}
-                    onClose={handleModalClose}
-                    onProductAdded={handleProductAdded}
-                />
-            )}
             <Footer />
         </>
     );

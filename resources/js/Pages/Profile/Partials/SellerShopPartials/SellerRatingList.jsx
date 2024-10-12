@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Loading from "@/Components/Loading";
-import { Pagination, Stack } from "@mui/material";
 import PaginationComponent from "@/Components/PaginationComponent";
 
 const renderStars = (rating) => {
@@ -65,10 +64,7 @@ export default function SellerRatingList({
                 `/api/rating_sellers/show_seller/${sellerId}?page=${page}`
             );
 
-            const sortedRatings = response.data.data.sort(
-                (a, b) => new Date(b.created_at) - new Date(a.created_at)
-            );
-            setRatings(sortedRatings);
+            setRatings(response.data.data);
             setPagination({
                 current_page: response.data.current_page,
                 last_page: response.data.last_page,

@@ -14,11 +14,11 @@ Route::get('/', function () {
     ]);
 });
 
-Route::get('/products', function () {
+route::get('/produkty', function () {    
     return Inertia::render('Products');
-});
+})->name('products.index');
 
-Route::get('/products/{id}', function ($id) {
+Route::get('/produkt/{id}/{name}', function ($id) {
     return Inertia::render('ProductDetail', ['productId' => $id]);
 });
 
@@ -43,11 +43,15 @@ Route::prefix('api')->group(function () {
 */
 
 
-route::get('/my-shop', function () {    
+route::get('/sklep/produkty', function () {    
     return Inertia::render('MyShop');
 })->middleware(['auth', 'verified'])->name('shop.index');
 
-Route::get('/cart', function () {
+route::get('/sklep/opinie', function () {    
+    return Inertia::render('MyShopOpinions');
+})->middleware(['auth', 'verified'])->name('shop.opinions');
+
+Route::get('/koszyk', function () {
     return Inertia::render('ShoppingCart', [
         'userId' => auth()->id(), 
     ]);

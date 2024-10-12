@@ -71,6 +71,13 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
         setSelectedProduct(null); // Clear selected product
     };
 
+    const formatProductNameToSlug = (name) => {
+        return name
+            .toLowerCase()
+            .replace(/\s+/g, "-")
+            .replace(/[^\w-]+/g, "");
+    };
+
     if (loading) {
         return <Loading />;
     }
@@ -81,6 +88,7 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
 
     return (
         <div className="products-list">
+            <h1>Moje produkty</h1>
             {products.length > 0 ? (
                 <table className="products-table">
                     <thead>
@@ -99,7 +107,11 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
                             <tr key={product.product_id} className="table-row">
                                 <td className="table-cell table-cell-link">
                                     <Link
-                                        href={`/products/${product.product_id}`}
+                                        href={`/produkt/${
+                                            product.product_id
+                                        }/${formatProductNameToSlug(
+                                            product.name
+                                        )}`}
                                     >
                                         {product.name}
                                     </Link>

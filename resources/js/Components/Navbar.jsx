@@ -80,7 +80,7 @@ export default function Navbar({ user }) {
                     <Link className="nav-button" href="/">
                         <FontAwesomeIcon icon={faHome} />
                     </Link>
-                    <Link className="nav-button" href="/products">
+                    <Link className="nav-button" href={route("products.index")}>
                         <FontAwesomeIcon icon={faBoxOpen} />
                     </Link>
 
