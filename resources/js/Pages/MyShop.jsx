@@ -37,10 +37,6 @@ export default function MyShop({ auth }) {
         fetchSellerInfo();
     }, [auth.user.id]);
 
-    const handleProductAdded = () => {
-        setRefreshProducts((prev) => !prev); // Toggle the refresh state
-    };
-
     if (loading) {
         return (
             <>
@@ -59,10 +55,7 @@ export default function MyShop({ auth }) {
         <>
             <MyShopNavbar user={auth.user} sellerId={sellerId} />
             <div className="myshop-container">
-                <MyShopNavigation
-                    sellerId={sellerId}
-                    onProductAdded={handleProductAdded}
-                />
+                <MyShopNavigation sellerId={sellerId} />
                 <div className="myshop-right-container">
                     <ProductsList
                         sellerId={sellerId}

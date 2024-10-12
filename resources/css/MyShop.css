@@ -185,38 +185,30 @@
 }
 
 /* -------------------- AddProduct -------------------- */
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-}
-
 .modal-content {
-    max-height: 90vh;
-    overflow-y: auto;
     background-color: #222831;
     color: #eeeeee;
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 20px;
-    max-width: 600px;
     width: 100%;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    z-index: 1010;
     position: relative;
     display: flex;
     flex-direction: column;
 }
 
-.modal-content h2 {
+.modal-content h1 {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #393e46;
+    font-size: 20px;
+    font-weight: bold;
+    width: 100%;
     margin-bottom: 20px;
-    text-align: center;
+}
+
+.modal-content form {
+    max-width: 850px;
+    width: 100%;
+    margin: auto;
 }
 
 .modal-close-icon {
@@ -363,6 +355,7 @@ button[type="submit"]:hover {
 }
 
 .main-image-container .main-image {
+    position: relative;
     width: 150px;
     height: 150px;
     background-color: #e3e3e3;
@@ -401,7 +394,7 @@ button[type="submit"]:hover {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 45px;
+    gap: 20px;
 }
 
 .remove-button {
@@ -412,21 +405,13 @@ button[type="submit"]:hover {
     padding: 5px;
     font-size: 20px;
     opacity: 0;
+    top: 0px;
+    right: 0px;
     transition: opacity 0.2s;
 }
 
 .remove-button:hover {
     background-color: #454c58;
-}
-
-.main-image .remove-button {
-    top: 78px;
-    right: 393px;
-}
-
-.other-images .remove-button {
-    top: 0px;
-    right: 0px;
 }
 
 .main-image-button {
@@ -468,8 +453,12 @@ button[type="submit"]:hover {
 }
 
 .products-list h1 {
-    margin: 20px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #393e46;
     font-size: 20px;
+    font-weight: bold;
+    width: 100%;
+    margin-bottom: 20px;
 }
 
 .products-table {
@@ -515,4 +504,21 @@ button[type="submit"]:hover {
 
 .action-button:hover {
     background-color: #76abae;
+}
+
+/* -------------------- MyShopOpinions -------------------- */
+.myshop-right-container .myshop-rating-list {
+    padding: 20px;
+    background-color: #222831;
+    width: 100%;
+    border-radius: 10px;
+}
+
+.myshop-rating-list h1 {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #393e46;
+    font-size: 20px;
+    font-weight: bold;
+    width: 100%;
+    margin-bottom: 20px;
 }

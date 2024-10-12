@@ -57,11 +57,14 @@ export default function MyShopOpinions({ auth }) {
             <div className="myshop-container">
                 <MyShopNavigation sellerId={sellerId} />
                 <div className="myshop-right-container">
-                    <SellerRatingList
-                        sellerId={sellerId} // Pass the seller ID here
-                        currentPage={currentPage} // Pass the current page
-                        setCurrentPage={setCurrentPage} // Pass the set page handler
-                    />
+                    <div className="myshop-rating-list">
+                        <h1>Opinie</h1>
+                        <SellerRatingList
+                            sellerId={sellerId} // Pass the seller ID here
+                            currentPage={currentPage} // Pass the current page
+                            setCurrentPage={setCurrentPage} // Pass the set page handler
+                        />
+                    </div>
                 </div>
             </div>
             <Footer />

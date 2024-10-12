@@ -21,3 +21,39 @@
         transform: rotate(360deg);
     }
 }
+
+/* ------------------ LoadingDots ------------------ */
+
+.loading-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10px; /* Adjust spacing as needed */
+}
+
+.dot {
+    width: 5px; /* Size of the dot */
+    height: 5px; /* Size of the dot */
+    margin: 0 3px; /* Space between dots */
+    border-radius: 50%;
+    background-color: #09f; /* Color of the dots */
+    animation: bounce 0.6s infinite alternate; /* Animation for the bouncing effect */
+}
+
+.dot:nth-child(1) {
+    animation-delay: 0s; /* First dot */
+}
+
+.dot:nth-child(2) {
+    animation-delay: 0.2s; /* Second dot */
+}
+
+.dot:nth-child(3) {
+    animation-delay: 0.4s; /* Third dot */
+}
+
+@keyframes bounce {
+    to {
+        transform: translateY(-10px); /* Move dot up */
+    }
+}

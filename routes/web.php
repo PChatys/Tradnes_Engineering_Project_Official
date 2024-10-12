@@ -51,6 +51,10 @@ route::get('/sklep/opinie', function () {
     return Inertia::render('MyShopOpinions');
 })->middleware(['auth', 'verified'])->name('shop.opinions');
 
+route::get('/sklep/dodaj-produkt', function () {    
+    return Inertia::render('MyShopAddProduct');
+})->middleware(['auth', 'verified'])->name('shop.addProduct');
+
 Route::get('/koszyk', function () {
     return Inertia::render('ShoppingCart', [
         'userId' => auth()->id(), 

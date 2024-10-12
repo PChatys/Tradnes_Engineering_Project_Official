@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Loading from "@/Components/Loading";
 import PaginationComponent from "@/Components/PaginationComponent";
+import "../../../../../css/SellerRatingList.css";
 
 const renderStars = (rating) => {
     const stars = [];
