@@ -55,6 +55,11 @@ route::get('/sklep/dodaj-produkt', function () {
     return Inertia::render('MyShopAddProduct');
 })->middleware(['auth', 'verified'])->name('shop.addProduct');
 
+Route::get('/sklep/produkty/edytuj/{productId}/{productSlug}', function ($productId) {
+    return Inertia::render('MyShopEditProduct', ['productId' => $productId]);
+})->middleware(['auth', 'verified'])->name('shop.editProduct');
+
+
 Route::get('/koszyk', function () {
     return Inertia::render('ShoppingCart', [
         'userId' => auth()->id(), 

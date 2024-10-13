@@ -325,7 +325,7 @@ button[type="submit"]:hover {
     }
 }
 
-/* -------------------- ImageNameInput -------------------- */
+/* -------------------- ImageNameInput, ImageNameInputEditor -------------------- */
 .image-name-input {
     margin: 50px 0;
 }
@@ -399,7 +399,7 @@ button[type="submit"]:hover {
 
 .remove-button {
     position: absolute;
-    background: #31363f;
+    background-color: #31363f;
     color: white;
     cursor: pointer;
     padding: 5px;
@@ -408,10 +408,6 @@ button[type="submit"]:hover {
     top: 0px;
     right: 0px;
     transition: opacity 0.2s;
-}
-
-.remove-button:hover {
-    background-color: #454c58;
 }
 
 .main-image-button {
@@ -426,14 +422,39 @@ button[type="submit"]:hover {
     transition: opacity 0.2s;
 }
 
-.main-image-button:hover {
+.remove-button:hover,
+.main-image-button:hover,
+.right-button:hover,
+.left-button:hover {
     background-color: #454c58;
 }
 
 .other-images:hover .remove-button,
 .other-images:hover .main-image-button,
+.other-images:hover .right-button,
+.other-images:hover .left-button,
 .main-image:hover .remove-button {
     opacity: 1;
+}
+
+.right-button,
+.left-button {
+    position: absolute;
+    background-color: #31363f;
+    color: white;
+    cursor: pointer;
+    padding: 5px;
+    font-size: 20px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.left-button {
+    left: 0;
+}
+
+.right-button {
+    right: 0;
 }
 
 /* -------------------------------- myshop-right-container -------------------------------- */
@@ -475,9 +496,17 @@ button[type="submit"]:hover {
     padding: 12px;
 }
 
+.products-table a {
+    width: 100%;
+}
+
 .table-cell {
     padding: 12px;
     border-bottom: 1px solid #ddd;
+}
+
+.table-row:hover {
+    background-color: #31363f;
 }
 
 .table-cell-link a:hover {
