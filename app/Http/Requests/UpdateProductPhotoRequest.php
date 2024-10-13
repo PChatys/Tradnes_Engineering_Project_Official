@@ -32,6 +32,7 @@ class UpdateProductPhotoRequest extends FormRequest
             'image_name' => 'nullable|string|max:255', // Allows an array of image names
             'image_name_new.*' => 'string|max:255', // Allows an array of image names [NEW]
             'image_file.*' => 'image|mimes:jpeg,png,jpg|max:1536', // Allows an array of image files
+            'image_path.*' => 'string|max:255', // Allows an array of image paths
             
         ];
 

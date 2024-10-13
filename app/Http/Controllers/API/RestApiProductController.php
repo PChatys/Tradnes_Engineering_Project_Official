@@ -353,26 +353,31 @@ class RestApiProductController extends Controller
     {
         
         $data = $request->validated();
-        //dd("Kontroler do zdjec ", $data);
+
+
         $table_image_name = [];
         $table_path = [];
-        $imagesNamesNew = $request->input('image_name_new');
+        $fileNames = [];
+        $imagesNamesNew = $data['image_name_new'];
+        $table_path = $data['image_path'];
         $files = $request->file('image_file');
+        
 
-        
+        // Check if the image file was uploaded
         if ($files) {
-            $fileNames = [];
-        
+            
             foreach ($files as $file) {
-                $fileNames[] = $file->getClientOriginalName(); // Pobierz oryginalną nazwę pliku i dodaj do tablicy
+                $fileNames[] = $file->getClientOriginalName(); 
             }
         
-            // Połącz nazwy plików w jeden ciąg, rozdzielając przecinkami lub spacjami
-            $fileNamesString = implode(', ', $fileNames); // Możesz użyć ' ' dla spacji lub ', ' dla przecinka
-            echo $fileNamesString; // Wyświetl nazwy plików jako jeden ciąg
+            //Echo the file names
+            /*
+            $fileNamesString = implode(', ', $fileNames); 
+            echo $fileNamesString;
+            */ 
         }
 
-
+        // Check if the image name was provided 
         if (isset($data['image_name'])) {
             $imagesNames = $data['image_name']; 
         
@@ -389,19 +394,136 @@ class RestApiProductController extends Controller
             $imageNames = [];
         }
 
-
-
-
-
         // Check if the default path exists, if not, create it
         if (!Storage::disk('public')->exists($this->path_defult)) 
         {
              Storage::disk('public')->makeDirectory($this->path_defult);
         }
 
-
-        // Check main image
         
+
+        //delete old images
+        if (count($imagesNamesNew) < count($imageNames)) {
+
+            $this->deleteOldImages($id, $imageNames, $imagesNamesNew);
+
+        } 
+
+        $product_images = Image_Product::where('product_id', $id)->get();
+
+        $main_image_proper_name = $product_images[0]->image_proper_name;
+        $main_image_path = $product_images[0]->path;
+        $main_image_name = $product_images[0]->image_name;
+
+
+        //Edit and update images
+        for($i = 0; $i < count($imagesNamesNew); $i++)
+        {
+           //Main image 
+            
+            if($product_images[$i]->image_proper_name != $imagesNamesNew[$i] && $i==0)
+            {
+                $search_new_name = $product_images->where('image_proper_name', $imagesNamesNew[$i])->first();
+                
+                if (substr($imagesNamesNew[$i], -5) === '.webp') 
+                {
+                    
+                    $product_images[$i]->update([
+                        'image_proper_name' => $imagesNamesNew[$i],
+                        'path' => $table_path[$i],
+                        'image_name' => $search_new_name->image_name
+                    ]);
+                    
+                }
+
+                else
+                {
+                    // Create a new product using the validated data
+                    $generateProperName = $this->generateProperName(). '.webp';
+                    $path =asset('storage/' . $this->path_defult . $generateProperName); 
+                    
+
+                    $index_new_file = array_search($imagesNamesNew[$i], $fileNames);
+                    
+                    $size = $files[$index_new_file]->getSize();
+
+                    if($size >1500000)
+                    {
+                        return $responseContent = json_encode(['success' => false,'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE,500);
+                    }
+
+                    // Convert the image to WebP format
+
+                    $manager = ImageManager::gd();
+                    $image = $manager->read($files[$index_new_file]);
+                    $encoded_file =$image->toWebp(90);
+
+                    // Save the image file to the server
+
+                    Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
+
+                    
+                    $product_images[$i]->update([
+                        'image_proper_name' => $generateProperName,
+                        'path' => $path,
+                        'image_name' => $fileNames[$index_new_file]
+                    ]);
+
+
+                    //Check if the image is the main image
+                // $search_new_name = $product_images->where('image_proper_name', $imagesNamesNew[$i])->first();
+                // dd($product_images[$i]->image_proper_name, $imagesNamesNew[$i], $product_images[$i]->image_product_id);
+                // dd("Zaktualizowano na główne zdjecie pobrane",$search_update_name);
+                
+                }
+            }
+
+            /*
+            // Add images
+
+            foreach ($files as $file)
+            {
+                if($file->getClientOriginalName() != $imagesNamesNew[0])
+                {
+                    $size = $file->getSize();
+
+                    if($size >1500000)
+                    {
+                        return $responseContent = json_encode(['success' => false,'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE,500);
+                    }
+                    
+                    // Create a new product using the validated data
+                    $generateProperName = $this->generateProperName(). '.webp';
+                    $path =asset('storage/' . $this->path_defult . $generateProperName); 
+                    
+                    $table_image_name[] = $generateProperName;
+                    $table_path[] = $path;
+
+                    // Convert the image to WebP format
+                    $manager = ImageManager::gd();
+                    $image = $manager->read($file);
+                    $encoded_file =$image->toWebp(90);
+                    
+
+                    // Save the image file to the server
+                    Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
+
+                    Image_Product::create([
+                        'product_id' => $id,
+                        'image_name' => $file->getClientOriginalName(),
+                        'path' => $path,
+                        'image_proper_name' => $generateProperName, // Generate proper name
+                    ]);
+                }
+            }
+                */
+
+        
+
+        }
+
+
+
 
 
 
@@ -440,7 +562,7 @@ class RestApiProductController extends Controller
 
 
 
-        dd("Kontroler do zdjec ", $data);
+        //dd("Kontroler do zdjec ", $data);
 
 
         DB::beginTransaction();
@@ -488,6 +610,33 @@ class RestApiProductController extends Controller
             return  $responseContent = json_encode(['success' => false,'message' => 'Błąd podczas usuwania produktu'], JSON_UNESCAPED_UNICODE,500);
         }
     }
+
+
+    function deleteOldImages($productId, $imageNames, $imagesNamesNew)
+    {
+        
+        // Find the images to delete
+        $imagesToDelete = array_diff($imageNames, $imagesNamesNew);
+        $product_images = Image_Product::where('product_id', $productId)->get();
+
+        // Delete the old images
+        foreach ($imagesToDelete as $imageToDelete) {
+            $image = $product_images->where('image_proper_name', $imageToDelete)->first();
+            
+            if ($image) {
+                // Delete the image from the database
+                $image->delete();
+
+                // Delete the image from the server
+                $path = $this->path_defult . $image->image_proper_name;
+                Storage::disk('public')->delete($path);
+
+            }
+        }
+        
+    }
+
+
 
     public function showByCategory($id)
     {
