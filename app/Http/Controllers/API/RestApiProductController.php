@@ -353,11 +353,25 @@ class RestApiProductController extends Controller
     {
         
         $data = $request->validated();
-        dd("Kontroler do zdjec ", $data);
+        //dd("Kontroler do zdjec ", $data);
         $table_image_name = [];
         $table_path = [];
         $imagesNamesNew = $request->input('image_name_new');
         $files = $request->file('image_file');
+
+        
+        if ($files) {
+            $fileNames = [];
+        
+            foreach ($files as $file) {
+                $fileNames[] = $file->getClientOriginalName(); // Pobierz oryginalną nazwę pliku i dodaj do tablicy
+            }
+        
+            // Połącz nazwy plików w jeden ciąg, rozdzielając przecinkami lub spacjami
+            $fileNamesString = implode(', ', $fileNames); // Możesz użyć ' ' dla spacji lub ', ' dla przecinka
+            echo $fileNamesString; // Wyświetl nazwy plików jako jeden ciąg
+        }
+
 
         if (isset($data['image_name'])) {
             $imagesNames = $data['image_name']; 
@@ -374,6 +388,8 @@ class RestApiProductController extends Controller
         } else {
             $imageNames = [];
         }
+
+
 
 
 

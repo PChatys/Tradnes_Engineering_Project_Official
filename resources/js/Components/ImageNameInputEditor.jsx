@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faTimes,
@@ -17,12 +17,18 @@ export default function ImageNameInputEditor({
     const [error, setError] = useState("");
     const [localImageNames, setLocalImageNames] = useState(imageName);
     const [localImagePaths, setLocalImagePaths] = useState(imagePaths);
+    const [imageNameNew, setImageNameNew] = useState([]);
+    const [imagePathNew, setImagePathNew] = useState([]);
+
+    useEffect(() => {
+        setImageNameNew(localImageNames); // Sync image names
+        setImagePathNew(localImagePaths); // Sync image paths
+    }, [localImageNames, localImagePaths]);
 
     const handleFileChange = (e) => {
         const files = Array.from(e.target.files);
-        const currentImageCount = localImageNames.length; // Count existing and currently uploading images
+        const currentImageCount = localImageNames.length;
 
-        // Check if total image count exceeds the limit
         if (currentImageCount + files.length > 10) {
             setError("Łączna liczba zdjęć nie może przekroczyć 10.");
             return;
@@ -36,7 +42,6 @@ export default function ImageNameInputEditor({
             return;
         }
 
-        // Update state for new images
         const updatedNewImages = [...newImages, ...files];
         const updatedNames = [
             ...localImageNames,
@@ -50,8 +55,8 @@ export default function ImageNameInputEditor({
         setNewImages(updatedNewImages);
         setLocalImageNames(updatedNames);
         setLocalImagePaths(updatedPaths);
-        onImageChange(updatedNames); // Update images in the parent component
-        setError(""); // Reset error
+        onImageChange(updatedNewImages);
+        setError("");
     };
 
     const handleDelete = (index, e) => {
@@ -59,35 +64,18 @@ export default function ImageNameInputEditor({
 
         const updatedNames = [...localImageNames];
         const updatedPaths = [...localImagePaths];
-        console.log(
-            "Index: ",
-            index,
-            "LocalImageNames: ",
-            localImageNames[index].endsWith(".webp")
-        );
+
         if (localImageNames[index].endsWith(".webp")) {
-            console.log("Usuwam z istniejących");
-            // Remove from existing images
             updatedNames.splice(index, 1);
             updatedPaths.splice(index, 1);
         } else {
-            console.log("Usuwam z nowych");
-            // Remove from new images
-
             let index_new_image = 0;
             for (let i = 0; i < newImages.length; i++) {
-                console.log(
-                    "NewImages: ",
-                    newImages[i].name,
-                    "LocalImageNames: ",
-                    localImageNames[index]
-                );
                 if (newImages[i].name === localImageNames[index]) {
                     index_new_image = i;
                     break;
                 }
             }
-            console.log("Index_new_image: ", index_new_image);
             const updatedNewImages = [...newImages];
             updatedNewImages.splice(index_new_image, 1);
             updatedNames.splice(index, 1);
@@ -97,7 +85,7 @@ export default function ImageNameInputEditor({
 
         setLocalImageNames(updatedNames);
         setLocalImagePaths(updatedPaths);
-        onDeleteImage(updatedNames, updatedPaths, newImages); // Pass updated paths to parent
+        onDeleteImage(updatedNames, updatedPaths, newImages);
     };
 
     const handleOrderChange = (startIndex, endIndex, e) => {
@@ -107,14 +95,13 @@ export default function ImageNameInputEditor({
             console.warn("Nieprawidłowy indeks dla przesunięcia");
             return;
         }
-        console.log(
-            "LocalImageNames: ",
-            localImageNames,
-            "NewImages: ",
-            newImages
-        );
+
         const resultNames = [...localImageNames];
         const resultPaths = [...localImagePaths];
+
+        console.log("Przesunięcie zdjęcia", startIndex, "na pozycję", endIndex);
+        console.log("Zdjęcia przed przesunięciem:", resultNames);
+        console.log("Ścieżki przed przesunięciem:", resultPaths);
 
         const [removedName] = resultNames.splice(startIndex, 1);
         const [removedPath] = resultPaths.splice(startIndex, 1);
@@ -147,7 +134,6 @@ export default function ImageNameInputEditor({
                                         className="remove-button"
                                         onClick={(e) => handleDelete(index, e)}
                                     />
-
                                     {index > 0 && (
                                         <>
                                             <span
@@ -200,6 +186,18 @@ export default function ImageNameInputEditor({
                         onChange={handleFileChange}
                     />
                 </div>
+
+                {/* Hidden fields for image names and paths */}
+                <input
+                    type="hidden"
+                    name="image_name_new[]"
+                    value={imageNameNew.join(",")}
+                />
+                <input
+                    type="hidden"
+                    name="image_path[]"
+                    value={imagePathNew.join(",")}
+                />
             </div>
         </div>
     );
