@@ -124,7 +124,16 @@ export default function ImageNameInputEditor({
                     <div className="other-images-container">
                         <div className="other-image-grid">
                             {localImageNames.map((image, index) => (
-                                <div key={index} className="other-images">
+                                <div
+                                    key={index}
+                                    className="other-images"
+                                    style={{
+                                        border:
+                                            index === 0
+                                                ? "3px solid yellow"
+                                                : "none",
+                                    }}
+                                >
                                     <img
                                         src={localImagePaths[index]}
                                         alt={image}
