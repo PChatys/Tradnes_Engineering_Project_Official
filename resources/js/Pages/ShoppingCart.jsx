@@ -3,6 +3,7 @@ import { usePage } from "@inertiajs/react";
 import { Link } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
+import ProductsNav from "@/Components/ProductsNav";
 import axios from "axios";
 import "../../css/ShoppingCart.css"; // Import the CSS file
 import Loading from "@/Components/Loading";
@@ -123,11 +124,21 @@ export default function ShoppingCart({ auth }) {
             .replace(/[^\w-]+/g, "");
     };
 
+    const handleCategoryChange = (categoryId, categoryName) => {
+        if (categoryId && categoryName) {
+            window.location.href = `/produkty/${categoryId}/${categoryName}`;
+        } else {
+            window.location.href = `/produkty`;
+        }
+    };
+
     if (loading) {
         return (
             <>
                 <Navbar user={auth.user} />
+                <ProductsNav onCategoryChange={handleCategoryChange} />
                 <Loading />
+                <Footer />
             </>
         );
     }
@@ -135,6 +146,7 @@ export default function ShoppingCart({ auth }) {
     return (
         <>
             <Navbar user={auth.user} />
+            <ProductsNav onCategoryChange={handleCategoryChange} />
             <div className="shopping-cart-container">
                 {cart.length === 0 ? (
                     <div className="empty-cart">

@@ -21,7 +21,10 @@ export default function CategoryContainer({
                                 role="menuitem"
                                 key={category.category_id}
                                 onClick={() =>
-                                    onCategoryChange(category.category_id)
+                                    onCategoryChange(
+                                        category.category_id,
+                                        category.name
+                                    )
                                 } // Call onCategoryChange
                             >
                                 {category.name}

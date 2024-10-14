@@ -56,6 +56,10 @@ export default function CategoryFilter({ onCategoryChange }) {
         };
     }, [isCategoryContainerOpen]);
 
+    const closeCategoryContainer = () => {
+        setCategoryContainerOpen(false);
+    };
+
     return (
         <div className="category-filter">
             <button
@@ -72,7 +76,10 @@ export default function CategoryFilter({ onCategoryChange }) {
                 <CategoryContainer
                     categories={categories}
                     loading={loading}
-                    onCategoryChange={onCategoryChange} // Pass down the function
+                    onCategoryChange={(categoryId, categoryName) => {
+                        onCategoryChange(categoryId, categoryName);
+                        closeCategoryContainer();
+                    }}
                 />
             )}
         </div>

@@ -3,6 +3,7 @@ import { usePage } from "@inertiajs/react";
 import { Link } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
+import ProductsNav from "@/Components/ProductsNav";
 import "../../css/ProductDetail.css";
 import SellerRating from "@/Components/SellerRating";
 import axios from "axios";
@@ -46,6 +47,14 @@ export default function ProductDetail({ auth }) {
     const refreshData = async () => {
         await fetchProduct();
         setLoading(false);
+    };
+
+    const handleCategoryChange = (categoryId, categoryName) => {
+        if (categoryId && categoryName) {
+            window.location.href = `/produkty/${categoryId}/${categoryName}`;
+        } else {
+            window.location.href = `/produkty`;
+        }
     };
 
     useEffect(() => {
@@ -92,7 +101,9 @@ export default function ProductDetail({ auth }) {
         return (
             <>
                 <Navbar user={auth.user} />
+                <ProductsNav onCategoryChange={handleCategoryChange} />
                 <Loading />
+                <Footer />
             </>
         );
     }
@@ -101,7 +112,9 @@ export default function ProductDetail({ auth }) {
         return (
             <>
                 <Navbar user={auth.user} />
+                <ProductsNav onCategoryChange={handleCategoryChange} />
                 <p>{error}</p>
+                <Footer />
             </>
         );
     }
@@ -111,6 +124,7 @@ export default function ProductDetail({ auth }) {
     return (
         <>
             <Navbar user={auth.user} />
+            <ProductsNav onCategoryChange={handleCategoryChange} />
             <div className="product-detail">
                 <div className="product-detail-wrapper-left">
                     <div className="product-detail-container">

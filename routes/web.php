@@ -18,6 +18,13 @@ route::get('/produkty', function () {
     return Inertia::render('Products');
 })->name('products.index');
 
+Route::get('/produkty/{id}/{categoryName}', function ($id, $categoryName) {
+    return Inertia::render('Products', [
+        'categoryId' => $id,
+        'categoryName' => $categoryName,
+    ]);
+});
+
 Route::get('/produkt/{id}/{name}', function ($id) {
     return Inertia::render('ProductDetail', ['productId' => $id]);
 });

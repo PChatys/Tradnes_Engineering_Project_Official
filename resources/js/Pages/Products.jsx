@@ -8,7 +8,7 @@ import ProductCard from "@/Components/ProductCard";
 import SortingOptions from "@/Components/SortingOptions";
 import PaginationComponent from "@/Components/PaginationComponent";
 
-export default function Products({ auth }) {
+export default function Products({ auth, categoryId }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [products, setProducts] = useState([]);
@@ -17,7 +17,7 @@ export default function Products({ auth }) {
         last_page: 1,
         total: 0,
     });
-    const [selectedCategory, setSelectedCategory] = useState(null);
+    const [selectedCategory, setSelectedCategory] = useState(categoryId);
     const [sortOption, setSortOption] = useState("default");
 
     const fetchProducts = async (
@@ -52,6 +52,11 @@ export default function Products({ auth }) {
         }
     };
 
+    // Set category from URL and fetch products
+    useEffect(() => {
+        fetchProducts(selectedCategory, pagination.current_page, sortOption); // Fetch products on mount with initial categoryId
+    }, []); // Run only once on mount to get category from URL
+
     useEffect(() => {
         fetchProducts(selectedCategory, pagination.current_page, sortOption);
     }, [selectedCategory, pagination.current_page, sortOption]); // Updated dependencies
@@ -60,9 +65,16 @@ export default function Products({ auth }) {
         setPagination((prev) => ({ ...prev, current_page: value })); // Update current page
     };
 
-    const handleCategoryChange = (categoryId) => {
+    const handleCategoryChange = (categoryId, categoryName) => {
         setSelectedCategory(categoryId);
         setPagination((prev) => ({ ...prev, current_page: 1 })); // Reset to first page on category change
+
+        const slug = generateSlug(categoryName);
+        const newUrl = `/produkty/${categoryId}/${slug}`;
+
+        if (window.location.pathname !== newUrl) {
+            window.history.pushState(null, "", newUrl);
+        }
     };
 
     const handleSortChange = (newSortOption) => {
@@ -71,11 +83,20 @@ export default function Products({ auth }) {
         fetchProducts(selectedCategory, 1, newSortOption); // Fetch products with new sort option
     };
 
+    const generateSlug = (name) => {
+        return name
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-") // Zamień znaki niealfanumeryczne na myślniki
+            .replace(/^-+|-+$/g, ""); // Usuń myślniki na początku i końcu
+    };
+
     if (loading) {
         return (
             <>
                 <Navbar user={auth.user} />
+                <ProductsNav onCategoryChange={handleCategoryChange} />
                 <Loading />
+                <Footer />
             </>
         );
     }
@@ -84,7 +105,9 @@ export default function Products({ auth }) {
         return (
             <>
                 <Navbar user={auth.user} />
+                <ProductsNav onCategoryChange={handleCategoryChange} />
                 <p>{error}</p>
+                <Footer />
             </>
         );
     }
