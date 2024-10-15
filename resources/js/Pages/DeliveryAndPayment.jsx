@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { usePage } from "@inertiajs/react";
 import { Link } from "@inertiajs/react";
-import Navbar from "@/Components/Navbar";
+import DeliveryAndPaymentNavbar from "./Profile/Partials/DeliveryAndPaymentPartials/DeliveryAndPaymentNavbar";
 import Footer from "@/Components/Footer";
 import RecipientCart from "@/Pages/Profile/Partials/DeliveryAndPaymentPartials/RecipientCart";
 import "../../css/DeliveryAndPayment.css";
@@ -103,7 +103,7 @@ export default function DeliveryAndPayment({ auth }) {
     if (loading) {
         return (
             <>
-                <Navbar user={auth.user} />
+                <DeliveryAndPaymentNavbar user={auth.user} />
                 <Loading />
                 <Footer />
             </>
@@ -112,7 +112,7 @@ export default function DeliveryAndPayment({ auth }) {
 
     return (
         <>
-            <Navbar user={auth.user} />
+            <DeliveryAndPaymentNavbar user={auth.user} />
             <div className="DeliveryAndPayment-container">
                 <div className="left-container">
                     <RecipientCart

@@ -4,7 +4,7 @@ export default function ApplicationLogo() {
     return (
         <Link href="/">
             <img
-                src="../../images/TradeNest_logo.webp"
+                src="/images/TradeNest_logo.webp"
                 alt="TradeNest"
                 className="logo-image"
             />
