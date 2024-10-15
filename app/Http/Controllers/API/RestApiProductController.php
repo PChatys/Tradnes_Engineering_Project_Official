@@ -358,7 +358,6 @@ class RestApiProductController extends Controller
         $table_path = [];
         $fileNames = [];
         $imagesNamesNew = isset($data['image_name_new']) ? $data['image_name_new'] : [];
-        dd($imagesNamesNew);
         $table_path = isset($data['image_path']) ? $data['image_path'] : [];
         $files = $request->file('image_file');
         
@@ -424,12 +423,13 @@ class RestApiProductController extends Controller
                 
                 if($product_images->isNotEmpty())
                 {
+
                     //Main image 
                     if($product_images[$i]->image_proper_name != $imagesNamesNew[$i] && $i==0)
                     {
                         
                         $search_new_name = $product_images->where('image_proper_name', $imagesNamesNew[$i])->first();
-                       // dd($product_images, $imagesNamesNew[0]);
+                        
                         if (substr($imagesNamesNew[$i], -5) === '.webp') 
                         {
                             
@@ -437,8 +437,8 @@ class RestApiProductController extends Controller
                                 'image_proper_name' => $imagesNamesNew[0],
                                 'path' => $table_path[$i],
                                 'image_name' => $search_new_name->image_name
-                            ]); 
-                            unset($product_images[$search_new_name->image_product_id]); // Wrazie czego tu wróć  
+                            ]);   
+                            echo "Zmieniono główne zdjecie" . $imagesNamesNew[0];
                         }
                         
                         else
@@ -481,35 +481,36 @@ class RestApiProductController extends Controller
                             
                         dd("Zmieniono główne zdjecie");
                     }
-
-
                     else
                     {
                         
-                        //Other images
+
+                        //Edit other images
+                        
                         if($product_images[$i]->image_proper_name != $imagesNamesNew[$i])
                         {
+                           
+                           
+                           
+                            $search_new_name = $product_images->where('image_proper_name', $imagesNamesNew[$i])->first();  //Problem z "Attempt to read property \"image_proper_name\" on null" [Ostatni]
+                            
 
-
-                            $search_new_name = $product_images->where('image_proper_name', $imagesNamesNew[$i])->first();
                             if (substr($imagesNamesNew[$i], -5) === '.webp') 
-                            { 
-                                echo "Zmieniono inne zdjecie". $imagesNamesNew[$i];;
+                            {
                                 $product_images[$i]->update([
                                     'image_proper_name' => $imagesNamesNew[$i],
                                     'path' => $table_path[$i],
                                     'image_name' => $search_new_name->image_name
-                                ]);   
-                                unset($product_images[$search_new_name->image_product_id]); // Wrazie czego tu wróć
+                                    
+                                ]);
+                                
                             }
                             else
                             {
-                                echo "nowy plik";
                                 // Create a new product using the validated data
                                 $generateProperName = $this->generateProperName(). '.webp';
                                 $path =asset('storage/' . $this->path_defult . $generateProperName); 
                                 
-
                                 $index_new_file = array_search($imagesNamesNew[$i], $fileNames);
                                 
                                 $size = $files[$index_new_file]->getSize();
@@ -539,28 +540,12 @@ class RestApiProductController extends Controller
                                 unset($fileNames[$index_new_file]);
                             
                             }
-                            
+                                
                         }
-                        dd("Zmieniono inne zdjecie");
+
                         
-
-
-
                     }
-
-
                 }
-            }
-        }
-
-        //Delete change images
-        if($product_images->isNotEmpty())
-        {
-            foreach($product_images as $image)
-            {
-                $image->delete();
-                $path = $this->path_defult . $image->image_proper_name;
-                Storage::disk('public')->delete($path);
             }
         }
 
@@ -666,50 +651,33 @@ class RestApiProductController extends Controller
     {
         
         // Find the images to delete
-        
         $imagesToDelete = array_diff($imageNames, $imagesNamesNew);
-        $product_images = Image_Product::where('product_id', $productId)->get();
-
-
-        //dd($imageNames, $imagesNamesNew, $imagesToDelete);  //imageNames - stare zdjecia w bazie , imagesNamesNew - nowe zdjecia
+        $product_images = Image_Product::where('product_id', $productId)->orderBy('image_product_id', 'asc')->get();
+        
         // Delete the old images
         if($imagesToDelete!=null)
         {
             foreach ($imagesToDelete as $imageToDelete) {
+
                 $image = $product_images->where('image_proper_name', $imageToDelete)->first();
                 
-                if ($image) {
+                if ($image) 
+                {
                     // Delete the image from the database
                     $image->delete();
-                    unset($product_images[$image->image_product_id]);
+                    
+                    $product_images = $product_images->reject(function ($prodImage) use ($image) {
+                        return $prodImage->image_product_id === $image->image_product_id;
+                    });
+
                     echo "Usunięto [".$image->image_product_id."] stare zdjecie: ". $image->image_proper_name;
 
                     // Delete the image from the server
                     $path = $this->path_defult . $image->image_proper_name;
                     Storage::disk('public')->delete($path);
-
                 }
             }
-            dd("Usunięto stare zdjecia");
         }
-        /*
-        else
-        {
-            
-            foreach($imagesNamesNew as $image)
-            {
-                $image = $product_images->where('image_proper_name', $image)->first();
-                if($image)
-                {
-                    $image->delete();
-                    $path = $this->path_defult . $image->image_proper_name;
-                    Storage::disk('public')->delete($path);
-                }
-            }
-            dd("Te same zdjecia");
-        }
-            */
-        
     }
 
 
