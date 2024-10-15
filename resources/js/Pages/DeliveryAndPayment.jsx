@@ -15,7 +15,8 @@ export default function DeliveryAndPayment({ auth }) {
     const [totalDeliveryPrice, setTotalDeliveryPrice] = useState(0);
     const [totaPrice, setTotalPrice] = useState(0);
     const [deliveryAddress, setDeliveryAddress] = useState(null);
-    const [deliveryType, setdeliveryType] = useState(null);
+    const [deliveryType, setDeliveryType] = useState(null);
+    const [paymentType, setPaymentType] = useState(null);
 
     const fetchCart = async () => {
         if (!userId) {
@@ -65,6 +66,7 @@ export default function DeliveryAndPayment({ auth }) {
         }
         try {
             const response = await axios.post("/api/order_details/add", {
+                // Create order
                 user_id: userId,
                 name: deliveryAddress.name,
                 surname: deliveryAddress.surname,
@@ -77,6 +79,10 @@ export default function DeliveryAndPayment({ auth }) {
                 company_name: deliveryAddress.company_name,
                 NIP: deliveryAddress.NIP,
                 delivery_type: deliveryType,
+                // Create payment
+                payment_type: paymentType,
+                company: null,
+                status: null,
             });
         } catch (error) {}
     };

@@ -136,14 +136,14 @@
 /* -------------------------------- myshop-container -------------------------------- */
 .myshop-container {
     display: flex;
-    max-width: 1400px;
+    max-width: 1200px;
     margin: auto;
 }
 
 /* -------------------------------- myshop-left-container -------------------------------- */
 .myshop-left-container {
-    flex: 40%;
-    max-width: 400px;
+    max-width: 300px;
+    width: 100%;
     margin: 0 auto;
     color: #eeeeee;
     margin-top: 40px;
