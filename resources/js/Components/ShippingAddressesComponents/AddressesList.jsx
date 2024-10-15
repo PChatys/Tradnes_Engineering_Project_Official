@@ -93,6 +93,7 @@ export default function AddressesList({
                             <p>
                                 {address.name} {address.surname}
                             </p>
+                            <p>{address.phone_number}</p>
                             <p>
                                 {address.street} {address.house_number},{" "}
                                 {address.apartment_number || "—"}

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
-export default function EditAddressForm({ address, onClose, setAddresses }) {
+export default function EditAddressForm({ address, onClose }) {
     const [formData, setFormData] = useState({
         shipping_address_id: address.shipping_address_id,
         user_id: address.user_id,
@@ -46,20 +46,13 @@ export default function EditAddressForm({ address, onClose, setAddresses }) {
                 setSuccessMessage("Adres został zaktualizowany!");
                 setErrorMessage("");
 
-                // Update the list of addresses with the modified one
-                setAddresses((prevAddresses) =>
-                    prevAddresses.map((a) =>
-                        a.shipping_address_id === formData.shipping_address_id
-                            ? formData
-                            : a
-                    )
-                );
                 onClose(); // Close the form on success
             } else {
                 setErrorMessage(response.data.message);
                 setSuccessMessage("");
             }
         } catch (error) {
+            console.error(error);
             setErrorMessage("Wystąpił błąd przy aktualizacji adresu.");
             setSuccessMessage("");
         }

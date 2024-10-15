@@ -14,7 +14,7 @@ export default function ShoppingCart({ auth }) {
     const { userId } = usePage().props;
     const [cart, setCart] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [totalPrice, setTotalPrice] = useState(0); // State for total price
+    const [totalPrice, setTotalPrice] = useState(0);
 
     // Helper function to calculate total price
     const calculateTotalPrice = (cartItems) => {

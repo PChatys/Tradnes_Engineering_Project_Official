@@ -73,7 +73,7 @@ Route::get('/koszyk', function () {
     ]);
 })->middleware(['auth', 'verified'])->name('cart');
 
-Route::get('/delivery-and-payment', function () {
+Route::get('/zamówienie', function () {
     return Inertia::render('DeliveryAndPayment', [
         'userId' => auth()->id(), 
     ]);

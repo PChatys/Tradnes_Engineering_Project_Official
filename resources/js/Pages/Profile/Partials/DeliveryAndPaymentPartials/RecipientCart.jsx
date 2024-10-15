@@ -5,8 +5,11 @@ import axios from "axios";
 import "../../../../../css/AddressPanel.css";
 import "../../../../../css/ShippingAddressesForm.css";
 
-export default function RecipientCart({ userId }) {
-    const [deliveryAddress, setdeliveryAddress] = useState(null);
+export default function RecipientCart({
+    userId,
+    deliveryAddress,
+    setDeliveryAddress,
+}) {
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -20,9 +23,9 @@ export default function RecipientCart({ userId }) {
                 `/api/shipping_address/show_by_user_id?user_id=${userId}`
             );
             if (response.data.success && response.data.data.length > 0) {
-                setdeliveryAddress(response.data.data[0]);
+                setDeliveryAddress(response.data.data[0]);
             } else {
-                setdeliveryAddress(null);
+                setDeliveryAddress(null);
             }
             setLoading(false);
         } catch (error) {
@@ -52,6 +55,7 @@ export default function RecipientCart({ userId }) {
                     <p>
                         {deliveryAddress.name} {deliveryAddress.surname}
                     </p>
+                    <p>{deliveryAddress.phone_number}</p>
                     <p>
                         {deliveryAddress.street} {deliveryAddress.house_number},{" "}
                         {deliveryAddress.apartment_number || "—"}
@@ -77,7 +81,7 @@ export default function RecipientCart({ userId }) {
                 <AddressPanel
                     closeModal={closeModal}
                     userId={userId}
-                    setdeliveryAddress={setdeliveryAddress} // Przekaż funkcję do panelu adresów
+                    setDeliveryAddress={setDeliveryAddress}
                 />
             )}
         </div>
