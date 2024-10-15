@@ -87,6 +87,7 @@ export default function ProductRatingForm({
 
     return (
         <form onSubmit={handleAddRating} className="rating-form">
+            {error && <p className="error">{error}</p>}
             <div className="rating-form-group">
                 <label className="rating-form-label">Ocena:</label>
                 {renderStars()}
@@ -105,7 +106,6 @@ export default function ProductRatingForm({
             <button type="submit" className="submit-rating-button">
                 Dodaj opinię
             </button>
-            {error && <p className="error">{error}</p>}
         </form>
     );
 }

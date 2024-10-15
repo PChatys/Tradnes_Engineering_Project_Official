@@ -20,6 +20,20 @@
     margin-top: 100px;
     border-radius: 10px;
 }
+.products-page-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.products-page-top > :nth-child(1) {
+    flex: 1;
+    text-align: center;
+}
+
+.products-page-top > :nth-child(2) {
+    text-align: right;
+}
 
 .product-grid {
     display: grid;

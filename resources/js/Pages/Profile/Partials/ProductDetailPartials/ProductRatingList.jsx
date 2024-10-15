@@ -98,6 +98,19 @@ const ProductRatingList = forwardRef(
             setCurrentPage(value);
         };
 
+        function obfuscateEmail(email) {
+            const [localPart, domain] = email.split("@");
+            if (localPart.length <= 5) {
+                const firstChar = localPart.charAt(0);
+                const lastChar = localPart.charAt(localPart.length - 1);
+                return `${firstChar}...${lastChar}`;
+            }
+            const firstTwo = localPart.slice(0, 2);
+            const lastTwo = localPart.slice(-2);
+
+            return `${firstTwo}...${lastTwo}`;
+        }
+
         if (loading) {
             return <Loading />;
         }
@@ -110,7 +123,10 @@ const ProductRatingList = forwardRef(
                             <div className="rating-header">
                                 <p className="rating-meta">
                                     <strong>Dodane przez:</strong>{" "}
-                                    {rating.user?.name || "Anonimowy"} |{" "}
+                                    {rating.user?.email
+                                        ? obfuscateEmail(rating.user.email)
+                                        : "Anonimowy"}{" "}
+                                    |{" "}
                                     {new Date(
                                         rating.created_at
                                     ).toLocaleDateString()}{" "}

@@ -8,6 +8,7 @@ const PaginationComponent = ({ currentPage, totalPages, handlePageChange }) => {
             <Stack spacing={2} className="pagination">
                 <Pagination
                     count={totalPages}
+                    shape="rounded"
                     page={currentPage}
                     onChange={handlePageChange}
                     variant="outlined"

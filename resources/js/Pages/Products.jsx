@@ -7,6 +7,7 @@ import Loading from "@/Components/Loading";
 import ProductCard from "@/Components/ProductCard";
 import SortingOptions from "@/Components/SortingOptions";
 import PaginationComponent from "@/Components/PaginationComponent";
+import TopPaginationComponent from "@/Components/TopPaginationComponent";
 
 export default function Products({ auth, categoryId }) {
     const [loading, setLoading] = useState(true);
@@ -119,10 +120,20 @@ export default function Products({ auth, categoryId }) {
             <div className="products-page-container">
                 <div className="side-panel-container">.</div>
                 <div className="products-page">
-                    <SortingOptions
-                        sortOption={sortOption}
-                        setSortOption={handleSortChange} // Update to use handleSortChange
-                    />
+                    <div className="products-page-top">
+                        <SortingOptions
+                            sortOption={sortOption}
+                            setSortOption={handleSortChange} // Update to use handleSortChange
+                        />
+                        {pagination.total > 0 && (
+                            <TopPaginationComponent
+                                currentPage={pagination.current_page}
+                                totalPages={pagination.last_page}
+                                handlePageChange={handlePageChange}
+                            />
+                        )}
+                    </div>
+
                     {products.length > 0 ? (
                         <div className="product-grid">
                             {products.map((product) => (

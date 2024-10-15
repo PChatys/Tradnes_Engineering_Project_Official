@@ -94,16 +94,16 @@ export default function MyShopEditProduct({
         setImagePaths(updatedPaths);
     };
 
-    const handleMainImageChange = (mainImageIndex) => {
-        const reorderedImages = [...imageNames];
-        const reorderedPaths = [...imagePaths];
-        const [mainImage] = reorderedImages.splice(mainImageIndex, 1);
-        const [mainPath] = reorderedPaths.splice(mainImageIndex, 1);
-        reorderedImages.unshift(mainImage);
-        reorderedPaths.unshift(mainPath);
-        setImageNames(reorderedImages);
-        setImagePaths(reorderedPaths);
-    };
+    // const handleMainImageChange = (mainImageIndex) => {
+    //     const reorderedImages = [...imageNames];
+    //     const reorderedPaths = [...imagePaths];
+    //     const [mainImage] = reorderedImages.splice(mainImageIndex, 1);
+    //     const [mainPath] = reorderedPaths.splice(mainImageIndex, 1);
+    //     reorderedImages.unshift(mainImage);
+    //     reorderedPaths.unshift(mainPath);
+    //     setImageNames(reorderedImages);
+    //     setImagePaths(reorderedPaths);
+    // };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
