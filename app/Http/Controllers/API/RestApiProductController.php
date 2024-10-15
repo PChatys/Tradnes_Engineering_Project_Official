@@ -402,7 +402,7 @@ class RestApiProductController extends Controller
         //delete old images
         if (count($imagesNamesNew) < count($imageNames) || count($imagesNamesNew)== 0) {
 
-            dd("Usuwam");
+            
             $this->deleteOldImages($id, $imageNames, $imagesNamesNew);
 
         } 
@@ -427,12 +427,12 @@ class RestApiProductController extends Controller
                     {
                         
                         $search_new_name = $product_images->where('image_proper_name', $imagesNamesNew[$i])->first();
-                        
+                       // dd($product_images, $imagesNamesNew[0]);
                         if (substr($imagesNamesNew[$i], -5) === '.webp') 
                         {
                             
                             $product_images[0]->update([
-                                'image_proper_name' => $imagesNamesNew[$i],
+                                'image_proper_name' => $imagesNamesNew[0],
                                 'path' => $table_path[$i],
                                 'image_name' => $search_new_name->image_name
                             ]);   
@@ -440,6 +440,7 @@ class RestApiProductController extends Controller
                         
                         else
                         {
+                           //dd($product_images, $imagesNamesNew[0]);
                             // Create a new product using the validated data
                             $generateProperName = $this->generateProperName(). '.webp';
                             $path =asset('storage/' . $this->path_defult . $generateProperName); 
@@ -588,7 +589,7 @@ class RestApiProductController extends Controller
         $product_images = Image_Product::where('product_id', $productId)->get();
 
 
-        
+        //dd($imageNames, $imagesNamesNew, $imagesToDelete);  //imageNames - stare zdjecia w bazie , imagesNamesNew - nowe zdjecia
         // Delete the old images
         if($imagesToDelete!=null)
         {
@@ -598,6 +599,8 @@ class RestApiProductController extends Controller
                 if ($image) {
                     // Delete the image from the database
                     $image->delete();
+                    unset($product_images[$image->image_product_id]);
+                    echo "Usunięto [".$image->image_product_id."] stare zdjecie: ". $image->image_proper_name;
 
                     // Delete the image from the server
                     $path = $this->path_defult . $image->image_proper_name;
@@ -607,8 +610,10 @@ class RestApiProductController extends Controller
             }
             dd("Usunięto stare zdjecia");
         }
+        /*
         else
         {
+            
             foreach($imagesNamesNew as $image)
             {
                 $image = $product_images->where('image_proper_name', $image)->first();
@@ -621,6 +626,7 @@ class RestApiProductController extends Controller
             }
             dd("Te same zdjecia");
         }
+            */
         
     }
 
