@@ -208,7 +208,7 @@ class RestApiOrderController extends Controller
 
         try {
             $data = $request->validated();
-
+            
             // Get shopping session and basket
             $shopping_session = Shopping_Session::where('user_id', $data['user_id'])->firstOrFail();
             $basket = Basket::where('session_id', $shopping_session->session_id)->firstOrFail();
@@ -239,12 +239,15 @@ class RestApiOrderController extends Controller
             $payment->status = $data['status'] ?? "Oczekuje na płatność";
             $payment->save();
 
-
+            
             //When the user does not have a address, the address from the order is saved in the user's profile
 
+            
             $user = User::with('client')->where('id', $data['user_id'])->first();
+            
             if($user->client->street == null || $user->client->house_number == null || $user->client->city == null || $user->client->zip_code == null)
             {
+                
                 $user->client->street = $data['street'];
                 $user->client->house_number = $data['house_number'];
                 $user->client->city = $data['city'];
@@ -258,6 +261,7 @@ class RestApiOrderController extends Controller
                 $user->client->save();
 
             }
+            
 
             // Create order
             $order = new Detail_Order();
@@ -279,6 +283,7 @@ class RestApiOrderController extends Controller
             $order->order_status = 'Oczekuje na płatność';
             $order->save();
 
+            
             // Prepare order items and orders for sellers for batch insertion
             $order_items = [];
             $orders_seller = [];
@@ -316,7 +321,7 @@ class RestApiOrderController extends Controller
                 $order_seller->status_order = 'Oczekuje na płatność';
                 $order_seller->save(); 
             }
-
+            
             // Insert order items and seller orders in bulk
             List_Order_Items::insert($order_items);
             Order_Seller::insert($orders_seller);
@@ -324,7 +329,7 @@ class RestApiOrderController extends Controller
             // Clear basket and session
             $content_basket->each->delete();
             $basket->delete();
-
+            
             DB::commit();
 
             return $responseContent = json_encode(['success' => true, 'message' => 'Zamówienie nr. ' . $order_number . ' zostało złożone!'], JSON_UNESCAPED_UNICODE, 200);

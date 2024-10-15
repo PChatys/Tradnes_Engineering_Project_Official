@@ -358,6 +358,7 @@ class RestApiProductController extends Controller
         $table_path = [];
         $fileNames = [];
         $imagesNamesNew = isset($data['image_name_new']) ? $data['image_name_new'] : [];
+        dd($imagesNamesNew);
         $table_path = isset($data['image_path']) ? $data['image_path'] : [];
         $files = $request->file('image_file');
         
@@ -420,9 +421,10 @@ class RestApiProductController extends Controller
         {
             if(isset($product_images[$i]))
             {
-                //Main image 
+                
                 if($product_images->isNotEmpty())
                 {
+                    //Main image 
                     if($product_images[$i]->image_proper_name != $imagesNamesNew[$i] && $i==0)
                     {
                         
@@ -435,7 +437,8 @@ class RestApiProductController extends Controller
                                 'image_proper_name' => $imagesNamesNew[0],
                                 'path' => $table_path[$i],
                                 'image_name' => $search_new_name->image_name
-                            ]);   
+                            ]); 
+                            unset($product_images[$search_new_name->image_product_id]); // Wrazie czego tu wróć  
                         }
                         
                         else
@@ -478,7 +481,86 @@ class RestApiProductController extends Controller
                             
                         dd("Zmieniono główne zdjecie");
                     }
+
+
+                    else
+                    {
+                        
+                        //Other images
+                        if($product_images[$i]->image_proper_name != $imagesNamesNew[$i])
+                        {
+
+
+                            $search_new_name = $product_images->where('image_proper_name', $imagesNamesNew[$i])->first();
+                            if (substr($imagesNamesNew[$i], -5) === '.webp') 
+                            { 
+                                echo "Zmieniono inne zdjecie". $imagesNamesNew[$i];;
+                                $product_images[$i]->update([
+                                    'image_proper_name' => $imagesNamesNew[$i],
+                                    'path' => $table_path[$i],
+                                    'image_name' => $search_new_name->image_name
+                                ]);   
+                                unset($product_images[$search_new_name->image_product_id]); // Wrazie czego tu wróć
+                            }
+                            else
+                            {
+                                echo "nowy plik";
+                                // Create a new product using the validated data
+                                $generateProperName = $this->generateProperName(). '.webp';
+                                $path =asset('storage/' . $this->path_defult . $generateProperName); 
+                                
+
+                                $index_new_file = array_search($imagesNamesNew[$i], $fileNames);
+                                
+                                $size = $files[$index_new_file]->getSize();
+
+                                if($size >1500000)
+                                {
+                                    return $responseContent = json_encode(['success' => false,'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE,500);
+                                }
+
+                                // Convert the image to WebP format
+
+                                $manager = ImageManager::gd();
+                                $image = $manager->read($files[$index_new_file]);
+                                $encoded_file =$image->toWebp(90);
+
+                                // Save the image file to the server
+
+                                Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
+
+                                
+                                $product_images[$i]->update([
+                                    'image_proper_name' => $generateProperName,
+                                    'path' => $path,
+                                    'image_name' => $fileNames[$index_new_file]
+                                ]);
+
+                                unset($fileNames[$index_new_file]);
+                            
+                            }
+                            
+                        }
+                        dd("Zmieniono inne zdjecie");
+                        
+
+
+
+                    }
+
+
                 }
+            }
+        }
+
+        //Delete change images
+        if($product_images->isNotEmpty())
+        {
+            foreach($product_images as $image)
+            {
+                $image->delete();
+                $path = $this->path_defult . $image->image_proper_name;
+                Storage::disk('public')->delete($path);
             }
         }
 

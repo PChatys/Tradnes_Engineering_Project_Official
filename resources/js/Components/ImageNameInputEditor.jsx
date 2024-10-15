@@ -100,14 +100,18 @@ export default function ImageNameInputEditor({
         const resultPaths = [...localImagePaths];
 
         console.log("Przesunięcie zdjęcia", startIndex, "na pozycję", endIndex);
-        console.log("Zdjęcia przed przesunięciem:", resultNames);
-        console.log("Ścieżki przed przesunięciem:", resultPaths);
+        //console.log("Zdjęcia przed przesunięciem:", resultNames);
+        //console.log("Ścieżki przed przesunięciem:", resultPaths);
 
         const [removedName] = resultNames.splice(startIndex, 1);
         const [removedPath] = resultPaths.splice(startIndex, 1);
 
         resultNames.splice(endIndex, 0, removedName);
         resultPaths.splice(endIndex, 0, removedPath);
+
+        console.log("Zdjęcia po przesunięciu:", resultNames);
+        console.log("Ścieżki po przesunięciu:", resultPaths);
+
 
         setLocalImageNames(resultNames);
         setLocalImagePaths(resultPaths);
