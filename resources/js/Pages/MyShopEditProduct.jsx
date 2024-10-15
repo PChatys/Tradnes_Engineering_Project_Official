@@ -152,8 +152,8 @@ export default function MyShopEditProduct({
 
                 if (response2.data.success) {
                     setError("");
+                    await fetchProduct();
                     onProductUpdated();
-                    onClose();
                 } else {
                     setError(
                         "Błąd przy przesyłaniu zdjęć: " + response2.data.message
