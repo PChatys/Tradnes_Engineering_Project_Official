@@ -3,12 +3,15 @@ import axios from "axios";
 import Footer from "@/Components/Footer";
 import MyShopNavbar from "./Profile/Partials/MyShopPartials/MyShopNavbar";
 import Loading from "@/Components/Loading";
+import Toast from "@/Components/Toast";
 import LoadingDots from "@/Components/LoadingDots";
 import MyShopNavigation from "./Profile/Partials/MyShopPartials/MyShopNavigation";
 import ImageNameInput from "@/Components/ImageNameInput";
 
 export default function MyShopAddProduct({ auth }) {
     const [loading, setLoading] = useState(true);
+    const [toastType, setToastType] = useState(null);
+    const [toastMessage, setToastMessage] = useState("");
     const [error, setError] = useState(null);
     const [sellerId, setSellerId] = useState(null);
     const [productData, setProductData] = useState({
@@ -25,6 +28,11 @@ export default function MyShopAddProduct({ auth }) {
     const [categories, setCategories] = useState([]);
     const [isSubmitting, setIsSubmitting] = useState(false); // New loading state for form submission
 
+    const triggerToast = (type, message) => {
+        setToastType(type);
+        setToastMessage(message);
+    };
+
     useEffect(() => {
         const fetchSellerInfo = async () => {
             setLoading(true);
@@ -36,10 +44,15 @@ export default function MyShopAddProduct({ auth }) {
                     setSellerId(response.data.seller.seller_id);
                 } else {
                     setError("Nie znaleziono sprzedawcy.");
+                    triggerToast("error", "Nie znaleziono sprzedawcy.");
                 }
             } catch (error) {
                 console.error("Failed to fetch seller information:", error);
                 setError("Błąd podczas pobierania informacji o sprzedawcy.");
+                triggerToast(
+                    "error",
+                    "Błąd podczas pobierania informacji o sprzedawcy."
+                );
             } finally {
                 setLoading(false);
             }
@@ -63,6 +76,7 @@ export default function MyShopAddProduct({ auth }) {
             } catch (error) {
                 console.error("Failed to fetch categories:", error);
                 setError("Błąd podczas pobierania kategorii.");
+                triggerToast("error", "Błąd podczas pobierania kategorii.");
             }
         };
 
@@ -85,18 +99,21 @@ export default function MyShopAddProduct({ auth }) {
 
         if (!productData.seller_id) {
             setError("ID sprzedawcy jest wymagane!");
+            triggerToast("warning", "ID sprzedawcy jest wymagane!");
             setIsSubmitting(false); // Reset loading state
             return;
         }
 
         if (imageNames.length === 0) {
             setError("Dodaj zdjęcie produktu!");
+            triggerToast("warning", "Dodaj zdjęcie produktu!");
             setIsSubmitting(false); // Reset loading state
             return;
         }
 
         if (imageFiles.length === 0) {
             setError("!");
+            triggerToast("warning", "!");
             setIsSubmitting(false); // Reset loading state
             return;
         }
@@ -122,12 +139,14 @@ export default function MyShopAddProduct({ auth }) {
             });
             if (response.data.success) {
                 setError("");
+                triggerToast("success", "Produkt dodadny.");
                 // Keep loading state until the redirection
                 setTimeout(() => {
                     window.location.href = "/sklep/produkty"; // Redirect to shop.index on success
                 }, 1000); // Optional delay for better UX (1 second)
             } else {
                 setError("Błąd: " + response.data.message);
+                triggerToast("error", "Błąd.");
                 setIsSubmitting(false); // Reset loading state on error
             }
         } catch (error) {
@@ -137,6 +156,7 @@ export default function MyShopAddProduct({ auth }) {
                     (error.response?.data.message ||
                         "Wystąpił nieoczekiwany błąd.")
             );
+            triggerToast("error", "Wystąpił nieoczekiwany błąd.");
             setIsSubmitting(false); // Reset loading state on error
         }
     };
@@ -163,7 +183,7 @@ export default function MyShopAddProduct({ auth }) {
                 <div className="myshop-right-container">
                     <div className="modal-content">
                         <h1>Dodaj Nowy Produkt</h1>
-                        {error && <div className="error-message">{error}</div>}
+                        {/* {error && <div className="error-message">{error}</div>} */}
                         <form onSubmit={handleSubmit}>
                             <div className="form-group">
                                 <label>Nazwa Produktu:</label>
@@ -262,6 +282,7 @@ export default function MyShopAddProduct({ auth }) {
                 </div>
             </div>
             <Footer />
+            <Toast type={toastType} message={toastMessage} />
         </>
     );
 }
