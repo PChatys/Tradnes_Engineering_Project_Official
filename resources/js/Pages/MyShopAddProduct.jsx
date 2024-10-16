@@ -29,8 +29,13 @@ export default function MyShopAddProduct({ auth }) {
     const [isSubmitting, setIsSubmitting] = useState(false); // New loading state for form submission
 
     const triggerToast = (type, message) => {
-        setToastType(type);
-        setToastMessage(message);
+        setToastType(null);
+        setToastMessage("");
+
+        setTimeout(() => {
+            setToastType(type);
+            setToastMessage(message);
+        }, 100);
     };
 
     useEffect(() => {
