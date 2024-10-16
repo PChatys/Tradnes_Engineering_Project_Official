@@ -131,8 +131,9 @@ export default function MyShopEditProduct({
 
             imageNames.forEach((name, index) => {
                 formData.append("image_name_new[]", name);
-                imagePaths[index] !== undefined ? formData.append("image_path_new[]", imagePaths[index]) : formData.append("image_path_new[]", null);
-                
+                imagePaths[index] !== undefined
+                    ? formData.append("image_path_new[]", imagePaths[index])
+                    : formData.append("image_path_new[]", "");
             });
 
             const response = await axios.put(

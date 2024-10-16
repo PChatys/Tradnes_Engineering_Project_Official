@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { usePage } from "@inertiajs/react";
 import { Link } from "@inertiajs/react";
+import Toast from "@/Components/Toast";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
 import ProductsNav from "@/Components/ProductsNav";
@@ -17,6 +18,8 @@ export default function ProductDetail({ auth }) {
     const { productId } = usePage().props;
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [toastType, setToastType] = useState(null);
+    const [toastMessage, setToastMessage] = useState("");
     const [quantity, setQuantity] = useState(1); // Default quantity is 1
     const [error, setError] = useState(null);
     const [showSuccessPanel, setShowSuccessPanel] = useState(false);
@@ -24,6 +27,16 @@ export default function ProductDetail({ auth }) {
     const [currentImageIndex, setCurrentImageIndex] = useState(0); // To track the current image index
     const [galleryStartIndex, setGalleryStartIndex] = useState(0); // Start index for the gallery display
     const ratingSectionRef = useRef(null);
+
+    const triggerToast = (type, message) => {
+        setToastType(null);
+        setToastMessage("");
+
+        setTimeout(() => {
+            setToastType(type);
+            setToastMessage(message);
+        }, 100);
+    };
 
     const fetchProductData = async (productId) => {
         const response = await fetch(`/api/products/${productId}`);
@@ -40,7 +53,8 @@ export default function ProductDetail({ auth }) {
             setGalleryStartIndex(0); // Reset gallery start index
         } catch (error) {
             console.error("Error fetching product:", error);
-            setError("Error fetching product details");
+            setError("Wystąpił błąd podczas ładowania produktów.");
+            triggerToast("error", "Wystąpił błąd podczas ładowania produktów.");
         }
     };
 
@@ -63,7 +77,10 @@ export default function ProductDetail({ auth }) {
 
     const addToCart = async () => {
         if (!auth.user) {
-            alert("Aby dodawać produkty do koszyka musisz być zalogowany.");
+            triggerToast(
+                "warning",
+                "Aby dodawać produkty do koszyka musisz być zalogowany."
+            );
             return;
         }
 
@@ -77,11 +94,17 @@ export default function ProductDetail({ auth }) {
             if (response.data.success) {
                 setShowSuccessPanel(true); // Show the success panel
             } else {
-                alert("Nie udało się dodać produktu do koszyka.");
+                triggerToast(
+                    "error",
+                    "Nie udało się dodać produktu do koszyka."
+                );
             }
         } catch (error) {
             console.error("Error adding to cart:", error);
-            alert("Wystąpił błąd podczas dodawania produktu do koszyka.");
+            triggerToast(
+                "error",
+                "Wystąpił błąd podczas dodawania produktu do koszyka."
+            );
         }
     };
 
@@ -280,6 +303,7 @@ export default function ProductDetail({ auth }) {
                 />
             )}
             <Footer />
+            <Toast type={toastType} message={toastMessage} />
         </>
     );
 }
