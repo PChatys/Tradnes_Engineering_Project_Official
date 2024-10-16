@@ -1,17 +1,30 @@
 import React, { useState } from "react";
 import axios from "axios";
+import Toast from "@/Components/Toast";
 
 export default function SellerRatingForm({ sellerId, user, refreshData }) {
     const [newRating, setNewRating] = useState({
         rating: 0,
         content: "",
     });
+    const [toastType, setToastType] = useState(null);
+    const [toastMessage, setToastMessage] = useState("");
     const [error, setError] = useState(null);
+
+    const triggerToast = (type, message) => {
+        setToastType(null);
+        setToastMessage("");
+
+        setTimeout(() => {
+            setToastType(type);
+            setToastMessage(message);
+        }, 100);
+    };
 
     const handleAddRating = async (e) => {
         e.preventDefault();
         if (!user) {
-            alert("Musisz być zalogowany, aby dodać opinię.");
+            triggerToast("warning", "Musisz być zalogowany, aby dodać opinię.");
             return;
         }
 
@@ -27,11 +40,12 @@ export default function SellerRatingForm({ sellerId, user, refreshData }) {
                 refreshData();
                 setNewRating({ rating: 0, content: "" });
             } else {
-                alert("Nie udało się dodać opinii.");
+                triggerToast("error", "Nie udało się dodać opinii.");
             }
         } catch (error) {
             console.error("Błąd podczas dodawania opinii:", error);
             setError("Wystąpił błąd podczas dodawania opinii.");
+            triggerToast("error", "Wystąpił błąd podczas dodawania opinii.");
         }
     };
 
@@ -81,26 +95,32 @@ export default function SellerRatingForm({ sellerId, user, refreshData }) {
     };
 
     return (
-        <form onSubmit={handleAddRating} className="rating-form">
-            {error && <p className="error">{error}</p>}
-            <div className="rating-form-group">
-                <label className="rating-form-label">Ocena:</label>
-                {renderStars()}
-            </div>
-            <div className="rating-form-group">
-                <label className="rating-form-label">Treść opinii:</label>
-                <textarea
-                    id="content"
-                    value={newRating.content}
-                    onChange={(e) =>
-                        setNewRating({ ...newRating, content: e.target.value })
-                    }
-                    className="rating-form-textarea"
-                />
-            </div>
-            <button type="submit" className="submit-rating-button">
-                Dodaj opinię
-            </button>
-        </form>
+        <>
+            <form onSubmit={handleAddRating} className="rating-form">
+                {error && <p className="error">{error}</p>}
+                <div className="rating-form-group">
+                    <label className="rating-form-label">Ocena:</label>
+                    {renderStars()}
+                </div>
+                <div className="rating-form-group">
+                    <label className="rating-form-label">Treść opinii:</label>
+                    <textarea
+                        id="content"
+                        value={newRating.content}
+                        onChange={(e) =>
+                            setNewRating({
+                                ...newRating,
+                                content: e.target.value,
+                            })
+                        }
+                        className="rating-form-textarea"
+                    />
+                </div>
+                <button type="submit" className="submit-rating-button">
+                    Dodaj opinię
+                </button>
+            </form>
+            <Toast type={toastType} message={toastMessage} />
+        </>
     );
 }
