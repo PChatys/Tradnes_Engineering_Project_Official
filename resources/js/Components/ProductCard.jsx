@@ -104,9 +104,10 @@ const ProductCard = ({ product, auth }) => {
             >
                 {isInView && (
                     <Link
-                        href={`/produkt/${
-                            product.product_id
-                        }/${formatProductNameToSlug(product.name)}`}
+                        href={route("product", {
+                            productName: formatProductNameToSlug(product.name),
+                            productId: product.product_id,
+                        })}
                     >
                         <div className="product-card-content">
                             <div className="product-image-container">

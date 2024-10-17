@@ -17,7 +17,8 @@ import ProductGallery from "@/Components/ProductDetailComponents/ProductGallery"
 import RecentlyViewed from "@/Components/RecentlyViewed";
 
 export default function ProductDetail({ auth }) {
-    const { productId } = usePage().props;
+    const { props } = usePage();
+    const { productName, productId } = props;
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
     const [toastType, setToastType] = useState(null);

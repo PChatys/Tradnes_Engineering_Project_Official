@@ -14,6 +14,18 @@ Route::get('/', function () {
     ]);
 });
 
+Route::get('/dashboard', function () {
+    return Inertia::render('Index');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    ///Route::get('/Admin/users_view', [UserController::class, 'index']);
+});
+
 route::get('/produkty', function () {    
     return Inertia::render('Products');
 })->name('products.index');
@@ -25,30 +37,9 @@ Route::get('/produkty/{id}/{categoryName}', function ($id, $categoryName) {
     ]);
 });
 
-Route::get('/produkt/{id}/{name}', function ($id) {
-    return Inertia::render('ProductDetail', ['productId' => $id]);
-});
-
-Route::get('/dashboard', function () {
-    return Inertia::render('Index');
-})->middleware(['auth', 'verified'])->name('dashboard');
-
-
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    ///Route::get('/Admin/users_view', [UserController::class, 'index']);
-});
-
-//Route::apiResource('users', APIUserController::class);
-/*
-Route::prefix('api')->group(function () {
-    Route::get('/users', [UserController::class, 'index']);
-});
-*/
-
+Route::get('/produkt/{productName}/{productId}', function ($productName, $productId) {
+    return Inertia::render('ProductDetail', ['productName' => $productName, 'productId' => $productId]);
+})->name('product');
 
 route::get('/sklep/produkty', function () {    
     return Inertia::render('MyShop');
@@ -66,7 +57,6 @@ Route::get('/sklep/produkty/edytuj/{productId}/{productSlug}', function ($produc
     return Inertia::render('MyShopEditProduct', ['productId' => $productId]);
 })->middleware(['auth', 'verified'])->name('shop.editProduct');
 
-
 Route::get('/koszyk', function () {
     return Inertia::render('ShoppingCart', [
         'userId' => auth()->id(), 
@@ -78,7 +68,6 @@ Route::get('/zamówienie', function () {
         'userId' => auth()->id(), 
     ]);
 })->middleware(['auth', 'verified'])->name('delivery-and-payment');
-
 
 Route::get('/uzytkownik/{sellerId}/{sellerName}', function ($sellerId, $sellerName) {
     return Inertia::render('SellerShop', ['sellerId' => $sellerId, 'sellerName' => $sellerName]);

@@ -10,6 +10,7 @@
 
 .product-detail-wrapper-left {
     flex: 70%;
+    max-width: 809px;
 }
 
 .product-detail-wrapper-right {
@@ -27,7 +28,6 @@
     background-color: #222831;
     border-radius: 10px;
     padding: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .product-detail-page .star-rating .star {
@@ -397,7 +397,7 @@
 }
 
 /* ---------------------- RecentlyViewed ---------------------- */
-.recently-viewed-container {
+.product-detail-wrapper-left .recently-viewed-container {
     margin-right: 20px;
     border-radius: 10px;
 }
