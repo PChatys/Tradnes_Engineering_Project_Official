@@ -2,36 +2,39 @@ import React, { useEffect, useState } from "react";
 import { Link } from "@inertiajs/react";
 import axios from "axios";
 
-export default function SellerShopNav({ sellerId }) {
+export default function SellerShopNav({ sellerId, sellerName }) {
     const [shopName, setShopName] = useState("Sklep");
 
     // Save sellerId to localStorage if available
     useEffect(() => {
         if (sellerId) {
-            localStorage.setItem("sellerId", sellerId);
+            sessionStorage.setItem("sellerId", sellerId);
         }
     }, [sellerId]);
 
     return (
         <div className="SellerShop-nav">
             <div className="SellerShop-nav-content">
-                <p>{shopName}</p>
-                <p>|</p>
+                <p>{sellerName}</p>
+                <p>firma</p>
                 <div className="SellerShop-nav-links">
                     <Link
-                        className="SellerShop-link"
+                        className="SellerShop-link offers"
                         href={route("seller.shop", {
-                            sellerId:
-                                sellerId || localStorage.getItem("sellerId"),
+                            sellerId: sellerId,
+                            sellerName: sellerName,
                         })}
                     >
-                        Wszystkie przedmioty
+                        Oferty
                     </Link>
+
                     <Link
-                        className="SellerShop-link"
-                        href={`/seller/${
-                            sellerId || localStorage.getItem("sellerId")
-                        }/opinions`}
+                        className="SellerShop-link opinions"
+                        href={route("seller.opinions", {
+                            sellerId:
+                                sellerId || sessionStorage.getItem("sellerId"),
+                            sellerName: sellerName,
+                        })}
                     >
                         Opinie
                     </Link>

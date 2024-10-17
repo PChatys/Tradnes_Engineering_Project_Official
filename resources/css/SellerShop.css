@@ -70,8 +70,7 @@
     width: 70%;
     padding: 20px;
     background-color: #222831;
-    margin-top: 100px;
-    /*    border: 1px solid black; */
+    border-radius: 10px;
 }
 
 /* -------------------- product-grid -------------------- */
@@ -84,10 +83,12 @@
 /* -------------------- SellerShopNav -------------------- */
 
 .SellerShop-nav {
-    background-color: #222831;
-    border-top: 2px solid #4c6e70;
-    height: 50px;
+    max-width: 1400px;
+    height: 100px;
     color: #eeeeee;
+    margin: 20px auto;
+    margin-bottom: 40px;
+    border-bottom: 1px solid #393e46;
 }
 
 .SellerShop-nav-content {
@@ -101,21 +102,28 @@
 
 .SellerShop-nav-content p {
     text-wrap: nowrap;
-    margin-left: 20px;
 }
 
 .SellerShop-nav-content p:nth-child(1) {
-    font-size: 19px;
+    font-size: 25px;
+    font-weight: bolder;
+    margin-left: 5px;
+}
+
+.SellerShop-nav-content p:nth-child(2) {
+    font-size: 13px;
+    margin-left: 8px;
+    margin-bottom: 5px;
+    color: #eeeeeeaf;
 }
 
 .SellerShop-nav-links {
-    max-width: 1200px;
-    width: 100%;
-    margin-left: 20px;
+    margin-top: 10px;
+    margin-left: 40px;
 }
 
 .SellerShop-link {
-    margin-right: 10px;
+    margin-right: 20px;
 }
 .SellerShop-link:hover {
     color: rgb(178, 178, 178);

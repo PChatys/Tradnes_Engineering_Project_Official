@@ -5,13 +5,14 @@ import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
 import SellerShopNav from "./Profile/Partials/SellerShopPartials/SellerShopNav";
 import SellerRating from "@/Components/SellerRating";
+import ProductsNav from "@/Components/ProductsNav";
 import "../../css/SellerShop.css";
 import Pagination from "@mui/material/Pagination";
 import Stack from "@mui/material/Stack";
 import Loading from "@/Components/Loading";
 import ProductCard from "@/Components/ProductCard";
 
-export default function SellerShop({ sellerId }) {
+export default function SellerShop({ sellerId, sellerName }) {
     const { auth } = usePage().props;
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -22,8 +23,8 @@ export default function SellerShop({ sellerId }) {
         total: 0,
     });
 
-    // Retrieve sellerId from localStorage if not passed in as a prop
-    const sellerIdFromStorage = sellerId || localStorage.getItem("sellerId");
+    // Retrieve sellerId from sessionStorage if not passed in as a prop
+    const sellerIdFromStorage = sellerId || sessionStorage.getItem("sellerId");
 
     const fetchProducts = async (page = 1) => {
         setLoading(true);
@@ -54,11 +55,21 @@ export default function SellerShop({ sellerId }) {
         fetchProducts(value);
     };
 
+    const handleCategoryChange = (categoryId, categoryName) => {
+        if (categoryId && categoryName) {
+            window.location.href = `/produkty/${categoryId}/${categoryName}`;
+        } else {
+            window.location.href = `/produkty`;
+        }
+    };
+
     if (loading) {
         return (
             <>
                 <Navbar user={auth.user} />
+                <ProductsNav onCategoryChange={handleCategoryChange} />
                 <Loading />
+                <Footer />
             </>
         );
     }
@@ -67,7 +78,9 @@ export default function SellerShop({ sellerId }) {
         return (
             <>
                 <Navbar user={auth.user} />
+                <ProductsNav onCategoryChange={handleCategoryChange} />
                 <p>{error}</p>
+                <Footer />
             </>
         );
     }
@@ -75,10 +88,13 @@ export default function SellerShop({ sellerId }) {
     return (
         <>
             <Navbar user={auth.user} />
-            <SellerShopNav sellerId={sellerIdFromStorage} />
+            <ProductsNav onCategoryChange={handleCategoryChange} />
+            <SellerShopNav
+                sellerId={sellerIdFromStorage}
+                sellerName={sellerName}
+            />
             <div className="seller-shop-container">
                 <div className="side-panel-container">
-                    <SellerRating sellerId={sellerIdFromStorage} />
                     <div className="seller-filters">Filtry</div>
                 </div>
 

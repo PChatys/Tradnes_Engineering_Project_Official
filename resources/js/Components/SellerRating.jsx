@@ -5,7 +5,7 @@ import { faStar } from "@fortawesome/free-solid-svg-icons";
 import Loading from "@/Components/Loading";
 import axios from "axios";
 
-export default function SellerRating({ sellerId }) {
+export default function SellerRating({ sellerId, sellerName }) {
     const [recommendPercentage, setRecommendPercentage] = useState(0);
     const [loading, setLoading] = useState(true);
     const [ratingCounts, setRatingCounts] = useState({
@@ -20,7 +20,6 @@ export default function SellerRating({ sellerId }) {
     const fetchSellerRating = async () => {
         setLoading(true);
         try {
-            // Zmiana endpointu API
             const response = await axios.get(
                 `/api/rating_sellers/show_rating_seller?seller_id=${sellerId}`
             );
@@ -29,12 +28,10 @@ export default function SellerRating({ sellerId }) {
             const totalRatings = ratings.length;
             const ratingCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
 
-            // Zliczanie ilości ocen dla każdego poziomu
             ratings.forEach((rating) => {
                 ratingCounts[rating.rating]++;
             });
 
-            // Oblicz procent poleceń (oceny 4 i 5)
             const recommendCount = ratingCounts[4] + ratingCounts[5];
             const recommendPercentage =
                 totalRatings > 0
@@ -96,7 +93,10 @@ export default function SellerRating({ sellerId }) {
 
             <Link
                 className="opinions-button"
-                href={`/seller/${sellerId}/opinions`}
+                href={route("seller.opinions", {
+                    sellerId: sellerId || sessionStorage.getItem("sellerId"),
+                    sellerName: sellerName,
+                })}
             >
                 Opinie sprzedawcy
             </Link>

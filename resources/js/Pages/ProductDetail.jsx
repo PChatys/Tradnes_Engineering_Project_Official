@@ -265,14 +265,17 @@ export default function ProductDetail({ auth }) {
                             <div className="detail-seller-rating">
                                 <SellerRating
                                     sellerId={product.seller.seller_id}
+                                    sellerName={sellerCompanyName}
                                 />
                             </div>
                             <button className="category-products-button">
                                 <Link
-                                    href={route("seller.shop", {
+                                    href={route("seller.category", {
+                                        sellerId: product.seller.seller_id,
+                                        sellerName: sellerCompanyName,
                                         categoryId:
                                             product.category.category_id,
-                                        sellerId: product.seller.seller_id,
+                                        categoryName: product.category.name,
                                     })}
                                 >
                                     Inne przedmioty sprzedającego z kategorii{" "}
@@ -283,6 +286,7 @@ export default function ProductDetail({ auth }) {
                                 <Link
                                     href={route("seller.shop", {
                                         sellerId: product.seller.seller_id,
+                                        sellerName: sellerCompanyName,
                                     })}
                                 >
                                     Wszystkie przedmioty sprzedającego

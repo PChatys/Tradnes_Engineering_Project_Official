@@ -80,11 +80,18 @@ Route::get('/zamówienie', function () {
 })->middleware(['auth', 'verified'])->name('delivery-and-payment');
 
 
-Route::get('/seller-shop', [SellerShopController::class, 'index'])->name('seller.shop');
+Route::get('/uzytkownik/{sellerId}/{sellerName}', function ($sellerId, $sellerName) {
+    return Inertia::render('SellerShop', ['sellerId' => $sellerId, 'sellerName' => $sellerName]);
+})->name('seller.shop');
 
-route::get('/seller/{seller_id}/opinions', function ($seller_id) {   
-    return Inertia::render('SellerOpinions', ['seller_id' => $seller_id]);
+Route::get('/uzytkownik/{sellerId}/{sellerName}/opinie', function ($sellerId, $sellerName) {
+    return Inertia::render('SellerOpinions', ['sellerId' => $sellerId, 'sellerName' => $sellerName]);
 })->name('seller.opinions');
+
+Route::get('/uzytkownik/{sellerId}/{sellerName}/{categoryId}/{categoryName}', function ($sellerId, $sellerName, $categoryId, $categoryName) {
+    return Inertia::render('SellerShop', ['sellerId' => $sellerId, 'sellerName' => $sellerName, 'categoryId' => $categoryId, 'categoryName' => $categoryName]);
+})->name('seller.category');
+
 
 
 require __DIR__.'/auth.php';
