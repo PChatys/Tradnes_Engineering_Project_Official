@@ -30,7 +30,7 @@ Route::get('/produkt/{id}/{name}', function ($id) {
 });
 
 Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
+    return Inertia::render('Index');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 

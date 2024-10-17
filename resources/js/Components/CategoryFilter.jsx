@@ -9,14 +9,21 @@ export default function CategoryFilter({ onCategoryChange }) {
     // Fetch categories from the API
     const fetchCategories = async () => {
         setLoading(true);
-        try {
-            const response = await fetch("/api/categories/list");
-            const data = await response.json();
-            setCategories(data); // Assume API returns a list of categories directly
-        } catch (error) {
-            console.error("Error fetching categories:", error);
-        } finally {
+        const storedCategories = sessionStorage.getItem("categoriesSV");
+        if (storedCategories) {
+            setCategories(JSON.parse(storedCategories));
             setLoading(false);
+        } else {
+            try {
+                const response = await fetch("/api/categories/list");
+                const data = await response.json();
+                setCategories(data);
+                sessionStorage.setItem("categoriesSV", JSON.stringify(data)); // Store categories in session storage
+            } catch (error) {
+                console.error("Error fetching categories:", error);
+            } finally {
+                setLoading(false);
+            }
         }
     };
 

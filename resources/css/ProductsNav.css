@@ -14,20 +14,6 @@
     vertical-align: middle;
 }
 
-.messages-button {
-    color: #eeeeee;
-    font-size: 19px;
-    padding: 5px 20px;
-    margin: 5px 5px;
-    background-color: transparent;
-    transition: background-color 0.3s, color 0.3s;
-}
-
-.messages-button:hover {
-    background-color: #2d3748;
-    color: #a0aec0;
-}
-
 /* ---------------------- CategoryFilter ---------------------- */
 .category-filter {
     width: 150px;
