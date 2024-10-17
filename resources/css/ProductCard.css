@@ -39,6 +39,7 @@
 .product-card-content {
     display: flex;
     flex-direction: column;
+    position: relative;
     color: #eeeeee;
 }
 .product-card-content .product-rating p:nth-child(1) {

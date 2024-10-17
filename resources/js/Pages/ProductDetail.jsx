@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { usePage } from "@inertiajs/react";
 import { Link } from "@inertiajs/react";
+import { saveProductIdToCookie } from "../../../resources/js/cookieUtils";
 import Toast from "@/Components/Toast";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
@@ -13,6 +14,7 @@ import ProductRatingSection from "@/Pages/Profile/Partials/ProductDetailPartials
 import Loading from "@/Components/Loading";
 import ProductRating from "@/Components/ProductRating";
 import ProductGallery from "@/Components/ProductDetailComponents/ProductGallery";
+import RecentlyViewed from "@/Components/RecentlyViewed";
 
 export default function ProductDetail({ auth }) {
     const { productId } = usePage().props;
@@ -51,6 +53,7 @@ export default function ProductDetail({ auth }) {
             setSelectedImage(data.image_product?.[0]?.path); // Set initial selected image
             setCurrentImageIndex(0); // Reset index when fetching new product
             setGalleryStartIndex(0); // Reset gallery start index
+            saveProductIdToCookie(productId); // Save product ID to cookie
         } catch (error) {
             console.error("Error fetching product:", error);
             setError("Wystąpił błąd podczas ładowania produktów.");
@@ -197,6 +200,7 @@ export default function ProductDetail({ auth }) {
                             user={auth.user}
                         />
                     </div>
+                    <RecentlyViewed auth={auth} />
                 </div>
 
                 <div className="product-detail-wrapper-right">

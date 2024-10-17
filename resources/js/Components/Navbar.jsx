@@ -77,9 +77,6 @@ export default function Navbar({ user }) {
                 </div>
 
                 <div className="nav-links">
-                    <Link className="nav-button" href="/">
-                        <FontAwesomeIcon icon={faHome} />
-                    </Link>
                     <Link className="nav-button" href={route("products.index")}>
                         <FontAwesomeIcon icon={faBoxOpen} />
                     </Link>

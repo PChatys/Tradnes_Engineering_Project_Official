@@ -8,7 +8,7 @@ use App\Http\Controllers\API\RestApiProductController;
 use App\Http\Controllers\API\SellerShopController;
 
 Route::get('/', function () {
-    return Inertia::render('Welcome', [
+    return Inertia::render('Index', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
     ]);
