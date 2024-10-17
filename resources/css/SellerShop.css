@@ -8,14 +8,13 @@
 /* -------------------- side-panel-container -------------------- */
 .side-panel-container {
     width: 320px;
-    /*    border: 1px solid black; */
-    padding: 20px;
+    margin-right: 20px;
 }
 
 .seller-rating {
     background-color: #222831;
     padding: 20px;
-    border-radius: 5px;
+    border-radius: 10px;
     text-align: center;
     margin-bottom: 20px;
     color: #eeeeee;
@@ -66,11 +65,26 @@
 }
 
 /* -------------------- products-page -------------------- */
-.products-page {
+.seller-shop-container .products-page {
     width: 70%;
     padding: 20px;
     background-color: #222831;
     border-radius: 10px;
+}
+
+.products-page-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.products-page-top > :nth-child(1) {
+    flex: 1;
+    text-align: center;
+}
+
+.products-page-top > :nth-child(2) {
+    text-align: right;
 }
 
 /* -------------------- product-grid -------------------- */

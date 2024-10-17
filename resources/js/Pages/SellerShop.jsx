@@ -4,11 +4,11 @@ import axios from "axios";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
 import SellerShopNav from "./Profile/Partials/SellerShopPartials/SellerShopNav";
-import SellerRating from "@/Components/SellerRating";
 import ProductsNav from "@/Components/ProductsNav";
 import "../../css/SellerShop.css";
-import Pagination from "@mui/material/Pagination";
-import Stack from "@mui/material/Stack";
+import PaginationComponent from "@/Components/PaginationComponent";
+import TopPaginationComponent from "@/Components/TopPaginationComponent";
+import SortingOptions from "@/Components/SortingOptions";
 import Loading from "@/Components/Loading";
 import ProductCard from "@/Components/ProductCard";
 
@@ -22,6 +22,8 @@ export default function SellerShop({ sellerId, sellerName }) {
         last_page: 1,
         total: 0,
     });
+    const [selectedCategory, setSelectedCategory] = useState("default");
+    const [sortOption, setSortOption] = useState("default");
 
     // Retrieve sellerId from sessionStorage if not passed in as a prop
     const sellerIdFromStorage = sellerId || sessionStorage.getItem("sellerId");
@@ -63,6 +65,12 @@ export default function SellerShop({ sellerId, sellerName }) {
         }
     };
 
+    const handleSortChange = (newSortOption) => {
+        setSortOption(newSortOption);
+        setPagination((prev) => ({ ...prev, current_page: 1 })); // Reset to first page on sort change
+        fetchProducts(1); // Fetch products with new sort option
+    };
+
     if (loading) {
         return (
             <>
@@ -95,10 +103,25 @@ export default function SellerShop({ sellerId, sellerName }) {
             />
             <div className="seller-shop-container">
                 <div className="side-panel-container">
-                    <div className="seller-filters">Filtry</div>
+                    <div className="seller-filters">
+                        {/* <SellerCategories sellerId={sellerId} /> */}
+                    </div>
                 </div>
 
                 <div className="products-page">
+                    <div className="products-page-top">
+                        <SortingOptions
+                            sortOption={sortOption}
+                            setSortOption={handleSortChange}
+                        />
+                        {pagination.total > 0 && (
+                            <TopPaginationComponent
+                                currentPage={pagination.current_page}
+                                totalPages={pagination.last_page}
+                                handlePageChange={handlePageChange}
+                            />
+                        )}
+                    </div>
                     <div className="product-grid">
                         {products.length === 0 ? (
                             <p>Brak produktów do wyświetlenia.</p>
@@ -112,31 +135,13 @@ export default function SellerShop({ sellerId, sellerName }) {
                         )}
                     </div>
 
-                    <div className="pagination-container">
-                        <Stack spacing={2} className="pagination">
-                            <Pagination
-                                count={pagination.last_page}
-                                page={pagination.current_page}
-                                onChange={handlePageChange}
-                                shape="rounded"
-                                variant="outlined"
-                                sx={{
-                                    "& .MuiPaginationItem-root": {
-                                        backgroundColor: "rgb(238, 238, 238)",
-                                        color: "black",
-                                    },
-                                    "& .MuiPaginationItem-root.Mui-selected": {
-                                        backgroundColor: "rgb(238, 238, 238)",
-                                        color: "black",
-                                    },
-                                    "& .MuiPaginationItem-root:hover": {
-                                        backgroundColor:
-                                            "rgba(255, 255, 255, 0.1)",
-                                    },
-                                }}
-                            />
-                        </Stack>
-                    </div>
+                    {pagination.total > 0 && (
+                        <PaginationComponent
+                            currentPage={pagination.current_page}
+                            totalPages={pagination.last_page}
+                            handlePageChange={handlePageChange}
+                        />
+                    )}
                 </div>
             </div>
             <Footer />
