@@ -185,7 +185,8 @@
 }
 
 .category-products-button,
-.all-products-button {
+.all-products-button,
+.ask-button {
     font-size: 13px;
     border-top: 1px solid #76abae;
     padding: 10px 0;
@@ -193,7 +194,8 @@
 }
 
 .category-products-button:hover,
-.all-products-button:hover {
+.all-products-button:hover,
+.ask-button:hover {
     color: rgb(99, 99, 99);
 }
 
@@ -245,6 +247,106 @@
 
 .detail-seller-rating .rating-distribution {
     margin-bottom: 20px;
+}
+
+/* -------- InquiryModal -------- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-color: #222831;
+    color: #eeeeee;
+    padding: 20px;
+    border-radius: 10px;
+    width: 700px;
+    position: relative;
+}
+
+.modal-content h1 {
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #393e46;
+}
+
+.modal-content .label {
+    display: flex;
+}
+
+.modal-content .img-container {
+    width: 50px;
+    height: 50px;
+    background-color: #e3e3e3;
+    display: flex;
+    justify-items: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.modal-content .img-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.modal-content h2 {
+    margin-left: 10px;
+    margin-top: auto;
+}
+
+.modal-content textarea {
+    margin: 20px 0;
+    padding: 8px;
+    border: 1px solid #eeeeee80;
+    border-radius: 3px;
+    background-color: #222831;
+}
+.send-button {
+    padding: 10px 15px;
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    background-color: #e53e3e;
+    width: 128px;
+    margin-left: auto;
+}
+
+.send-button:hover {
+    background-color: #c53030;
+}
+
+.close-button {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.close-button:hover {
+    color: #959595;
+}
+
+.error-message {
+    color: red;
 }
 
 /* ---------------------- Ratings Section ---------------------- */

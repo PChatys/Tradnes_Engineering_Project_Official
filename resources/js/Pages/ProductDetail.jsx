@@ -12,6 +12,7 @@ import axios from "axios";
 import SuccessPanel from "@/Components/ProductDetailComponents/SuccessPanel";
 import ProductRatingSection from "@/Pages/Profile/Partials/ProductDetailPartials/ProductRatingSection";
 import Loading from "@/Components/Loading";
+import InquiryModal from "./Profile/Partials/ProductDetailPartials/InquiryModal";
 import ProductRating from "@/Components/ProductRating";
 import ProductGallery from "@/Components/ProductDetailComponents/ProductGallery";
 import RecentlyViewed from "@/Components/RecentlyViewed";
@@ -23,6 +24,7 @@ export default function ProductDetail({ auth }) {
     const [loading, setLoading] = useState(true);
     const [toastType, setToastType] = useState(null);
     const [toastMessage, setToastMessage] = useState("");
+    const [isModalOpen, setIsModalOpen] = useState(false);
     const [quantity, setQuantity] = useState(1); // Default quantity is 1
     const [error, setError] = useState(null);
     const [showSuccessPanel, setShowSuccessPanel] = useState(false);
@@ -293,10 +295,29 @@ export default function ProductDetail({ auth }) {
                                     Wszystkie przedmioty sprzedającego
                                 </Link>
                             </button>
+
+                            <button
+                                className="ask-button"
+                                onClick={() => setIsModalOpen(true)}
+                            >
+                                Zapytaj o ofertę
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <InquiryModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                product={{
+                    id: product.product_id,
+                    image: product.image_product?.[0]?.path || null,
+                    name: product.name,
+                    userId: auth.user.id,
+                    sellerId: product.seller.seller_id,
+                }}
+            />
 
             {showSuccessPanel && (
                 <SuccessPanel

@@ -25,9 +25,9 @@ Route::get('/dashboard', function () {
 
 
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/moje-konto', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/moje-konto', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/moje-konto', [ProfileController::class, 'destroy'])->name('profile.destroy');
     ///Route::get('/Admin/users_view', [UserController::class, 'index']);
 });
 
