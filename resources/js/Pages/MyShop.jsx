@@ -42,7 +42,13 @@ export default function MyShop({ auth }) {
         return (
             <>
                 <MyShopNavbar user={auth.user} sellerId={sellerId} />
-                <Loading />
+                <div className="myshop-container">
+                    <MyShopNavigation sellerId={sellerId} />
+                    <div className="myshop-right-container">
+                        <Loading />
+                    </div>
+                </div>
+
                 <Footer />
             </>
         );

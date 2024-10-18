@@ -1,27 +1,25 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "../../css/MyShop.css";
+import Toast from "@/Components/Toast";
 import MyShopNavigation from "./Profile/Partials/MyShopPartials/MyShopNavigation";
 import ImageNameInputEditor from "@/Components/ImageNameInputEditor";
 import MyShopNavbar from "./Profile/Partials/MyShopPartials/MyShopNavbar";
 import Footer from "@/Components/Footer";
 import Loading from "@/Components/Loading";
+import LoadingDots from "@/Components/LoadingDots";
 
-export default function MyShopEditProduct({
-    productId,
-    onProductUpdated,
-    auth,
-}) {
+export default function MyShopEditProduct({ productId, auth }) {
     const [productData, setProductData] = useState({
-        seller_id: null, // Assuming the user id is available in auth
+        seller_id: null,
         name: "",
         price: "",
         quantity: "",
         condition: "",
         description: "",
         category_id: "",
-        image_name: [],
-        path: [],
+        // image_name: [],
+        // path: [],
     });
     const [sellerId, setSellerId] = useState(null);
     const [imageFiles, setImageFiles] = useState([]);
@@ -29,47 +27,59 @@ export default function MyShopEditProduct({
     const [imagePaths, setImagePaths] = useState([]);
     const [categories, setCategories] = useState([]);
     const [error, setError] = useState("");
+    const [toastType, setToastType] = useState(null);
+    const [toastMessage, setToastMessage] = useState("");
     const [loading, setLoading] = useState(true);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    useEffect(() => {
-        const fetchProduct = async () => {
-            setLoading(true);
-            try {
-                const response = await axios.get(`/api/products/${productId}`);
-                const product = response.data;
-                setProductData({
-                    ...product,
-                    image_name:
-                        product.image_product.map(
-                            (image) => image.image_proper_name
-                        ) || [],
-                    path:
-                        product.image_product.map((image) => image.path) || [],
-                    seller_id: product.seller_id,
-                });
-                setSellerId(product.seller_id);
-                setImageNames(
+    const triggerToast = (type, message) => {
+        setToastType(null);
+        setToastMessage("");
+
+        setTimeout(() => {
+            setToastType(type);
+            setToastMessage(message);
+        }, 100);
+    };
+
+    const fetchProduct = async () => {
+        setLoading(true);
+        try {
+            const response = await axios.get(`/api/products/${productId}`);
+            const product = response.data;
+            setProductData({
+                ...product,
+                image_name:
                     product.image_product.map(
                         (image) => image.image_proper_name
-                    )
-                );
-                setImagePaths(product.image_product.map((image) => image.path));
-            } catch (error) {
-                setError("Błąd podczas pobierania danych produktu.");
-            } finally {
-                setLoading(false);
-            }
-        };
+                    ) || [],
+                path: product.image_product.map((image) => image.path) || [],
+                seller_id: product.seller_id,
+            });
+            setSellerId(product.seller_id);
+            setImageNames(
+                product.image_product.map((image) => image.image_proper_name)
+            );
+            setImagePaths(product.image_product.map((image) => image.path));
+        } catch (error) {
+            setError("Błąd podczas pobierania danych produktu.");
+            triggerToast("error", "Błąd podczas pobierania danych produktu.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
-        const fetchCategories = async () => {
-            try {
-                const response = await axios.get("/api/categories/list");
-                setCategories(response.data);
-            } catch (error) {
-                setError("Błąd podczas pobierania kategorii.");
-            }
-        };
+    const fetchCategories = async () => {
+        try {
+            const response = await axios.get("/api/categories/list");
+            setCategories(response.data);
+        } catch (error) {
+            setError("Błąd podczas pobierania kategorii.");
+            triggerToast("error", "Błąd podczas pobierania kategorii.");
+        }
+    };
 
+    useEffect(() => {
         fetchProduct();
         fetchCategories();
     }, [productId, auth.user.id]);
@@ -107,23 +117,29 @@ export default function MyShopEditProduct({
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setIsSubmitting(true);
 
         if (!productData.name || !productData.price || !productData.quantity) {
             setError("Wszystkie pola są wymagane!");
+            triggerToast("warning", "Wszystkie pola są wymagane!");
+            setIsSubmitting(false);
             return;
         }
 
         const imageArray = productData.image_name.join(",").split(",");
         if (imageArray.length === 0) {
             setError("Nazwa obrazu jest wymagana!");
+            triggerToast("warning", "Nazwa obrazu jest wymagana!");
+            setIsSubmitting(false);
             return;
         }
 
         try {
             const formData = new FormData();
-            Object.keys(productData).forEach((key) => {
-                formData.append(key, productData[key]);
-            });
+            formData.append("seller_id", sellerId);
+            // Object.keys(productData).forEach((key) => {
+            //     formData.append(key, productData[key]);
+            // });
 
             Array.from(imageFiles).forEach((file) => {
                 formData.append("image_file[]", file);
@@ -152,27 +168,55 @@ export default function MyShopEditProduct({
 
                 if (response2.data.success) {
                     setError("");
-                    await fetchProduct();
-                    onProductUpdated();
+                    triggerToast("succes", "Produkt zaktualizowany");
                 } else {
                     setError(
                         "Błąd przy przesyłaniu zdjęć: " + response2.data.message
                     );
+                    triggerToast(
+                        "error",
+                        "Błąd przy przesyłaniu zdjęć: " + response2.data.message
+                    );
+                    setIsSubmitting(false);
                 }
             } else {
                 setError("Błąd: " + response.data.message);
+                triggerToast("error", "Błąd: " + response.data.message);
+                setIsSubmitting(false);
             }
+            await fetchProduct();
         } catch (error) {
             setError(
                 "Błąd: " +
                     (error.response?.data.message ||
                         "Wystąpił nieoczekiwany błąd.")
             );
+            triggerToast(
+                "error",
+                "Błąd: " +
+                    (error.response?.data.message ||
+                        "Wystąpił nieoczekiwany błąd.")
+            );
+            setIsSubmitting(false);
+            await fetchProduct();
         }
     };
 
     if (loading) {
-        return <Loading />;
+        return (
+            <>
+                <MyShopNavbar user={auth.user} sellerId={sellerId} />
+                <div className="myshop-container">
+                    <MyShopNavigation sellerId={sellerId} />
+                    <div className="myshop-right-container">
+                        <div className="modal-content">
+                            <Loading />
+                        </div>
+                    </div>
+                </div>
+                <Footer />
+            </>
+        );
     }
 
     return (
@@ -267,14 +311,25 @@ export default function MyShopEditProduct({
                                 onDeleteImage={handleDeleteImage}
                             />
 
-                            <button type="submit" className="btn btn-primary">
-                                Zaktualizuj Produkt
+                            <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={isSubmitting}
+                            >
+                                {isSubmitting ? (
+                                    <span className="loading-spinner">
+                                        <LoadingDots />
+                                    </span>
+                                ) : (
+                                    "Zaktualizuj Produkt"
+                                )}
                             </button>
                         </form>
                     </div>
                 </div>
             </div>
             <Footer />
+            <Toast type={toastType} message={toastMessage} />
         </>
     );
 }

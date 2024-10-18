@@ -26,7 +26,7 @@ export default function MyShopAddProduct({ auth }) {
     const [imageFiles, setImageFiles] = useState([]); // Table of image files
     const [imageNames, setImageNames] = useState([]); // Table of image names
     const [categories, setCategories] = useState([]);
-    const [isSubmitting, setIsSubmitting] = useState(false); // New loading state for form submission
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const triggerToast = (type, message) => {
         setToastType(null);
@@ -170,7 +170,14 @@ export default function MyShopAddProduct({ auth }) {
         return (
             <>
                 <MyShopNavbar user={auth.user} sellerId={sellerId} />
-                <Loading />
+                <div className="myshop-container">
+                    <MyShopNavigation sellerId={sellerId} />
+                    <div className="myshop-right-container">
+                        <div className="modal-content">
+                            <Loading />
+                        </div>
+                    </div>
+                </div>
                 <Footer />
             </>
         );
