@@ -40,8 +40,7 @@
     position: relative;
     display: flex;
     justify-content: flex-end;
-    align-items: flex-end;
-    text-align: right;
+    align-items: center;
 }
 
 .nav-links-container {
@@ -53,6 +52,24 @@
 .auth-buttons {
     display: flex;
     gap: 10px;
+}
+
+.nav-button {
+    background-color: transparent;
+    color: #eeeeee;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-button:hover {
+    background-color: #2d3748;
+    color: #a0aec0;
 }
 
 .mobile-menu-button {

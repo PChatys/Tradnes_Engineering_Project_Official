@@ -2,7 +2,12 @@ import React, { useState, useEffect } from "react";
 import { Link } from "@inertiajs/react";
 import ApplicationLogo from "@/Components/ApplicationLogo";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser, faBars, faTimes } from "@fortawesome/free-solid-svg-icons";
+import {
+    faUser,
+    faBars,
+    faTimes,
+    faMessage,
+} from "@fortawesome/free-solid-svg-icons";
 import Dropdown from "@/Components/Dropdown";
 import LoadingDots from "@/Components/LoadingDots";
 import axios from "axios"; // Make sure to import axios
@@ -45,15 +50,26 @@ export default function MyShopNavbar({ user }) {
         <div className="myShop-nav">
             <div className="myShop-nav-content">
                 <div className="content-item">
-                    <Link href="/">
-                        <ApplicationLogo />
-                    </Link>
+                    {!user ? (
+                        <Link href="/">
+                            <ApplicationLogo />
+                        </Link>
+                    ) : (
+                        <Link
+                            href={user.type === 2 ? route("shop.index") : "/"}
+                        >
+                            <ApplicationLogo />
+                        </Link>
+                    )}
                     <div className="shop-name">
                         {loading ? <LoadingDots /> : shopName}
                     </div>{" "}
                 </div>
 
                 <div className="nav-links">
+                    <button className="nav-button">
+                        <FontAwesomeIcon icon={faMessage} />
+                    </button>
                     {!user ? (
                         <button
                             className="mobile-menu-button"

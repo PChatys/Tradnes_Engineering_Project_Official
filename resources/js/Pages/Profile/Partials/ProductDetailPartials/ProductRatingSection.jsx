@@ -16,12 +16,21 @@ export default function ProductRatingSection({ productId, user }) {
     return (
         <div className="ratings-section">
             <h2>Opinie o produkcie</h2>
-
-            <ProductRatingForm
-                productId={productId}
-                user={user}
-                refreshRatings={refreshRatings}
-            />
+            {!user ? (
+                <ProductRatingForm
+                    productId={productId}
+                    user={user}
+                    refreshRatings={refreshRatings}
+                />
+            ) : (
+                user.type !== 2 && (
+                    <ProductRatingForm
+                        productId={productId}
+                        user={user}
+                        refreshRatings={refreshRatings}
+                    />
+                )
+            )}
 
             <ProductRatingList
                 ref={listRef}

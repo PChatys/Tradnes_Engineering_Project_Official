@@ -60,21 +60,43 @@ export default function Navbar({ user }) {
         <nav className="navbar">
             <div className="navbar-container">
                 <div className="flex items-center">
-                    <Link href="/">
-                        <ApplicationLogo />
-                    </Link>
+                    {!user ? (
+                        <Link href="/">
+                            <ApplicationLogo />
+                        </Link>
+                    ) : (
+                        <Link
+                            href={user.type === 2 ? route("shop.index") : "/"}
+                        >
+                            <ApplicationLogo />
+                        </Link>
+                    )}
                 </div>
+                {!user ? (
+                    <div className="search-container">
+                        <input
+                            type="text"
+                            placeholder="Szukaj..."
+                            value={searchTerm}
+                            onChange={handleSearchChange}
+                            className="search-input"
+                        />
+                    </div>
+                ) : (
+                    user.type !== 2 && (
+                        <div className="search-container">
+                            <input
+                                type="text"
+                                placeholder="Szukaj..."
+                                value={searchTerm}
+                                onChange={handleSearchChange}
+                                className="search-input"
+                            />
+                        </div>
+                    )
+                )}
 
                 {/* Search input */}
-                <div className="search-container">
-                    <input
-                        type="text"
-                        placeholder="Szukaj..."
-                        value={searchTerm}
-                        onChange={handleSearchChange}
-                        className="search-input"
-                    />
-                </div>
 
                 <div className="nav-links">
                     <Link className="nav-button" href={route("products.index")}>
@@ -83,16 +105,32 @@ export default function Navbar({ user }) {
                     <button className="nav-button">
                         <FontAwesomeIcon icon={faMessage} />
                     </button>
-                    <button
-                        className="nav-button cart-button"
-                        onClick={handleCartClick}
-                    >
-                        <FontAwesomeIcon icon={faShoppingCart} />
-                        {user && cartCount > 0 && (
-                            <span className="cart-count">{cartCount}</span> // Display cart count
-                        )}
-                    </button>
 
+                    {!user ? (
+                        <button
+                            className="nav-button cart-button"
+                            onClick={handleCartClick}
+                        >
+                            <FontAwesomeIcon icon={faShoppingCart} />
+                            {user && cartCount > 0 && (
+                                <span className="cart-count">{cartCount}</span> // Display cart count
+                            )}
+                        </button>
+                    ) : (
+                        user.type !== 2 && (
+                            <button
+                                className="nav-button cart-button"
+                                onClick={handleCartClick}
+                            >
+                                <FontAwesomeIcon icon={faShoppingCart} />
+                                {user && cartCount > 0 && (
+                                    <span className="cart-count">
+                                        {cartCount}
+                                    </span> // Display cart count
+                                )}
+                            </button>
+                        )
+                    )}
                     {!user ? (
                         <button
                             className="mobile-menu-button"

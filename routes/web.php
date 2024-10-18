@@ -15,6 +15,11 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
+    $user = auth()->user();
+
+    if ($user && $user->type === 2) {
+        return redirect()->route('shop.index');
+    }
     return Inertia::render('Index');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -26,59 +31,120 @@ Route::middleware('auth')->group(function () {
     ///Route::get('/Admin/users_view', [UserController::class, 'index']);
 });
 
-route::get('/produkty', function () {    
+// ---------------------------- Products list---------------------------- //
+Route::get('/produkty', function () {    
+    $user = auth()->user();
+    if ($user && $user->type === 2) {
+        abort(403, 'Access denied');
+    }
     return Inertia::render('Products');
 })->name('products.index');
 
 Route::get('/produkty/{id}/{categoryName}', function ($id, $categoryName) {
+    $user = auth()->user();
+    if ($user && $user->type === 2) {
+        abort(403, 'Access denied');
+    }
     return Inertia::render('Products', [
         'categoryId' => $id,
         'categoryName' => $categoryName,
     ]);
 });
 
+// ---------------------------- Product detail---------------------------- //
 Route::get('/produkt/{productName}/{productId}', function ($productName, $productId) {
-    return Inertia::render('ProductDetail', ['productName' => $productName, 'productId' => $productId]);
+    $user = auth()->user();
+    if ($user && $user->type === 2) {
+        abort(403, 'Access denied');
+    }
+    return Inertia::render('ProductDetail', [
+        'productName' => $productName,
+        'productId' => $productId
+    ]);
 })->name('product');
 
-route::get('/sklep/produkty', function () {    
+// ---------------------------- My shop---------------------------- //
+Route::get('/sklep/produkty', function () {    
+    $user = auth()->user();
+    if ($user && $user->type === 1) {
+        abort(403, 'Access denied');
+    }
     return Inertia::render('MyShop');
 })->middleware(['auth', 'verified'])->name('shop.index');
 
-route::get('/sklep/opinie', function () {    
+Route::get('/sklep/opinie', function () {    
+    $user = auth()->user();
+    if ($user && $user->type === 1) {
+        abort(403, 'Access denied');
+    }
     return Inertia::render('MyShopOpinions');
 })->middleware(['auth', 'verified'])->name('shop.opinions');
 
-route::get('/sklep/dodaj-produkt', function () {    
+Route::get('/sklep/dodaj-produkt', function () {    
+    $user = auth()->user();
+    if ($user && $user->type === 1) {
+        abort(403, 'Access denied');
+    }
     return Inertia::render('MyShopAddProduct');
 })->middleware(['auth', 'verified'])->name('shop.addProduct');
 
 Route::get('/sklep/produkty/edytuj/{productId}/{productSlug}', function ($productId) {
+    $user = auth()->user();
+    if ($user && $user->type === 1) {
+        abort(403, 'Access denied');
+    }
     return Inertia::render('MyShopEditProduct', ['productId' => $productId]);
 })->middleware(['auth', 'verified'])->name('shop.editProduct');
 
+// ---------------------------- cart---------------------------- //
 Route::get('/koszyk', function () {
+    $user = auth()->user();
+    if ($user->type !== 2) {
+        abort(403, 'Access denied');
+    }
     return Inertia::render('ShoppingCart', [
-        'userId' => auth()->id(), 
+        'userId' => $user->id,
     ]);
 })->middleware(['auth', 'verified'])->name('cart');
 
 Route::get('/zamówienie', function () {
+    $user = auth()->user();
+    if ($user->type === 2) {
+        abort(403, 'Access denied');
+    }
     return Inertia::render('DeliveryAndPayment', [
-        'userId' => auth()->id(), 
+        'userId' => $user->id, 
     ]);
 })->middleware(['auth', 'verified'])->name('delivery-and-payment');
 
+// ---------------------------- Seller shop---------------------------- //
 Route::get('/uzytkownik/{sellerId}/{sellerName}', function ($sellerId, $sellerName) {
+    $user = auth()->user();
+    if ($user && $user->type === 2) {
+        abort(403, 'Access denied');
+    }
     return Inertia::render('SellerShop', ['sellerId' => $sellerId, 'sellerName' => $sellerName]);
 })->name('seller.shop');
 
 Route::get('/uzytkownik/{sellerId}/{sellerName}/opinie', function ($sellerId, $sellerName) {
+    $user = auth()->user();
+    if ($user && $user->type === 2) {
+        abort(403, 'Access denied');
+    }
     return Inertia::render('SellerOpinions', ['sellerId' => $sellerId, 'sellerName' => $sellerName]);
 })->name('seller.opinions');
 
 Route::get('/uzytkownik/{sellerId}/{sellerName}/{categoryId}/{categoryName}', function ($sellerId, $sellerName, $categoryId, $categoryName) {
-    return Inertia::render('SellerShop', ['sellerId' => $sellerId, 'sellerName' => $sellerName, 'categoryId' => $categoryId, 'categoryName' => $categoryName]);
+    $user = auth()->user();
+    if ($user && $user->type === 2) {
+        abort(403, 'Access denied');
+    }
+    return Inertia::render('SellerShop', [
+        'sellerId' => $sellerId,
+        'sellerName' => $sellerName,
+        'categoryId' => $categoryId,
+        'categoryName' => $categoryName
+    ]);
 })->name('seller.category');
 
 
