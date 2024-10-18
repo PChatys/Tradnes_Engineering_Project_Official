@@ -66,24 +66,6 @@
     width: 25px;
 }
 
-.nav-button {
-    background-color: transparent;
-    color: #eeeeee;
-    border: none;
-    padding: 10px 15px;
-    cursor: pointer;
-    transition: background-color 0.3s, color 0.3s;
-    font-size: 1em;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.nav-button:hover {
-    background-color: #2d3748;
-    color: #a0aec0;
-}
-
 .user-button {
     display: flex;
     align-items: center;

@@ -167,15 +167,21 @@ export default function DeliveryAndPayment({ auth }) {
                                                         >
                                                             <div className="cart-item-image-container">
                                                                 <Link
-                                                                    href={`/produkt/${
-                                                                        item
-                                                                            .product
-                                                                            .product_id
-                                                                    }/${formatProductNameToSlug(
-                                                                        item
-                                                                            .product
-                                                                            .name
-                                                                    )}`}
+                                                                    href={route(
+                                                                        "product",
+                                                                        {
+                                                                            productName:
+                                                                                formatProductNameToSlug(
+                                                                                    item
+                                                                                        .product
+                                                                                        .name
+                                                                                ),
+                                                                            productId:
+                                                                                item
+                                                                                    .product
+                                                                                    .product_id,
+                                                                        }
+                                                                    )}
                                                                 >
                                                                     <img
                                                                         className="cart-item-image"
@@ -196,15 +202,21 @@ export default function DeliveryAndPayment({ auth }) {
                                                             </div>
                                                             <div className="cart-item-details">
                                                                 <Link
-                                                                    href={`/produkt/${
-                                                                        item
-                                                                            .product
-                                                                            .product_id
-                                                                    }/${formatProductNameToSlug(
-                                                                        item
-                                                                            .product
-                                                                            .name
-                                                                    )}`}
+                                                                    href={route(
+                                                                        "product",
+                                                                        {
+                                                                            productName:
+                                                                                formatProductNameToSlug(
+                                                                                    item
+                                                                                        .product
+                                                                                        .name
+                                                                                ),
+                                                                            productId:
+                                                                                item
+                                                                                    .product
+                                                                                    .product_id,
+                                                                        }
+                                                                    )}
                                                                 >
                                                                     <p className="cart-item-name">
                                                                         {

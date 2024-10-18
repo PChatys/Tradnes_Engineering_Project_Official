@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faMessage,
-    faBoxOpen,
+    faHeart,
     faShoppingCart,
     faUser,
     faBars,
@@ -78,7 +78,7 @@ export default function Navbar({ user }) {
 
                 <div className="nav-links">
                     <Link className="nav-button" href={route("products.index")}>
-                        <FontAwesomeIcon icon={faBoxOpen} />
+                        <FontAwesomeIcon icon={faHeart} />
                     </Link>
                     <button className="nav-button">
                         <FontAwesomeIcon icon={faMessage} />
