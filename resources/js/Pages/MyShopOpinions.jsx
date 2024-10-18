@@ -41,7 +41,14 @@ export default function MyShopOpinions({ auth }) {
         return (
             <>
                 <MyShopNavbar user={auth.user} sellerId={sellerId} />
-                <Loading />
+                <div className="myshop-container">
+                    <MyShopNavigation sellerId={sellerId} />
+                    <div className="myshop-right-container">
+                        <div className="myshop-rating-list">
+                            <Loading />
+                        </div>
+                    </div>
+                </div>
                 <Footer />
             </>
         );

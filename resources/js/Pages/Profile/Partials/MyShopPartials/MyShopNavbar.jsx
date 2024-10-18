@@ -4,12 +4,14 @@ import ApplicationLogo from "@/Components/ApplicationLogo";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser, faBars, faTimes } from "@fortawesome/free-solid-svg-icons";
 import Dropdown from "@/Components/Dropdown";
+import LoadingDots from "@/Components/LoadingDots";
 import axios from "axios"; // Make sure to import axios
 
 export default function MyShopNavbar({ user }) {
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
     const [shopName, setShopName] = useState(""); // Default name
+    const [loading, setLoading] = useState(true);
 
     // Toggle mobile menu
     const toggleMobileMenu = () => {
@@ -20,6 +22,7 @@ export default function MyShopNavbar({ user }) {
     useEffect(() => {
         if (user) {
             const fetchShopName = async () => {
+                setLoading(true);
                 try {
                     const response = await axios.get(
                         `/api/sellers/show?user_id=${user.id}`
@@ -29,6 +32,8 @@ export default function MyShopNavbar({ user }) {
                     }
                 } catch (error) {
                     console.error("Failed to fetch shop name:", error);
+                } finally {
+                    setLoading(false);
                 }
             };
 
@@ -43,7 +48,9 @@ export default function MyShopNavbar({ user }) {
                     <Link href="/">
                         <ApplicationLogo />
                     </Link>
-                    <div className="shop-name">{shopName}</div>{" "}
+                    <div className="shop-name">
+                        {loading ? <LoadingDots /> : shopName}
+                    </div>{" "}
                 </div>
 
                 <div className="nav-links">
