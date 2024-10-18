@@ -28,8 +28,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/moje-konto', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/moje-konto', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/moje-konto', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    ///Route::get('/Admin/users_view', [UserController::class, 'index']);
 });
+
+Route::get('/moje-konto/wiadomosci', function () {    
+    $user = auth()->user();
+    if ($user && $user->type === 2) {
+        abort(403, 'Access denied');
+    }
+    return Inertia::render('UserMessages');
+})->name('profile.messages');
 
 // ---------------------------- Products list---------------------------- //
 Route::get('/produkty', function () {    

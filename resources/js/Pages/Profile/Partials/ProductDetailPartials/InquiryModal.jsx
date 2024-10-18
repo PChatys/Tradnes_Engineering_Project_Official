@@ -4,7 +4,7 @@ import LoadingDots from "@/Components/LoadingDots";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX } from "@fortawesome/free-solid-svg-icons";
 
-const InquiryModal = ({ isOpen, onClose, product }) => {
+const InquiryModal = ({ isOpen, onClose, product, triggerToast }) => {
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -13,9 +13,9 @@ const InquiryModal = ({ isOpen, onClose, product }) => {
         setLoading(true);
         setError(null);
 
-        const subject = `OfferQ/${product.id}/${product.name}`;
+        const subject = `[OfferQ]-[${product.id}]-[${product.name}]`;
 
-        const fullMessage = `${subject}/${message}`;
+        const fullMessage = `${subject}-[${message}]`;
 
         try {
             const response = await axios.post("/api/messages/add", {
@@ -26,12 +26,18 @@ const InquiryModal = ({ isOpen, onClose, product }) => {
 
             if (response.data.success) {
                 setMessage("");
+                triggerToast("success", "Wiadomość została wysłana!");
                 onClose();
             } else {
                 setError(response.data.message);
+                triggerToast("error", response.data.message);
             }
         } catch (error) {
             setError("Wystąpił błąd podczas wysyłania wiadomości.");
+            triggerToast(
+                "error",
+                "Wystąpił błąd podczas wysyłania wiadomości."
+            );
         } finally {
             setLoading(false);
         }

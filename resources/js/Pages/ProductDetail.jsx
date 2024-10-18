@@ -317,6 +317,7 @@ export default function ProductDetail({ auth }) {
                     userId: auth.user.id,
                     sellerId: product.seller.seller_id,
                 }}
+                triggerToast={triggerToast}
             />
 
             {showSuccessPanel && (

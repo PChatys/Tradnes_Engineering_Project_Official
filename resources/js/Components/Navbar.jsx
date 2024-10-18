@@ -47,6 +47,16 @@ export default function Navbar({ user }) {
         }
     };
 
+    const handleMessagesClick = () => {
+        if (!user) {
+            // Redirect to login page if the user is not logged in
+            window.location.href = route("login");
+        } else {
+            // Redirect to cart page if the user is logged in
+            window.location.href = route("profile.messages");
+        }
+    };
+
     // Toggle mobile menu
     const toggleMobileMenu = () => {
         setShowingNavigationDropdown(!showingNavigationDropdown);
@@ -102,9 +112,24 @@ export default function Navbar({ user }) {
                     <Link className="nav-button" href={route("products.index")}>
                         <FontAwesomeIcon icon={faHeart} />
                     </Link>
-                    <button className="nav-button">
-                        <FontAwesomeIcon icon={faMessage} />
-                    </button>
+
+                    {!user ? (
+                        <button
+                            className="nav-button"
+                            onClick={handleMessagesClick}
+                        >
+                            <FontAwesomeIcon icon={faMessage} />
+                        </button>
+                    ) : (
+                        user.type !== 2 && (
+                            <button
+                                className="nav-button"
+                                onClick={handleMessagesClick}
+                            >
+                                <FontAwesomeIcon icon={faMessage} />
+                            </button>
+                        )
+                    )}
 
                     {!user ? (
                         <button
