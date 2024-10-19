@@ -34,7 +34,7 @@ class SellerIDRequest extends FormRequest
         // Base validation rules
         $rules = [
             
-            'user_id' => 'required|integer|exists:users,id',
+            'seller_id' => 'required|integer|exists:sellers,seller_id',
             
         ];
         return $rules;
@@ -65,9 +65,10 @@ class SellerIDRequest extends FormRequest
         
         $rules= [
             
-            'user_id.required' => 'User_id jest wymagane',
-            'user_id.integer' => 'User_id musi być liczbą',
-            'user_id.exists' => 'User_id nie istnieje',
+            'seller_id.required' => 'Pole seller_id jest wymagane!',
+            'seller_id.integer' => 'Pole seller_id musi być liczbą!',
+            'seller_id.exists' => 'Sprzedawca o podanym ID nie istnieje!',
+            
 
         ];
         return $rules;

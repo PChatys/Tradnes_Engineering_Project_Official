@@ -54,6 +54,7 @@ Route::middleware(['auth:api'])->group(function () {
         //Sellers
         Route::get('/sellers/list', [RestApiSellerController::class, 'index']); // List sellers
         Route::get('/sellers/show', [RestApiSellerController::class, 'show']); // Show seller by user_id
+        Route::get('/sellers/show_user_id', [RestApiSellerController::class, 'showUser']); // Show user_id by seller_id
 
 
 

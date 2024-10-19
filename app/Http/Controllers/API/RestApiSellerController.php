@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\SellerIDRequest;
+use App\Http\Requests\UserIDRequest;
 use App\Models\Seller;
 use App\Models\Company;
 use Illuminate\Http\Request;
+use App\Http\Requests\SellerIDRequest;
 
 class RestApiSellerController extends Controller
 {
@@ -37,7 +38,7 @@ class RestApiSellerController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(SellerIDRequest $request)
+    public function show(UserIDRequest $request)
     {
         $data = $request->validated();
 
@@ -55,6 +56,35 @@ class RestApiSellerController extends Controller
         ]);
         
     }
+
+    public function showUser(SellerIDRequest $request)
+    {
+        $data = $request->validated();
+
+        $user = Seller::with([
+            'company', 
+            'user' => function ($query) 
+            {
+                $query->select('id'); 
+            }
+        
+        ])->where('seller_id', $data['seller_id'])->first();
+
+        if($user === null)
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Sprzedawca nie istnieje w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'seller' => $user,
+            'company' => $user->company,
+        ]);
+        
+    }
+
+    
+   
 
     /**
      * Update the specified resource in storage.
