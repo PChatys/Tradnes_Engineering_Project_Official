@@ -42,21 +42,7 @@ export default function RecentlyViewed({ auth }) {
             );
             const products = await Promise.all(productPromises);
 
-            const validProducts = [];
-            const validProductIds = [];
-
-            products.forEach((result, index) => {
-                if (result.status === "fulfilled") {
-                    validProducts.push(result.value);
-                    validProductIds.push(viewedProductIds[index]);
-                } else {
-                    console.warn(result.reason);
-                }
-            });
-
             setRecentProducts(products);
-
-            setCookie("viewed_products", JSON.stringify(validProductIds));
         } catch (error) {
             setError(error.message);
         } finally {

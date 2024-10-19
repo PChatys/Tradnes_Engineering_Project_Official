@@ -24,6 +24,14 @@ const UserMessages = ({ auth }) => {
                 `/api/messages/show_chat_by_user_id/${auth.user.id}`
             );
 
+            // Check if the response indicates no conversations
+            if (response.data.success === false) {
+                setMessages([]);
+                setRecipients([]);
+                setError("Brak konwersacji dla dannego użytkownika!"); // Set an error message
+                return; // Exit the function early
+            }
+
             // Check if the response is an array and set messages
             if (Array.isArray(response.data)) {
                 setMessages(response.data);
@@ -71,10 +79,15 @@ const UserMessages = ({ auth }) => {
             } else {
                 setMessages([]);
                 setRecipients([]);
+                setError("Wystąpił błąd podczas ładowania wiadomości.");
             }
         } catch (error) {
             console.error("Error fetching messages:", error);
-            setError("Wystąpił błąd podczas ładowania wiadomości.");
+            setError(
+                "Wystąpił błąd podczas ładowania wiadomości. Spróbuj ponownie później."
+            );
+            setMessages([]);
+            setRecipients([]);
         } finally {
             setLoading(false);
         }
@@ -166,7 +179,7 @@ const UserMessages = ({ auth }) => {
                     <div className="messages-layout">
                         <div className="recipients-list">
                             {recipients.length === 0 ? (
-                                <p>Brak rozmów</p>
+                                <p>Brak konwersacji</p>
                             ) : (
                                 recipients.map((recipient) => (
                                     <div
