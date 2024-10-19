@@ -49,11 +49,11 @@ export default function MyShopEditProduct({ productId, auth }) {
             const product = response.data;
             setProductData({
                 ...product,
-                image_name:
-                    product.image_product.map(
-                        (image) => image.image_proper_name
-                    ) || [],
-                path: product.image_product.map((image) => image.path) || [],
+                // image_name:
+                //     product.image_product.map(
+                //         (image) => image.image_proper_name
+                //     ) || [],
+                // path: product.image_product.map((image) => image.path) || [],
                 seller_id: product.seller_id,
             });
             setSellerId(product.seller_id);
@@ -126,8 +126,8 @@ export default function MyShopEditProduct({ productId, auth }) {
             return;
         }
 
-        const imageArray = productData.image_name.join(",").split(",");
-        if (imageArray.length === 0) {
+        // const imageArray = productData.image_name.join(",").split(",");
+        if (imageNames.length === 0) {
             setError("Nazwa obrazu jest wymagana!");
             triggerToast("warning", "Nazwa obrazu jest wymagana!");
             setIsSubmitting(false);
@@ -170,6 +170,7 @@ export default function MyShopEditProduct({ productId, auth }) {
                     setError("");
                     triggerToast("succes", "Produkt zaktualizowany");
                 } else {
+                    console.log("Upload response:", response2.data);
                     setError(
                         "Błąd przy przesyłaniu zdjęć: " + response2.data.message
                     );
@@ -186,6 +187,7 @@ export default function MyShopEditProduct({ productId, auth }) {
             }
             await fetchProduct();
         } catch (error) {
+            console.error("Error during upload:", error);
             setError(
                 "Błąd: " +
                     (error.response?.data.message ||
