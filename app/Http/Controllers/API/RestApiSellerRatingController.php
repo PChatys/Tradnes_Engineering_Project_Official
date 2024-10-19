@@ -25,7 +25,7 @@ class RestApiSellerRatingController extends Controller
         'user' => function ($query) {
             $query->select('id', 'email'); 
         }
-    ])->paginate($this->perPage);
+    ])->orderBy('created_at', 'desc')->paginate($this->perPage);
 
     if ($rating_sellers->isEmpty()) { return response()->json(['success' => false, 'message' => 'Brak opinii w bazie danych!'], 404, [], JSON_UNESCAPED_UNICODE);}
     else { return response()->json($rating_sellers); }
@@ -78,7 +78,7 @@ public function show_rating_by_seller_id(SellerIDRatingRequest $request)
             'user' => function ($query) {
                 $query->select('id', 'email'); 
             }
-        ])->find($id);
+        ])->orderBy('created_at', 'desc')->find($id);
         if($rating_seller == null){ return $responseContent = json_encode(['success' => false,'message' => 'Opinia nie istnieje!'], JSON_UNESCAPED_UNICODE,404); }
 
         else{  return response()->json($rating_seller); }
@@ -93,7 +93,7 @@ public function show_rating_by_seller_id(SellerIDRatingRequest $request)
             'user' => function ($query) {
                 $query->select('id', 'email'); 
             }
-        ])->where('seller_id', $id)->paginate($this->perPage);
+        ])->where('seller_id', $id)->orderBy('created_at', 'desc')->paginate($this->perPage);
         if($rating_seller->isEmpty()){ return $responseContent = json_encode(['success' => false,'message' => 'Brak opinii w bazie danych!'], JSON_UNESCAPED_UNICODE,404); }
 
         else{  return response()->json($rating_seller); }

@@ -669,7 +669,7 @@ class RestApiProductController extends Controller
                     $product_images = $product_images->reject(function ($prodImage) use ($image) {
                         return $prodImage->image_product_id === $image->image_product_id;
                     });
-
+                    dd("działa");
                     echo "Usunięto [".$image->image_product_id."] stare zdjecie: ". $image->image_proper_name;
 
                     // Delete the image from the server
