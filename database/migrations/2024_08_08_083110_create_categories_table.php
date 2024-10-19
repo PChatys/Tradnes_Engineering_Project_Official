@@ -14,8 +14,13 @@ return new class extends Migration
         Schema::create('categories', function (Blueprint $table) {
 
             $table->id('category_id');
+            $table->unsignedBigInteger('group_category_id');
             $table->string('name', 50);
             $table->timestamps();
+
+            //Relationships
+
+            $table->foreign('group_category_id')->references('group_category_id')->on('group_categories')->onDelete('cascade');
             
         });
     }

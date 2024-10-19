@@ -49,6 +49,11 @@ class Client extends Model
             return $this->hasMany(Prize_Used::class, 'client_id', 'client_id');
         }
 
+        public function favorite() 
+        {
+            return $this->hasMany(Favorite::class, 'client_id', 'client_id');
+        }
+
         //Relation many to many
         
         public function seller() 
@@ -60,5 +65,10 @@ class Client extends Model
         {
             return $this->belongsToMany(Prize::class, 'prizes_used', 'client_id', 'prize_id')->withPivot('used_date');
         }  
+
+        public function product()
+        {
+            return $this->belongsToMany(Product::class, 'favorites', 'client_id', 'product_id')->withPivot('created_at');
+        }
 
 }
