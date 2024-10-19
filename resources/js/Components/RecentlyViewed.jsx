@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import ProductCard from "@/Components/ProductCard";
-import { getCookie } from "../../../resources/js/cookieUtils";
+import { getCookie, setCookie } from "../../../resources/js/cookieUtils";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import Loading from "@/Components/Loading";
@@ -41,7 +41,22 @@ export default function RecentlyViewed({ auth }) {
                 fetchProductById(id)
             );
             const products = await Promise.all(productPromises);
+
+            const validProducts = [];
+            const validProductIds = [];
+
+            products.forEach((result, index) => {
+                if (result.status === "fulfilled") {
+                    validProducts.push(result.value);
+                    validProductIds.push(viewedProductIds[index]);
+                } else {
+                    console.warn(result.reason);
+                }
+            });
+
             setRecentProducts(products);
+
+            setCookie("viewed_products", JSON.stringify(validProductIds));
         } catch (error) {
             setError(error.message);
         } finally {

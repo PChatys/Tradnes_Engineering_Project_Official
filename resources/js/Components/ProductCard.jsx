@@ -77,11 +77,14 @@ const ProductCard = ({ product, auth }) => {
     };
 
     const formatProductNameToSlug = (name) => {
+        if (!name) return "default-product";
         return name
             .toLowerCase()
             .replace(/\s+/g, "-")
             .replace(/[^\w-]+/g, "");
     };
+
+    const slug = product.name ? formatProductNameToSlug(product.name) : "";
 
     const averageRating =
         product.product_rating && product.product_rating.length > 0
@@ -102,10 +105,10 @@ const ProductCard = ({ product, auth }) => {
                 onMouseEnter={() => setShowCartIcon(true)} // Show cart icon on hover
                 onMouseLeave={() => setShowCartIcon(false)} // Hide cart icon on leave
             >
-                {isInView && (
+                {isInView && product.product_id && slug && (
                     <Link
                         href={route("product", {
-                            productName: formatProductNameToSlug(product.name),
+                            productName: slug,
                             productId: product.product_id,
                         })}
                     >

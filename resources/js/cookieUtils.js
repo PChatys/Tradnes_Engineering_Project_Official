@@ -28,3 +28,9 @@ export const saveProductIdToCookie = (productId) => {
         )}; path=/; max-age=31536000`;
     }
 };
+
+// Function to set or update a cookie by name
+export const setCookie = (name, value, days = 365) => {
+    const maxAge = days * 24 * 60 * 60; // Convert days to seconds
+    document.cookie = `${name}=${value}; path=/; max-age=${maxAge}`;
+};
