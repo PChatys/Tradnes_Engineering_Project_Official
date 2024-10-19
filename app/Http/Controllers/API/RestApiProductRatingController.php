@@ -27,7 +27,7 @@ class RestApiProductRatingController extends Controller
             'user' => function ($query) {
                 $query->select('id', 'email'); 
             }
-        ])->paginate($this->perPage);
+            ])->orderBy('created_at', 'desc')->paginate($this->perPage);
         if($rating_products->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak opinii w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
@@ -105,7 +105,7 @@ class RestApiProductRatingController extends Controller
             'user' => function ($query) {
                 $query->select('id', 'email'); 
             }
-        ])->where('product_id',$id)->paginate($this->perPage);
+        ])->where('product_id',$id)->orderBy('created_at', 'desc')->paginate($this->perPage);
         
         if($rating_product->isNotEmpty())
         {

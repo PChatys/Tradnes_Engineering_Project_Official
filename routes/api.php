@@ -97,7 +97,7 @@ Route::middleware(['auth:api'])->group(function () {
         //Rating seller  
         Route::get('/rating_sellers/list', [RestApiSellerRatingController::class, 'index']);  // List rating sellers
         Route::post('/rating_sellers/add', [RestApiSellerRatingController::class, 'store']);  // Add rating seller
-        Route::get('/rating_sellers/show/{id}', [RestApiSellerRatingController::class, 'show']); // Show rating seller by id
+        Route::get('/rating_sellers/show/{id}', [RestApiSellerRatingController::class, 'show']); // Show rating seller by id(One)
         Route::get('/rating_sellers/show_seller/{id}', [RestApiSellerRatingController::class, 'show_by_id_seller']); // Show rating seller by id_seller
         Route::get('/rating_sellers/show_rating_seller', [RestApiSellerRatingController::class, 'show_rating_by_seller_id']); // Show rating seller by id_seller
         Route::delete('/rating_sellers/delete/{id}', [RestApiSellerRatingController::class, 'destroy']); // Delete rating seller
