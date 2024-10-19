@@ -28,8 +28,8 @@ class CategoriesTableSeeder extends Seeder
 
          // Przykładowe kategorie
          $categories = [
-            ['name' => 'Samsung', 'group_category_id' => 1],
-            ['name' => 'LG', 'group_category_id' => 1],
+            ['name' => 'Dom', 'group_category_id' => 1],
+            ['name' => 'Elektronika', 'group_category_id' => 1],
             ['name' => 'Sony', 'group_category_id' => 1],
             ['name' => 'Apple', 'group_category_id' => 2],
             ['name' => 'Xiaomi', 'group_category_id' => 2],
