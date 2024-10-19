@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Favorite extends Model
 {
-    public $timestamps = true; 
+    public $timestamps = false; 
  
 
     protected $table = 'favorites'; 
