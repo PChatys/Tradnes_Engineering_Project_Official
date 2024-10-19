@@ -58,6 +58,11 @@ class Product extends Model
             return $this->hasMany(Content_basket::class, 'product_id' , 'product_id');
         }
 
+        public function favorite() 
+        {
+            return $this->hasMany(Favorite::class, 'product_id' , 'product_id');
+        }
+
 
         //Relation many to many
 
@@ -69,5 +74,10 @@ class Product extends Model
         public function detail_order() 
         {
             return $this->belongsToMany(Detail_order::class, 'list_order_items', 'product_id', 'order_id')->withPivot('quantity','price','created_at','updated_at');
+        }
+
+        public function client() 
+        {
+            return $this->belongsToMany(Client::class, 'favorites' , 'product_id', 'client_id')->withPivot('created_at');
         }
 }
