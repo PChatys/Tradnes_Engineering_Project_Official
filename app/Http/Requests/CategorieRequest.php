@@ -32,6 +32,7 @@ class CategorieRequest extends FormRequest
 
 
             'name' => 'required|string|max:50',
+            'group_category_id' => 'required|integer|exists:group_categories,group_category_id',
         
 
         ];
@@ -69,6 +70,11 @@ class CategorieRequest extends FormRequest
             'name.required' => 'Pole nazwa jest wymagane',
             'name.string' => 'Pole nazwa musi być typu string',
             'name.max' => 'Pole nazwa może zawierać maksymalnie 50 znaków',
+
+            'group_category_id.required' => 'Pole group_category_id jest wymagane',
+            'group_category_id.integer' => 'Pole group_category_id musi być liczbą całkowitą',
+            'group_category_id.exists' => 'Podana grupa nie istnieje w bazie danych',
+            
             
         ];
         return $rules;

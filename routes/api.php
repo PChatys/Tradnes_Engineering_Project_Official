@@ -91,20 +91,32 @@ Route::middleware(['auth:api'])->group(function () {
 
         //Catgory products
         Route::get('/categories/list', [RestApiCategoryController::class, 'index']);  // List categories
+
+        Route::post('/categories/add_main', [RestApiCategoryController::class, 'store_main_category']);  // Add main category
+        Route::post('/categories/add_group', [RestApiCategoryController::class, 'store_group_category']);  // Add group category
         Route::post('/categories/add', [RestApiCategoryController::class, 'store']);  // Add category
-        Route::delete('/categories/delete/{id}', [RestApiCategoryController::class, 'destroy']); // Delete category
-        Route::put('/categories/update/{id}', [RestApiCategoryController::class, 'update']); // Update category
-        Route::patch('/categories/update/{id}', [RestApiCategoryController::class, 'update']); // Update category
+
+        
+        Route::delete('/categories/delete_main/{id}', [RestApiCategoryController::class, 'destroy_main_category']); // Delete main category
+        Route::delete('/categories/delete_group/{id}', [RestApiCategoryController::class, 'destroy_group_category']); // Delete group category
+        Route::delete('/categories/delete/{id}', [RestApiCategoryController::class, 'destroy_category']); // Delete category
+
+        Route::put('/categories/update_main', [RestApiCategoryController::class, 'update_main_category']); // Update main category
+        Route::patch('/categories/update_main', [RestApiCategoryController::class, 'update_main_category']); // Update main category
+        Route::put('/categories/update_group', [RestApiCategoryController::class, 'update_group_category']); // Update group category
+        Route::patch('/categories/update_group', [RestApiCategoryController::class, 'update_group_category']); // Update group category
+        Route::put('/categories/update', [RestApiCategoryController::class, 'update']); // Update category
+        Route::patch('/categories/update', [RestApiCategoryController::class, 'update']); // Update category
 
 
 
 
         //Favorite
 
-        Route::get('/favorites/list', [RestApiFavoriteController::class, 'index']);  // List favorites
-        Route::post('/favorites/add', [RestApiFavoriteController::class, 'store']);  // Add favorite
-        Route::delete('/favorites/delete', [RestApiFavoriteController::class, 'destroy']); // Delete favorite
-        Route::get('/favorites/show/', [RestApiFavoriteController::class, 'show']); // Show favorite by id
+        Route::get('/favorites/list', [RestApiFavoriteController::class, 'index']);  // List favorites products
+        Route::post('/favorites/add', [RestApiFavoriteController::class, 'store']);  // Add favorite product
+        Route::delete('/favorites/delete', [RestApiFavoriteController::class, 'destroy']); // Delete favorite product
+        Route::get('/favorites/show/', [RestApiFavoriteController::class, 'show']); // Show favorite by client_id
 
         //Rating seller  
         Route::get('/rating_sellers/list', [RestApiSellerRatingController::class, 'index']);  // List rating sellers
