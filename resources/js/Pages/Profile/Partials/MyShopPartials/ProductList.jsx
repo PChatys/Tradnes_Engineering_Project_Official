@@ -18,9 +18,10 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
                 const response = await axios.get(
                     `/api/products/list_seller/${sellerId}?page=${page}`
                 );
-                setProducts(response.data.data);
-                setTotalPages(response.data.last_page);
-                setCurrentPage(response.data.current_page);
+                console.log(response.data); // Inspect response structure
+                setProducts(response.data.data || []); // Fallback to an empty array
+                setTotalPages(response.data.last_page || 1); // Ensure totalPages has a value
+                setCurrentPage(response.data.current_page || 1); // Ensure currentPage has a value
             } catch (error) {
                 console.error("Failed to fetch products:", error);
                 setError("Błąd podczas pobierania produktów.");
@@ -32,7 +33,7 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
         if (sellerId) {
             fetchProducts(currentPage);
         }
-    }, [sellerId, currentPage, refreshProducts]); // Add refreshProducts to the dependency array
+    }, [sellerId, currentPage, refreshProducts]);
 
     const handlePageChange = (event, pageNumber) => {
         setCurrentPage(pageNumber); // Update the current page state
@@ -82,7 +83,7 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
     return (
         <div className="products-list">
             <h1>Moje produkty</h1>
-            {products.length > 0 ? (
+            {Array.isArray(products) && products.length > 0 ? (
                 <table className="products-table">
                     <thead>
                         <tr className="table-header">
