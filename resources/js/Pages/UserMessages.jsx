@@ -189,7 +189,7 @@ const UserMessages = ({ auth }) => {
                                                 ...{" "}
                                             </div>
                                             <div className="recipient-item-info">
-                                                {"od " + recipient.email}
+                                                {recipient.email}
                                                 <span className="time-elapsed">
                                                     {timeElapsed(
                                                         recipient.lastMessageTime

@@ -19,8 +19,8 @@ const InquiryModal = ({ isOpen, onClose, product, triggerToast }) => {
 
         try {
             const response = await axios.post("/api/messages/add", {
-                sender_id: product.userId,
-                reciver_id: product.sellerId,
+                sender_id: product.senderId,
+                reciver_id: product.reciverId,
                 content: fullMessage,
             });
 

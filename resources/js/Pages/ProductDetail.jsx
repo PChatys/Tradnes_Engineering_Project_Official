@@ -298,7 +298,16 @@ export default function ProductDetail({ auth }) {
 
                             <button
                                 className="ask-button"
-                                onClick={() => setIsModalOpen(true)}
+                                onClick={() => {
+                                    if (auth.user) {
+                                        setIsModalOpen(true);
+                                    } else {
+                                        triggerToast(
+                                            "warning",
+                                            "Aby zapytać o ofertę musisz być zalogowany."
+                                        );
+                                    }
+                                }}
                             >
                                 Zapytaj o ofertę
                             </button>
@@ -307,18 +316,20 @@ export default function ProductDetail({ auth }) {
                 </div>
             </div>
 
-            <InquiryModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                product={{
-                    id: product.product_id,
-                    image: product.image_product?.[0]?.path || null,
-                    name: product.name,
-                    userId: auth.user.id,
-                    sellerId: product.seller.seller_id,
-                }}
-                triggerToast={triggerToast}
-            />
+            {auth.user && (
+                <InquiryModal
+                    isOpen={isModalOpen}
+                    onClose={() => setIsModalOpen(false)}
+                    product={{
+                        id: product.product_id,
+                        image: product.image_product?.[0]?.path || null,
+                        name: product.name,
+                        senderId: auth.user.id,
+                        reciverId: product.seller.seller_id, // reciverId: product.seller.user_id,
+                    }}
+                    triggerToast={triggerToast}
+                />
+            )}
 
             {showSuccessPanel && (
                 <SuccessPanel
