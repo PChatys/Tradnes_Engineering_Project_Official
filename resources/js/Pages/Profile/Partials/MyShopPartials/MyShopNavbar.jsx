@@ -46,6 +46,16 @@ export default function MyShopNavbar({ user }) {
         }
     }, [user]);
 
+    const handleMessagesClick = () => {
+        if (!user) {
+            // Redirect to login page if the user is not logged in
+            window.location.href = route("login");
+        } else {
+            // Redirect to cart page if the user is logged in
+            window.location.href = route("profile.messages");
+        }
+    };
+
     return (
         <div className="myShop-nav">
             <div className="myShop-nav-content">
@@ -67,7 +77,10 @@ export default function MyShopNavbar({ user }) {
                 </div>
 
                 <div className="nav-links">
-                    <button className="nav-button">
+                    <button
+                        className="nav-button"
+                        onClick={handleMessagesClick}
+                    >
                         <FontAwesomeIcon icon={faMessage} />
                     </button>
                     {!user ? (

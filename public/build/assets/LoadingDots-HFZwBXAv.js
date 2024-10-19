@@ -1,0 +1,1 @@
+import{j as s}from"./app-Bl9V8vDD.js";/* empty css                */function t(){return s.jsxs("div",{className:"loading-dots",children:[s.jsx("div",{className:"dot"}),s.jsx("div",{className:"dot"}),s.jsx("div",{className:"dot"})]})}export{t as L};

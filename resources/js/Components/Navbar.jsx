@@ -109,25 +109,37 @@ export default function Navbar({ user }) {
                 {/* Search input */}
 
                 <div className="nav-links">
-                    <Link className="nav-button" href={route("products.index")}>
-                        <FontAwesomeIcon icon={faHeart} />
-                    </Link>
-
                     {!user ? (
-                        <button
-                            className="nav-button"
-                            onClick={handleMessagesClick}
-                        >
-                            <FontAwesomeIcon icon={faMessage} />
-                        </button>
-                    ) : (
-                        user.type !== 2 && (
+                        <>
+                            <Link
+                                className="nav-button"
+                                href={route("products.index")}
+                            >
+                                <FontAwesomeIcon icon={faHeart} />
+                            </Link>
                             <button
                                 className="nav-button"
                                 onClick={handleMessagesClick}
                             >
                                 <FontAwesomeIcon icon={faMessage} />
                             </button>
+                        </>
+                    ) : (
+                        user.type !== 2 && (
+                            <>
+                                <Link
+                                    className="nav-button"
+                                    href={route("products.index")}
+                                >
+                                    <FontAwesomeIcon icon={faHeart} />
+                                </Link>
+                                <button
+                                    className="nav-button"
+                                    onClick={handleMessagesClick}
+                                >
+                                    <FontAwesomeIcon icon={faMessage} />
+                                </button>
+                            </>
                         )
                     )}
 

@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { usePage } from "@inertiajs/react";
-import { Link } from "@inertiajs/react";
+import { usePage, Link } from "@inertiajs/react";
 import { saveProductIdToCookie } from "../../../resources/js/cookieUtils";
 import Toast from "@/Components/Toast";
 import Navbar from "@/Components/Navbar";
@@ -17,64 +16,65 @@ import ProductRating from "@/Components/ProductRating";
 import ProductGallery from "@/Components/ProductDetailComponents/ProductGallery";
 import RecentlyViewed from "@/Components/RecentlyViewed";
 
-export default function ProductDetail({ auth }) {
+const ProductDetail = ({ auth }) => {
     const { props } = usePage();
-    const { productName, productId } = props;
+    const { productId } = props;
+
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [toastType, setToastType] = useState(null);
-    const [toastMessage, setToastMessage] = useState("");
+    const [toast, setToast] = useState({ type: null, message: "" });
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [quantity, setQuantity] = useState(1); // Default quantity is 1
+    const [quantity, setQuantity] = useState(1);
     const [error, setError] = useState(null);
     const [showSuccessPanel, setShowSuccessPanel] = useState(false);
-    const [selectedImage, setSelectedImage] = useState(null); // To store the selected image
-    const [currentImageIndex, setCurrentImageIndex] = useState(0); // To track the current image index
-    const [galleryStartIndex, setGalleryStartIndex] = useState(0); // Start index for the gallery display
+    const [selectedImage, setSelectedImage] = useState(null);
+    const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const [galleryStartIndex, setGalleryStartIndex] = useState(0);
     const ratingSectionRef = useRef(null);
+    const [receiverId, setReceiverId] = useState(null);
 
     const triggerToast = (type, message) => {
-        setToastType(null);
-        setToastMessage("");
-
-        setTimeout(() => {
-            setToastType(type);
-            setToastMessage(message);
-        }, 100);
+        setToast({ type, message });
+        setTimeout(() => setToast({ type: null, message: "" }), 3000);
     };
 
     const fetchProductData = async (productId) => {
         const response = await fetch(`/api/products/${productId}`);
-        const data = await response.json();
-        return data;
+        if (!response.ok) throw new Error("Error fetching product data");
+        return await response.json();
     };
 
-    const fetchProduct = async () => {
-        try {
-            const data = await fetchProductData(productId);
-            setProduct(data);
-            setSelectedImage(data.image_product?.[0]?.path); // Set initial selected image
-            setCurrentImageIndex(0); // Reset index when fetching new product
-            setGalleryStartIndex(0); // Reset gallery start index
-            saveProductIdToCookie(productId); // Save product ID to cookie
-        } catch (error) {
-            console.error("Error fetching product:", error);
-            setError("Wystąpił błąd podczas ładowania produktów.");
-            triggerToast("error", "Wystąpił błąd podczas ładowania produktów.");
-        }
+    const fetchSellerUserId = async (sellerId) => {
+        const response = await fetch(
+            `/api/sellers/show_user_id?seller_id=${sellerId}`
+        );
+        if (!response.ok) throw new Error("Error fetching seller user ID");
+        const data = await response.json();
+        return data.seller.user.id;
     };
 
     const refreshData = async () => {
-        await fetchProduct();
-        setLoading(false);
+        try {
+            const data = await fetchProductData(productId);
+            setProduct(data);
+            setSelectedImage(data.image_product?.[0]?.path);
+            saveProductIdToCookie(productId);
+            const userId = await fetchSellerUserId(data.seller.seller_id);
+            setReceiverId(userId);
+        } catch (error) {
+            setError("Wystąpił błąd podczas ładowania produktów.");
+            triggerToast("error", "Wystąpił błąd podczas ładowania produktów.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleCategoryChange = (categoryId, categoryName) => {
-        if (categoryId && categoryName) {
-            window.location.href = `/produkty/${categoryId}/${categoryName}`;
-        } else {
-            window.location.href = `/produkty`;
-        }
+        const url =
+            categoryId && categoryName
+                ? `/produkty/${categoryId}/${categoryName}`
+                : `/produkty`;
+        window.location.href = url;
     };
 
     useEffect(() => {
@@ -83,22 +83,21 @@ export default function ProductDetail({ auth }) {
 
     const addToCart = async () => {
         if (!auth.user) {
-            triggerToast(
+            return triggerToast(
                 "warning",
                 "Aby dodawać produkty do koszyka musisz być zalogowany."
             );
-            return;
         }
 
         try {
             const response = await axios.post("/api/basket/add", {
                 user_id: auth.user.id,
                 product_id: productId,
-                quantity: quantity, // Use the selected quantity
+                quantity: quantity,
             });
 
             if (response.data.success) {
-                setShowSuccessPanel(true); // Show the success panel
+                setShowSuccessPanel(true);
             } else {
                 triggerToast(
                     "error",
@@ -114,17 +113,9 @@ export default function ProductDetail({ auth }) {
         }
     };
 
-    const handleClosePanel = () => {
-        setShowSuccessPanel(false);
-    };
-
-    const handleContinueShopping = () => {
-        handleClosePanel(); // Close the panel
-    };
-
-    const handleGoToCart = () => {
-        window.location.href = route("cart");
-    };
+    const handleClosePanel = () => setShowSuccessPanel(false);
+    const handleContinueShopping = () => handleClosePanel();
+    const handleGoToCart = () => (window.location.href = route("cart"));
 
     if (loading) {
         return (
@@ -164,14 +155,10 @@ export default function ProductDetail({ auth }) {
                             <ProductRating
                                 productId={product.product_id}
                                 onClick={() => {
-                                    if (ratingSectionRef.current) {
-                                        ratingSectionRef.current.scrollIntoView(
-                                            {
-                                                behavior: "smooth",
-                                                block: "start",
-                                            }
-                                        );
-                                    }
+                                    ratingSectionRef.current.scrollIntoView({
+                                        behavior: "smooth",
+                                        block: "start",
+                                    });
                                 }}
                             />
                             <ProductGallery
@@ -183,7 +170,6 @@ export default function ProductDetail({ auth }) {
                                 setGalleryStartIndex={setGalleryStartIndex}
                                 product={product}
                             />
-
                             <p className="product-detail-condition">
                                 Stan: {product.condition}
                             </p>
@@ -195,8 +181,6 @@ export default function ProductDetail({ auth }) {
                             </p>
                         </div>
                     </div>
-
-                    {/* ------------- Product Rating Section ------------- */}
                     <div ref={ratingSectionRef}>
                         <ProductRatingSection
                             productId={productId}
@@ -237,11 +221,8 @@ export default function ProductDetail({ auth }) {
                                 <button
                                     className="quantity-button"
                                     onClick={() =>
-                                        setQuantity((prevQuantity) =>
-                                            Math.min(
-                                                prevQuantity + 1,
-                                                product.quantity // Prevent exceeding stock
-                                            )
+                                        setQuantity((prev) =>
+                                            Math.min(prev + 1, product.quantity)
                                         )
                                     }
                                 >
@@ -325,7 +306,7 @@ export default function ProductDetail({ auth }) {
                         image: product.image_product?.[0]?.path || null,
                         name: product.name,
                         senderId: auth.user.id,
-                        reciverId: product.seller.seller_id, // reciverId: product.seller.user_id,
+                        receiverId: receiverId,
                     }}
                     triggerToast={triggerToast}
                 />
@@ -337,7 +318,7 @@ export default function ProductDetail({ auth }) {
                         name: product.name,
                         image: product.image_product?.[0]?.path || null,
                         price: product.price,
-                        quantity: quantity,
+                        quantity,
                     }}
                     onClose={handleClosePanel}
                     onContinueShopping={handleContinueShopping}
@@ -345,7 +326,9 @@ export default function ProductDetail({ auth }) {
                 />
             )}
             <Footer />
-            <Toast type={toastType} message={toastMessage} />
+            <Toast type={toast.type} message={toast.message} />
         </>
     );
-}
+};
+
+export default ProductDetail;

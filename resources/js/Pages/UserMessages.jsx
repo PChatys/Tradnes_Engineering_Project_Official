@@ -152,7 +152,14 @@ const UserMessages = ({ auth }) => {
     return (
         <>
             <Navbar user={auth.user} />
-            <ProductsNav onCategoryChange={handleCategoryChange} />
+            {!auth.user ? (
+                <ProductsNav onCategoryChange={handleCategoryChange} />
+            ) : (
+                auth.user.type !== 2 && (
+                    <ProductsNav onCategoryChange={handleCategoryChange} />
+                )
+            )}
+
             <div className="user-messages-container">
                 <h1>Wiadomości</h1>
                 <div className="user-messages">
