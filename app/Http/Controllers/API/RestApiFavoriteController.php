@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ClientIDRequest;
+use App\Http\Requests\FavoriteIDRequest;
+use App\Models\Favorite;
+use Illuminate\Http\Request;
+use App\Http\Requests\FavoriteRequest;
+
+class RestApiFavoriteController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        
+        $favorites = Favorite::all();
+        if($favorites->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak ulubionych produktów w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($favorites); }
+
+
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(FavoriteRequest $request)
+    {
+        
+        $data = $request->validated();
+        $favorite = new Favorite(); 
+        $favorite->client_id = $data['client_id'];
+        $favorite->product_id = $data['product_id'];
+        $favorite->created_at = now();
+        $favorite->save();
+        return $responseContent = json_encode(['success' => true,'message' => 'Produkt został dodany do ulubionych pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(ClientIDRequest $request)
+    {
+        $data = $request->validated();
+
+        $favorites = Favorite::with('product', 'product.image')->where('client_id', $data['client_id'])->get();
+
+        if($favorites->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak ulubionych produktów w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($favorites); }
+    }
+    
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Favorite $favorite)
+    {
+        // No update method
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(FavoriteIDRequest $request)
+    {
+        $data = $request->validated();
+        $favorite = Favorite::find($data['favorite_id']);
+        if($favorite != null)
+        {
+            $favorite->delete();
+            return $responseContent = json_encode(['success' => true,'message' => 'Produkt został usunięty z ulubionych pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+        }
+        else
+        {
+            return $responseContent = json_encode(['success' => true,'message' => 'Produkt nie został znaleziony'], JSON_UNESCAPED_UNICODE,404);
+        }
+    }
+}

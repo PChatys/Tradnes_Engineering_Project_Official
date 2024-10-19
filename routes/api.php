@@ -20,6 +20,7 @@ use App\Http\Controllers\API\RestApiOrderController;
 use App\Http\Controllers\API\RestApiConditionsForAwardingPointsController;
 use App\Http\Controllers\API\RestApiOrderArchiveController;
 use App\Http\Controllers\API\RestApiShippingAddressListController;
+use App\Http\Controllers\API\RestApiFavoriteController;
 
 
 
@@ -94,6 +95,16 @@ Route::middleware(['auth:api'])->group(function () {
         Route::delete('/categories/delete/{id}', [RestApiCategoryController::class, 'destroy']); // Delete category
         Route::put('/categories/update/{id}', [RestApiCategoryController::class, 'update']); // Update category
         Route::patch('/categories/update/{id}', [RestApiCategoryController::class, 'update']); // Update category
+
+
+
+
+        //Favorite
+
+        Route::get('/favorites/list', [RestApiFavoriteController::class, 'index']);  // List favorites
+        Route::post('/favorites/add', [RestApiFavoriteController::class, 'store']);  // Add favorite
+        Route::delete('/favorites/delete', [RestApiFavoriteController::class, 'destroy']); // Delete favorite
+        Route::get('/favorites/show/', [RestApiFavoriteController::class, 'show']); // Show favorite by id
 
         //Rating seller  
         Route::get('/rating_sellers/list', [RestApiSellerRatingController::class, 'index']);  // List rating sellers
