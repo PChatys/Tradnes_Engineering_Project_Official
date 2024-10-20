@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\FilterProductBySellerIDRequest;
 use App\Http\Requests\FilterProductRequest;
 use App\Http\Requests\ProductRequest;
+use App\Http\Requests\SellerIDRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\Product;
 use App\Models\Image_Product;
@@ -87,69 +89,103 @@ class RestApiProductController extends Controller
 
 
     public function products_filter(FilterProductRequest $request)
-{
-    $data = $request->validated();
-                
-    $products = Product::query();  // Standardowy query builder
+    {
+        //dd($request->validated());
+        $data = $request->validated();
+                    
+        $products = Product::query();  // Standardowy query builder
 
-    // Add filters by category if provided
-    if (isset($data['category_id']) && $data['category_id'] != null) {
-        $products = $products->where('category_id', $data['category_id']);
-    }
+        // Add filters by category if provided
+        if (isset($data['category_id']) && $data['category_id'] != null) {
+            $products = $products->where('category_id', $data['category_id']);
+        }
 
-    // Process filter type if provided 
-    if (isset($data['filter_type']) && $data['filter_type'] != null) {
-        switch ($data['filter_type']) {
-            case 'price_asc':
-                $products = $products->orderBy('price', 'asc')->orderBy('name', 'asc');
-                break;
-            case 'price_desc':
-                $products = $products->orderBy('price', 'desc')->orderBy('name', 'asc');
-                break;
-            case 'rating_asc':
-                $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
-                                     ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
-                                     ->groupBy('products.product_id')
-                                     ->orderBy('avg_rating', 'asc')->orderBy('name', 'asc');
-                break;
-            case 'rating_desc':
-                $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
-                                     ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
-                                     ->groupBy('products.product_id')
-                                     ->orderBy('avg_rating', 'desc')->orderBy('name', 'asc');
-                break;
-            case 'name_asc':
-                $products = $products->orderBy('name', 'asc');
-                break;
-            case 'name_desc':
-                $products = $products->orderBy('name', 'desc');
-                break;
-            default:
-                
-                break;
+        // Process filter type if provided 
+        if (isset($data['filter_type']) && $data['filter_type'] != null) {
+            switch ($data['filter_type']) {
+                case 'price_asc':
+                    $products = $products->orderBy('price', 'asc')->orderBy('name', 'asc');
+                    break;
+                case 'price_desc':
+                    $products = $products->orderBy('price', 'desc')->orderBy('name', 'asc');
+                    break;
+                case 'rating_asc':
+                    $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
+                                        ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
+                                        ->groupBy('products.product_id')
+                                        ->orderBy('avg_rating', 'asc')->orderBy('name', 'asc');
+                    break;
+                case 'rating_desc':
+                    $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
+                                        ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
+                                        ->groupBy('products.product_id')
+                                        ->orderBy('avg_rating', 'desc')->orderBy('name', 'asc');
+                    break;
+                case 'name_asc':
+                    $products = $products->orderBy('name', 'asc');
+                    break;
+                case 'name_desc':
+                    $products = $products->orderBy('name', 'desc');
+                    break;
+                default:
+                    
+                    break;
+            }
+        }
+
+        if (isset($data['seller_id']) && $data['seller_id'] != null) {
+            $products = $products->where('seller_id', $data['seller_id']);
+        }
+
+        $products = $products->with([
+            'category' => function ($query) {
+                $query->select('category_id', 'name');  // Select only the necessary columns
+            }, 
+            'image_product' => function ($query) {
+                $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name'); // Select only the necessary column
+            },
+            'product_rating' => function ($query) {
+                    $query->select('product_id', DB::raw('AVG(rating) as average_rating'), DB::RAW('COUNT(rating) as count_rating'))  // Calculate the average rating
+                        ->groupBy('product_id');  // Group by product ID
+                }
+        ])->paginate($this->perPage);
+
+        // Return a response if no products are found
+        if ($products->total() === 0) {
+            return response()->json(['success' => false, 'message' => 'Brak produktów w bazie danych!'], 404, [], JSON_UNESCAPED_UNICODE);
+        } else {
+            return response()->json($products);
         }
     }
+    
+    public function filter_product_seller_id(FilterProductRequest $request)
+    {
+        $data = $request->validated();
 
-    $products = $products->with([
-        'category' => function ($query) {
-            $query->select('category_id', 'name');  // Select only the necessary columns
-        }, 
-        'image_product' => function ($query) {
-            $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name'); // Select only the necessary column
-        },
-        'product_rating' => function ($query) {
-                $query->select('product_id', DB::raw('AVG(rating) as average_rating'), DB::RAW('COUNT(rating) as count_rating'))  // Calculate the average rating
-                    ->groupBy('product_id');  // Group by product ID
-            }
-    ])->paginate($this->perPage);
+        
+    // Validate the seller ID
+    $validator = validator($data, [
+        'seller_id' => 'required|integer|exists:sellers,seller_id'
+    ], [
+        'seller_id.required' => 'Seller_id jest wymagany!', 
+        'seller_id.integer' => 'Seller_id musi być liczbą całkowitą!',
+        'seller_id.exists' => 'Seller_id nie istnieje w bazie!'
+    ]);
 
-    // Return a response if no products are found
-    if ($products->total() === 0) {
-        return response()->json(['success' => false, 'message' => 'Brak produktów w bazie danych!'], 404, [], JSON_UNESCAPED_UNICODE);
-    } else {
-        return response()->json($products);
+    
+    if ($validator->fails()) {
+        
+        return response()->json(['success' => false,'message' => $validator->errors()->first()], 422);
     }
-}
+
+    $product = $this->products_filter($request);
+
+    return response()->json(['success' => true,'product' => $product]);
+
+        
+    }
+
+
 
 
 
@@ -719,6 +755,19 @@ class RestApiProductController extends Controller
         
     }
 
+
+    public function count_all_product_by_seller_id(SellerIDRequest $request)
+    {
+        
+        $data = $request->validated();
+        $seller_id = $data['seller_id'];
+        $count = Product::where('seller_id', $seller_id)->count();
+        return response()->json(['success' => true, 'count' => $count]);
+
+    }
+
+
+    
 
 
     

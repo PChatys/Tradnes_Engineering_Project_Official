@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests\CategorieRequest;
 use App\Http\Requests\GroupCategoryRequest;
 use App\Http\Requests\MainCategoryRequest;
+use App\Http\Requests\SellerIDRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\Http\Requests\UpdateGroupCategoryRequest;
 use App\Http\Requests\UpdateMainCategoryRequest;
@@ -82,10 +83,56 @@ class RestApiCategoryController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Categorie $categories)
+    public function all_categories_in_seller(SellerIDRequest $request)
     {
-        //
+        
+        $data = $request->validated();
+
+        // Download only those main categories that have products in the seller's subcategories
+        $categories = Main_Category::with([
+            'group_category' => function ($query) use ($data) {
+                // Download only those subcategories that have products from the seller
+                $query->select('main_category_id', 'group_category_id', 'name')
+                    ->whereHas('category', function ($q) use ($data) {
+                        $q->whereHas('product', function ($q2) use ($data) {
+                            $q2->where('seller_id', $data['seller_id']);
+                        });
+                    })
+                    ->with([
+                        'category' => function ($query) use ($data) {
+                        // Download only those categories that have seller products
+                            $query->select('category_id', 'group_category_id', 'name')
+                                    ->whereHas('product', function ($q) use ($data) {
+                                        $q->where('seller_id', $data['seller_id']);
+                                    })
+                                    ->withCount(['product' => function ($q) use ($data) {
+                                        $q->where('seller_id', $data['seller_id']);
+                                    }]);
+                        }
+                    ]);
+            }
+        ])->select('main_category_id', 'name')
+        ->whereHas('group_category', function ($q) use ($data) {
+            // Download only those main categories that have products
+            $q->whereHas('category', function ($q2) use ($data) {
+                $q2->whereHas('product', function ($q3) use ($data) {
+                    $q3->where('seller_id', $data['seller_id']);
+                });
+            });
+        })
+        ->get();
+
+        // Check if there are categories exist
+        if ($categories->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Brak kategorii z produktami dla tego sprzedawcy!'
+            ], 404, [], JSON_UNESCAPED_UNICODE);
+        }
+
+        return response()->json($categories);
     }
+
 
     /**
      * Update the specified resource in storage.

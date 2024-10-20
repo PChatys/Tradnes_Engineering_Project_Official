@@ -56,6 +56,7 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/sellers/list', [RestApiSellerController::class, 'index']); // List sellers
         Route::get('/sellers/show', [RestApiSellerController::class, 'show']); // Show seller by user_id
         Route::get('/sellers/show_user_id', [RestApiSellerController::class, 'showUser']); // Show user_id by seller_id
+        
 
 
 
@@ -74,6 +75,9 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/products/list_seller/{id}', [RestApiProductController::class, 'showBySeller']); // Show product by id_seller
         Route::get('/products/list_category/{id}', [RestApiProductController::class, 'showByCategory']); // Show product by id_category
         Route::post('/products/update_photo/{id}', [RestApiProductController::class, 'update_photo']); // Update photo product
+
+        Route::get('/products/count_product/seller', [RestApiProductController::class, 'count_all_product_by_seller_id']); // Count product in seller
+        Route::get('/product/filter/seller', [RestApiProductController::class, 'filter_product_seller_id']); // Filter product by seller_id
         
 
         
@@ -107,6 +111,9 @@ Route::middleware(['auth:api'])->group(function () {
         Route::patch('/categories/update_group', [RestApiCategoryController::class, 'update_group_category']); // Update group category
         Route::put('/categories/update', [RestApiCategoryController::class, 'update']); // Update category
         Route::patch('/categories/update', [RestApiCategoryController::class, 'update']); // Update category
+
+
+        Route::get('/categories/all_categories_in_seller', [RestApiCategoryController::class, 'all_categories_in_seller']); // Show main category by id
 
 
 
