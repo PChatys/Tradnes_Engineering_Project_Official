@@ -586,6 +586,40 @@ class RestApiProductController extends Controller
 
     }
 
+
+    function deleteOldImages($productId, $imageNames, $imagesNamesNew)
+    {
+        
+        // Find the images to delete
+        $imagesToDelete = array_diff($imageNames, $imagesNamesNew);
+        $product_images = Image_Product::where('product_id', $productId)->orderBy('image_product_id', 'asc')->get();
+        
+        // Delete the old images
+        if($imagesToDelete!=null)
+        {
+            foreach ($imagesToDelete as $imageToDelete) {
+
+                $image = $product_images->where('image_proper_name', $imageToDelete)->first();
+                
+                if ($image) 
+                {
+                    // Delete the image from the database
+                    $image->delete();
+                    
+                    $product_images = $product_images->reject(function ($prodImage) use ($image) {
+                        return $prodImage->image_product_id === $image->image_product_id;
+                    });
+                    //dd("działa");
+                    echo "Usunięto [".$image->image_product_id."] stare zdjecie: ". $image->image_proper_name;
+
+                    // Delete the image from the server
+                    $path = $this->path_defult . $image->image_proper_name;
+                    Storage::disk('public')->delete($path);
+                }
+            }
+        }
+    }
+
     /**
      * Remove the specified resource from storage.
      */
@@ -629,38 +663,7 @@ class RestApiProductController extends Controller
     }
 
 
-    function deleteOldImages($productId, $imageNames, $imagesNamesNew)
-    {
-        
-        // Find the images to delete
-        $imagesToDelete = array_diff($imageNames, $imagesNamesNew);
-        $product_images = Image_Product::where('product_id', $productId)->orderBy('image_product_id', 'asc')->get();
-        
-        // Delete the old images
-        if($imagesToDelete!=null)
-        {
-            foreach ($imagesToDelete as $imageToDelete) {
-
-                $image = $product_images->where('image_proper_name', $imageToDelete)->first();
-                
-                if ($image) 
-                {
-                    // Delete the image from the database
-                    $image->delete();
-                    
-                    $product_images = $product_images->reject(function ($prodImage) use ($image) {
-                        return $prodImage->image_product_id === $image->image_product_id;
-                    });
-                    //dd("działa");
-                    echo "Usunięto [".$image->image_product_id."] stare zdjecie: ". $image->image_proper_name;
-
-                    // Delete the image from the server
-                    $path = $this->path_defult . $image->image_proper_name;
-                    Storage::disk('public')->delete($path);
-                }
-            }
-        }
-    }
+   
 
 
 
