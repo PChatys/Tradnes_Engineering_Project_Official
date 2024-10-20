@@ -18,8 +18,8 @@ export default function MyShopEditProduct({ productId, auth }) {
         condition: "",
         description: "",
         category_id: "",
-        // image_name: [],
-        // path: [],
+        image_name: [],
+        path: [],
     });
     const [sellerId, setSellerId] = useState(null);
     const [imageFiles, setImageFiles] = useState([]);
@@ -49,11 +49,11 @@ export default function MyShopEditProduct({ productId, auth }) {
             const product = response.data;
             setProductData({
                 ...product,
-                // image_name:
-                //     product.image_product.map(
-                //         (image) => image.image_proper_name
-                //     ) || [],
-                // path: product.image_product.map((image) => image.path) || [],
+                 image_name:
+                    product.image_product.map(
+                        (image) => image.image_proper_name
+                   ) || [],
+                 path: product.image_product.map((image) => image.path) || [],
                 seller_id: product.seller_id,
             });
             setSellerId(product.seller_id);
@@ -126,7 +126,7 @@ export default function MyShopEditProduct({ productId, auth }) {
             return;
         }
 
-        // const imageArray = productData.image_name.join(",").split(",");
+         const imageArray = productData.image_name.join(",").split(",");
         if (imageNames.length === 0) {
             setError("Nazwa obrazu jest wymagana!");
             triggerToast("warning", "Nazwa obrazu jest wymagana!");
@@ -137,9 +137,11 @@ export default function MyShopEditProduct({ productId, auth }) {
         try {
             const formData = new FormData();
             formData.append("seller_id", sellerId);
-            // Object.keys(productData).forEach((key) => {
-            //     formData.append(key, productData[key]);
-            // });
+
+            //Uwaga nie jest przesyłane image_name !!!!!!!!!! [Trzeba to naprawić do kontrolera update_photo]
+             Object.keys(productData).forEach((key) => {
+                 formData.append(key, productData[key]);
+             });
 
             Array.from(imageFiles).forEach((file) => {
                 formData.append("image_file[]", file);
@@ -147,7 +149,7 @@ export default function MyShopEditProduct({ productId, auth }) {
 
             imageNames.forEach((name, index) => {
                 formData.append("image_name_new[]", name);
-                //formData.append("image_path[]", imagePaths[index]);
+                formData.append("image_path[]", imagePaths[index]);
             });
 
             const response = await axios.put(

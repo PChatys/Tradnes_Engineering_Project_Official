@@ -411,7 +411,7 @@ class RestApiProductController extends Controller
             echo $fileNamesString;
             */ 
         }
-
+       
         // Check if the image name was provided 
         if (isset($data['image_name'])) 
         {
@@ -428,6 +428,7 @@ class RestApiProductController extends Controller
         } 
         else { $imageNames = []; }
 
+        
         // Check if the default path exists, if not, create it
         if (!Storage::disk('public')->exists($this->path_defult)) 
         {
@@ -436,12 +437,14 @@ class RestApiProductController extends Controller
 
         
         //delete old images
+       
         if (count($imagesNamesNew) < count($imageNames) || count($imagesNamesNew)== 0) {
 
             
             $this->deleteOldImages($id, $imageNames, $imagesNamesNew);
-
+            
         } 
+        
 
         $product_images = Image_Product::where('product_id', $id)->orderBy('image_product_id', 'asc')->get();
 
@@ -520,72 +523,15 @@ class RestApiProductController extends Controller
                     else
                     {
                         
-
-                        //Edit other images
+                        echo "Tu będzie edycja";
                         
-                        if($product_images[$i]->image_proper_name != $imagesNamesNew[$i])
-                        {
-                           
-                           
-                           
-                            $search_new_name = $product_images->where('image_proper_name', $imagesNamesNew[$i])->first();  //Problem z "Attempt to read property \"image_proper_name\" on null" [Ostatni]
-                            
-
-                            if (substr($imagesNamesNew[$i], -5) === '.webp') 
-                            {
-                                $product_images[$i]->update([
-                                    'image_proper_name' => $imagesNamesNew[$i],
-                                    'path' => $table_path[$i],
-                                    'image_name' => $search_new_name->image_name
-                                    
-                                ]);
-                                
-                            }
-                            else
-                            {
-                                // Create a new product using the validated data
-                                $generateProperName = $this->generateProperName(). '.webp';
-                                $path =asset('storage/' . $this->path_defult . $generateProperName); 
-                                
-                                $index_new_file = array_search($imagesNamesNew[$i], $fileNames);
-                                
-                                $size = $files[$index_new_file]->getSize();
-
-                                if($size >1500000)
-                                {
-                                    return $responseContent = json_encode(['success' => false,'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE,500);
-                                }
-
-                                // Convert the image to WebP format
-
-                                $manager = ImageManager::gd();
-                                $image = $manager->read($files[$index_new_file]);
-                                $encoded_file =$image->toWebp(90);
-
-                                // Save the image file to the server
-
-                                Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
-
-                                
-                                $product_images[$i]->update([
-                                    'image_proper_name' => $generateProperName,
-                                    'path' => $path,
-                                    'image_name' => $fileNames[$index_new_file]
-                                ]);
-
-                                unset($fileNames[$index_new_file]);
-                            
-                            }
-                                
-                        }
-
                         
                     }
                 }
             }
         }
 
-
+       
 
 
 
@@ -594,42 +540,42 @@ class RestApiProductController extends Controller
         ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
         // Add images
         
-        if (!is_null($files) && is_array($files)) {
-            foreach ($files as $file)
-            {
-                if(count($fileNames)!=0)
+            if (!is_null($files) && is_array($files)) {
+                foreach ($files as $file)
                 {
-                    $size = $file->getSize();
-
-                    if($size > 1500000)
+                    if(count($fileNames)!=0)
                     {
-                        return json_encode(['success' => false, 'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE, 500);
+                        $size = $file->getSize();
+
+                        if($size > 1500000)
+                        {
+                            return json_encode(['success' => false, 'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE, 500);
+                        }
+                        
+                        // Tworzenie nowego produktu za pomocą zweryfikowanych danych
+                        $generateProperName = $this->generateProperName() . '.webp';
+                        $path = asset('storage/' . $this->path_defult . $generateProperName);
+
+                        $table_image_name[] = $generateProperName;
+                        $table_path[] = $path;
+
+                        // Konwersja obrazu na format WebP
+                        $manager = ImageManager::gd();
+                        $image = $manager->read($file);
+                        $encoded_file = $image->toWebp(90);
+
+                        // Zapisz plik obrazu na serwerze
+                        Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
+
+                        Image_Product::create([
+                            'product_id' => $id,
+                            'image_name' => $file->getClientOriginalName(),
+                            'path' => $path,
+                            'image_proper_name' => $generateProperName, // Generowanie poprawnej nazwy
+                        ]);
                     }
-                    
-                    // Tworzenie nowego produktu za pomocą zweryfikowanych danych
-                    $generateProperName = $this->generateProperName() . '.webp';
-                    $path = asset('storage/' . $this->path_defult . $generateProperName);
-
-                    $table_image_name[] = $generateProperName;
-                    $table_path[] = $path;
-
-                    // Konwersja obrazu na format WebP
-                    $manager = ImageManager::gd();
-                    $image = $manager->read($file);
-                    $encoded_file = $image->toWebp(90);
-
-                    // Zapisz plik obrazu na serwerze
-                    Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
-
-                    Image_Product::create([
-                        'product_id' => $id,
-                        'image_name' => $file->getClientOriginalName(),
-                        'path' => $path,
-                        'image_proper_name' => $generateProperName, // Generowanie poprawnej nazwy
-                    ]);
                 }
             }
-        }
 
         
 
@@ -705,7 +651,7 @@ class RestApiProductController extends Controller
                     $product_images = $product_images->reject(function ($prodImage) use ($image) {
                         return $prodImage->image_product_id === $image->image_product_id;
                     });
-                    dd("działa");
+                    //dd("działa");
                     echo "Usunięto [".$image->image_product_id."] stare zdjecie: ". $image->image_proper_name;
 
                     // Delete the image from the server

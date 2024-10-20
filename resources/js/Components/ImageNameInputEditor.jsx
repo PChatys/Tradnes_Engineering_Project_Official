@@ -39,7 +39,7 @@ export default function ImageNameInputEditor({
     }, [localImageNames, localImagePaths]);
 
     const handleFileChange = (e) => {
-        const files = Array.from(e.target.files);
+        const files = Array.from(e.target.files);z
         const currentImageCount = localImageNames.length;
 
         if (currentImageCount + files.length > 10) {
