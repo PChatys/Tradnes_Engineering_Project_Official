@@ -285,14 +285,18 @@ export default function MyShopEditProduct({ productId, auth }) {
                                     required
                                 >
                                     <option value="">Wybierz kategorię</option>
-                                    {categories.map((category) => (
-                                        <option
-                                            key={category.category_id}
-                                            value={category.category_id}
-                                        >
-                                            {category.name}
-                                        </option>
-                                    ))}
+                                    {categories.map((mainCategory) =>
+                                        mainCategory.group_category.map((groupCategory) =>
+                                            groupCategory.category.map((category) => (
+                                                <option
+                                                    key={category.category_id}
+                                                    value={category.category_id}
+                                                >
+                                                {category.name}
+                                                </option>
+                                                ))
+                                            )
+                                        )}
                                 </select>
                             </div>
                             <div className="form-group">
