@@ -4,6 +4,7 @@ import CategoryContainer from "./CategoryContainer";
 export default function CategoryFilter({ onCategoryChange }) {
     const [isCategoryContainerOpen, setCategoryContainerOpen] = useState(false);
     const [categories, setCategories] = useState([]);
+    const [selectedMainCategory, setSelectedMainCategory] = useState(null);
     const [loading, setLoading] = useState(false);
 
     // Fetch categories from the API
@@ -18,7 +19,7 @@ export default function CategoryFilter({ onCategoryChange }) {
                 const response = await fetch("/api/categories/list");
                 const data = await response.json();
                 setCategories(data);
-                sessionStorage.setItem("categoriesSV", JSON.stringify(data)); // Store categories in session storage
+                sessionStorage.setItem("categoriesSV", JSON.stringify(data));
             } catch (error) {
                 console.error("Error fetching categories:", error);
             } finally {
@@ -31,7 +32,7 @@ export default function CategoryFilter({ onCategoryChange }) {
     const handleCategoryToggle = () => {
         setCategoryContainerOpen((prevState) => !prevState);
         if (!isCategoryContainerOpen) {
-            fetchCategories(); // Fetch categories only when opening the container
+            fetchCategories();
         }
     };
 
@@ -40,32 +41,27 @@ export default function CategoryFilter({ onCategoryChange }) {
         const filterButton = document.querySelector(".category-select-button");
         const categoryContainer = document.querySelector(".category-container");
 
-        // Check if the elements exist before interacting with them
         if (
             filterButton &&
-            categoryContainer && // Ensure both elements exist
+            categoryContainer &&
             !filterButton.contains(event.target) &&
             !categoryContainer.contains(event.target)
         ) {
-            setCategoryContainerOpen(false); // Close container if clicked outside
+            setCategoryContainerOpen(false);
         }
     };
 
     useEffect(() => {
         if (isCategoryContainerOpen) {
-            document.addEventListener("mousedown", handleClickOutside); // Add listener only if open
+            document.addEventListener("mousedown", handleClickOutside);
         } else {
-            document.removeEventListener("mousedown", handleClickOutside); // Cleanup if closed
+            document.removeEventListener("mousedown", handleClickOutside);
         }
 
         return () => {
-            document.removeEventListener("mousedown", handleClickOutside); // Cleanup when unmounting
+            document.removeEventListener("mousedown", handleClickOutside);
         };
     }, [isCategoryContainerOpen]);
-
-    const closeCategoryContainer = () => {
-        setCategoryContainerOpen(false);
-    };
 
     return (
         <div className="category-filter">
@@ -83,10 +79,9 @@ export default function CategoryFilter({ onCategoryChange }) {
                 <CategoryContainer
                     categories={categories}
                     loading={loading}
-                    onCategoryChange={(categoryId, categoryName) => {
-                        onCategoryChange(categoryId, categoryName);
-                        closeCategoryContainer();
-                    }}
+                    onCategoryChange={onCategoryChange}
+                    selectedMainCategory={selectedMainCategory}
+                    setSelectedMainCategory={setSelectedMainCategory}
                 />
             )}
         </div>

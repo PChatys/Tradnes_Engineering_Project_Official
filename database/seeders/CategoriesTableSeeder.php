@@ -14,111 +14,98 @@ class CategoriesTableSeeder extends Seeder
     public function run()
     {
         $main_categories = [
-             /* 1  */['name' => 'Elektronika'],
-             /* 2  */['name' => 'Moda'],
-             /* 3  */['name' => 'Dom i Ogród'],
-             /* 4  */['name' => 'Dziecko'],
-             /* 5  */['name' => 'Sport i Turystyka'],
-             /* 6  */['name' => 'Motoryzacja'],
-             /* 7  */['name' => 'Zdrowie i Uroda'],
-             /* 8  */['name' => 'Supermarket'],
-             /* 9  */['name' => 'Kultura i Rozrywka'],
-             /* 10 */['name' => 'Biuro i Szkoła'],
-             /* 11 */['name' => 'Hobby i Kolekcje'],
+            'Elektronika', 'Moda', 'Dom i Ogród', 'Dziecko', 'Sport i Turystyka', 'Motoryzacja', 'Zdrowie i Uroda', 'Supermarket',
+            'Kultura i Rozrywka', 'Biuro i Szkoła', 'Hobby i Kolekcje', 'Inne'
         ];
 
-        DB::table('main_categories')->insert($main_categories);
+        foreach ($main_categories as $category) {
+            DB::table('main_categories')->insert(['name' => $category]);
+        }
 
         $group_categories = [
             // Elektronika
-            /* 1  */['name' => 'Telefony i akcesoria', 'main_category_id' => 1],
-            /* 2  */['name' => 'Komputery', 'main_category_id' => 1],
-            /* 3  */['name' => 'RTV i AGD', 'main_category_id' => 1],
-            /* 4  */['name' => 'Fotografia i kamery', 'main_category_id' => 1],
-            /* 5  */['name' => 'Konsole', 'main_category_id' => 1],
-            /* 6  */['name' => 'Telewizory', 'main_category_id' => 1],
-
+            ['Telefony i akcesoria', 1], ['Komputery', 1], ['AGD', 1], ['Fotografia i kamery', 1], ['Konsole', 1], 
+            ['Telewizory i akcesoria', 1], ['Inne', 1],
+            
             // Moda
-            /* 7  */['name' => 'Odzież męska', 'main_category_id' => 2],
-            /* 8  */['name' => 'Odzież damska', 'main_category_id' => 2],
-            /* 9  */['name' => 'Odzież dziecięca', 'main_category_id' => 2],
-
+            ['Odzież męska', 2], ['Odzież damska', 2], ['Odzież dziecięca', 2], ['Inne', 2],
+            
             // Dom i Ogród
-            /* 10 */['name' => 'Wyposażenie wnętrz', 'main_category_id' => 3],
-            /* 11 */['name' => 'Narzędzia', 'main_category_id' => 3],
-            /* 12 */['name' => 'Oświetlenie', 'main_category_id' => 3],
-            /* 13 */['name' => 'Ogród', 'main_category_id' => 3],
+            ['Wyposażenie wnętrz', 3], ['Narzędzia', 3], ['Oświetlenie', 3], ['Ogród', 3], ['Inne', 3],
 
             // Dziecko
-            /* 14 */['name' => 'Zabawki', 'main_category_id' => 4],
-            /* 15 */['name' => 'Wózki i foteliki', 'main_category_id' => 4],
-            /* 16 */['name' => 'Artykuły szkolne', 'main_category_id' => 4],
-            /* 17 */['name' => 'Zdrowie i higiena', 'main_category_id' => 4],
+            ['Zabawki', 4], ['Wózki i foteliki', 4], ['Artykuły szkolne', 4], ['Zdrowie i higiena', 4], ['Inne', 4],
 
             // Sport i Turystyka
-            /* 18 */['name' => 'Rowery i hulajnogi', 'main_category_id' => 5],
-            /* 19 */['name' => 'Turystyka i camping', 'main_category_id' => 5],
-            /* 20 */['name' => 'Bieganie', 'main_category_id' => 5],
-            /* 21 */['name' => 'Sporty walki', 'main_category_id' => 5],
-            /* 22 */['name' => 'Sporty ekstremalne', 'main_category_id' => 5],
-            /* 23 */['name' => 'Sporty wodne', 'main_category_id' => 5],
-            /* 24 */['name' => 'Sporty towarzyskie', 'main_category_id' => 5],
-            /* 25 */['name' => 'Odzież sportowa', 'main_category_id' => 5],
-            /* 26 */['name' => 'Sprzęt sportowy', 'main_category_id' => 5],
-            
+            ['Rowery i hulajnogi', 5], ['Turystyka i camping', 5], ['Bieganie', 5], ['Sporty walki', 5], ['Sporty ekstremalne', 5], 
+            ['Sporty wodne', 5], ['Sporty towarzyskie', 5], ['Odzież sportowa', 5], ['Sprzęt sportowy', 5], ['Inne', 5],
+
             // Motoryzacja
-            /* 27 */['name' => 'Części samochodowe', 'main_category_id' => 6],
-            /* 28 */['name' => 'Akcesoria samochodowe', 'main_category_id' => 6],
-            /* 29 */['name' => 'Warsztat', 'main_category_id' => 6],
-            /* 30 */['name' => 'Motocykle i quady', 'main_category_id' => 6],
+            ['Części samochodowe', 6], ['Akcesoria samochodowe', 6], ['Warsztat', 6], ['Motocykle i quady', 6], ['Inne', 6],
 
             // Zdrowie i Uroda
-            /* 31 */['name' => 'Kosmetyki', 'main_category_id' => 7],
-            /* 32 */['name' => 'Pielęgnacja ciała', 'main_category_id' => 7],
-            /* 33 */['name' => 'Perfumy', 'main_category_id' => 7],
-            /* 34 */['name' => 'Higiena osobista', 'main_category_id' => 7],
-            /* 35 */['name' => 'Domowa apteczka', 'main_category_id' => 7],
+            ['Kosmetyki', 7], ['Pielęgnacja ciała', 7], ['Perfumy', 7], ['Higiena osobista', 7], ['Domowa apteczka', 7], ['Inne', 7],
 
             // Supermarket
-            /* 36 */['name' => 'Artykuły spożywcze', 'main_category_id' => 8],
-            /* 37 */['name' => 'Napoje', 'main_category_id' => 8],
-            /* 38 */['name' => 'Środki czystości', 'main_category_id' => 8],
-            /* 39 */['name' => 'Artykuły dla zwierząt', 'main_category_id' => 8],
+            ['Artykuły spożywcze', 8], ['Napoje', 8], ['Środki czystości', 8], ['Artykuły dla zwierząt', 8], ['Inne', 8],
 
             // Kultura i Rozrywka
-            /* 40 */['name' => 'Gry', 'main_category_id' => 9],
-            /* 41 */['name' => 'Książki', 'main_category_id' => 9],
-            /* 42 */['name' => 'Instrumenty', 'main_category_id' => 9],
-            /* 43 */['name' => 'Muzyka', 'main_category_id' => 9],
-            /* 44 */['name' => 'Filmy', 'main_category_id' => 9],
-
+            ['Gry', 9], ['Książki', 9], ['Instrumenty', 9], ['Muzyka', 9], ['Filmy', 9], ['Inne', 9],    
+            
             // Biuro i Szkoła
-            /* 45 */['name' => 'Artykuły biurowe', 'main_category_id' => 10],
-            /* 46 */['name' => 'Przybory szkolne', 'main_category_id' => 10],
+            ['Artykuły biurowe', 10], ['Przybory szkolne', 10], ['Inne', 10],
 
             // Hobby i Kolekcje
-            /* 47 */['name' => 'Modele i kolekcjonerstwo', 'main_category_id' => 11],
-            /* 48  */['name' => 'Rękodzieło', 'main_category_id' => 11],
-
+            ['Modele i kolekcjonerstwo', 11], ['Rękodzieło', 11], ['Inne', 11],
         ];
 
-        DB::table('group_categories')->insert($group_categories);
+        foreach ($group_categories as $category) {
+            DB::table('group_categories')->insert([
+                'name' => $category[0], 
+                'main_category_id' => $category[1]
+            ]);
+        }
 
         $categories = [
+            // -------------------- Elektronika -------------------- //
             // Telefony i akcesoria
-            /* 1  */['name' => 'Smartfony', 'group_category_id' => 1],  
-            /* 2  */['name' => 'Smartwache', 'group_category_id' => 1],  
-            /* 3  */['name' => 'Tablety', 'group_category_id' => 1],  
-            /* 4  */['name' => 'Akcesoria GSM', 'group_category_id' => 1],  
-            /* 5  */['name' => 'Etui, pokrowce i obudowy', 'group_category_id' => 1], 
+            ['Smartfony', 1], ['Smartwache', 1], ['Tablety', 1],  ['Akcesoria GSM', 1], ['Etui, pokrowce i obudowy', 1], ['Inne', 1],   
 
-            ['name' => 'Gaming Laptops', 'group_category_id' => 2],
-            ['name' => 'T-Shirts', 'group_category_id' => 3],    
-            ['name' => 'Dresses', 'group_category_id' => 4],     
-            ['name' => 'Sofas', 'group_category_id' => 5],     
+            // Komputery
+            ['Laptopy', 2], ['Części do laptopów', 2], ['Komputery Stacjonarne', 2],  ['Podzespoły komputerowe', 2],
+            ['Drukarki i skanery', 2], ['Inne', 2],  
+
+            // AGD
+            ['Lodówki', 3],  ['Pralki', 3],  ['Kuchenki', 3],  ['Suszarki do ubrań', 3],  ['Odkurzacze', 3],  ['Laptopy', 3],
+            ['Laptopy', 3],  ['Inne', 3],
+
+            // Fotografia i kamery
+            ['Aparaty cyfrowe', 4], ['Obiektywy', 4], ['Akcesoria fotograficzne', 4], ['Inne', 4],
+
+            // Konsole
+            ['Konsole Xbox one', 5], ['Konsole Xbox Series X/S', 5], ['Konsole PlayStation 5', 5], ['Konsole Playstation 4', 5], 
+            ['Konsole Nintendo Switch', 5], ['Inne', 5],
+
+            // Telewizory i akcesoria
+            ['Telewizory', 6], ['Projektory', 6], ['Słuchawki', 6], ['Audio domowe', 6], ['Kino domowe', 6], ['Inne', 6],
+
+            // -------------------- Moda -------------------- //
+            // Odzież męska
+            ['Buty męskie', 7], ['Bielizna Męska', 7], ['T-shirty męskie', 7], ['Bluzy męskie', 7], ['Kurtki męskie', 7], ['Spodnie męskie', 7], 
+            ['Czapki męskie', 7], ['Akcesoria męskie', 7], ['Inne', 7],
+
+            //Odzież damska
+            ['Buty damskie', 8], ['Bielizna damska', 8], ['Bluzki damskie', 8], ['Kurtki damskie', 8], ['Spodnie damskie', 8], ['Torebki', 8], 
+            ['Biżuteria damska', 8], ['Czapki damskie', 8], ['Akcesoria Damskie', 8], ['Inne', 8],
+
         ];
 
-        DB::table('categories')->insert($categories);
+        foreach ($categories as $category) {
+            DB::table('categories')->insert([
+                'name' => $category[0], 
+                'group_category_id' => $category[1]
+            ]);
+        }
     }
 
 
