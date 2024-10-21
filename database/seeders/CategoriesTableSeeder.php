@@ -13,6 +13,12 @@ class CategoriesTableSeeder extends Seeder
      */
     public function run()
     {
+
+        DB::table('main_categories')->truncate();
+        DB::table('group_categories')->truncate();
+        DB::table('categories')->truncate();
+
+
         $main_categories = [
             'Elektronika', 'Moda', 'Dom i Ogród', 'Dziecko', 'Sport i Turystyka', 'Motoryzacja', 'Zdrowie i Uroda', 'Supermarket',
             'Kultura i Rozrywka', 'Biuro i Szkoła', 'Hobby i Kolekcje', 'Inne'
