@@ -23,10 +23,12 @@ export default function MyShopAddProduct({ auth }) {
         description: "",
         category_id: "",
     });
-    const [imageFiles, setImageFiles] = useState([]); // Table of image files
-    const [imageNames, setImageNames] = useState([]); // Table of image names
+    const [imageFiles, setImageFiles] = useState([]);
+    const [imageNames, setImageNames] = useState([]);
     const [categories, setCategories] = useState([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [selectedMainCategory, setSelectedMainCategory] = useState(null);
+    const [selectedGroupCategory, setSelectedGroupCategory] = useState(null);
 
     const triggerToast = (type, message) => {
         setToastType(null);
@@ -100,26 +102,26 @@ export default function MyShopAddProduct({ auth }) {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setIsSubmitting(true); // Set loading state to true on form submission
+        setIsSubmitting(true);
 
         if (!productData.seller_id) {
             setError("ID sprzedawcy jest wymagane!");
             triggerToast("warning", "ID sprzedawcy jest wymagane!");
-            setIsSubmitting(false); // Reset loading state
+            setIsSubmitting(false);
             return;
         }
 
         if (imageNames.length === 0) {
             setError("Dodaj zdjęcie produktu!");
             triggerToast("warning", "Dodaj zdjęcie produktu!");
-            setIsSubmitting(false); // Reset loading state
+            setIsSubmitting(false);
             return;
         }
 
         if (imageFiles.length === 0) {
             setError("!");
             triggerToast("warning", "!");
-            setIsSubmitting(false); // Reset loading state
+            setIsSubmitting(false);
             return;
         }
 
@@ -144,15 +146,14 @@ export default function MyShopAddProduct({ auth }) {
             });
             if (response.data.success) {
                 setError("");
-                triggerToast("success", "Produkt dodadny.");
-                // Keep loading state until the redirection
+                triggerToast("success", "Produkt dodany.");
                 setTimeout(() => {
-                    window.location.href = "/sklep/produkty"; // Redirect to shop.index on success
-                }, 1000); // Optional delay for better UX (1 second)
+                    window.location.href = "/sklep/produkty";
+                }, 1000);
             } else {
                 setError("Błąd: " + response.data.message);
                 triggerToast("error", "Błąd.");
-                setIsSubmitting(false); // Reset loading state on error
+                setIsSubmitting(false);
             }
         } catch (error) {
             console.error("Failed to add product:", error.response.data);
@@ -162,9 +163,23 @@ export default function MyShopAddProduct({ auth }) {
                         "Wystąpił nieoczekiwany błąd.")
             );
             triggerToast("error", "Wystąpił nieoczekiwany błąd.");
-            setIsSubmitting(false); // Reset loading state on error
+            setIsSubmitting(false);
         }
     };
+
+    const mainCategories = categories.filter(
+        (category) => category.main_category_id
+    );
+
+    const groupCategories =
+        selectedMainCategory && selectedMainCategory.group_category
+            ? selectedMainCategory.group_category
+            : [];
+
+    const subCategories =
+        selectedGroupCategory && selectedGroupCategory.category
+            ? selectedGroupCategory.category
+            : [];
 
     if (loading) {
         return (
@@ -195,7 +210,6 @@ export default function MyShopAddProduct({ auth }) {
                 <div className="myshop-right-container">
                     <div className="modal-content">
                         <h1>Dodaj Nowy Produkt</h1>
-                        {/* {error && <div className="error-message">{error}</div>} */}
                         <form onSubmit={handleSubmit}>
                             <div className="form-group">
                                 <label>Nazwa Produktu:</label>
@@ -242,28 +256,127 @@ export default function MyShopAddProduct({ auth }) {
                                     </select>
                                 </div>
                             </div>
-                            <div className="form-group">
-                                <label>Kategoria:</label>
-                                <select
-                                    name="category_id"
-                                    value={productData.category_id}
-                                    onChange={handleChange}
-                                    required
-                                >
-                                    <option value="">Wybierz kategorię</option>
-                                    {categories.map((mainCategory) =>
-                                        mainCategory.group_category.map((groupCategory) =>
-                                            groupCategory.category.map((category) => (
-                                                <option
-                                                    key={category.category_id}
-                                                    value={category.category_id}
-                                                >
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Kategoria:</label>
+                                    <select
+                                        name="main_category"
+                                        value={
+                                            selectedMainCategory
+                                                ? selectedMainCategory.main_category_id
+                                                : ""
+                                        }
+                                        onChange={(e) => {
+                                            const mainCategory =
+                                                mainCategories.find(
+                                                    (cat) =>
+                                                        cat.main_category_id ===
+                                                        parseInt(e.target.value)
+                                                );
+                                            setSelectedMainCategory(
+                                                mainCategory
+                                            );
+                                            setSelectedGroupCategory(null); // Reset group category
+                                            setProductData((prevData) => ({
+                                                ...prevData,
+                                                category_id: "", // Reset subcategory when main category changes
+                                            }));
+                                        }}
+                                        required
+                                    >
+                                        <option value="">
+                                            Wybierz kategorię
+                                        </option>
+                                        {mainCategories.map((category) => (
+                                            <option
+                                                key={category.main_category_id}
+                                                value={
+                                                    category.main_category_id
+                                                }
+                                            >
                                                 {category.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                {selectedMainCategory &&
+                                    selectedMainCategory.name !== "Inne" && (
+                                        <div className="form-group">
+                                            <label>Grupa Kategorii:</label>
+                                            <select
+                                                name="group_category"
+                                                value={
+                                                    selectedGroupCategory
+                                                        ? selectedGroupCategory.group_category_id
+                                                        : ""
+                                                }
+                                                onChange={(e) =>
+                                                    setSelectedGroupCategory(
+                                                        groupCategories.find(
+                                                            (groupCategory) =>
+                                                                groupCategory.group_category_id ===
+                                                                parseInt(
+                                                                    e.target
+                                                                        .value
+                                                                )
+                                                        )
+                                                    )
+                                                }
+                                            >
+                                                <option value="">
+                                                    Wybierz grupę kategorii
                                                 </option>
-                                                ))
-                                            )
-                                        )}
-                                </select>
+                                                {groupCategories.map(
+                                                    (groupCategory) => (
+                                                        <option
+                                                            key={
+                                                                groupCategory.group_category_id
+                                                            }
+                                                            value={
+                                                                groupCategory.group_category_id
+                                                            }
+                                                        >
+                                                            {groupCategory.name}
+                                                        </option>
+                                                    )
+                                                )}
+                                            </select>
+                                        </div>
+                                    )}
+
+                                {selectedGroupCategory &&
+                                    selectedGroupCategory.name !== "Inne" && (
+                                        <div className="form-group">
+                                            <label>Podkategoria:</label>
+                                            <select
+                                                name="category_id"
+                                                value={
+                                                    productData.category_id ||
+                                                    ""
+                                                }
+                                                onChange={handleChange}
+                                                required
+                                            >
+                                                <option value="">
+                                                    Wybierz podkategorię
+                                                </option>
+                                                {subCategories.map(
+                                                    (subCategory) => (
+                                                        <option
+                                                            key={
+                                                                subCategory.category_id
+                                                            }
+                                                            value={
+                                                                subCategory.category_id
+                                                            }
+                                                        >
+                                                            {subCategory.name}
+                                                        </option>
+                                                    )
+                                                )}
+                                            </select>
+                                        </div>
+                                    )}
                             </div>
                             <div className="form-group">
                                 <label>Opis:</label>
