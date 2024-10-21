@@ -9,11 +9,23 @@ export default function CategoryContainer({
     setSelectedMainCategory,
 }) {
     // Filtruj unikalne główne kategorie
-    const uniqueMainCategories = Array.from(
-        new Set(categories.map((category) => category.main_category_id))
-    ).map((id) =>
-        categories.find((category) => category.main_category_id === id)
+    const uniqueMainCategories = categories.filter(
+        (category, index, self) =>
+            index ===
+            self.findIndex(
+                (cat) => cat.name === category.name // Sprawdź unikalność po nazwie kategorii
+            )
     );
+
+    // Filtruj przypisane grupy kategorii na podstawie main_category_id wybranej kategorii głównej
+    const filteredGroupCategories =
+        selectedMainCategory && selectedMainCategory.main_category_id
+            ? selectedMainCategory.group_category.filter(
+                  (groupCategory) =>
+                      groupCategory.main_category_id ===
+                      selectedMainCategory.main_category_id
+              )
+            : [];
 
     return (
         <div className="category-container">
@@ -27,8 +39,14 @@ export default function CategoryContainer({
                             uniqueMainCategories.map((mainCategory) => (
                                 <li
                                     key={mainCategory.main_category_id}
-                                    onMouseEnter={() =>
-                                        setSelectedMainCategory(mainCategory)
+                                    onMouseEnter={() => {
+                                        setSelectedMainCategory(mainCategory);
+                                    }}
+                                    onClick={() =>
+                                        onCategoryChange(
+                                            mainCategory.main_category_id,
+                                            mainCategory.name
+                                        )
                                     }
                                     className={`main-category-item ${
                                         selectedMainCategory &&
@@ -38,7 +56,8 @@ export default function CategoryContainer({
                                             : ""
                                     }`}
                                 >
-                                    {mainCategory.name}
+                                    {mainCategory.name}{" "}
+                                    {/* Wyświetlanie tylko nazwy */}
                                 </li>
                             ))
                         ) : (
@@ -47,53 +66,71 @@ export default function CategoryContainer({
                     </ul>
 
                     {/* Right side: Group Categories & Subcategories */}
-                    {selectedMainCategory && (
-                        <div className="group-category-grid">
-                            {/* Filtruj unikalne grupy kategorii */}
-                            {Array.from(
-                                new Set(
-                                    selectedMainCategory.group_category.map(
-                                        (groupCategory) =>
-                                            groupCategory.group_category_id
+                    <div className="group-category-list">
+                        {selectedMainCategory && (
+                            <div className="group-category-grid">
+                                {/* Wyświetl przypisane grupy kategorii dla wybranego main_category_id */}
+                                {filteredGroupCategories.length > 0 ? (
+                                    filteredGroupCategories.map(
+                                        (groupCategory) => (
+                                            <div
+                                                key={
+                                                    groupCategory.group_category_id
+                                                }
+                                                className="group-category-item"
+                                            >
+                                                <h3
+                                                    onClick={() =>
+                                                        onCategoryChange(
+                                                            groupCategory.group_category_id,
+                                                            groupCategory.name
+                                                        )
+                                                    }
+                                                >
+                                                    {groupCategory.name}
+                                                </h3>
+                                                <ul className="subcategory-list">
+                                                    {groupCategory.category
+                                                        .filter(
+                                                            (
+                                                                subCategory,
+                                                                index,
+                                                                self
+                                                            ) =>
+                                                                index ===
+                                                                self.findIndex(
+                                                                    (sc) =>
+                                                                        sc.category_id ===
+                                                                        subCategory.category_id
+                                                                )
+                                                        )
+                                                        .map((subCategory) => (
+                                                            <li
+                                                                key={
+                                                                    subCategory.category_id
+                                                                }
+                                                                onClick={() =>
+                                                                    onCategoryChange(
+                                                                        subCategory.category_id,
+                                                                        subCategory.name
+                                                                    )
+                                                                }
+                                                            >
+                                                                {
+                                                                    subCategory.name
+                                                                }
+                                                            </li>
+                                                        ))}
+                                                </ul>
+                                            </div>
+                                        )
                                     )
-                                )
-                            )
-                                .map((groupCategoryId) =>
-                                    selectedMainCategory.group_category.find(
-                                        (groupCategory) =>
-                                            groupCategory.group_category_id ===
-                                            groupCategoryId
-                                    )
-                                )
-                                .map((groupCategory) => (
-                                    <div
-                                        key={groupCategory.group_category_id}
-                                        className="group-category-item"
-                                    >
-                                        <h3>{groupCategory.name}</h3>
-                                        <ul className="subcategory-list">
-                                            {groupCategory.category.map(
-                                                (subCategory) => (
-                                                    <li
-                                                        key={
-                                                            subCategory.category_id
-                                                        }
-                                                        onClick={() =>
-                                                            onCategoryChange(
-                                                                subCategory.category_id,
-                                                                subCategory.name
-                                                            )
-                                                        }
-                                                    >
-                                                        {subCategory.name}
-                                                    </li>
-                                                )
-                                            )}
-                                        </ul>
-                                    </div>
-                                ))}
-                        </div>
-                    )}
+                                ) : (
+                                    <div></div>
+                                )}
+                            </div>
+                        )}
+                    </div>
                 </div>
             )}
         </div>

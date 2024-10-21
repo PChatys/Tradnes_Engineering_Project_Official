@@ -91,12 +91,12 @@ class CategoriesTableSeeder extends Seeder
 
             // -------------------- Moda -------------------- //
             // Odzież męska
-            ['Buty męskie', 7], ['Bielizna Męska', 7], ['T-shirty męskie', 7], ['Bluzy męskie', 7], ['Kurtki męskie', 7], ['Spodnie męskie', 7], 
-            ['Czapki męskie', 7], ['Akcesoria męskie', 7], ['Inne', 7],
+            ['Buty męskie', 8], ['Bielizna Męska', 8], ['T-shirty męskie', 8], ['Bluzy męskie', 8], ['Kurtki męskie', 8], ['Spodnie męskie', 8], 
+            ['Czapki męskie', 8], ['Akcesoria męskie', 8], ['Inne', 8],
 
             //Odzież damska
-            ['Buty damskie', 8], ['Bielizna damska', 8], ['Bluzki damskie', 8], ['Kurtki damskie', 8], ['Spodnie damskie', 8], ['Torebki', 8], 
-            ['Biżuteria damska', 8], ['Czapki damskie', 8], ['Akcesoria Damskie', 8], ['Inne', 8],
+            ['Buty damskie', 9], ['Bielizna damska', 9], ['Bluzki damskie', 9], ['Kurtki damskie', 9], ['Spodnie damskie', 9], ['Torebki', 9], 
+            ['Biżuteria damska', 9], ['Czapki damskie', 9], ['Akcesoria Damskie', 9], ['Inne', 9],
 
         ];
 
