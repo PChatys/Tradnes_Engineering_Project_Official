@@ -137,12 +137,12 @@ export default function MyShopEditProduct({ productId, auth }) {
         try {
             const formData = new FormData();
             formData.append("seller_id", sellerId);
+            formData.append("image_name", productData.image_name);
 
             //Uwaga nie jest przesyłane image_name !!!!!!!!!! [Trzeba to naprawić do kontrolera update_photo]
-            Object.keys(productData).forEach((key) => {
-                formData.append(key, productData[key]);
-                formData.append(key, productData.image_name[key]);
-            });
+            // Object.keys(productData).forEach((key) => {
+            //     formData.append(key, productData[key]);
+            // });
 
             Array.from(imageFiles).forEach((file) => {
                 formData.append("image_file[]", file);
