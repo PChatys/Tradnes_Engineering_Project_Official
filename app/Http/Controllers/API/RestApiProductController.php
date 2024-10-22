@@ -577,10 +577,12 @@ class RestApiProductController extends Controller
                     
 
                     // Delete the file from the Laravel file system
-                    if (Storage::disk('public')->delete($path)) {
+                    if (Storage::disk('public')->delete($path)) 
+                    {
                         // Delete the file from the local system
                         $fullPath = public_path('storage/product_img/' . $image->image_proper_name);
-                        if (file_exists($fullPath)) {
+                        if (file_exists($fullPath)) 
+                        {
                             unlink($fullPath); // Delete the file from the server
                         }
                     }
@@ -605,6 +607,19 @@ class RestApiProductController extends Controller
 
                 if ($image_produkt->isNotEmpty()) {
                     $image_produkt->each(function($image) {
+
+                        $path = $this->path_defult . $image->image_proper_name;
+
+                        if (Storage::disk('public')->delete($path)) 
+                        {
+                            // Delete the file from the local system
+                            $fullPath = public_path('storage/product_img/' . $image->image_proper_name);
+                            if (file_exists($fullPath)) 
+                            {
+                                unlink($fullPath); // Delete the file from the server
+                            }
+                        }
+
                         $image->delete();
                     });
                 }
