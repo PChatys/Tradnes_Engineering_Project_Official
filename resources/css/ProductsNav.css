@@ -103,6 +103,10 @@
     display: none;
 }
 
+.group-category-item {
+    width: 150px;
+}
+
 .group-category-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr); /* Adjust as needed */
