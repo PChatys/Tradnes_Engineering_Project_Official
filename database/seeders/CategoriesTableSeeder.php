@@ -63,6 +63,9 @@ class CategoriesTableSeeder extends Seeder
 
             // Hobby i Kolekcje
             ['Modele i kolekcjonerstwo', 11], ['Rękodzieło', 11], ['Inne', 11],
+
+            // Inne
+            ['Inne', 12],
         ];
 
         foreach ($group_categories as $category) {
@@ -103,6 +106,10 @@ class CategoriesTableSeeder extends Seeder
             //Odzież damska
             ['Buty damskie', 9], ['Bielizna damska', 9], ['Bluzki damskie', 9], ['Kurtki damskie', 9], ['Spodnie damskie', 9], ['Torebki', 9], 
             ['Biżuteria damska', 9], ['Czapki damskie', 9], ['Akcesoria Damskie', 9], ['Inne', 9],
+
+
+            //Inne
+            ['Inne', 12],
 
         ];
 
