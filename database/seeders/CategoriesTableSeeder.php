@@ -98,6 +98,9 @@ class CategoriesTableSeeder extends Seeder
             // Telewizory i akcesoria
             ['Telewizory', 6], ['Projektory', 6], ['Słuchawki', 6], ['Audio domowe', 6], ['Kino domowe', 6], ['Inne', 6],
 
+            // Inne
+            ['Inne', 7],
+
             // -------------------- Moda -------------------- //
             // Odzież męska
             ['Buty męskie', 8], ['Bielizna Męska', 8], ['T-shirty męskie', 8], ['Bluzy męskie', 8], ['Kurtki męskie', 8], ['Spodnie męskie', 8], 
@@ -107,10 +110,23 @@ class CategoriesTableSeeder extends Seeder
             ['Buty damskie', 9], ['Bielizna damska', 9], ['Bluzki damskie', 9], ['Kurtki damskie', 9], ['Spodnie damskie', 9], ['Torebki', 9], 
             ['Biżuteria damska', 9], ['Czapki damskie', 9], ['Akcesoria Damskie', 9], ['Inne', 9],
 
+            // Odzież dziecięca
+            ['Buty dziecięce', 10], ['Odzież niemowlęca', 10], ['Bielizna dziecięca', 10], ['T-shirty dziecięce', 10], ['Czapki dziecięce', 10], 
+            ['Kurtki dziecięce', 10], ['Piżamy dziecięce', 10], ['Inne', 10],
 
             //Inne
-            ['Inne', 12],
+            ['Inne', 11],
 
+            // -------------------- Dom i Ogród -------------------- //
+            // Wyposażenie wnętrz
+            ['Przybory kuchenne', 12], ['Inne', 12], ['Inne', 12], ['Inne', 12], ['Inne', 12], ['Inne', 12], ['Inne', 12],
+            // Narzędzia
+            // Oświetlenie
+            // Ogród
+            // Inne
+
+            // -------------------- Inne -------------------- //
+            ['Inne', 60],
         ];
 
         foreach ($categories as $category) {

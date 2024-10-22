@@ -141,6 +141,7 @@ export default function MyShopEditProduct({ productId, auth }) {
             //Uwaga nie jest przesyłane image_name !!!!!!!!!! [Trzeba to naprawić do kontrolera update_photo]
             Object.keys(productData).forEach((key) => {
                 formData.append(key, productData[key]);
+                formData.append(key, productData.image_name[key]);
             });
 
             Array.from(imageFiles).forEach((file) => {
