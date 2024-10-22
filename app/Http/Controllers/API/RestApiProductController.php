@@ -436,6 +436,9 @@ class RestApiProductController extends Controller
              Storage::disk('public')->makeDirectory($this->path_defult);
         }
 
+
+        
+
         
         //delete old images
        
