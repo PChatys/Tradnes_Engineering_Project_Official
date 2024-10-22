@@ -570,11 +570,20 @@ class RestApiProductController extends Controller
                         return $prodImage->image_product_id === $image->image_product_id;
                     });
                     
-                    echo "Usunięto [".$image->image_product_id."] stare zdjecie: ". $image->image_proper_name;
+                    //echo "Usunięto [".$image->image_product_id."] stare zdjecie: ". $image->image_proper_name;
 
                     // Delete the image from the server
                     $path = $this->path_defult . $image->image_proper_name;
-                    Storage::disk('public')->delete($path);
+                    
+
+                    // Delete the file from the Laravel file system
+                    if (Storage::disk('public')->delete($path)) {
+                        // Delete the file from the local system
+                        $fullPath = public_path('storage/product_img/' . $image->image_proper_name);
+                        if (file_exists($fullPath)) {
+                            unlink($fullPath); // Delete the file from the server
+                        }
+                    }
                 }
             }
         }
