@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import ProductCard from "@/Components/ProductCard";
-import { getCookie, setCookie } from "../../../resources/js/cookieUtils";
+import { getCookie } from "../../../resources/js/cookieUtils";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import Loading from "@/Components/Loading";
@@ -13,38 +13,24 @@ export default function RecentlyViewed({ auth }) {
     const recentlyViewedRef = useRef(null);
     const [isHovered, setIsHovered] = useState(false);
 
-    const fetchProductById = async (productId) => {
-        try {
-            const response = await fetch(`/api/products/${productId}`);
-            if (!response.ok) {
-                throw new Error(`Błąd pobierania produktu o ID: ${productId}`);
-            }
-            return await response.json();
-        } catch (error) {
-            throw new Error("Błąd podczas ładowania produktu.");
-        }
-    };
-
-    const fetchRecentlyViewedProducts = async () => {
+    const fetchRecentlyViewedProducts = () => {
         setLoading(true);
         try {
-            const viewedProductIds = JSON.parse(
+            const viewedProducts = JSON.parse(
                 getCookie("viewed_products") || "[]"
             );
 
-            if (viewedProductIds.length === 0) {
+            if (viewedProducts.length === 0) {
                 setLoading(false);
                 return;
             }
 
-            const productPromises = viewedProductIds.map((id) =>
-                fetchProductById(id)
-            );
-            const products = await Promise.all(productPromises);
-
-            setRecentProducts(products);
+            // Set the recently viewed products directly from the cookie
+            setRecentProducts(viewedProducts);
         } catch (error) {
-            setError(error.message);
+            setError(
+                "Błąd podczas ładowania ostatnio przeglądanych produktów."
+            );
         } finally {
             setLoading(false);
         }
@@ -123,8 +109,15 @@ export default function RecentlyViewed({ auth }) {
                         >
                             {recentProducts.map((product) => (
                                 <ProductCard
-                                    product={product}
-                                    key={product.product_id}
+                                    product={{
+                                        product_id: product.id,
+                                        name: product.name,
+                                        price: product.price,
+                                        image_product: [
+                                            { path: product.image },
+                                        ],
+                                    }}
+                                    key={product.id}
                                     auth={auth}
                                 />
                             ))}
@@ -134,7 +127,6 @@ export default function RecentlyViewed({ auth }) {
             ) : (
                 <></>
             )}
-            ;
         </>
     );
 }

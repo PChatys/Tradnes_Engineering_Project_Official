@@ -5,28 +5,36 @@ export const getCookie = (name) => {
     if (parts.length === 2) return parts.pop().split(";").shift();
 };
 
-// Function to save product ID to cookies
-export const saveProductIdToCookie = (productId) => {
+// Function to save product details to cookies
+export const saveProductDetailsToCookie = (product) => {
     const cookieName = "viewed_products";
     const maxProducts = 25;
 
     // Get viewed products from the cookie
     let viewedProducts = JSON.parse(getCookie(cookieName) || "[]");
 
-    // Add new product ID if not already in the list
-    if (!viewedProducts.includes(productId)) {
-        viewedProducts.push(productId);
+    // Check if product is already in the list
+    const existingProductIndex = viewedProducts.findIndex(
+        (item) => item.id === product.id
+    );
 
-        // If more than 25 products, remove the oldest
-        if (viewedProducts.length > maxProducts) {
-            viewedProducts.shift();
-        }
-
-        // Update cookie with new product list
-        document.cookie = `${cookieName}=${JSON.stringify(
-            viewedProducts
-        )}; path=/; max-age=31536000`;
+    if (existingProductIndex !== -1) {
+        // Remove the existing product if it exists
+        viewedProducts.splice(existingProductIndex, 1);
     }
+
+    // Add new product details
+    viewedProducts.push(product);
+
+    // If more than 25 products, remove the oldest
+    if (viewedProducts.length > maxProducts) {
+        viewedProducts.shift();
+    }
+
+    // Update cookie with new product list
+    document.cookie = `${cookieName}=${JSON.stringify(
+        viewedProducts
+    )}; path=/; max-age=31536000`;
 };
 
 // Function to set or update a cookie by name

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { usePage, Link } from "@inertiajs/react";
-import { saveProductIdToCookie } from "../../../resources/js/cookieUtils";
+import { saveProductDetailsToCookie } from "../../../resources/js/cookieUtils";
 import Toast from "@/Components/Toast";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
@@ -58,7 +58,13 @@ const ProductDetail = ({ auth }) => {
             const data = await fetchProductData(productId);
             setProduct(data);
             setSelectedImage(data.image_product?.[0]?.path);
-            saveProductIdToCookie(productId);
+            // Save product details to cookies
+            saveProductDetailsToCookie({
+                id: productId,
+                name: data.name,
+                price: data.price,
+                image: data.image_product?.[0]?.path,
+            });
             const userId = await fetchSellerUserId(data.seller.seller_id);
             setReceiverId(userId);
         } catch (error) {
