@@ -18,11 +18,9 @@ use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManager;
 use Illuminate\Support\Facades\Crypt;
 use App\Http\Requests\UpdateProductPhotoRequest;
-
-
-
-
-
+use App\Models\Group_Category;
+use App\Models\Main_Category;
+use PHPUnit\Framework\Attributes\Group;
 
 class RestApiProductController extends Controller
 {
@@ -98,6 +96,51 @@ class RestApiProductController extends Controller
         // Add filters by category if provided
         if (isset($data['category_id']) && $data['category_id'] != null) {
             $products = $products->where('category_id', $data['category_id']);
+        }
+        if(isset($data['group_category_id']) && $data['group_category_id'] != null)
+        {
+            $group_catgeory = Group_Category::where('group_category_id', $data['group_category_id'])->with('category')->get();
+            $category_id = [];
+
+            foreach($group_catgeory as $cat)
+            {
+                foreach($cat->category as $c)
+                {
+                    $category_id[] = $c->category_id;
+                }
+            }
+
+            foreach ($category_id as $cat_id)
+            {
+                $products = $products->orWhere('category_id', $cat_id);
+            }
+        }
+
+
+        if(isset($data['main_category_id']) && $data['main_category_id'] != null)
+        {
+           $categories =  Main_Category::where('main_category_id', $data['main_category_id'])->with('group_category', 'group_category.category')->get();
+           //dd($category->toArray());
+
+           //Download all categories_id
+           //$category_id = [];
+            foreach($categories as $cat)
+            {
+                foreach($cat->group_category as $group)
+                {
+                    foreach($group->category as $c)
+                    {
+                        $category_id[] = $c->category_id;
+                        //echo $c->category_id . "  ,  ";
+                    }
+                }
+            }
+
+            foreach ($category_id as $cat_id)
+            {
+                //$products = $products->orWhere('category_id', $cat_id);
+                $products = $products->whereIn('category_id', $category_id);
+            }
         }
 
         // Process filter type if provided 

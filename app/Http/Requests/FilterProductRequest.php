@@ -33,6 +33,8 @@ class FilterProductRequest extends FormRequest
            
            'filter_type' => 'string',
            'category_id' => 'integer|exists:categories,category_id',
+           'group_category_id' => 'integer|exists:group_categories,group_category_id',
+           'main_category_id' => 'integer|exists:main_categories,main_category_id',
            'seller_id' => 'integer|exists:sellers,seller_id',
         ];
 
