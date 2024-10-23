@@ -1,8 +1,0 @@
-*
-!.gitignore
-/storage/*
-
-# Wyjątki dla folderu public i product_img oraz plików .webp
-!/storage/app/public/
-!/product_img/
-!/product_img/*.webp

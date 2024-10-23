@@ -47,6 +47,7 @@ export default function CategoryContainer({
                                     }}
                                     onClick={() =>
                                         onCategoryChange(
+                                            "main",
                                             mainCategory.main_category_id,
                                             mainCategory.name
                                         )
@@ -90,6 +91,7 @@ export default function CategoryContainer({
                                                     <h3
                                                         onClick={() =>
                                                             onCategoryChange(
+                                                                "group",
                                                                 groupCategory.group_category_id,
                                                                 groupCategory.name
                                                             )
@@ -126,6 +128,7 @@ export default function CategoryContainer({
                                                                             }
                                                                             onClick={() =>
                                                                                 onCategoryChange(
+                                                                                    "sub",
                                                                                     subCategory.category_id,
                                                                                     subCategory.name
                                                                                 )

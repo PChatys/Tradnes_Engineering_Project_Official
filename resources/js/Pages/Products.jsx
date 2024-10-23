@@ -9,7 +9,7 @@ import SortingOptions from "@/Components/SortingOptions";
 import PaginationComponent from "@/Components/PaginationComponent";
 import TopPaginationComponent from "@/Components/TopPaginationComponent";
 
-export default function Products({ auth, categoryId }) {
+export default function Products({ auth }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [products, setProducts] = useState([]);
@@ -18,20 +18,27 @@ export default function Products({ auth, categoryId }) {
         last_page: 1,
         total: 0,
     });
-    const [selectedCategory, setSelectedCategory] = useState(categoryId);
+    const [selectedMainCategory, setSelectedMainCategory] = useState(null);
+    const [selectedGroupCategory, setSelectedGroupCategory] = useState(null);
+    const [selectedSubCategory, setSelectedSubCategory] = useState(null);
     const [sortOption, setSortOption] = useState("default");
 
-    const fetchProducts = async (
-        categoryId = "",
-        page = 1,
-        sort = "default"
-    ) => {
+    const fetchProducts = async (page = 1, sort = "default") => {
         setLoading(true);
+
         try {
+            // Initialize categoryParam based on selected categories
+            const categoryParam = selectedSubCategory
+                ? `&category_id=${selectedSubCategory.categoryId}`
+                : selectedGroupCategory
+                ? `&group_category_id=${selectedGroupCategory.categoryId}`
+                : selectedMainCategory
+                ? `&main_category_id=${selectedMainCategory.categoryId}`
+                : "";
+
+            // Fetch products based on selected categories
             const response = await fetch(
-                categoryId
-                    ? `/api/products/filter?page=${page}&category_id=${categoryId}&filter_type=${sort}` // Updated route
-                    : `/api/products/filter?page=${page}&filter_type=${sort}` // Default route
+                `/api/products/filter?page=${page}${categoryParam}&filter_type=${sort}`
             );
 
             if (!response.ok) {
@@ -39,6 +46,7 @@ export default function Products({ auth, categoryId }) {
             }
 
             const data = await response.json();
+
             setProducts(data.data || []);
             setPagination({
                 current_page: data.current_page,
@@ -47,31 +55,49 @@ export default function Products({ auth, categoryId }) {
             });
         } catch (error) {
             setError("Błąd podczas pobierania produktów.");
+            console.error("Error fetching products:", error); // Log the error details
             setProducts([]);
         } finally {
+            setError("");
             setLoading(false);
         }
     };
 
     // Set category from URL and fetch products
     useEffect(() => {
-        fetchProducts(selectedCategory, pagination.current_page, sortOption); // Fetch products on mount with initial categoryId
+        fetchProducts(pagination.current_page, sortOption);
     }, []); // Run only once on mount to get category from URL
 
     useEffect(() => {
-        fetchProducts(selectedCategory, pagination.current_page, sortOption);
-    }, [selectedCategory, pagination.current_page, sortOption]); // Updated dependencies
+        fetchProducts(pagination.current_page, sortOption);
+    }, [
+        selectedMainCategory,
+        selectedGroupCategory,
+        selectedSubCategory,
+        pagination.current_page,
+        sortOption,
+    ]);
 
     const handlePageChange = (event, value) => {
         setPagination((prev) => ({ ...prev, current_page: value })); // Update current page
     };
 
-    const handleCategoryChange = (categoryId, categoryName) => {
-        setSelectedCategory(categoryId);
+    const handleCategoryChange = (categoryType, categoryId, categoryName) => {
+        if (categoryType === "main") {
+            setSelectedMainCategory({ categoryId, categoryName });
+            setSelectedGroupCategory(null);
+            setSelectedSubCategory(null);
+        } else if (categoryType === "group") {
+            setSelectedGroupCategory({ categoryId, categoryName });
+            setSelectedSubCategory(null);
+        } else if (categoryType === "sub") {
+            setSelectedSubCategory({ categoryId, categoryName });
+        }
+
         setPagination((prev) => ({ ...prev, current_page: 1 })); // Reset to first page on category change
 
         const slug = generateSlug(categoryName);
-        const newUrl = `/produkty/${categoryId}/${slug}`;
+        const newUrl = `/produkty/${slug}`;
 
         if (window.location.pathname !== newUrl) {
             window.history.pushState(null, "", newUrl);
@@ -81,7 +107,7 @@ export default function Products({ auth, categoryId }) {
     const handleSortChange = (newSortOption) => {
         setSortOption(newSortOption);
         setPagination((prev) => ({ ...prev, current_page: 1 })); // Reset to first page on sort change
-        fetchProducts(selectedCategory, 1, newSortOption); // Fetch products with new sort option
+        fetchProducts(1, newSortOption); // Fetch products with new sort option
     };
 
     const generateSlug = (name) => {
@@ -107,7 +133,9 @@ export default function Products({ auth, categoryId }) {
             <>
                 <Navbar user={auth.user} />
                 <ProductsNav onCategoryChange={handleCategoryChange} />
-                <p>{error}</p>
+                <div className="products-page-container">
+                    <p className="error">{error}</p>
+                </div>
                 <Footer />
             </>
         );
@@ -136,16 +164,18 @@ export default function Products({ auth, categoryId }) {
 
                     {products.length > 0 ? (
                         <div className="product-grid">
-                            {products.map((product) => (
-                                <ProductCard
-                                    product={product}
-                                    key={product.product_id}
-                                    auth={auth}
-                                />
-                            ))}
+                            {products.map((product) => {
+                                return (
+                                    <ProductCard
+                                        product={product}
+                                        key={product.product_id}
+                                        auth={auth}
+                                    />
+                                );
+                            })}
                         </div>
                     ) : (
-                        <p>Brak produktów do wyświetlenia.</p>
+                        <p className="error">Brak produktów do wyświetlenia.</p>
                     )}
 
                     {pagination.total > 0 && (

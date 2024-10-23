@@ -5,10 +5,14 @@
     margin: auto;
 }
 
+.products-page-container .error {
+    color: #eeeeee;
+    margin: auto;
+}
+
 /* -------------------- side-panel-container -------------------- */
 .side-panel-container {
     width: 320px;
-    /*    border: 1px solid black; */
     padding: 20px;
 }
 
