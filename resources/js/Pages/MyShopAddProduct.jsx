@@ -100,6 +100,59 @@ export default function MyShopAddProduct({ auth }) {
         setImageNames(names);
     };
 
+    const handleMainCategoryChange = (e) => {
+        const mainCategory = mainCategories.find(
+            (cat) => cat.main_category_id === parseInt(e.target.value)
+        );
+        setSelectedMainCategory(mainCategory);
+        setSelectedGroupCategory(null); // Reset group category
+
+        if (mainCategory?.name === "Inne") {
+            const inneCategory = mainCategory.group_category[0].category[0];
+            setProductData((prevData) => ({
+                ...prevData,
+                category_id: inneCategory.category_id,
+            }));
+        } else {
+            setProductData((prevData) => ({
+                ...prevData,
+                category_id: "", // Reset subcategory when main category changes
+            }));
+        }
+    };
+
+    const handleGroupCategoryChange = (e) => {
+        const groupCategory = groupCategories.find(
+            (groupCategory) =>
+                groupCategory.group_category_id === parseInt(e.target.value)
+        );
+        setSelectedGroupCategory(groupCategory);
+
+        if (groupCategory?.name === "Inne") {
+            const inneCategory = groupCategory.category[0];
+            setProductData((prevData) => ({
+                ...prevData,
+                category_id: inneCategory.category_id,
+            }));
+        } else {
+            setProductData((prevData) => ({
+                ...prevData,
+                category_id: "", // Reset subcategory when group category changes
+            }));
+        }
+    };
+
+    const handleSubCategoryChange = (e) => {
+        const subCategory = selectedGroupCategory.category.find(
+            (category) => category.category_id === parseInt(e.target.value)
+        );
+
+        setProductData((prevData) => ({
+            ...prevData,
+            category_id: subCategory ? subCategory.category_id : "",
+        }));
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setIsSubmitting(true);
@@ -162,7 +215,12 @@ export default function MyShopAddProduct({ auth }) {
                     (error.response?.data.message ||
                         "Wystąpił nieoczekiwany błąd.")
             );
-            triggerToast("error", "Wystąpił nieoczekiwany błąd.");
+            triggerToast(
+                "error",
+                "Błąd: " +
+                    (error.response?.data.message ||
+                        "Wystąpił nieoczekiwany błąd.")
+            );
             setIsSubmitting(false);
         }
     };
@@ -196,10 +254,6 @@ export default function MyShopAddProduct({ auth }) {
                 <Footer />
             </>
         );
-    }
-
-    if (error) {
-        return <p>{error}</p>;
     }
 
     return (
@@ -258,30 +312,10 @@ export default function MyShopAddProduct({ auth }) {
                             </div>
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label>Kategoria:</label>
+                                    <label>Kategoria Główna:</label>
                                     <select
                                         name="main_category"
-                                        value={
-                                            selectedMainCategory
-                                                ? selectedMainCategory.main_category_id
-                                                : ""
-                                        }
-                                        onChange={(e) => {
-                                            const mainCategory =
-                                                mainCategories.find(
-                                                    (cat) =>
-                                                        cat.main_category_id ===
-                                                        parseInt(e.target.value)
-                                                );
-                                            setSelectedMainCategory(
-                                                mainCategory
-                                            );
-                                            setSelectedGroupCategory(null); // Reset group category
-                                            setProductData((prevData) => ({
-                                                ...prevData,
-                                                category_id: "", // Reset subcategory when main category changes
-                                            }));
-                                        }}
+                                        onChange={handleMainCategoryChange}
                                         required
                                     >
                                         <option value="">
@@ -305,22 +339,8 @@ export default function MyShopAddProduct({ auth }) {
                                             <label>Grupa Kategorii:</label>
                                             <select
                                                 name="group_category"
-                                                value={
-                                                    selectedGroupCategory
-                                                        ? selectedGroupCategory.group_category_id
-                                                        : ""
-                                                }
-                                                onChange={(e) =>
-                                                    setSelectedGroupCategory(
-                                                        groupCategories.find(
-                                                            (groupCategory) =>
-                                                                groupCategory.group_category_id ===
-                                                                parseInt(
-                                                                    e.target
-                                                                        .value
-                                                                )
-                                                        )
-                                                    )
+                                                onChange={
+                                                    handleGroupCategoryChange
                                                 }
                                             >
                                                 <option value="">
@@ -350,11 +370,9 @@ export default function MyShopAddProduct({ auth }) {
                                             <label>Podkategoria:</label>
                                             <select
                                                 name="category_id"
-                                                value={
-                                                    productData.category_id ||
-                                                    ""
+                                                onChange={
+                                                    handleSubCategoryChange
                                                 }
-                                                onChange={handleChange}
                                                 required
                                             >
                                                 <option value="">
