@@ -16,6 +16,7 @@ const UserMessages = ({ auth }) => {
     const [error, setError] = useState(null);
     const [recipients, setRecipients] = useState([]);
     const [selectedRecipient, setSelectedRecipient] = useState(null);
+    const [messageContent, setMessageContent] = useState("");
 
     const fetchMessages = async () => {
         try {
@@ -100,10 +101,9 @@ const UserMessages = ({ auth }) => {
     const handleRecipientClick = async (recipient) => {
         setSelectedRecipient(null); // Clear previously selected recipient
         setLoadingMessages(true); // Set loading state for recipient's messages
-        setTimeout(() => {
-            setSelectedRecipient(recipient);
-            setLoadingMessages(false); // Messages loaded
-        }, 500); // Simulate loading time, could replace with actual fetch logic if necessary
+
+        setSelectedRecipient(recipient);
+        setLoadingMessages(false); // Messages loaded
     };
 
     // Check if messages are from the same day
@@ -138,29 +138,71 @@ const UserMessages = ({ auth }) => {
         }
     };
 
+    const handleSendMessage = async () => {
+        if (!selectedRecipient || !messageContent.trim()) {
+            return; // Do not send if no recipient is selected or message is empty
+        }
+
+        const subject = `[Default]-[]-[]`; // Set the subject with the recipient's ID
+        const fullMessage = `${subject}-[${messageContent.trim()}]`;
+
+        try {
+            await axios.post("/api/messages/add", {
+                sender_id: auth.user.id,
+                reciver_id: selectedRecipient.id,
+                content: fullMessage,
+            });
+
+            // Optionally, you can refetch messages after sending
+            fetchMessages();
+            setMessageContent(""); // Clear the message input after sending
+        } catch (error) {
+            console.error("Error sending message:", error);
+        }
+    };
+
+    // Filter messages for the selected recipient
+    const filteredMessages = selectedRecipient
+        ? messages
+              .filter(
+                  (message) =>
+                      message.sender_id === selectedRecipient.id ||
+                      message.reciver_id === selectedRecipient.id
+              )
+              .reverse() // Reverse the order of messages
+        : [];
+
     if (loading) {
         return (
             <>
                 <Navbar user={auth.user} />
                 <ProductsNav onCategoryChange={handleCategoryChange} />
-                <Loading />
+                <div className="user-messages-container">
+                    <h1>Wiadomości</h1>
+                    <div className="user-messages">
+                        <div className="messages-layout">
+                            <div className="recipients-list">
+                                <Loading />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <Footer />
             </>
         );
     }
 
     if (error) {
-        return <p>{error}</p>;
+        return (
+            <>
+                <Navbar user={auth.user} />
+                <ProductsNav onCategoryChange={handleCategoryChange} />
+                <p>{error}</p>
+                <Footer />
+            </>
+        );
     }
-
-    // Filter messages for the selected recipient
-    const filteredMessages = selectedRecipient
-        ? messages.filter(
-              (message) =>
-                  message.sender_id === selectedRecipient.id ||
-                  message.reciver_id === selectedRecipient.id
-          )
-        : [];
 
     return (
         <>
@@ -229,33 +271,59 @@ const UserMessages = ({ auth }) => {
                                     Wybierz odbiorcę, aby zobaczyć wiadomości.
                                 </p>
                             ) : (
-                                <div className="messages-container">
-                                    {filteredMessages.map((message, index) => {
-                                        // Check if it's the first message or a different day than the previous message
-                                        const showDate =
-                                            index === 0 ||
-                                            !isSameDay(
-                                                message.date_time_of_send,
-                                                filteredMessages[index - 1]
-                                                    .date_time_of_send
-                                            );
-                                        return (
-                                            <div key={message.message_id}>
-                                                {showDate && (
-                                                    <div className="message-date">
-                                                        {new Date(
-                                                            message.date_time_of_send
-                                                        ).toLocaleDateString()}
+                                <>
+                                    <div className="messages-container">
+                                        {filteredMessages.map(
+                                            (message, index) => {
+                                                // Check if it's the first message or a different day than the previous message
+                                                const isDifferentDay =
+                                                    index === 0 ||
+                                                    !isSameDay(
+                                                        message.date_time_of_send,
+                                                        filteredMessages[
+                                                            index + 1
+                                                        ]?.date_time_of_send
+                                                    );
+                                                return (
+                                                    <div
+                                                        key={message.message_id}
+                                                    >
+                                                        {isDifferentDay && (
+                                                            <div className="message-date">
+                                                                {new Date(
+                                                                    message.date_time_of_send
+                                                                ).toLocaleDateString()}
+                                                            </div>
+                                                        )}
+                                                        <MessageItem
+                                                            userId={
+                                                                auth.user.id
+                                                            }
+                                                            message={message}
+                                                        />
                                                     </div>
-                                                )}
-                                                <MessageItem
-                                                    userId={auth.user.id}
-                                                    message={message}
-                                                />
-                                            </div>
-                                        );
-                                    })}
-                                </div>
+                                                );
+                                            }
+                                        )}
+                                    </div>
+                                    <div className="message-input-area">
+                                        <textarea
+                                            placeholder="Napisz wiadomość..."
+                                            value={messageContent}
+                                            onChange={(e) =>
+                                                setMessageContent(
+                                                    e.target.value
+                                                )
+                                            }
+                                        />
+                                        <button
+                                            className="send-button"
+                                            onClick={handleSendMessage}
+                                        >
+                                            Wyślij
+                                        </button>
+                                    </div>
+                                </>
                             )}
                         </div>
                     </div>
