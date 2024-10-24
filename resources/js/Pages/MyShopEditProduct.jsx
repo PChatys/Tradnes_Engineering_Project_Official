@@ -31,6 +31,8 @@ export default function MyShopEditProduct({ productId, auth }) {
     const [toastMessage, setToastMessage] = useState("");
     const [loading, setLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [selectedMainCategory, setSelectedMainCategory] = useState(null);
+    const [selectedGroupCategory, setSelectedGroupCategory] = useState(null);
 
     const triggerToast = (type, message) => {
         setToastType(null);
@@ -61,6 +63,26 @@ export default function MyShopEditProduct({ productId, auth }) {
                 product.image_product.map((image) => image.image_proper_name)
             );
             setImagePaths(product.image_product.map((image) => image.path));
+
+            const mainCategory = categories.find((category) =>
+                category.group_category.some((group) =>
+                    group.category.some(
+                        (subCategory) =>
+                            subCategory.category_id === product.category_id
+                    )
+                )
+            );
+
+            const groupCategory =
+                mainCategory?.group_category.find((group) =>
+                    group.category.some(
+                        (subCategory) =>
+                            subCategory.category_id === product.category_id
+                    )
+                ) || null;
+
+            setSelectedMainCategory(mainCategory);
+            setSelectedGroupCategory(groupCategory);
         } catch (error) {
             setError("Błąd podczas pobierania danych produktu.");
             triggerToast("error", "Błąd podczas pobierania danych produktu.");
@@ -80,9 +102,12 @@ export default function MyShopEditProduct({ productId, auth }) {
     };
 
     useEffect(() => {
-        fetchProduct();
         fetchCategories();
     }, [productId, auth.user.id]);
+
+    useEffect(() => {
+        fetchProduct();
+    }, [categories]);
 
     const handleChange = (e) => {
         setProductData({ ...productData, [e.target.name]: e.target.value });
@@ -114,6 +139,59 @@ export default function MyShopEditProduct({ productId, auth }) {
     //     setImageNames(reorderedImages);
     //     setImagePaths(reorderedPaths);
     // };
+
+    const handleMainCategoryChange = (e) => {
+        const mainCategory = mainCategories.find(
+            (cat) => cat.main_category_id === parseInt(e.target.value)
+        );
+        setSelectedMainCategory(mainCategory);
+        setSelectedGroupCategory(null); // Reset group category
+
+        if (mainCategory?.name === "Inne") {
+            const inneCategory = mainCategory.group_category[0].category[0];
+            setProductData((prevData) => ({
+                ...prevData,
+                category_id: inneCategory.category_id,
+            }));
+        } else {
+            setProductData((prevData) => ({
+                ...prevData,
+                category_id: "", // Reset subcategory when main category changes
+            }));
+        }
+    };
+
+    const handleGroupCategoryChange = (e) => {
+        const groupCategory = groupCategories.find(
+            (groupCategory) =>
+                groupCategory.group_category_id === parseInt(e.target.value)
+        );
+        setSelectedGroupCategory(groupCategory);
+
+        if (groupCategory?.name === "Inne") {
+            const inneCategory = groupCategory.category[0];
+            setProductData((prevData) => ({
+                ...prevData,
+                category_id: inneCategory.category_id,
+            }));
+        } else {
+            setProductData((prevData) => ({
+                ...prevData,
+                category_id: "", // Reset subcategory when group category changes
+            }));
+        }
+    };
+
+    const handleSubCategoryChange = (e) => {
+        const subCategory = selectedGroupCategory.category.find(
+            (category) => category.category_id === parseInt(e.target.value)
+        );
+
+        setProductData((prevData) => ({
+            ...prevData,
+            category_id: subCategory ? subCategory.category_id : "",
+        }));
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -173,14 +251,14 @@ export default function MyShopEditProduct({ productId, auth }) {
                     setError("");
                     triggerToast("succes", "Produkt zaktualizowany");
                 } else {
-                    // console.log("Upload response:", response2.data);
-                    // setError(
-                    //     "Błąd przy przesyłaniu zdjęć: " + response2.data.message
-                    // );
-                    // triggerToast(
-                    //     "error",
-                    //     "Błąd przy przesyłaniu zdjęć: " + response2.data.message
-                    // );
+                    console.log("Upload response:", response2.data);
+                    setError(
+                        "Błąd przy przesyłaniu zdjęć: " + response2.data.message
+                    );
+                    triggerToast(
+                        "error",
+                        "Błąd przy przesyłaniu zdjęć: " + response2.data.message
+                    );
                     setIsSubmitting(false);
                 }
             } else {
@@ -190,22 +268,36 @@ export default function MyShopEditProduct({ productId, auth }) {
             }
             await fetchProduct();
         } catch (error) {
-            // console.error("Error during upload:", error);
-            // setError(
-            //     "Błąd: " +
-            //         (error.response?.data.message ||
-            //             "Wystąpił nieoczekiwany błąd.")
-            // );
-            // triggerToast(
-            //     "error",
-            //     "Błąd: " +
-            //         (error.response?.data.message ||
-            //             "Wystąpił nieoczekiwany błąd.")
-            // );
+            console.error("Error during upload:", error);
+            setError(
+                "Błąd: " +
+                    (error.response?.data.message ||
+                        "Wystąpił nieoczekiwany błąd.")
+            );
+            triggerToast(
+                "error",
+                "Błąd: " +
+                    (error.response?.data.message ||
+                        "Wystąpił nieoczekiwany błąd.")
+            );
             setIsSubmitting(false);
             await fetchProduct();
         }
     };
+
+    const mainCategories = categories.filter(
+        (category) => category.main_category_id
+    );
+
+    const groupCategories =
+        selectedMainCategory && selectedMainCategory.group_category
+            ? selectedMainCategory.group_category
+            : [];
+
+    const subCategories =
+        selectedGroupCategory && selectedGroupCategory.category
+            ? selectedGroupCategory.category
+            : [];
 
     if (loading) {
         return (
@@ -279,35 +371,104 @@ export default function MyShopEditProduct({ productId, auth }) {
                                     </select>
                                 </div>
                             </div>
-                            <div className="form-group">
-                                <label>Kategoria:</label>
-                                <select
-                                    name="category_id"
-                                    value={productData.category_id}
-                                    onChange={handleChange}
-                                    required
-                                >
-                                    <option value="">Wybierz kategorię</option>
-                                    {categories.map((mainCategory) =>
-                                        mainCategory.group_category.map(
-                                            (groupCategory) =>
-                                                groupCategory.category.map(
-                                                    (category) => (
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Kategoria Główna:</label>
+                                    <select
+                                        name="main_category"
+                                        value={
+                                            selectedMainCategory?.main_category_id ||
+                                            ""
+                                        }
+                                        onChange={handleMainCategoryChange}
+                                        required
+                                    >
+                                        <option value="">
+                                            Wybierz kategorię
+                                        </option>
+                                        {mainCategories.map((category) => (
+                                            <option
+                                                key={category.main_category_id}
+                                                value={
+                                                    category.main_category_id
+                                                }
+                                            >
+                                                {category.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                {selectedMainCategory &&
+                                    selectedMainCategory.name !== "Inne" && (
+                                        <div className="form-group">
+                                            <label>Grupa Kategorii:</label>
+                                            <select
+                                                name="group_category"
+                                                value={
+                                                    selectedGroupCategory?.group_category_id ||
+                                                    ""
+                                                }
+                                                onChange={
+                                                    handleGroupCategoryChange
+                                                }
+                                            >
+                                                <option value="">
+                                                    Wybierz grupę kategorii
+                                                </option>
+                                                {groupCategories.map(
+                                                    (groupCategory) => (
                                                         <option
                                                             key={
-                                                                category.category_id
+                                                                groupCategory.group_category_id
                                                             }
                                                             value={
-                                                                category.category_id
+                                                                groupCategory.group_category_id
                                                             }
                                                         >
-                                                            {category.name}
+                                                            {groupCategory.name}
                                                         </option>
                                                     )
-                                                )
-                                        )
+                                                )}
+                                            </select>
+                                        </div>
                                     )}
-                                </select>
+
+                                {selectedGroupCategory &&
+                                    selectedGroupCategory.name !== "Inne" && (
+                                        <div className="form-group">
+                                            <label>Podkategoria:</label>
+                                            <select
+                                                name="category_id"
+                                                value={
+                                                    productData.category_id ||
+                                                    ""
+                                                }
+                                                onChange={
+                                                    handleSubCategoryChange
+                                                }
+                                                required
+                                            >
+                                                <option value="">
+                                                    Wybierz podkategorię
+                                                </option>
+                                                {subCategories.map(
+                                                    (subCategory) => (
+                                                        <option
+                                                            key={
+                                                                subCategory.category_id
+                                                            }
+                                                            value={
+                                                                subCategory.category_id
+                                                            }
+                                                        >
+                                                            {subCategory.name}
+                                                        </option>
+                                                    )
+                                                )}
+                                            </select>
+                                        </div>
+                                    )}
                             </div>
                             <div className="form-group">
                                 <label>Opis:</label>
