@@ -8,26 +8,21 @@ export default function CategoryContainer({
     selectedMainCategory,
     setSelectedMainCategory,
 }) {
-    // Filtruj unikalne główne kategorie
-    const uniqueMainCategories = categories.filter(
-        (category, index, self) =>
-            index ===
-            self.findIndex(
-                (cat) => cat.name === category.name // Sprawdź unikalność po nazwie kategorii
+    // Ensure categories are unique
+    const uniqueMainCategories = categories.reduce((acc, category) => {
+        if (
+            !acc.some(
+                (cat) => cat.main_category_id === category.main_category_id
             )
-    );
+        ) {
+            acc.push(category);
+        }
+        return acc;
+    }, []);
 
-    // Filtruj przypisane grupy kategorii na podstawie main_category_id wybranej kategorii głównej
-    const filteredGroupCategories =
-        selectedMainCategory && selectedMainCategory.main_category_id
-            ? selectedMainCategory.group_category.filter(
-                  (groupCategory) =>
-                      groupCategory.main_category_id ===
-                      selectedMainCategory.main_category_id
-              )
-            : [];
+    // Get the filtered group categories based on the selected main category
+    const filteredGroupCategories = selectedMainCategory?.group_category || [];
 
-    // Sprawdzamy, czy wybrana kategoria główna to "Inne"
     const isOtherMainCategory = selectedMainCategory?.name === "Inne";
 
     return (
@@ -60,8 +55,7 @@ export default function CategoryContainer({
                                             : ""
                                     }`}
                                 >
-                                    {mainCategory.name}{" "}
-                                    {/* Wyświetlanie tylko nazwy */}
+                                    {mainCategory.name}
                                 </li>
                             ))
                         ) : (
@@ -73,11 +67,9 @@ export default function CategoryContainer({
                     <div className="group-category-list">
                         {selectedMainCategory && !isOtherMainCategory && (
                             <div className="group-category-grid">
-                                {/* Wyświetl przypisane grupy kategorii dla wybranego main_category_id */}
                                 {filteredGroupCategories.length > 0 ? (
                                     filteredGroupCategories.map(
                                         (groupCategory) => {
-                                            // Sprawdzamy, czy grupa kategorii to "Inne"
                                             const isOtherGroupCategory =
                                                 groupCategory.name === "Inne";
 
@@ -99,47 +91,30 @@ export default function CategoryContainer({
                                                     >
                                                         {groupCategory.name}
                                                     </h3>
-                                                    {/* Podkategorie są wyświetlane tylko, jeśli grupa nie jest "Inne" */}
                                                     {!isOtherGroupCategory && (
                                                         <ul className="subcategory-list">
-                                                            {groupCategory.category
-                                                                .filter(
-                                                                    (
-                                                                        subCategory,
-                                                                        index,
-                                                                        self
-                                                                    ) =>
-                                                                        index ===
-                                                                        self.findIndex(
-                                                                            (
-                                                                                sc
-                                                                            ) =>
-                                                                                sc.category_id ===
-                                                                                subCategory.category_id
-                                                                        )
-                                                                )
-                                                                .map(
-                                                                    (
-                                                                        subCategory
-                                                                    ) => (
-                                                                        <li
-                                                                            key={
-                                                                                subCategory.category_id
-                                                                            }
-                                                                            onClick={() =>
-                                                                                onCategoryChange(
-                                                                                    "sub",
-                                                                                    subCategory.category_id,
-                                                                                    subCategory.name
-                                                                                )
-                                                                            }
-                                                                        >
-                                                                            {
+                                                            {groupCategory.category.map(
+                                                                (
+                                                                    subCategory
+                                                                ) => (
+                                                                    <li
+                                                                        key={
+                                                                            subCategory.category_id
+                                                                        }
+                                                                        onClick={() =>
+                                                                            onCategoryChange(
+                                                                                "sub",
+                                                                                subCategory.category_id,
                                                                                 subCategory.name
-                                                                            }
-                                                                        </li>
-                                                                    )
-                                                                )}
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            subCategory.name
+                                                                        }
+                                                                    </li>
+                                                                )
+                                                            )}
                                                         </ul>
                                                     )}
                                                 </div>

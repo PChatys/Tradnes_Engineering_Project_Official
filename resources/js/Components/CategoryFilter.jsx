@@ -51,6 +51,11 @@ export default function CategoryFilter({ onCategoryChange }) {
         }
     };
 
+    const handleCategoryChange = (type, categoryId, categoryName) => {
+        onCategoryChange(type, categoryId, categoryName);
+        setCategoryContainerOpen(false);
+    };
+
     useEffect(() => {
         if (isCategoryContainerOpen) {
             document.addEventListener("mousedown", handleClickOutside);
@@ -79,7 +84,7 @@ export default function CategoryFilter({ onCategoryChange }) {
                 <CategoryContainer
                     categories={categories}
                     loading={loading}
-                    onCategoryChange={onCategoryChange}
+                    onCategoryChange={handleCategoryChange}
                     selectedMainCategory={selectedMainCategory}
                     setSelectedMainCategory={setSelectedMainCategory}
                 />

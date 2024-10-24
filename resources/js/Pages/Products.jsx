@@ -88,33 +88,22 @@ export default function Products({ auth }) {
             setSelectedGroupCategory(null);
             setSelectedSubCategory(null);
         } else if (categoryType === "group") {
+            setSelectedMainCategory(null);
             setSelectedGroupCategory({ categoryId, categoryName });
             setSelectedSubCategory(null);
         } else if (categoryType === "sub") {
+            setSelectedMainCategory(null);
+            setSelectedGroupCategory(null);
             setSelectedSubCategory({ categoryId, categoryName });
         }
 
         setPagination((prev) => ({ ...prev, current_page: 1 })); // Reset to first page on category change
-
-        const slug = generateSlug(categoryName);
-        const newUrl = `/produkty/${slug}`;
-
-        if (window.location.pathname !== newUrl) {
-            window.history.pushState(null, "", newUrl);
-        }
     };
 
     const handleSortChange = (newSortOption) => {
         setSortOption(newSortOption);
         setPagination((prev) => ({ ...prev, current_page: 1 })); // Reset to first page on sort change
         fetchProducts(1, newSortOption); // Fetch products with new sort option
-    };
-
-    const generateSlug = (name) => {
-        return name
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "-") // Zamień znaki niealfanumeryczne na myślniki
-            .replace(/^-+|-+$/g, ""); // Usuń myślniki na początku i końcu
     };
 
     if (loading) {
