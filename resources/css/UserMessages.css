@@ -84,12 +84,13 @@
 }
 
 .messages-container {
-    max-height: 540px;
+    max-height: 520px;
     overflow-y: auto;
     display: flex;
     flex-direction: column-reverse;
     flex-grow: 1;
     padding-right: 5px;
+    font-size: 14px;
 }
 
 .messages-container::-webkit-scrollbar {
@@ -173,15 +174,16 @@
 }
 
 .message-input-area {
-    position: absolute; /* Position it absolutely to the bottom of chat-area */
+    position: absolute;
     bottom: 0;
     left: 0;
-    right: 0; /* Span full width */
-    background-color: #222831; /* Match background color */
-    padding: 10px; /* Add some padding */
+    right: 0;
+    background-color: #222831;
+    padding: 10px;
     display: flex;
     justify-content: center;
     vertical-align: middle;
+    border-top: 1px solid #393e46;
 }
 
 .message-input-area textarea {
