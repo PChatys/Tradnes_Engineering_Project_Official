@@ -30,7 +30,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/moje-konto', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::get('/moje-konto/wiadomosci', function () {    
+Route::get('/moje-konto/wiadomosci', function () {  
+    $user = auth()->user();
+    if (!$user) {
+        abort(403, 'Access denied');
+    }  
     return Inertia::render('UserMessages');
 })->name('profile.messages');
 

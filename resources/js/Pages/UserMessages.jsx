@@ -19,6 +19,7 @@ const UserMessages = ({ auth }) => {
     const [messageContent, setMessageContent] = useState("");
 
     const fetchMessages = async () => {
+        if (!auth.user?.id) return;
         try {
             setLoading(true);
             const response = await axios.get(
