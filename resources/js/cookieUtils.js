@@ -38,7 +38,7 @@ export const saveProductDetailsToCookie = (product) => {
 };
 
 // Function to set or update a cookie by name
-export const setCookie = (name, value, days = 365) => {
+export const setCookie = (name, value, days = 31) => {
     const maxAge = days * 24 * 60 * 60; // Convert days to seconds
     document.cookie = `${name}=${value}; path=/; max-age=${maxAge}`;
 };
