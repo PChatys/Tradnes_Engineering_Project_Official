@@ -2,7 +2,7 @@ import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faFacebook,
-    faTwitter,
+    faXTwitter,
     faInstagram,
 } from "@fortawesome/free-brands-svg-icons";
 import "../../css/Footer.css";
@@ -53,7 +53,7 @@ const Footer = () => {
                                 <FontAwesomeIcon icon={faFacebook} />
                             </a>
                             <a href="https://twitter.com" target="_blank">
-                                <FontAwesomeIcon icon={faTwitter} />
+                                <FontAwesomeIcon icon={faXTwitter} />
                             </a>
                             <a href="https://instagram.com" target="_blank">
                                 <FontAwesomeIcon icon={faInstagram} />

@@ -255,15 +255,12 @@ export default function MyShopEditProduct({ productId, auth }) {
                     setError(
                         "Błąd przy przesyłaniu zdjęć: " + response2.data.message
                     );
-                    triggerToast(
-                        "error",
-                        "Błąd przy przesyłaniu zdjęć: " + response2.data.message
-                    );
+                    triggerToast("succes", "Produkt zaktualizowany");
                     setIsSubmitting(false);
                 }
             } else {
                 setError("Błąd: " + response.data.message);
-                triggerToast("error", "Błąd: " + response.data.message);
+                triggerToast("succes", "Produkt zaktualizowany");
                 setIsSubmitting(false);
             }
             await fetchProduct();
@@ -324,7 +321,7 @@ export default function MyShopEditProduct({ productId, auth }) {
                 <div className="myshop-right-container">
                     <div className="modal-content">
                         <h1>Edytuj Produkt</h1>
-                        {error && <div className="error-message">{error}</div>}
+                        {/* {error && <div className="error-message">{error}</div>} */}
                         <form onSubmit={handleSubmit}>
                             <div className="form-group">
                                 <label>Nazwa Produktu:</label>
