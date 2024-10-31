@@ -78,6 +78,10 @@ Route::middleware(['auth:api'])->group(function () {
 
         Route::get('/products/count_product/seller', [RestApiProductController::class, 'count_all_product_by_seller_id']); // Count product in seller
         Route::get('/product/filter/seller', [RestApiProductController::class, 'filter_product_seller_id']); // Filter product by seller_id
+
+
+        //Product cookie 
+        Route::get('/prodcts/cookie', [RestApiProductController::class, 'product_is_exist_cookie']); // Get cookie
         
 
         
@@ -93,8 +97,11 @@ Route::middleware(['auth:api'])->group(function () {
         Route::patch('/rating_products/update/{id}', [RestApiProductRatingController::class, 'update']); // Update rating product
 
 
-        //Catgory products
+        //Category products
         Route::get('/categories/list', [RestApiCategoryController::class, 'index']);  // List categories
+        Route::get('/categories/list/group_category', [RestApiCategoryController::class, 'get_group_category']);  // List group categories form main category
+        Route::get('/categories/list/category', [RestApiCategoryController::class, 'get_category']);  // List categories from group category
+
 
         Route::post('/categories/add_main', [RestApiCategoryController::class, 'store_main_category']);  // Add main category
         Route::post('/categories/add_group', [RestApiCategoryController::class, 'store_group_category']);  // Add group category

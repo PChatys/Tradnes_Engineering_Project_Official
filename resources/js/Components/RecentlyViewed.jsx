@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import axios from "axios";
 import ProductCard from "@/Components/ProductCard";
 import { getCookie } from "../../../resources/js/cookieUtils";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -13,7 +14,7 @@ export default function RecentlyViewed({ auth }) {
     const recentlyViewedRef = useRef(null);
     const [isHovered, setIsHovered] = useState(false);
 
-    const fetchRecentlyViewedProducts = () => {
+    const fetchRecentlyViewedProducts = async () => {
         setLoading(true);
         try {
             const viewedProducts = JSON.parse(
@@ -25,8 +26,20 @@ export default function RecentlyViewed({ auth }) {
                 return;
             }
 
+            try{            
+                const response = await axios.get("/api/prodcts/cookie", viewedProducts,);
+                if (response.data.success) {
+                    setError("");
+                } else {
+                    setError("Błąd: " + response.data.message);
+                }
+            }catch(error){
+                console.error("Failed:", error.response.data);
+            }
+
+
             // Set the recently viewed products directly from the cookie
-            setRecentProducts(viewedProducts);
+            setRecentProducts(response.data.product);
         } catch (error) {
             setError(
                 "Błąd podczas ładowania ostatnio przeglądanych produktów."

@@ -230,6 +230,81 @@ class RestApiProductController extends Controller
 
 
 
+    public function product_is_exist_cookie(Request $request)
+    {
+        //Download cookies 'viewed_products'
+        $cookies = $request->cookie('viewed_products');
+
+
+        //Search product_id in cookies if exist
+        $product_id_use = [];
+
+        $product_id = [];
+
+        //Search product_id in cookies if exist
+        $product_exist = [];
+
+        
+
+        //Conver to table
+
+        if($cookies != null)
+        {
+            
+            $product = explode(',', $cookies);
+            $product_id_use = preg_replace('/[^a-zA-Z 0-9]+/', '', $product);
+        
+            foreach ($product_id_use as $product_fetch_id)
+            {
+                if($product_fetch_id != null && substr($product_fetch_id , 0 ,2) =='id')
+                {
+                    $product_id[] = substr($product_fetch_id , 2);
+                }
+
+            }
+
+            $image_product = null;
+
+            // Check if the product exists in the database
+            if (!empty($product_id)) 
+            {
+                
+                $product_exist = Product::whereIn('product_id', $product_id)->orderby('product_id', 'desc')->get();
+                $image_product = Image_Product::whereIn('product_id', $product_id)->orderby('product_id', 'desc')->get();
+            }
+           
+            $cookie_product = "";
+
+            if($product_exist->isNotEmpty())
+            {
+              
+                $products_array = []; 
+
+                // Create an array of products 
+                foreach ($product_exist as $product) 
+                {
+                    $products_array[] = [
+                        'id' => $product->product_id,
+                        'name' => $product->name,
+                        'price' => $product->price,
+                        'image' => $image_product->where('product_id', $product->product_id)->first()->path
+                    ];
+                }
+                
+                // Convert the array to a JSON string
+                $cookie_product = json_encode($products_array);
+                return response()->json(['success' => true, 'product' => $cookie_product]);
+            }
+
+            return response()->json(['success' => false, 'message' => 'Brak oglądanych produktów'], 404);
+
+        }
+        else{ return response()->json(['success' => false, 'message' => 'Brak oglądanych produktów'], 404); }
+
+    }
+
+
+
 
 
     /**

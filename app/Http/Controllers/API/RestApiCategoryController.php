@@ -15,6 +15,8 @@ use App\Http\Requests\UpdateMainCategoryRequest;
 use App\Models\Main_Category;
 use App\Models\Product;
 use App\Models\Group_Category;
+use App\Http\Requests\MainCategoryIDRequest;
+use App\Http\Requests\GroupCategoryIDRequest;
 
 class RestApiCategoryController extends Controller
 {
@@ -40,6 +42,34 @@ class RestApiCategoryController extends Controller
         }
         else{  return response()->json($categories); }
         
+    }
+
+
+    public function get_group_category(MainCategoryIDRequest $request)
+    {
+        $data = $request->validated();
+
+        $group_categories = Group_Category::where('main_category_id',$data['main_category_id'])->select('group_category_id','name')->get();
+
+        if($group_categories->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak grup kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($group_categories); }
+
+        
+        
+    }
+
+    public function get_category(GroupCategoryIDRequest $request)
+    {
+        $data = $request->validated();
+        $categories = Categorie::where('group_category_id',$data['group_category_id'])->select('category_id','name')->get();
+        if($categories->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($categories); }
     }
 
     /**
