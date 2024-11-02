@@ -57,6 +57,16 @@ export default function Navbar({ user }) {
         }
     };
 
+    const handleFavoritesClick = () => {
+        if (!user) {
+            // Redirect to login page if the user is not logged in
+            window.location.href = route("login");
+        } else {
+            // Redirect to cart page if the user is logged in
+            window.location.href = route("profile.favorites");
+        }
+    };
+
     // Toggle mobile menu
     const toggleMobileMenu = () => {
         setShowingNavigationDropdown(!showingNavigationDropdown);
@@ -111,12 +121,12 @@ export default function Navbar({ user }) {
                 <div className="nav-links">
                     {!user ? (
                         <>
-                            <Link
+                            <button
                                 className="nav-button"
-                                href={route("products.index")}
+                                onClick={handleFavoritesClick}
                             >
                                 <FontAwesomeIcon icon={faHeart} />
-                            </Link>
+                            </button>
                             <button
                                 className="nav-button"
                                 onClick={handleMessagesClick}
@@ -127,12 +137,12 @@ export default function Navbar({ user }) {
                     ) : (
                         user.type !== 2 && (
                             <>
-                                <Link
+                                <button
                                     className="nav-button"
-                                    href={route("products.index")}
+                                    onClick={handleFavoritesClick}
                                 >
                                     <FontAwesomeIcon icon={faHeart} />
-                                </Link>
+                                </button>
                                 <button
                                     className="nav-button"
                                     onClick={handleMessagesClick}

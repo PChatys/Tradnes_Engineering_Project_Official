@@ -24,12 +24,14 @@ export default function SellerRating({ sellerId, sellerName }) {
                 `/api/rating_sellers/show_rating_seller?seller_id=${sellerId}`
             );
 
-            const ratings = response.data || [];
+            const ratings = Array.isArray(response.data) ? response.data : []; // Ensure data is an array
             const totalRatings = ratings.length;
             const ratingCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
 
             ratings.forEach((rating) => {
-                ratingCounts[rating.rating]++;
+                if (ratingCounts.hasOwnProperty(rating.rating)) {
+                    ratingCounts[rating.rating]++;
+                }
             });
 
             const recommendCount = ratingCounts[4] + ratingCounts[5];

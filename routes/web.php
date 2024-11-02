@@ -38,6 +38,14 @@ Route::get('/moje-konto/wiadomosci', function () {
     return Inertia::render('UserMessages');
 })->name('profile.messages');
 
+Route::get('/moje-konto/ulubione', function () {  
+    $user = auth()->user();
+    if (!$user) {
+        abort(403, 'Access denied');
+    }  
+    return Inertia::render('UserFavorites');
+})->name('profile.favorites');
+
 // ---------------------------- Products list---------------------------- //
 Route::get('/produkty', function () {    
     $user = auth()->user();

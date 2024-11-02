@@ -4,18 +4,36 @@ import ProductRating from "@/Components/ProductRating";
 import useInView from "@/Hooks/useInView";
 import axios from "axios";
 import "../../css/ProductCard.css";
+import Toast from "@/Components/Toast";
 import SuccessPanel from "@/Components/ProductDetailComponents/SuccessPanel";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faShoppingCart } from "@fortawesome/free-solid-svg-icons";
+import { faHeart as faHeartRegular } from "@fortawesome/free-regular-svg-icons"; // Import the regular heart icon
+import { faShoppingCart, faHeart } from "@fortawesome/free-solid-svg-icons";
 
 const ProductCard = ({ product, auth }) => {
     const [ref, isInView] = useInView();
+    const [toastType, setToastType] = useState(null);
+    const [toastMessage, setToastMessage] = useState("");
     const [showCartIcon, setShowCartIcon] = useState(false);
     const [showSuccessPanel, setShowSuccessPanel] = useState(false);
+    const [isFavorite, setIsFavorite] = useState(false);
+
+    const triggerToast = (type, message) => {
+        setToastType(null);
+        setToastMessage("");
+
+        setTimeout(() => {
+            setToastType(type);
+            setToastMessage(message);
+        }, 100);
+    };
 
     const addToCart = async () => {
         if (!auth.user) {
-            alert("Aby dodawać produkty do koszyka musisz być zalogowany.");
+            triggerToast(
+                "warning",
+                "Aby dodawać produkty do koszyka musisz być zalogowany."
+            );
             return;
         }
 
@@ -29,11 +47,50 @@ const ProductCard = ({ product, auth }) => {
             if (response.data.success) {
                 setShowSuccessPanel(true);
             } else {
-                alert("Nie udało się dodać produktu do koszyka.");
+                triggerToast(
+                    "error",
+                    "Nie udało się dodać produktu do koszyka."
+                );
             }
         } catch (error) {
             console.error("Error adding to cart:", error);
-            alert("Wystąpił błąd podczas dodawania produktu do koszyka.");
+            triggerToast(
+                "error",
+                "Wystąpił błąd podczas dodawania produktu do koszyka."
+            );
+        }
+    };
+
+    const addToFavorites = async () => {
+        if (!auth.user) {
+            triggerToast(
+                "warning",
+                "Aby dodać produkt do ulubionych musisz być zalogowany."
+            );
+            return;
+        }
+
+        try {
+            const response = await axios.post("/api/favorites/add", {
+                client_id: 2,
+                product_id: product.product_id,
+            });
+
+            if (response.data.success) {
+                setIsFavorite(true);
+                triggerToast("success", "Produkt dodany do ulubionych!");
+            } else {
+                triggerToast(
+                    "error",
+                    "Nie udało się dodać produktu do ulubionych."
+                );
+            }
+        } catch (error) {
+            console.error("Error adding to favorites:", error);
+            triggerToast(
+                "error",
+                "Wystąpił błąd podczas dodawania do ulubionych."
+            );
         }
     };
 
@@ -105,6 +162,16 @@ const ProductCard = ({ product, auth }) => {
                 onMouseEnter={() => setShowCartIcon(true)} // Show cart icon on hover
                 onMouseLeave={() => setShowCartIcon(false)} // Hide cart icon on leave
             >
+                <div className="favorite-icon-container">
+                    <FontAwesomeIcon
+                        icon={isFavorite ? faHeart : faHeartRegular}
+                        className={`favorite-icon ${
+                            isFavorite ? "favorite" : ""
+                        }`}
+                        onClick={addToFavorites}
+                    />
+                </div>
+
                 {isInView && product.product_id && slug && (
                     <Link
                         href={route("product", {
@@ -162,6 +229,7 @@ const ProductCard = ({ product, auth }) => {
                     onGoToCart={handleGoToCart}
                 />
             )}
+            <Toast type={toastType} message={toastMessage} />
         </>
     );
 };
