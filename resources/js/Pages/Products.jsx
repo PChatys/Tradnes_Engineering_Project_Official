@@ -23,6 +23,54 @@ export default function Products({ auth }) {
     const [selectedSubCategory, setSelectedSubCategory] = useState(null);
     const [sortOption, setSortOption] = useState("default");
 
+    const [groupCategories, setGroupCategories] = useState([]);
+    const [subCategories, setSubCategories] = useState([]);
+
+    useEffect(() => {
+        const savedCategory = sessionStorage.getItem("selectedCategory");
+        if (savedCategory) {
+            const { categoryType, categoryId, categoryName } =
+                JSON.parse(savedCategory);
+
+            // Set the initial state based on the saved category
+            if (categoryType === "main") {
+                setSelectedMainCategory({ categoryId, categoryName });
+                fetchGroupCategories(categoryId);
+            } else if (categoryType === "group") {
+                setSelectedGroupCategory({ categoryId, categoryName });
+                fetchSubCategories(categoryId);
+            } else if (categoryType === "sub") {
+                setSelectedSubCategory({ categoryId, categoryName });
+            }
+        }
+    }, []);
+
+    // Fetch group categories based on selected main category
+    const fetchGroupCategories = async (mainCategoryId) => {
+        try {
+            const response = await axios.get(
+                `/api/categories/list/group_category?main_category_id=${mainCategoryId}`
+            );
+            setGroupCategories(response.data || []);
+        } catch (error) {
+            console.error("Error fetching group categories:", error);
+            setGroupCategories([]);
+        }
+    };
+
+    // Fetch subcategories based on selected group category
+    const fetchSubCategories = async (groupCategoryId) => {
+        try {
+            const response = await axios.get(
+                `/api/categories/list/category?group_category_id=${groupCategoryId}`
+            );
+            setSubCategories(response.data || []);
+        } catch (error) {
+            console.error("Error fetching subcategories:", error);
+            setSubCategories([]);
+        }
+    };
+
     const fetchProducts = async (page = 1, sort = "default") => {
         setLoading(true);
 
@@ -63,11 +111,6 @@ export default function Products({ auth }) {
         }
     };
 
-    // Set category from URL and fetch products
-    useEffect(() => {
-        fetchProducts(pagination.current_page, sortOption);
-    }, []); // Run only once on mount to get category from URL
-
     useEffect(() => {
         fetchProducts(pagination.current_page, sortOption);
     }, [
@@ -87,15 +130,26 @@ export default function Products({ auth }) {
             setSelectedMainCategory({ categoryId, categoryName });
             setSelectedGroupCategory(null);
             setSelectedSubCategory(null);
+
+            setGroupCategories([]); // Clear previous categories
+            setSubCategories([]);
+            fetchGroupCategories(categoryId);
         } else if (categoryType === "group") {
             setSelectedMainCategory(null);
             setSelectedGroupCategory({ categoryId, categoryName });
             setSelectedSubCategory(null);
+
+            setGroupCategories([]);
+            setSubCategories([]);
+            fetchSubCategories(categoryId);
         } else if (categoryType === "sub") {
             setSelectedMainCategory(null);
             setSelectedGroupCategory(null);
             setSelectedSubCategory({ categoryId, categoryName });
         }
+
+        const newUrl = `/produkty/${categoryName}`;
+        window.history.pushState(null, "", newUrl);
 
         setPagination((prev) => ({ ...prev, current_page: 1 })); // Reset to first page on category change
     };
@@ -135,7 +189,58 @@ export default function Products({ auth }) {
             <Navbar user={auth.user} />
             <ProductsNav onCategoryChange={handleCategoryChange} />
             <div className="products-page-container">
-                <div className="side-panel-container">.</div>
+                <div className="side-panel-container">
+                    <p>
+                        {selectedSubCategory
+                            ? selectedSubCategory.categoryName
+                            : selectedGroupCategory
+                            ? selectedGroupCategory.categoryName
+                            : selectedMainCategory
+                            ? selectedMainCategory.categoryName
+                            : "Wybierz kategorię"}
+                    </p>
+                    <div className="category-list">
+                        {selectedMainCategory && groupCategories.length > 0 && (
+                            <ul>
+                                {groupCategories.map((group) => (
+                                    <li
+                                        key={group.group_category_id}
+                                        onClick={() =>
+                                            handleCategoryChange(
+                                                "group",
+                                                group.group_category_id,
+                                                group.name
+                                            )
+                                        }
+                                    >
+                                        {group.name}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {selectedGroupCategory &&
+                            subCategories.length > 0 &&
+                            (console.log(subCategories),
+                            (
+                                <ul>
+                                    {subCategories.map((sub) => (
+                                        <li
+                                            key={sub.category_id}
+                                            onClick={() =>
+                                                handleCategoryChange(
+                                                    "sub",
+                                                    sub.category_id,
+                                                    sub.name
+                                                )
+                                            }
+                                        >
+                                            {sub.name}
+                                        </li>
+                                    ))}
+                                </ul>
+                            ))}
+                    </div>
+                </div>
                 <div className="products-page">
                     <div className="products-page-top">
                         <SortingOptions

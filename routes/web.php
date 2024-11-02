@@ -55,15 +55,12 @@ Route::get('/produkty', function () {
     return Inertia::render('Products');
 })->name('products.index');
 
-Route::get('/produkty/{id}/{categoryName}', function ($id, $categoryName) {
+Route::get('/produkty/{categoryName}', function (){
     $user = auth()->user();
     if ($user && $user->type === 2) {
         abort(403, 'Access denied');
     }
-    return Inertia::render('Products', [
-        'categoryId' => $id,
-        'categoryName' => $categoryName,
-    ]);
+    return Inertia::render('Products');
 });
 
 // ---------------------------- Product detail---------------------------- //
