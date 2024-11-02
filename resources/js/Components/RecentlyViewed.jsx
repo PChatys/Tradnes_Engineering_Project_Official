@@ -26,20 +26,19 @@ export default function RecentlyViewed({ auth }) {
                 return;
             }
 
-            try{            
-                const response = await axios.get("/api/prodcts/cookie", viewedProducts,);
+            try {
+                const response = await axios.get("/api/prodcts/cookie", {
+                    params: { viewed_products: JSON.stringify(viewedProducts) },
+                });
                 if (response.data.success) {
-                    setError("");
+                    setRecentProducts(JSON.parse(response.data.product)); // Parse JSON string
+                    setError(null);
                 } else {
                     setError("Błąd: " + response.data.message);
                 }
-            }catch(error){
+            } catch (error) {
                 console.error("Failed:", error.response.data);
             }
-
-
-            // Set the recently viewed products directly from the cookie
-            setRecentProducts(response.data.product);
         } catch (error) {
             setError(
                 "Błąd podczas ładowania ostatnio przeglądanych produktów."
