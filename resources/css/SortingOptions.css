@@ -24,6 +24,8 @@
     border: 1px solid #eeeeee;
     border-radius: 5px;
     height: 40px;
+    max-width: 265px;
+    width: 100%;
 }
 
 .sorting-options select:focus {
