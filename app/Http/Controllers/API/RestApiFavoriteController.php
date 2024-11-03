@@ -37,13 +37,14 @@ class RestApiFavoriteController extends Controller
     {
         
         $data = $request->validated();
-        $client_id = Client::find($data['user_id']);
+        $client_id = Client::where('user_id',$data['user_id'])->first();
         if($client_id == null)
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Klient nie został znaleziony!'], JSON_UNESCAPED_UNICODE,404);
         }
         $client_id = $client_id->client_id;
 
+        
         $favorite = new Favorite(); 
         $favorite->client_id = $client_id;
         $favorite->product_id = $data['product_id'];
@@ -58,7 +59,7 @@ class RestApiFavoriteController extends Controller
     public function show(UserIDRequest $request)
     {
         $data = $request->validated();
-        $client_id = Client::find($data['user_id']);
+        $client_id = Client::where('user_id',$data['user_id'])->first();
         if($client_id == null)
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Klient nie został znaleziony!'], JSON_UNESCAPED_UNICODE,404);

@@ -184,7 +184,7 @@ Route::middleware(['auth:api'])->group(function () {
 
         Route::get('/basket/count/{id}', [RestApiBasketController::class, 'count_product_in_basket']);  // Count product in basket
         //Basket 
-        Route::get('/basket/list', [RestApiBasketController::class, 'index']);  // List basket
+        Route::middleware('auth')->get('/basket/list', [RestApiBasketController::class, 'index']);  // List basket
         Route::post('/basket/add', [RestApiBasketController::class, 'store']);  // Add basket and update
         Route::put('/basket/update', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
         Route::patch('/basket/update', [RestApiBasketController::class, 'update']); // Update basket by id content_basket

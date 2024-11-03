@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->api(append: [
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            //\Illuminate\Auth\Middleware\Authenticate::class,
          //Autorization deafult   \Illuminate\Auth\Middleware\Authenticate::class,
         ]);
 
