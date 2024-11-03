@@ -72,7 +72,7 @@ const ProductCard = ({ product, auth }) => {
 
         try {
             const response = await axios.post("/api/favorites/add", {
-                client_id: 2,
+                user_id: auth.user.id,
                 product_id: product.product_id,
             });
 

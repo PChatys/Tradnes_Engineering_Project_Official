@@ -111,7 +111,7 @@ Route::get('/sklep/produkty/edytuj/{productId}/{productSlug}', function ($produc
 // ---------------------------- cart---------------------------- //
 Route::get('/koszyk', function () {
     $user = auth()->user();
-    if ($user->type !== 2) {
+    if ($user->type !== 1) {
         abort(403, 'Access denied');
     }
     return Inertia::render('ShoppingCart', [

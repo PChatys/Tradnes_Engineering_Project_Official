@@ -16,7 +16,7 @@ const UserFavorites = ({ auth }) => {
         try {
             setLoading(true);
             const response = await axios.get(
-                `/api/favorites/show/${auth.user.id}`
+                `/api/favorites/show?user_id=${auth.user.id}`
             );
 
             // Check if the response indicates no conversations
@@ -94,7 +94,23 @@ const UserFavorites = ({ auth }) => {
             <ProductsNav onCategoryChange={handleCategoryChange} />
             <div className="user-favorites-container">
                 <h1>Ulubione</h1>
-                <div className="user-favorites"></div>
+                <div className="user-favorites">
+                    {favorites.length > 0 ? (
+                        <div className="user-favorites-grid">
+                            {favorites.map((product) => {
+                                return (
+                                    <ProductCard
+                                        product={product}
+                                        key={product.product_id}
+                                        auth={auth}
+                                    />
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <p className="error">Brak produktów do wyświetlenia.</p>
+                    )}
+                </div>
             </div>
             <Footer />
         </>
