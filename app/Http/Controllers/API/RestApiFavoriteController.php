@@ -65,7 +65,10 @@ class RestApiFavoriteController extends Controller
             return $responseContent = json_encode(['success' => false,'message' => 'Klient nie został znaleziony!'], JSON_UNESCAPED_UNICODE,404);
         }
         $client_id = $client_id->client_id;
-        $favorites = Favorite::with(['product',
+        $favorites = Favorite::with([
+            'product'=> function($query) {
+                $query->select('product_id','name','price');
+            },
         'product.image_product'=> function($query) {
             $query->orderBy('image_product_id', 'asc')->first();
         },
