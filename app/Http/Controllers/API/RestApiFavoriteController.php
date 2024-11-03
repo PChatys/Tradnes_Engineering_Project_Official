@@ -8,6 +8,9 @@ use App\Http\Requests\FavoriteIDRequest;
 use App\Models\Favorite;
 use Illuminate\Http\Request;
 use App\Http\Requests\FavoriteRequest;
+use App\Http\Requests\UserIDRequest;
+use App\Models\User;
+use App\Models\Client;
 
 class RestApiFavoriteController extends Controller
 {
@@ -34,8 +37,15 @@ class RestApiFavoriteController extends Controller
     {
         
         $data = $request->validated();
+        $client_id = Client::find($data['user_id']);
+        if($client_id == null)
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Klient nie został znaleziony!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        $client_id = $client_id->client_id;
+
         $favorite = new Favorite(); 
-        $favorite->client_id = $data['client_id'];
+        $favorite->client_id = $client_id;
         $favorite->product_id = $data['product_id'];
         $favorite->created_at = now();
         $favorite->save();
@@ -45,11 +55,20 @@ class RestApiFavoriteController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(ClientIDRequest $request)
+    public function show(UserIDRequest $request)
     {
         $data = $request->validated();
-
-        $favorites = Favorite::with('product', 'product.image')->where('client_id', $data['client_id'])->get();
+        $client_id = Client::find($data['user_id']);
+        if($client_id == null)
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Klient nie został znaleziony!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        $client_id = $client_id->client_id;
+        $favorites = Favorite::with(['product',
+        'product.image_product'=> function($query) {
+            $query->orderBy('image_product_id', 'asc')->first();
+        },
+        ])->where('client_id', $client_id)->get();
 
         if($favorites->isEmpty())
         {

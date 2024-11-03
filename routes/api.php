@@ -130,7 +130,7 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/favorites/list', [RestApiFavoriteController::class, 'index']);  // List favorites products
         Route::post('/favorites/add', [RestApiFavoriteController::class, 'store']);  // Add favorite product
         Route::delete('/favorites/delete', [RestApiFavoriteController::class, 'destroy']); // Delete favorite product
-        Route::get('/favorites/show/', [RestApiFavoriteController::class, 'show']); // Show favorite by client_id
+        Route::get('/favorites/show', [RestApiFavoriteController::class, 'show']); // Show favorite by user_id
 
         //Rating seller  
         Route::get('/rating_sellers/list', [RestApiSellerRatingController::class, 'index']);  // List rating sellers

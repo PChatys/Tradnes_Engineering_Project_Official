@@ -29,7 +29,7 @@ class FavoriteRequest extends FormRequest
         $rules = [
 
 
-            'client_id' => 'required|integer|exists:clients,client_id',
+            'user_id' => 'required|integer|exists:users,id',
             'product_id' => 'required|integer|exists:products,product_id',
         
 
@@ -65,9 +65,9 @@ class FavoriteRequest extends FormRequest
         
         $rules= [
 
-            'client_id.required' => 'Pole client_id jest wymagane',
-            'client_id.integer' => 'Pole client_id musi być liczbą całkowitą',
-            'client_id.exists' => 'Podany klient nie istnieje',
+            'user_id.required' => 'Pole user_id jest wymagane',
+            'user_id.integer' => 'Pole user_id musi być liczbą całkowitą',
+            'user_id.exists' => 'Podany użytkownik nie istnieje',
 
             'product_id.required' => 'Pole product_id jest wymagane',
             'product_id.integer' => 'Pole product_id musi być liczbą całkowitą',    
