@@ -4,6 +4,7 @@ import Navbar from "@/Components/Navbar";
 import ProductsNav from "@/Components/ProductsNav";
 import Footer from "@/Components/Footer";
 import Loading from "@/Components/Loading";
+import ProductCard from "@/Components/ProductCard";
 import "../../css/UserFavorites.css";
 
 const UserFavorites = ({ auth }) => {
@@ -100,8 +101,8 @@ const UserFavorites = ({ auth }) => {
                             {favorites.map((product) => {
                                 return (
                                     <ProductCard
-                                        product={product}
-                                        key={product.product_id}
+                                        product={product.product}
+                                        key={product.product.product_id}
                                         auth={auth}
                                     />
                                 );
