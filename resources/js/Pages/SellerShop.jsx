@@ -57,9 +57,13 @@ export default function SellerShop({ sellerId, sellerName }) {
         fetchProducts(value);
     };
 
-    const handleCategoryChange = (categoryId, categoryName) => {
+    const handleCategoryChange = (categoryType, categoryId, categoryName) => {
         if (categoryId && categoryName) {
-            window.location.href = `/produkty/${categoryId}/${categoryName}`;
+            sessionStorage.setItem(
+                "selectedCategory",
+                JSON.stringify({ categoryType, categoryId, categoryName })
+            );
+            window.location.href = `/produkty/${categoryName}`;
         } else {
             window.location.href = `/produkty`;
         }

@@ -8,7 +8,7 @@ import ProductCard from "@/Components/ProductCard";
 import "../../css/UserFavorites.css";
 
 const UserFavorites = ({ auth }) => {
-    const [loading, setLoading] = useState(true); // Initial loading state for the entire component
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [favorites, setFavorites] = useState([]);
 
@@ -20,14 +20,12 @@ const UserFavorites = ({ auth }) => {
                 `/api/favorites/show?user_id=${auth.user.id}`
             );
 
-            // Check if the response indicates no conversations
             if (response.data.success === false) {
                 setFavorites([]);
-                setError("Brak ulubionych"); // Set an error message
+                setError("Brak ulubionych");
                 return;
             }
 
-            // Check if the response is an array and set messages
             if (Array.isArray(response.data)) {
                 setFavorites(response.data);
             } else {
@@ -45,9 +43,13 @@ const UserFavorites = ({ auth }) => {
         }
     };
 
-    const handleCategoryChange = (categoryId, categoryName) => {
+    const handleCategoryChange = (categoryType, categoryId, categoryName) => {
         if (categoryId && categoryName) {
-            window.location.href = `/produkty/${categoryId}/${categoryName}`;
+            sessionStorage.setItem(
+                "selectedCategory",
+                JSON.stringify({ categoryType, categoryId, categoryName })
+            );
+            window.location.href = `/produkty/${categoryName}`;
         } else {
             window.location.href = `/produkty`;
         }
@@ -57,59 +59,33 @@ const UserFavorites = ({ auth }) => {
         fetchFavorites();
     }, []);
 
-    if (loading) {
-        return (
-            <>
-                <Navbar user={auth.user} />
-                <ProductsNav onCategoryChange={handleCategoryChange} />
-                <div className="user-favorites-container">
-                    <h1>Ulubione</h1>
-                    <div className="user-favorites">
-                        <Loading />
-                    </div>
-                </div>
-
-                <Footer />
-            </>
-        );
-    }
-
-    if (error) {
-        return (
-            <>
-                <Navbar user={auth.user} />
-                <ProductsNav onCategoryChange={handleCategoryChange} />
-                <div className="user-favorites-container">
-                    <h1>Ulubione</h1>
-                    <div className="user-favorites">
-                        <p>{error}</p>
-                    </div>
-                </div>
-                <Footer />
-            </>
-        );
-    }
-
     return (
         <>
+            <Navbar user={auth.user} />
             <ProductsNav onCategoryChange={handleCategoryChange} />
             <div className="user-favorites-container">
                 <h1>Ulubione</h1>
                 <div className="user-favorites">
-                    {favorites.length > 0 ? (
+                    {loading ? (
+                        <Loading />
+                    ) : error ? (
+                        <p className="error">{error}</p>
+                    ) : (
                         <div className="user-favorites-grid">
-                            {favorites.map((product) => {
-                                return (
+                            {favorites.length > 0 ? (
+                                favorites.map((product) => (
                                     <ProductCard
                                         product={product.product}
                                         key={product.product.product_id}
                                         auth={auth}
                                     />
-                                );
-                            })}
+                                ))
+                            ) : (
+                                <p className="error">
+                                    Brak produktów do wyświetlenia.
+                                </p>
+                            )}
                         </div>
-                    ) : (
-                        <p className="error">Brak produktów do wyświetlenia.</p>
                     )}
                 </div>
             </div>

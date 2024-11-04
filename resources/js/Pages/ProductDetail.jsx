@@ -75,12 +75,16 @@ const ProductDetail = ({ auth }) => {
         }
     };
 
-    const handleCategoryChange = (categoryId, categoryName) => {
-        const url =
-            categoryId && categoryName
-                ? `/produkty/${categoryId}/${categoryName}`
-                : `/produkty`;
-        window.location.href = url;
+    const handleCategoryChange = (categoryType, categoryId, categoryName) => {
+        if (categoryId && categoryName) {
+            sessionStorage.setItem(
+                "selectedCategory",
+                JSON.stringify({ categoryType, categoryId, categoryName })
+            );
+            window.location.href = `/produkty/${categoryName}`;
+        } else {
+            window.location.href = `/produkty`;
+        }
     };
 
     useEffect(() => {
