@@ -31,9 +31,6 @@ const Footer = () => {
                                 <a href="/">Home</a>
                             </li>
                             <li>
-                                <a href="/products">Produkty</a>
-                            </li>
-                            <li>
                                 <a href="/about">O nas</a>
                             </li>
                             <li>

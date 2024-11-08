@@ -31,43 +31,38 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/moje-konto/wiadomosci', function () {  
-    $user = auth()->user();
-    if (!$user) {
-        abort(403, 'Access denied');
-    }  
+    if (!auth()->check()) {
+        return Inertia::render('NotFound');
+    }
     return Inertia::render('UserMessages');
 })->name('profile.messages');
 
 Route::get('/moje-konto/ulubione', function () {  
-    $user = auth()->user();
-    if (!$user) {
-        abort(403, 'Access denied');
-    }  
+    if (!auth()->check()) {
+        return Inertia::render('NotFound');
+    }
     return Inertia::render('UserFavorites');
 })->name('profile.favorites');
 
 // ---------------------------- Products list---------------------------- //
 Route::get('/produkty', function () {    
-    $user = auth()->user();
-    if ($user && $user->type === 2) {
-        abort(403, 'Access denied');
+    if (auth()->check() && auth()->user()->type === 2) {
+        return Inertia::render('NotFound');
     }
     return Inertia::render('Products');
 })->name('products.index');
 
 Route::get('/produkty/{categoryName}', function (){
-    $user = auth()->user();
-    if ($user && $user->type === 2) {
-        abort(403, 'Access denied');
+    if (auth()->check() && auth()->user()->type === 2) {
+        return Inertia::render('NotFound');
     }
     return Inertia::render('Products');
 });
 
 // ---------------------------- Product detail---------------------------- //
 Route::get('/produkt/{productName}/{productId}', function ($productName, $productId) {
-    $user = auth()->user();
-    if ($user && $user->type === 2) {
-        abort(403, 'Access denied');
+    if (auth()->check() && auth()->user()->type === 2) {
+        return Inertia::render('NotFound');
     }
     return Inertia::render('ProductDetail', [
         'productName' => $productName,
@@ -77,42 +72,37 @@ Route::get('/produkt/{productName}/{productId}', function ($productName, $produc
 
 // ---------------------------- My shop---------------------------- //
 Route::get('/sklep/produkty', function () {    
-    $user = auth()->user();
-    if ($user && $user->type === 1) {
-        abort(403, 'Access denied');
+    if (auth()->check() && auth()->user()->type === 1) {
+        return Inertia::render('NotFound');
     }
     return Inertia::render('MyShop');
 })->middleware(['auth', 'verified'])->name('shop.index');
 
 Route::get('/sklep/opinie', function () {    
-    $user = auth()->user();
-    if ($user && $user->type === 1) {
-        abort(403, 'Access denied');
+    if (auth()->check() && auth()->user()->type === 1) {
+        return Inertia::render('NotFound');
     }
     return Inertia::render('MyShopOpinions');
 })->middleware(['auth', 'verified'])->name('shop.opinions');
 
 Route::get('/sklep/dodaj-produkt', function () {    
-    $user = auth()->user();
-    if ($user && $user->type === 1) {
-        abort(403, 'Access denied');
+    if (auth()->check() && auth()->user()->type === 1) {
+        return Inertia::render('NotFound');
     }
     return Inertia::render('MyShopAddProduct');
 })->middleware(['auth', 'verified'])->name('shop.addProduct');
 
 Route::get('/sklep/produkty/edytuj/{productId}/{productSlug}', function ($productId) {
-    $user = auth()->user();
-    if ($user && $user->type === 1) {
-        abort(403, 'Access denied');
+    if (auth()->check() && auth()->user()->type === 1) {
+        return Inertia::render('NotFound');
     }
     return Inertia::render('MyShopEditProduct', ['productId' => $productId]);
 })->middleware(['auth', 'verified'])->name('shop.editProduct');
 
 // ---------------------------- cart---------------------------- //
 Route::get('/koszyk', function () {
-    $user = auth()->user();
-    if ($user->type !== 1) {
-        abort(403, 'Access denied');
+    if (!auth()->check() || auth()->user()->type !== 1) {
+        return Inertia::render('NotFound');
     }
     return Inertia::render('ShoppingCart', [
         'userId' => $user->id,
@@ -120,9 +110,8 @@ Route::get('/koszyk', function () {
 })->middleware(['auth', 'verified'])->name('cart');
 
 Route::get('/zamówienie', function () {
-    $user = auth()->user();
-    if ($user->type === 2) {
-        abort(403, 'Access denied');
+    if (auth()->check() && auth()->user()->type === 2) {
+        return Inertia::render('NotFound');
     }
     return Inertia::render('DeliveryAndPayment', [
         'userId' => $user->id, 
@@ -131,25 +120,22 @@ Route::get('/zamówienie', function () {
 
 // ---------------------------- Seller shop---------------------------- //
 Route::get('/uzytkownik/{sellerId}/{sellerName}', function ($sellerId, $sellerName) {
-    $user = auth()->user();
-    if ($user && $user->type === 2) {
-        abort(403, 'Access denied');
+    if (auth()->check() && auth()->user()->type === 2) {
+        return Inertia::render('NotFound');
     }
     return Inertia::render('SellerShop', ['sellerId' => $sellerId, 'sellerName' => $sellerName]);
 })->name('seller.shop');
 
 Route::get('/uzytkownik/{sellerId}/{sellerName}/opinie', function ($sellerId, $sellerName) {
-    $user = auth()->user();
-    if ($user && $user->type === 2) {
-        abort(403, 'Access denied');
+    if (auth()->check() && auth()->user()->type === 2) {
+        return Inertia::render('NotFound');
     }
     return Inertia::render('SellerOpinions', ['sellerId' => $sellerId, 'sellerName' => $sellerName]);
 })->name('seller.opinions');
 
 Route::get('/uzytkownik/{sellerId}/{sellerName}/{categoryId}/{categoryName}', function ($sellerId, $sellerName, $categoryId, $categoryName) {
-    $user = auth()->user();
-    if ($user && $user->type === 2) {
-        abort(403, 'Access denied');
+    if (auth()->check() && auth()->user()->type === 2) {
+        return Inertia::render('NotFound');
     }
     return Inertia::render('SellerShop', [
         'sellerId' => $sellerId,
@@ -159,6 +145,9 @@ Route::get('/uzytkownik/{sellerId}/{sellerName}/{categoryId}/{categoryName}', fu
     ]);
 })->name('seller.category');
 
+Route::fallback(function () {
+    return Inertia::render('NotFound');
+});
 
 
 require __DIR__.'/auth.php';
