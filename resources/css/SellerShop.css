@@ -11,6 +11,29 @@
     margin-right: 20px;
 }
 
+.seller-filters {
+    background-color: #222831;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    color: #eeeeee;
+}
+
+.seller-filters p {
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.seller-filters h3 {
+    cursor: pointer;
+    padding: 5px 0;
+}
+
+.seller-filters h3:hover {
+    color: #eeeeeeb6;
+}
+
 .seller-rating {
     background-color: #222831;
     padding: 20px;

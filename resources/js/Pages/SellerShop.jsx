@@ -22,24 +22,40 @@ export default function SellerShop({ sellerId, sellerName }) {
         last_page: 1,
         total: 0,
     });
-    const [selectedCategory, setSelectedCategory] = useState("default");
+    const [mainCategories, setMainCategories] = useState([]);
+    const [groupCategories, setGroupCategories] = useState([]);
+    const [subCategories, setSubCategories] = useState([]);
+    const [selectedMainCategory, setSelectedMainCategory] = useState(null);
+    const [selectedGroupCategory, setSelectedGroupCategory] = useState(null);
+    const [selectedSubCategory, setSelectedSubCategory] = useState(null);
     const [sortOption, setSortOption] = useState("default");
 
     // Retrieve sellerId from sessionStorage if not passed in as a prop
     const sellerIdFromStorage = sellerId || sessionStorage.getItem("sellerId");
 
-    const fetchProducts = async (page = 1) => {
+    const fetchProducts = async (page = 1, sort = "default") => {
         setLoading(true);
         try {
+            // Initialize categoryParam based on selected categories
+            const categoryParam = selectedSubCategory
+                ? `&category_id=${selectedSubCategory.category_id}`
+                : selectedGroupCategory
+                ? `&group_category_id=${selectedGroupCategory.group_category_id}`
+                : selectedMainCategory
+                ? `&main_category_id=${selectedMainCategory.main_category_id}`
+                : "";
+
             const response = await axios.get(
-                `/api/products/list_seller/${sellerIdFromStorage}?page=${page}`
+                `/api/product/filter/seller?seller_id=${sellerIdFromStorage}&page=${page}${categoryParam}&filter_type=${sort}`
             );
 
-            setProducts(response.data.data || []);
+            const productData = response.data.product.original;
+
+            setProducts(productData.data || []);
             setPagination({
-                current_page: response.data.current_page,
-                last_page: response.data.last_page,
-                total: response.data.total,
+                current_page: productData.current_page,
+                last_page: productData.last_page,
+                total: productData.total,
             });
         } catch (error) {
             console.error("Error fetching products:", error);
@@ -49,12 +65,91 @@ export default function SellerShop({ sellerId, sellerName }) {
         }
     };
 
+    const fetchCategories = async () => {
+        setLoading(true);
+        try {
+            const response = await axios.get(
+                `/api/categories/all_categories_in_seller?seller_id=${sellerId}`
+            );
+            const categories = response.data;
+
+            // Map main categories
+            setMainCategories(categories);
+
+            // Reset group and subcategories
+            setGroupCategories([]);
+            setSubCategories([]);
+        } catch (error) {
+            console.error("Error fetching categories:", error);
+            setError("Błąd podczas pobierania kategorii.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchGroupCategories = (mainCategoryId) => {
+        setLoading(true);
+        const mainCategory = mainCategories.find(
+            (category) => category.main_category_id === mainCategoryId
+        );
+        if (mainCategory) {
+            setMainCategories([]);
+            setGroupCategories(mainCategory.group_category);
+            setSubCategories([]); // Reset subcategories when a new group category is selected
+        }
+        setLoading(false);
+    };
+
+    const fetchSubCategories = (groupCategoryId) => {
+        setLoading(true);
+        const groupCategory = groupCategories.find(
+            (category) => category.group_category_id === groupCategoryId
+        );
+        if (groupCategory) {
+            setSubCategories(groupCategory.category); // Fetch subcategories for selected group category
+            setGroupCategories([]);
+        }
+        setLoading(false);
+    };
+
     useEffect(() => {
         fetchProducts();
-    }, [sellerIdFromStorage]);
+    }, [
+        selectedMainCategory,
+        selectedGroupCategory,
+        selectedSubCategory,
+        sortOption,
+    ]);
+
+    useEffect(() => {
+        fetchCategories();
+    }, []);
 
     const handlePageChange = (event, value) => {
         fetchProducts(value);
+    };
+
+    const handleMainCategoryClick = (mainCategory) => {
+        setSelectedMainCategory(mainCategory); // Set the selected main category
+        setSelectedGroupCategory(null); // Reset group category
+        setSelectedSubCategory(null); // Reset sub category
+        fetchGroupCategories(mainCategory.main_category_id); // Fetch the group categories for this main category
+        fetchProducts(1); // Fetch products for this main category
+    };
+
+    const handleGroupCategoryClick = (groupCategory) => {
+        setSelectedMainCategory(null);
+        setSelectedGroupCategory(groupCategory); // Set the selected group category
+        setSelectedSubCategory(null); // Reset sub category
+        fetchSubCategories(groupCategory.group_category_id); // Fetch the subcategories for this group category
+        fetchProducts(1); // Fetch products for this group category
+    };
+
+    const handleSubCategoryClick = (subCategory) => {
+        setSelectedMainCategory(null);
+        setSelectedGroupCategory(null);
+        setSelectedSubCategory(subCategory); // Set the selected subcategory
+        fetchProducts(1); // Fetch products for this subcategory
     };
 
     const handleCategoryChange = (categoryType, categoryId, categoryName) => {
@@ -72,7 +167,7 @@ export default function SellerShop({ sellerId, sellerName }) {
     const handleSortChange = (newSortOption) => {
         setSortOption(newSortOption);
         setPagination((prev) => ({ ...prev, current_page: 1 })); // Reset to first page on sort change
-        fetchProducts(1); // Fetch products with new sort option
+        fetchProducts(1, newSortOption); // Fetch products with new sort option
     };
 
     if (loading) {
@@ -91,6 +186,10 @@ export default function SellerShop({ sellerId, sellerName }) {
             <>
                 <Navbar user={auth.user} />
                 <ProductsNav onCategoryChange={handleCategoryChange} />
+                <SellerShopNav
+                    sellerId={sellerIdFromStorage}
+                    sellerName={sellerName}
+                />
                 <p>{error}</p>
                 <Footer />
             </>
@@ -108,7 +207,53 @@ export default function SellerShop({ sellerId, sellerName }) {
             <div className="seller-shop-container">
                 <div className="side-panel-container">
                     <div className="seller-filters">
-                        {/* <SellerCategories sellerId={sellerId} /> */}
+                        <p>Kategorie</p>
+                        {loading && <Loading />}
+                        {mainCategories.map((mainCategory) => (
+                            <div
+                                key={mainCategory.main_category_id}
+                                className="main-category"
+                                onClick={() =>
+                                    handleMainCategoryClick(mainCategory)
+                                }
+                            >
+                                <h3>{mainCategory.name}</h3>
+                            </div>
+                        ))}
+
+                        {groupCategories.length > 0 && (
+                            <div>
+                                {groupCategories.map((groupCategory) => (
+                                    <div
+                                        key={groupCategory.group_category_id}
+                                        className="group-category"
+                                        onClick={() =>
+                                            handleGroupCategoryClick(
+                                                groupCategory
+                                            )
+                                        }
+                                    >
+                                        <h3>{groupCategory.name}</h3>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {subCategories.length > 0 && (
+                            <div>
+                                {subCategories.map((subCategory) => (
+                                    <div
+                                        key={subCategory.category_id}
+                                        className="sub-category"
+                                        onClick={() =>
+                                            handleSubCategoryClick(subCategory)
+                                        }
+                                    >
+                                        <h3>{subCategory.name}</h3>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
 
