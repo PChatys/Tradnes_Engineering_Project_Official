@@ -21,6 +21,8 @@ use App\Http\Requests\UpdateProductPhotoRequest;
 use App\Models\Group_Category;
 use App\Models\Main_Category;
 use PHPUnit\Framework\Attributes\Group;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Seller;
 
 class RestApiProductController extends Controller
 {
@@ -312,6 +314,14 @@ class RestApiProductController extends Controller
      */
     public function store(ProductRequest $request)
     {
+
+        $user_session_id = Auth::id();
+        $seller_session_id = Seller::where('user_id', $user_session_id)->first();
+        if($seller_session_id != $request->seller_id)
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
+        }
+
         $table_image_name = [] ;
         $table_path =[];
         DB::beginTransaction();  
@@ -442,6 +452,9 @@ class RestApiProductController extends Controller
      */
     public function update($id, UpdateProductRequest $request)
     {     
+        $user_session_id = Auth::id();
+        $seller_session_id = Seller::where('user_id', $user_session_id)->first();
+        
         $data = $request->validated();
        
         DB::beginTransaction();  
@@ -453,6 +466,10 @@ class RestApiProductController extends Controller
             {
                 $data = $request->validated();
                 // Update the product with the validated data
+                if($seller_session_id != $product->seller_id)
+                {
+                    return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
+                }
                 
                 $product->seller_id = $data['seller_id'] ?? $product->seller_id;
                 $product->name = $data['name'] ?? $product->name;
@@ -482,6 +499,14 @@ class RestApiProductController extends Controller
     {
         
         $data = $request->validated();
+
+        $user_session_id = Auth::id();
+        $seller_session_id = Seller::where('user_id', $user_session_id)->first();
+        if ($seller_session_id != $data['seller_id']) 
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE, 403);
+        }
+
 
 
         // New file

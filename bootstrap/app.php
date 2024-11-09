@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Http\Middleware\CheckAuthWithoutRedirect;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,11 +18,16 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        
+
         $middleware->api(append: [
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+           // CheckAuthWithoutRedirect::class, // Dodajemy własne middleware
             //\Illuminate\Auth\Middleware\Authenticate::class,
          //Autorization deafult   \Illuminate\Auth\Middleware\Authenticate::class,
         ]);
+
+        
 
         //
     })

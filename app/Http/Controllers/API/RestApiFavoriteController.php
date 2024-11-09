@@ -11,6 +11,7 @@ use App\Http\Requests\FavoriteRequest;
 use App\Http\Requests\UserIDRequest;
 use App\Models\User;
 use App\Models\Client;
+use Illuminate\Support\Facades\Auth;
 
 class RestApiFavoriteController extends Controller
 {
@@ -58,6 +59,15 @@ class RestApiFavoriteController extends Controller
      */
     public function show(UserIDRequest $request)
     {
+
+        $user_id_session = Auth::id();
+        if($user_id_session != $request->user_id)
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
+        }
+
+
+
         $data = $request->validated();
         $client_id = Client::where('user_id',$data['user_id'])->first();
         if($client_id == null)

@@ -10,7 +10,7 @@ class Employee extends Model
     public $timestamps = false; 
 
 
-    protected $table = 'employess'; 
+    protected $table = 'employees'; 
 
 
     protected $primaryKey = 'employee_id'; 

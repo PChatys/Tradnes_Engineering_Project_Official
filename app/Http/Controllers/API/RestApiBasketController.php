@@ -14,6 +14,7 @@ use Carbon\Carbon ;
 use App\Models\User;
 use App\Http\Requests\UpdateBasketRequest;
 use App\Models\Product;
+use Illuminate\Support\Facades\Auth;
 
 class RestApiBasketController extends Controller
 {
@@ -23,7 +24,7 @@ class RestApiBasketController extends Controller
      */
     public function index()
     {
-    
+
         $basket = Basket::with('content_basket')->get();
         if($basket->isEmpty())
         {
@@ -141,6 +142,15 @@ class RestApiBasketController extends Controller
      */
     public function show_basket_user($id)
     {
+    
+        $user_id_session = Auth::id();
+
+        // Check if user is authorized to view basket 
+        if($user_id_session != $id)
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak uprawnień do wyświetlenia koszyka'], JSON_UNESCAPED_UNICODE, 403);
+        }
+
         $find_shopping_session = Shopping_Session::where('user_id', $id)->first();
         if ($find_shopping_session != null) 
         {

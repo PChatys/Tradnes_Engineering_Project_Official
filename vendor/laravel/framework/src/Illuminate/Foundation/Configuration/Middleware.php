@@ -735,7 +735,12 @@ class Middleware
     {
         $aliases = [
             'auth' => \Illuminate\Auth\Middleware\Authenticate::class,
+            // Miejsce na zabezpiecznie aliasów middleware
             'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
+            'auth.all' => \App\Http\Middleware\CheckAuthWithoutRedirect::class,
+            'auth.client' => \App\Http\Middleware\CheckAuthClientRedirect::class,
+            'auth.seller' => \App\Http\Middleware\CheckAuthSellerRedirect::class,
+            'auth.employee' => \App\Http\Middleware\CheckAuthEmployeeRedirect::class,
             'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,
             'cache.headers' => \Illuminate\Http\Middleware\SetCacheHeaders::class,
             'can' => \Illuminate\Auth\Middleware\Authorize::class,
