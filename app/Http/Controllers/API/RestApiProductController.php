@@ -23,6 +23,7 @@ use App\Models\Main_Category;
 use PHPUnit\Framework\Attributes\Group;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Seller;
+use App\Models\Employee;
 
 class RestApiProductController extends Controller
 {
@@ -452,8 +453,9 @@ class RestApiProductController extends Controller
      */
     public function update($id, UpdateProductRequest $request)
     {     
-        $user_session_id = Auth::id();
-        $seller_session_id = Seller::where('user_id', $user_session_id)->first();
+         $user_session_id = Auth::id();
+         $seller_session_id = Seller::where('user_id', $user_session_id)->first()->seller_id;
+        
         
         $data = $request->validated();
        
@@ -465,11 +467,11 @@ class RestApiProductController extends Controller
             if ($product) 
             {
                 $data = $request->validated();
-                // Update the product with the validated data
+                 //Update the product with the validated data
                 if($seller_session_id != $product->seller_id)
-                {
-                    return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
-                }
+                 {
+                     return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
+                 }
                 
                 $product->seller_id = $data['seller_id'] ?? $product->seller_id;
                 $product->name = $data['name'] ?? $product->name;
@@ -501,12 +503,12 @@ class RestApiProductController extends Controller
         $data = $request->validated();
 
         $user_session_id = Auth::id();
-        $seller_session_id = Seller::where('user_id', $user_session_id)->first();
+        $seller_session_id = Seller::where('user_id', $user_session_id)->first()->seller_id;
         if ($seller_session_id != $data['seller_id']) 
         {
             return $responseContent = json_encode(['success' => false, 'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE, 403);
         }
-
+       
 
 
         // New file
@@ -739,43 +741,56 @@ class RestApiProductController extends Controller
      */
     public function destroy($id)
     {
+
+        $user_session_id = Auth::id();
+
         DB::beginTransaction(); 
         try {
             $product = Product::find($id);
 
             if ($product) 
             {
-                $image_produkt = Image_Product::where('product_id', $product->product_id)->get();
-                $product_rating = Product_Rating::where('product_id', $product->product_id)->get();
+                if($product->seller_id == Seller::where('user_id', $user_session_id)->first()->seller_id || Employee::where('user_id', $user_session_id)->exists())
+                {
+                    
+                    $image_produkt = Image_Product::where('product_id', $product->product_id)->get();
+                    $product_rating = Product_Rating::where('product_id', $product->product_id)->get();
 
-                if ($image_produkt->isNotEmpty()) {
-                    $image_produkt->each(function($image) {
+                    if ($image_produkt->isNotEmpty()) {
+                        $image_produkt->each(function($image) {
 
-                        $path = $this->path_defult . $image->image_proper_name;
+                            $path = $this->path_defult . $image->image_proper_name;
 
-                        if (Storage::disk('public')->delete($path)) 
-                        {
-                            // Delete the file from the local system
-                            $fullPath = public_path('storage/product_img/' . $image->image_proper_name);
-                            if (file_exists($fullPath)) 
+                            if (Storage::disk('public')->delete($path)) 
                             {
-                                unlink($fullPath); // Delete the file from the server
+                                // Delete the file from the local system
+                                $fullPath = public_path('storage/product_img/' . $image->image_proper_name);
+                                if (file_exists($fullPath)) 
+                                {
+                                    unlink($fullPath); // Delete the file from the server
+                                }
                             }
-                        }
 
-                        $image->delete();
-                    });
+                            $image->delete();
+                        });
+                    }
+        
+                    if ($product_rating->isNotEmpty()) 
+                    {
+                        $product_rating->each(function($rating) {
+                            $rating->delete();
+                        });
+                    }
+                    
+                    $product->delete();
+                    DB::commit();
+                    return  $responseContent = json_encode(['success' => true,'message' => 'Produkt został pomyślnie usunięty'], JSON_UNESCAPED_UNICODE,200);
                 }
-    
-                if ($product_rating->isNotEmpty()) {
-                    $product_rating->each(function($rating) {
-                        $rating->delete();
-                    });
+                else
+                {
+                    DB::rollBack();
+                    return  $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
                 }
-                
-                $product->delete();
-                DB::commit();
-                return  $responseContent = json_encode(['success' => true,'message' => 'Produkt został pomyślnie usunięty'], JSON_UNESCAPED_UNICODE,200);
             } 
             else 
             {

@@ -25,6 +25,18 @@ use App\Http\Middleware\CheckAuthWithoutRedirect;
 
 
 
+###################################################################
+//######################Security###################################
+
+//auth.all - all users
+//auth.client - only client
+//auth.employee - only employee
+//auth.seller - only seller
+//auth.employee_and_client - employee and client
+//auth.employee_and_seller - employee and seller
+###################################################################
+
+
 Route::middleware('guest')->group(function () {
  
     Route::post('/register/new',[RestApiRegisteredUserController::class, 'NewRegister']); // Register new user
@@ -33,30 +45,24 @@ Route::middleware('guest')->group(function () {
     
 });
 
-/* Do naprawy !!!!!!!
-Route::middleware(['auth:api'])->group(function () {
-
-    Route::get('/sellers/show', [RestApiSellerController::class, 'show']); // Show seller by user_id
-
-});
-*/
-
 //Route::prefix('api')->group(function () {
     Route::middleware('api')->group(function () {
 
         //Users
-        Route::get('/users/list', [UserController::class, 'index']);  // List users
+        Route::middleware(['web', 'auth.employee' ])->get('/users/list', [UserController::class, 'index']);  // List users
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////
         Route::delete('/users/delete/', [RestApiUserArchiveController::class, 'store']); // Delete user
         Route::put('/users/update/{id}', [UserController::class, 'update']);//[###########Do naprawy !!!!!!!###########] // Update user (Univesal update data in clients table and sellers table) || Aktualizacja uzytkownikow w tabeeli archiwum uzytkownikow
         Route::patch('/users/update/{id}', [UserController::class, 'update']); // Update user
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
         //Cliets
         Route::middleware(['web', 'auth.employee'])->get('/clients/list', [ClientsController::class, 'index']); // List clients
         
-        //Sellers [ Security without show , showUser !!!]
+        //Sellers [ Security done]
         Route::middleware(['web', 'auth.employee'])->get('/sellers/list', [RestApiSellerController::class, 'index']); // List sellers
-        Route::get('/sellers/show', [RestApiSellerController::class, 'show']); // Show seller by user_id
-        Route::get('/sellers/show_user_id', [RestApiSellerController::class, 'showUser']); // Show user_id by seller_id
+        Route::middleware(['web', 'auth.all'])->get('/sellers/show', [RestApiSellerController::class, 'show']); // Show seller by user_id
+        Route::middleware(['web', 'auth.all'])->get('/sellers/show_user_id', [RestApiSellerController::class, 'showUser']); // Show user_id by seller_id
         
 
 
@@ -67,21 +73,23 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/products/filter', [RestApiProductController::class, 'products_filter']);
 
 
-        //Rating products 
-        Route::get('/rating_products/list', [RestApiProductRatingController::class, 'index']); // List rating products
-        Route::post('/rating_products/add', [RestApiProductRatingController::class, 'store']); // Add rating product
+        //Rating products [Security done]
+        Route::middleware(['web', 'auth.employee'])->get('/rating_products/list', [RestApiProductRatingController::class, 'index']); // List rating products
+        Route::middleware(['web', 'auth.employee_and_client'])->post('/rating_products/add', [RestApiProductRatingController::class, 'store']); // Add rating product
+        //[ No security]
         Route::get('/rating_products/show/{id}', [RestApiProductRatingController::class, 'show']); // Show rating product by id
         Route::get('/rating_products/show_product/{id}', [RestApiProductRatingController::class, 'show_by_id_product']); // Show rating product by id_product
         Route::get('/rating_products/show_rating_product', [RestApiProductRatingController::class, 'show_rating_by_product_id']); // Show rating product by id_product
-        Route::delete('/rating_products/delete/{id}', [RestApiProductRatingController::class, 'destroy']); // Delete rating product
-        Route::put('/rating_products/update/{id}', [RestApiProductRatingController::class, 'update']); // Update rating product
-        Route::patch('/rating_products/update/{id}', [RestApiProductRatingController::class, 'update']); // Update rating product
+       
+        Route::middleware(['web', 'auth.all'])->delete('/rating_products/delete/{id}', [RestApiProductRatingController::class, 'destroy']); // Delete rating product
+        Route::middleware(['web', 'auth.employee_and_seller'])->put('/rating_products/update/{id}', [RestApiProductRatingController::class, 'update']); // Update rating product
+        Route::middleware(['web', 'auth.employee_and_seller'])->patch('/rating_products/update/{id}', [RestApiProductRatingController::class, 'update']); // Update rating product
         
         //Products [Security without destroy !!!]
         Route::middleware(['web', 'auth.employee'])->get('/products/list', [RestApiProductController::class, 'index']);   // List products
         Route::get('/products/{id}', [RestApiProductController::class, 'show']);   // Show product
         Route::middleware(['web', 'auth.seller'])->post('/products/add', [RestApiProductController::class, 'store']);   // Add product
-        Route::delete('/products/delete/{id}', [RestApiProductController::class, 'destroy']); // Delete product
+        Route::middleware(['web', 'auth.employee_and_seller'])->delete('/products/delete/{id}', [RestApiProductController::class, 'destroy']); // Delete product
         Route::middleware(['web', 'auth.seller'])->put('/products/update/{id}', [RestApiProductController::class, 'update']); // Update product
         Route::middleware(['web', 'auth.seller'])->patch('/products/update/{id}', [RestApiProductController::class, 'update']); // Update product
         Route::get('/products/list_seller/{id}', [RestApiProductController::class, 'showBySeller']); // Show product by id_seller
@@ -134,25 +142,28 @@ Route::middleware(['auth:api'])->group(function () {
         //Basket count[Security done]
 
         Route::middleware(['web', 'auth.client'])->get('/basket/count/{id}', [RestApiBasketController::class, 'count_product_in_basket']);  // Count product in basket
-        //Basket [Security whithout destroy session_shopping_by_user_id]
-        Route::middleware(['web', 'auth.all' ])->get('/basket/list', [RestApiBasketController::class, 'index']);
+
+        //Basket [Security done]
+        Route::middleware(['web', 'auth.employee' ])->get('/basket/list', [RestApiBasketController::class, 'index']);
         Route::middleware(['web', 'auth.client'])->post('/basket/add', [RestApiBasketController::class, 'store']);  // Add basket and update
         Route::middleware(['web', 'auth.client'])->put('/basket/update', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
         Route::middleware(['web', 'auth.client'])->patch('/basket/update', [RestApiBasketController::class, 'update']); // Update basket by id content_basket
         Route::middleware(['web', 'auth.client'])->delete('/basket/delete/{id}', [RestApiBasketController::class, 'destroy']); // Delete basket by id user 
-        Route::delete('/basket/destroy_session_shopping_by_user_id/{id}', [RestApiBasketController::class, 'destroy_session_shopping_by_user_id']); // Delete basket by id user  [Check security !!!!!!!]
+        Route::delete('/basket/destroy_session_shopping_by_user_id/{id}', [RestApiBasketController::class, 'destroy_session_shopping_by_user_id']); // Delete basket by id user
         Route::middleware(['web', 'auth.client'])->get('/basket/show_by_user_id/{id}', [RestApiBasketController::class, 'show_basket_user']); // Show basket by id user
 
-        //Rating seller  
-        Route::get('/rating_sellers/list', [RestApiSellerRatingController::class, 'index']);  // List rating sellers
-        Route::post('/rating_sellers/add', [RestApiSellerRatingController::class, 'store']);  // Add rating seller
+        
+        //Rating seller  [Security done]
+        Route::middleware(['web', 'auth.employee' ])->get('/rating_sellers/list', [RestApiSellerRatingController::class, 'index']);  // List rating sellers
+        Route::middleware(['web', 'auth.employee_and_client' ])->post('/rating_sellers/add', [RestApiSellerRatingController::class, 'store']);  // Add rating seller
         Route::get('/rating_sellers/show/{id}', [RestApiSellerRatingController::class, 'show']); // Show rating seller by id(One)
         Route::get('/rating_sellers/show_seller/{id}', [RestApiSellerRatingController::class, 'show_by_id_seller']); // Show rating seller by id_seller
         Route::get('/rating_sellers/show_rating_seller', [RestApiSellerRatingController::class, 'show_rating_by_seller_id']); // Show rating seller by id_seller
-        Route::delete('/rating_sellers/delete/{id}', [RestApiSellerRatingController::class, 'destroy']); // Delete rating seller
-        Route::put('/rating_sellers/update/{id}', [RestApiSellerRatingController::class, 'update']); // Update rating seller
-        Route::patch('/rating_sellers/update/{id}', [RestApiSellerRatingController::class, 'update']); // Update rating seller
+        Route::middleware(['web', 'auth.employee_and_client' ])->delete('/rating_sellers/delete/{id}', [RestApiSellerRatingController::class, 'destroy']); // Delete rating seller
+        Route::middleware(['web', 'auth.client' ])->put('/rating_sellers/update/{id}', [RestApiSellerRatingController::class, 'update']); // Update rating seller
+        Route::middleware(['web', 'auth.client' ])->patch('/rating_sellers/update/{id}', [RestApiSellerRatingController::class, 'update']); // Update rating seller
 
+        ####--> tu skończyłem 
         //Prize
         Route::get('/prizes/list', [RestApiPrizesController::class, 'index']);  // List prizes
         Route::post('/prizes/add', [RestApiPrizesController::class, 'store']);  // Add prize
@@ -163,7 +174,7 @@ Route::middleware(['auth:api'])->group(function () {
 
         
        //Point
-       Route::get('/points/list', [RestApiPointController::class, 'index']);  // List points
+       Route::middleware(['web', 'auth.employee' ])->get('/points/list', [RestApiPointController::class, 'index']);  // List points
         Route::post('/points/add', [RestApiPointController::class, 'store']);  // Add points
         Route::delete('/points/delete/{id}', [RestApiPointController::class, 'destroy']); // Delete points
         Route::get('/points/show_point_for_user', [RestApiPointController::class, 'show_point_for_user']); // Show points by client_id

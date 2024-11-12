@@ -8,11 +8,15 @@ use App\Http\Requests\SellerRatingRequest;
 use App\Http\Requests\UpdateSellerRatingRequest;
 use App\Models\Seller_Rating;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Client;
+use App\Models\Employee;
 
 class RestApiSellerRatingController extends Controller
 {
 
     protected $perPage = 20; // Number of records per page
+    
     /**
      * Display a listing of the resource.
      */
@@ -51,18 +55,27 @@ public function show_rating_by_seller_id(SellerIDRatingRequest $request)
      */
     public function store(SellerRatingRequest $request)
     {
+        $user_id_session = Auth::id();
         $data = $request->validated();
 
-        // Filter tags Html very Important !!!!
-        $data['content'] = strip_tags($data['content']);
+        if(Client::where('user_id', $user_id_session)->exists() || Employee::where('user_id', $user_id_session)->exists())
+        {
+            
+            // Filter tags Html very Important !!!!
+            $data['content'] = strip_tags($data['content']);
 
-        $rating_seller = new Seller_Rating();
-        $rating_seller->seller_id = $data['seller_id'];
-        $rating_seller->user_id = $data['user_id'];
-        $rating_seller->rating = $data['rating'];
-        $rating_seller->content = $data['content'];
-        $rating_seller->save();
-        return $responseContent = json_encode(['success' => true,'message' => 'Opinia została wysłana pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+            $rating_seller = new Seller_Rating();
+            $rating_seller->seller_id = $data['seller_id'];
+            $rating_seller->user_id = $data['user_id'];
+            $rating_seller->rating = $data['rating'];
+            $rating_seller->content = $data['content'];
+            $rating_seller->save();
+            return $responseContent = json_encode(['success' => true,'message' => 'Opinia została wysłana pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+        }
+        else
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Nie masz uprawnień do wystawienia opinii!'], JSON_UNESCAPED_UNICODE,403);
+        }
 
     }
 
@@ -104,10 +117,20 @@ public function show_rating_by_seller_id(SellerIDRatingRequest $request)
      */
     public function update($id , UpdateSellerRatingRequest $request)
     {
+        $user_id_session = Auth::id();
         $data = $request->validated();
         $rating_seller = Seller_Rating::find($id);
+
+        
+
+
        if($rating_seller!= null)
        {
+            if( $rating_seller->user_id != $user_id_session)
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Nie masz uprawnień do zaktualizowania tej opinii!'], JSON_UNESCAPED_UNICODE,403);
+            }
+
             $rating_seller->seller_id = $data['seller_id'] ?? $rating_seller->seller_id;
             $rating_seller->user_id = $data['user_id'] ?? $rating_seller->user_id;
             $rating_seller->rating = $data['rating'] ?? $rating_seller->rating;
@@ -123,9 +146,16 @@ public function show_rating_by_seller_id(SellerIDRatingRequest $request)
      */
     public function destroy($id)
     {
+        $user_id_session = Auth::id();
+
         $rating_seller = Seller_Rating::find($id);
+
         if($rating_seller != null)
         {
+            if($rating_seller->user_id != $user_id_session || Employee::where('user_id', $user_id_session)->exists())
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Nie masz uprawnień do usunięcia tej opinii!'], JSON_UNESCAPED_UNICODE,403);
+            }
             $rating_seller->delete();
             return $responseContent = json_encode(['success' => true,'message' => 'Opinia została usunięta pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
         }

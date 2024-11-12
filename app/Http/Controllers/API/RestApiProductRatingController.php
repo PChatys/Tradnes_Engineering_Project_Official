@@ -9,7 +9,9 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Http\Requests\UpdateProductRatingRequest;
 use App\Http\Requests\PrdouctIDRequest;
-
+use App\Models\Employee;
+use App\Models\Seller;
+use Illuminate\Support\Facades\Auth;
 
 class RestApiProductRatingController extends Controller
 {
@@ -124,17 +126,22 @@ class RestApiProductRatingController extends Controller
      */
     public function update($id, UpdateProductRatingRequest $request)
     {
+        $user_id_sesion = Auth::id();
 
         $data = $request->validated();
         $product_rating = Product_Rating::find($id);
         if($product_rating != null)
         {
-            $product_rating->product_id = $data['product_id'] ?? $product_rating->product_id;
-            $product_rating->user_id = $data['user_id'] ?? $product_rating->user_id;
-             $product_rating->rating = $data['rating'] ?? $product_rating->rating;
-            $product_rating->content = $data['content'] ?? $product_rating->content;
-             $product_rating->save();
-            return  $responseContent = json_encode(['success' => true,'message' => 'Opinia została zaktualizowana pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+            if($product_rating->user_id == $user_id_sesion || Employee::where('user_id',$user_id_sesion)->exists())
+            {
+                $product_rating->product_id = $data['product_id'] ?? $product_rating->product_id;
+                $product_rating->user_id = $data['user_id'] ?? $product_rating->user_id;
+                $product_rating->rating = $data['rating'] ?? $product_rating->rating;
+                $product_rating->content = $data['content'] ?? $product_rating->content;
+                $product_rating->save();
+                return  $responseContent = json_encode(['success' => true,'message' => 'Opinia została zaktualizowana pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+            }
+            else{ return  $responseContent = json_encode(['success' => true,'message' => 'Nie masz uprawnień do zaktualizowania tej opinii'], JSON_UNESCAPED_UNICODE,404); }
             
         }
         else
@@ -149,13 +156,23 @@ class RestApiProductRatingController extends Controller
      */
     public function destroy($id)
     {
+        $user_id_sesion = Auth::id();
+
+    
         $rating_product = Product_Rating::find($id);
-        if($rating_product != null)
-        {
-            $rating_product->delete();
-            return  $responseContent = json_encode(['success' => true,'message' => 'Opinia została usunięta pomyślnie'], JSON_UNESCAPED_UNICODE,200);
-            
-        }
-        return  $responseContent = json_encode(['success' => true,'message' => 'Opinia nie została znaleziona'], JSON_UNESCAPED_UNICODE,404);
+
+            if($rating_product != null)
+            {
+                if($rating_product->user_id == $user_id_sesion || Employee::where('user_id',$user_id_sesion)->exists() || 
+                    Seller::where('user_id', $user_id_sesion)->whereHas('product', function($query) use ($rating_product) {$query->where('product_id', $rating_product->product_id);})->exists())
+                {
+                    $rating_product->delete();
+                    return  $responseContent = json_encode(['success' => true,'message' => 'Opinia została usunięta pomyślnie'], JSON_UNESCAPED_UNICODE,200);
+                }
+                else{ return  $responseContent = json_encode(['success' => true,'message' => 'Nie masz uprawnień do usunięcia tej opinii'], JSON_UNESCAPED_UNICODE,404); }
+                
+            }
+            return  $responseContent = json_encode(['success' => true,'message' => 'Opinia nie została znaleziona'], JSON_UNESCAPED_UNICODE,404);
+       
     }
 }
