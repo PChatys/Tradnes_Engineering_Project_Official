@@ -41,7 +41,18 @@ export default function ShoppingCart({ auth }) {
             const cartResponse = await axios.get(
                 `/api/basket/show_by_user_id/${userId}`
             );
+
             const cartItemsGroupedBySeller = cartResponse.data;
+
+            if (!Array.isArray(cartItemsGroupedBySeller)) {
+                console.error(
+                    "Expected an array but got:",
+                    cartItemsGroupedBySeller
+                );
+                setCart([]);
+                setTotalPrice(0);
+                return;
+            }
 
             // Calculate total price using the helper function
             const total = calculateTotalPrice(cartItemsGroupedBySeller);
@@ -50,6 +61,7 @@ export default function ShoppingCart({ auth }) {
             setCart(cartItemsGroupedBySeller);
         } catch (error) {
             console.error("Error fetching cart:", error);
+            setCart([]); // Set an empty cart on error
         }
         setLoading(false);
     };

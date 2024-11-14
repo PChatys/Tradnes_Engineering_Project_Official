@@ -68,7 +68,8 @@ const MessageItem = ({ message, userId }) => {
                     {loadingProduct ? ( // Display LoadingDots while product is being fetched
                         <LoadingDots />
                     ) : (
-                        product && (
+                        product &&
+                        product.name && ( // Ensure product and product.name are defined
                             <Link
                                 href={route("product", {
                                     productName: formatProductNameToSlug(

@@ -105,7 +105,7 @@ Route::get('/koszyk', function () {
         return Inertia::render('NotFound');
     }
     return Inertia::render('ShoppingCart', [
-        'userId' => $user->id,
+        'userId' => auth()->user()->id,
     ]);
 })->middleware(['auth', 'verified'])->name('cart');
 
@@ -114,7 +114,7 @@ Route::get('/zamówienie', function () {
         return Inertia::render('NotFound');
     }
     return Inertia::render('DeliveryAndPayment', [
-        'userId' => $user->id, 
+        'userId' =>auth()->user()->id, 
     ]);
 })->middleware(['auth', 'verified'])->name('delivery-and-payment');
 
