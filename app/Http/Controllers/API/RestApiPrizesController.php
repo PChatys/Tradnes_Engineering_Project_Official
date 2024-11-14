@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use App\Http\Requests\PrizeRequest;
 use App\Http\Requests\UpdatePrizeRequest;
 use App\Models\Prize_Used;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Employee;
 
 class RestApiPrizesController extends Controller
 {
@@ -32,6 +34,12 @@ class RestApiPrizesController extends Controller
      */
     public function store(PrizeRequest $request)
     {
+        $user_session_id = Auth::id();
+        if($user_session_id!= $request->seller_id)
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak uprawnień do dodania nagrody!'], JSON_UNESCAPED_UNICODE,403);
+        }   
+
         $data = $request->validated();
         $prizes = new Prize();
         $prizes->seller_id = $data['seller_id'];
@@ -66,10 +74,18 @@ class RestApiPrizesController extends Controller
      */
     public function update($id, UpdatePrizeRequest $request)
     {
+        $user_session_id = Auth::id();
+        
         $data = $request->validated();
         $prizes = Prize::find($id);
         if($prizes != null)
         {
+
+            if($user_session_id!= $prizes->seller_id)
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Brak uprawnień do edycji nagrody!'], JSON_UNESCAPED_UNICODE,403);
+            }
+
             $prizes->seller_id = $data['seller_id']??$prizes->seller_id;
             $prizes->min_points = $data['min_points']??$prizes->min_points;
             $prizes->type_discount = $data['type_discount']??$prizes->type_discount;
@@ -78,6 +94,7 @@ class RestApiPrizesController extends Controller
             $prizes->start_date = $data['start_date']??$prizes->start_date;
             $prizes->end_date = $data['end_date']??$prizes->end_date;
             $prizes->save();
+
             return $responseContent = json_encode(['success' => true,'message' => 'Nagroda została zaktualizowana pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
         }
         else
@@ -91,22 +108,30 @@ class RestApiPrizesController extends Controller
      */
     public function destroy($id)
     {
+        $user_session_id = Auth::id();
         $prizes = Prize::find($id);
 
         if ($prizes != null) 
         {
-            $prize_used = Prize_Used::where('prize_id', $id)->get();
 
-            if ($prize_used->isNotEmpty()) 
+            if($user_session_id== $prizes->seller_id || Employee::where('user_id', $user_session_id)->exists())
             {
-                $prize_used->each(function($prize) {
-                    $prize->delete();
-                });
-            }
+             
+                $prize_used = Prize_Used::where('prize_id', $id)->get();
 
-        
-            $prizes->delete();
-            return $responseContent = json_encode(['success' => true,'message' => 'Nagroda została usunięta pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+                if ($prize_used->isNotEmpty()) 
+                {
+                    $prize_used->each(function($prize) { $prize->delete(); });
+                }
+
+            
+                $prizes->delete();
+                return $responseContent = json_encode(['success' => true,'message' => 'Nagroda została usunięta pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+            }
+            else
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Brak uprawnień do usunięcia nagrody!'], JSON_UNESCAPED_UNICODE,403);
+            }
         }
         else
         {

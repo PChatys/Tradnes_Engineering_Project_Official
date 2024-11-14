@@ -105,10 +105,15 @@ class RestApiFavoriteController extends Controller
      */
     public function destroy(FavoriteIDRequest $request)
     {
+        $user_id_session = Auth::id();
         $data = $request->validated();
         $favorite = Favorite::find($data['favorite_id']);
         if($favorite != null)
         {
+            if($user_id_session != $favorite->client->user_id)
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
+            }
             $favorite->delete();
             return $responseContent = json_encode(['success' => true,'message' => 'Produkt został usunięty z ulubionych pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
         }
