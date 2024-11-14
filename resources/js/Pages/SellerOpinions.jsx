@@ -32,14 +32,14 @@ export default function SellerOpinions({ sellerId, sellerName }) {
                 <div className="products-page">
                     <div className="opinions-container">
                         <h1>Opinie sprzedawcy</h1>
-                        {!user ? (
+                        {!auth.user ? (
                             <RatingForm
                                 sellerId={sellerId}
                                 auth={auth.user}
                                 refreshData={() => setCurrentPage(1)}
                             />
                         ) : (
-                            user.type !== 2 && (
+                            auth.user.type !== 2 && (
                                 <RatingForm
                                     sellerId={sellerId}
                                     auth={auth.user}

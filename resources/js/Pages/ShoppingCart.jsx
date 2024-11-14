@@ -50,6 +50,7 @@ export default function ShoppingCart({ auth }) {
                     cartItemsGroupedBySeller
                 );
                 setCart([]);
+                setLoading(false);
                 setTotalPrice(0);
                 return;
             }
