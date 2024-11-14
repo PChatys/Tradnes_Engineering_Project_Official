@@ -12,8 +12,10 @@ use App\Models\Seller;
 use App\Models\Company;
 use App\Models\Image_Company;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\API\RestApiMessageArchiveController;
+use App\Models\Employee;
 
 class RestApiUserArchiveController extends Controller
 {
@@ -22,6 +24,11 @@ class RestApiUserArchiveController extends Controller
      */
     public function store(UserArchiveRequest $request)
     {
+        $user_session_id = Auth::id();
+
+        if($user_session_id != $request->user_id && Client::where('user_id',$user_session_id)->exists() == false || Seller::where('user_id',$user_session_id)->exists() == false && $user_session_id!= $request->user_id || Employee::where('user_id',$user_session_id)->exists() == false){
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu'], JSON_UNESCAPED_UNICODE,403);
+        }
         // Start a database transaction
         DB::beginTransaction();
 

@@ -66,7 +66,7 @@ class RestApiProductRatingController extends Controller
      */
     public function store(ProductRatingRequest $request)
     {
-        $$user_id_sesion = Auth::id();
+        $user_id_sesion = Auth::id();
 
         if(Employee::where('user_id',$user_id_sesion)->exists() || Client::where('user_id',$user_id_sesion)->exists() && $request->user_id == $user_id_sesion)
         {

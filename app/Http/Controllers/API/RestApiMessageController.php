@@ -9,6 +9,7 @@ use App\Models\Chat;
 use App\Http\Requests\MessageRequest;
 use App\Models\Attachment;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class RestApiMessageController extends Controller
 {
@@ -180,7 +181,7 @@ class RestApiMessageController extends Controller
      */
     public function show_chat_id($id)
     {
-        
+        $user_id_session = Auth::id();
         $messages = Message::with([
             'message_sender_id.client:client_id,name,surname,phone_number',
             'message_sender_id.seller:seller_id,name,surname,phone_number',
@@ -189,6 +190,10 @@ class RestApiMessageController extends Controller
             'message_attachment_id:attachment_id,name,proper_name,path'
         ])->where('chat_id', $id)->get(['message_id', 'chat_id', 'sender_id', 'reciver_id', 'content', 'date_time_of_send', 'attachment_id']);
     
+        if ($messages->isEmpty() || ($messages->first()->message_sender_id != $user_id_session && $messages->first()->message_reciver_id != $user_id_session)) {
+            return response()->json(['success' => false, 'message' => 'Nie masz dostępu do tej konwersacji!'], 403, [], JSON_UNESCAPED_UNICODE);
+        }
+
         // Check if there are any messages
         if ($messages->isEmpty()) {
             return response()->json(['success' => false, 'message' => 'Nie znaleziono chatu w bazie danych!'], 404, [], JSON_UNESCAPED_UNICODE);
@@ -238,6 +243,11 @@ class RestApiMessageController extends Controller
 
     public function show_chat_by_user_id($id)
     {
+        $user_id_session = Auth::id();
+        if($user_id_session != $id)
+        {
+            return response()->json(['success' => false, 'message' => 'Nie masz dostępu do tej konwersacji!'], 403, [], JSON_UNESCAPED_UNICODE);
+        }
         $messages = Message::with([
             'message_sender_id.client:client_id,name,surname,phone_number',
             'message_sender_id.seller:seller_id,name,surname,phone_number',
@@ -249,6 +259,7 @@ class RestApiMessageController extends Controller
         ->orWhere('reciver_id', $id)
         ->get(['message_id', 'chat_id', 'sender_id', 'reciver_id', 'content', 'date_time_of_send', 'attachment_id']);
             
+
         // Check if there are any messages
         if ($messages->isEmpty()) {
             return response()->json(['success' => false, 'message' => 'Brak konwersacji dla dannego użytkownika!'], 404, [], JSON_UNESCAPED_UNICODE);

@@ -20,7 +20,11 @@ use App\Http\Requests\ListOrderItemsRequest;
 use App\Http\Requests\OrderListSellerRequest;
 use App\Http\Requests\OrderSellerIDRequest;
 use App\Http\Requests\PaymentRequest;
+use App\Models\Employee;
+use App\Models\Seller;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Client;
 
 class RestApiOrderController extends Controller
 {
@@ -54,6 +58,13 @@ class RestApiOrderController extends Controller
 
     public function index_order_seller_id(OrderSellerIDRequest $request)
     {
+        $user_session_id = Auth::id();
+        $seller_id = Seller::where('user_id', $user_session_id)->first()->seller_id;
+
+        if($user_session_id!= $request->seller_id && Seller::where('user_id', $user_session_id)->exists() == false)
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Nie masz dostępu do tego zasobu!'], JSON_UNESCAPED_UNICODE, 401);
+        }
         $data = $request->validated();
         $orders_seller = Order_Seller::with([
             'detail_order'=> function($query){
@@ -81,6 +92,26 @@ class RestApiOrderController extends Controller
     // Display product in order by order order_id
     public function show_items_in_order(ListOrderItemsRequest $request)
     {
+        $user_session_id = Auth::id();
+        // Download all items from the order
+        $order_user_id = Detail_Order::where('order_id', $request->order_id)->first()?->user_id;
+
+        // Check if the user has access to the resource
+        $order_seller_id = null;
+        if (is_null($order_user_id)) {
+            $order_seller_id = Order_Seller::where('order_id', $request->order_id)->first()?->seller_id;
+        }
+
+        // Check if the user has access to the resource
+        if (
+            ($user_session_id != $order_user_id && !Client::where('user_id', $user_session_id)->exists()) &&
+            ($user_session_id != $order_seller_id && !Seller::where('user_id', $user_session_id)->exists()) &&
+            !Employee::where('user_id', $user_session_id)->exists()
+        ) 
+        {
+            return response()->json(['success' => false, 'message' => 'Nie masz dostępu do tego zasobu!'], 401, [], JSON_UNESCAPED_UNICODE);
+        }
+
         $data = $request->validated();
     
         $items = List_Order_Items::with(['product.image_product'])->where('order_id', $data['order_id'])->get(['order_id', 'product_id', 'quantity', 'price'])
@@ -204,6 +235,12 @@ class RestApiOrderController extends Controller
      */
     public function store(OrderRequest $request)
     {
+        $user_session_id = Auth::id();
+        if($user_session_id != $request->user_id && Client::where('user_id', $user_session_id)->exists() == false || Employee::where('user_id', $user_session_id)->exists() == false)
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Nie jesteś zalogowany!'], JSON_UNESCAPED_UNICODE, 401);
+        }
+
         DB::beginTransaction();
 
         try {

@@ -7,7 +7,10 @@ use App\Models\Conditions_For_Awarding_Points;
 use Illuminate\Http\Request;
 use App\Http\Requests\ConditionsForAwardingPointsRequest;
 use App\Http\Requests\UpdateConditionsForAwardingPointsRequest;
+use App\Models\Seller;
 use Illuminate\Validation\ConditionalRules;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Employee;
 
 class RestApiConditionsForAwardingPointsController extends Controller
 {
@@ -31,6 +34,13 @@ class RestApiConditionsForAwardingPointsController extends Controller
      */
     public function store(ConditionsForAwardingPointsRequest $request)
     {
+        $user_id_session = Auth::id();
+        $seller_id = Seller::where('user_id', $user_id_session)->first()->seller_id;
+        if($user_id_session != $seller_id)
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Sprzedawca nie może dodać warunków przyznawania punktów!'], JSON_UNESCAPED_UNICODE,404);
+        }
+
         $data = $request->validated();
         $conditions_for_awarding_points = new Conditions_For_Awarding_Points();
         $conditions_for_awarding_points->seller_id = $data['seller_id'];
@@ -61,11 +71,18 @@ class RestApiConditionsForAwardingPointsController extends Controller
      */
     public function update($id , UpdateConditionsForAwardingPointsRequest $request)
     {
+        $user_id_session = Auth::id();
+        $client_id = Seller::where('user_id', $user_id_session)->first()->seller_id;
         $conditions_for_awarding_points = Conditions_For_Awarding_Points::find($id);
         $data = $request->validated();
 
         if($conditions_for_awarding_points != null)
         {
+            if($client_id != $conditions_for_awarding_points->seller_id );
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Sprzedawca nie może edytować warunków przyznawania punktów!'], JSON_UNESCAPED_UNICODE,404);
+            }
+            
             $conditions_for_awarding_points->seller_id = $data['seller_id']??$conditions_for_awarding_points->seller_id;
             $conditions_for_awarding_points->amount_divisor = $data['amount_divisor']??$conditions_for_awarding_points->amount_divisor;
             $conditions_for_awarding_points->points = $data['points']??$conditions_for_awarding_points->points;
@@ -85,9 +102,15 @@ class RestApiConditionsForAwardingPointsController extends Controller
      */
     public function destroy($id)
     {
+        $user_id_session = Auth::id();
+        $seller_id = Seller::where('user_id', $user_id_session)->first()->seller_id;
         $conditions_for_awarding_points = Conditions_For_Awarding_Points::find($id);
         if($conditions_for_awarding_points)
         {
+            if($user_id_session != $conditions_for_awarding_points->seller_id || Employee::where('user_id', $user_id_session)->exists());
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Sprzedawca nie może usunąć warunków przyznawania punktów!'], JSON_UNESCAPED_UNICODE,404);
+            }
             $conditions_for_awarding_points->delete();
             return $responseContent = json_encode(['success' => true,'message' => 'Warunki przyznawania punktów zostały usunięte pomyślnie!'], JSON_UNESCAPED_UNICODE,200);    
         }
