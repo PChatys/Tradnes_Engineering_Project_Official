@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Http\Requests\UpdateProductRatingRequest;
 use App\Http\Requests\PrdouctIDRequest;
+use App\Models\Client;
 use App\Models\Employee;
 use App\Models\Seller;
 use Illuminate\Support\Facades\Auth;
@@ -65,17 +66,26 @@ class RestApiProductRatingController extends Controller
      */
     public function store(ProductRatingRequest $request)
     {
-        $data = $request->validated();
+        $$user_id_sesion = Auth::id();
 
+        if(Employee::where('user_id',$user_id_sesion)->exists() || Client::where('user_id',$user_id_sesion)->exists() && $request->user_id == $user_id_sesion)
+        {
 
-        $rating_product = new Product_Rating();
-        $rating_product->product_id = $data['product_id'];
-        $rating_product->user_id = $data['user_id'];
-        $rating_product->rating = $data['rating'];
-        $rating_product->content = $data['content']?? null;
-        $rating_product->save();
-        //return response()->json(['success' => true, 'message' => 'Opinia zostala wysawiona pomyślie'], 200);
-      return  $responseContent = json_encode(['success' => true,'message' => 'Opinia zostala wysawiona pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+            $data = $request->validated();
+
+            $rating_product = new Product_Rating();
+            $rating_product->product_id = $data['product_id'];
+            $rating_product->user_id = $data['user_id'];
+            $rating_product->rating = $data['rating'];
+            $rating_product->content = $data['content']?? null;
+            $rating_product->save();
+            //return response()->json(['success' => true, 'message' => 'Opinia zostala wysawiona pomyślie'], 200);
+            return  $responseContent = json_encode(['success' => true,'message' => 'Opinia zostala wysawiona pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
+        }
+        else
+        {
+            return  $responseContent = json_encode(['success' => true,'message' => 'Nie masz uprawnień do dodania opinii'], JSON_UNESCAPED_UNICODE,404);
+        }
     }
 
     /**

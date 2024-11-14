@@ -61,8 +61,9 @@ Route::middleware('guest')->group(function () {
         
         //Sellers [ Security done]
         Route::middleware(['web', 'auth.employee'])->get('/sellers/list', [RestApiSellerController::class, 'index']); // List sellers
-        Route::middleware(['web', 'auth.all'])->get('/sellers/show', [RestApiSellerController::class, 'show']); // Show seller by user_id
-        Route::middleware(['web', 'auth.all'])->get('/sellers/show_user_id', [RestApiSellerController::class, 'showUser']); // Show user_id by seller_id
+        //[ No security]
+        Route::get('/sellers/show', [RestApiSellerController::class, 'show']); // Show seller by user_id
+        Route::get('/sellers/show_user_id', [RestApiSellerController::class, 'showUser']); // Show user_id by seller_id
         
 
 
@@ -80,7 +81,7 @@ Route::middleware('guest')->group(function () {
         Route::get('/rating_products/show/{id}', [RestApiProductRatingController::class, 'show']); // Show rating product by id
         Route::get('/rating_products/show_product/{id}', [RestApiProductRatingController::class, 'show_by_id_product']); // Show rating product by id_product
         Route::get('/rating_products/show_rating_product', [RestApiProductRatingController::class, 'show_rating_by_product_id']); // Show rating product by id_product
-       
+        //[Security done]
         Route::middleware(['web', 'auth.all'])->delete('/rating_products/delete/{id}', [RestApiProductRatingController::class, 'destroy']); // Delete rating product
         Route::middleware(['web', 'auth.employee_and_seller'])->put('/rating_products/update/{id}', [RestApiProductRatingController::class, 'update']); // Update rating product
         Route::middleware(['web', 'auth.employee_and_seller'])->patch('/rating_products/update/{id}', [RestApiProductRatingController::class, 'update']); // Update rating product
@@ -163,27 +164,27 @@ Route::middleware('guest')->group(function () {
         Route::middleware(['web', 'auth.client' ])->put('/rating_sellers/update/{id}', [RestApiSellerRatingController::class, 'update']); // Update rating seller
         Route::middleware(['web', 'auth.client' ])->patch('/rating_sellers/update/{id}', [RestApiSellerRatingController::class, 'update']); // Update rating seller
 
-        ####--> tu skończyłem 
+        
         //Prize
-        Route::get('/prizes/list', [RestApiPrizesController::class, 'index']);  // List prizes
-        Route::post('/prizes/add', [RestApiPrizesController::class, 'store']);  // Add prize
-        Route::delete('/prizes/delete/{id}', [RestApiPrizesController::class, 'destroy']); // Delete prize
-        Route::put('/prizes/update/{id}', [RestApiPrizesController::class, 'update']); // Update prize
-        Route::patch('/prizes/update/{id}', [RestApiPrizesController::class, 'update']); // Update prize
-        Route::get('/prizes/list_seller/{id}', [RestApiPrizesController::class, 'show_by_seller']); // Show prize by id_seller
+        Route::middleware(['web', 'auth.employee' ])->get('/prizes/list', [RestApiPrizesController::class, 'index']);  // List prizes
+        Route::middleware(['web', 'auth.seller'])->post('/prizes/add', [RestApiPrizesController::class, 'store']);  // Add prize
+        Route::middleware(['web', 'auth.employee_and_seller'])->delete('/prizes/delete/{id}', [RestApiPrizesController::class, 'destroy']); // Delete prize
+        Route::middleware(['web', 'auth.seller'])->put('/prizes/update/{id}', [RestApiPrizesController::class, 'update']); // Update prize
+        Route::middleware(['web', 'auth.seller'])->patch('/prizes/update/{id}', [RestApiPrizesController::class, 'update']); // Update prize
+        Route::middleware(['web', 'auth.all'])->get('/prizes/list_seller/{id}', [RestApiPrizesController::class, 'show_by_seller']); // Show prize by id_seller
 
         
        //Point
        Route::middleware(['web', 'auth.employee' ])->get('/points/list', [RestApiPointController::class, 'index']);  // List points
-        Route::post('/points/add', [RestApiPointController::class, 'store']);  // Add points
-        Route::delete('/points/delete/{id}', [RestApiPointController::class, 'destroy']); // Delete points
-        Route::get('/points/show_point_for_user', [RestApiPointController::class, 'show_point_for_user']); // Show points by client_id
-        Route::get('/points/show_point_for_user_shop', [RestApiPointController::class, 'show_point_for_user_shop']); // Show points by client_id and seller_id
-
+        Route::middleware(['web', 'auth.all'])->post('/points/add', [RestApiPointController::class, 'store']);  // Add points
+        Route::middleware(['web', 'auth.employee_and_seller'])->delete('/points/delete/{id}', [RestApiPointController::class, 'destroy']); // Delete points
+        Route::middleware(['web', 'auth.all'])->get('/points/show_point_for_user', [RestApiPointController::class, 'show_point_for_user']); // Show points by client_id
+        Route::middleware(['web', 'auth.all'])->get('/points/show_point_for_user_shop', [RestApiPointController::class, 'show_point_for_user_shop']); // Show points by client_id and seller_id
+####--> tu skończyłem 
         //Prize usage
-        Route::get('/prizes_usage/list', [RestApiPrizeUsedController::class, 'index']);  // List prizes usage
-        Route::post('/prizes_usage/add', [RestApiPrizeUsedController::class, 'store']);  // Add prize usage
-        Route::delete('/prizes_usage/delete/{id}', [RestApiPrizeUsedController::class, 'destroy']); // Delete prize usage
+        Route::middleware(['web', 'auth.employee' ])->get('/prizes_usage/list', [RestApiPrizeUsedController::class, 'index']);  // List prizes usage
+        Route::middleware(['web', 'auth.client'])->post('/prizes_usage/add', [RestApiPrizeUsedController::class, 'store']);  // Add prize usage
+        Route::middleware(['web', 'auth.employee_and_client'])->delete('/prizes_usage/delete/{id}', [RestApiPrizeUsedController::class, 'destroy']); // Delete prize usage
        
         //Conditions_for_awarding_points
         Route::get('/conditions_for_awarding_points/list', [RestApiConditionsForAwardingPointsController::class, 'index']);  // List conditions for awarding points

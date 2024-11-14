@@ -318,93 +318,96 @@ class RestApiProductController extends Controller
 
         $user_session_id = Auth::id();
         $seller_session_id = Seller::where('user_id', $user_session_id)->first();
-        if($seller_session_id != $request->seller_id)
+        if($seller_session_id == $request->seller_id && Seller::where('user_id', $user_session_id)->exists()) 
         {
-            return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
-        }
-
-        $table_image_name = [] ;
-        $table_path =[];
-        DB::beginTransaction();  
-        try {
-            
-            $data = $request->validated();
-            $imagesNames = $request->input('image_name');
-    
-           // Upload the image file to the server
-            ///////////////////////////////////////////////////////////////////////////
-            // Check if the image file was uploaded
-            $files = $request->file('image_file');
-            
-            if (!$files) 
-            {
-                return response()->json(['success' => false, 'message' => 'Plik nie został przesłany'], 400);
-            }
-            // Check if the default path exists, if not, create it
-            if (!Storage::disk('public')->exists($this->path_defult)) 
-            {
-                 Storage::disk('public')->makeDirectory($this->path_defult);
-            }
-
-            // Check if the image file is valid
-            foreach($files as $file)
-            {
-
-                $size = $file->getSize();
-
-                if($size >1500000)
+         
+            $table_image_name = [] ;
+            $table_path =[];
+            DB::beginTransaction();  
+            try {
+                
+                $data = $request->validated();
+                $imagesNames = $request->input('image_name');
+        
+            // Upload the image file to the server
+                ///////////////////////////////////////////////////////////////////////////
+                // Check if the image file was uploaded
+                $files = $request->file('image_file');
+                
+                if (!$files) 
                 {
-                    return $responseContent = json_encode(['success' => false,'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE,500);
+                    return response()->json(['success' => false, 'message' => 'Plik nie został przesłany'], 400);
+                }
+                // Check if the default path exists, if not, create it
+                if (!Storage::disk('public')->exists($this->path_defult)) 
+                {
+                    Storage::disk('public')->makeDirectory($this->path_defult);
+                }
+
+                // Check if the image file is valid
+                foreach($files as $file)
+                {
+
+                    $size = $file->getSize();
+
+                    if($size >1500000)
+                    {
+                        return $responseContent = json_encode(['success' => false,'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE,500);
+                    }
+                    
+                    // Create a new product using the validated data
+                    $generateProperName = $this->generateProperName(). '.webp';
+                    $path =asset('storage/' . $this->path_defult . $generateProperName); 
+                    
+                    $table_image_name[] = $generateProperName;
+                    $table_path[] = $path;
+
+                    // Convert the image to WebP format
+                    $manager = ImageManager::gd();
+                    $image = $manager->read($file);
+                    $encoded_file =$image->toWebp(90);
+                    
+
+                    // Save the image file to the server
+                    Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
                 }
                 
-                // Create a new product using the validated data
-                $generateProperName = $this->generateProperName(). '.webp';
-                $path =asset('storage/' . $this->path_defult . $generateProperName); 
-                
-                $table_image_name[] = $generateProperName;
-                $table_path[] = $path;
-
-                // Convert the image to WebP format
-                $manager = ImageManager::gd();
-                $image = $manager->read($file);
-                $encoded_file =$image->toWebp(90);
-                
-
-                // Save the image file to the server
-                Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
-            }
+                $length = count($table_image_name);
             
-            $length = count($table_image_name);
-        
-            ///////////////////////////////////////////////////////////////////////////
+                ///////////////////////////////////////////////////////////////////////////
 
-            $product = Product::create([
-                'seller_id' => $data['seller_id'],
-                'name' => $data['name'],
-                'price' => $data['price'],
-                'quantity' => $data['quantity'],
-                'condition' => $data['condition'],
-                'description' => $data['description'],
-                'category_id' => $data['category_id']
-            ]);
-            // Create a new image associated with the product
-            for( $i=0; $i <$length; $i++)
-            {
-            
-                Image_Product::create([
-                    'product_id' => $product->product_id,
-                    'image_name' => $imagesNames[$i],
-                    'path' => $table_path[$i],
-                    'image_proper_name' => $table_image_name[$i], // Generate proper name
+                $product = Product::create([
+                    'seller_id' => $data['seller_id'],
+                    'name' => $data['name'],
+                    'price' => $data['price'],
+                    'quantity' => $data['quantity'],
+                    'condition' => $data['condition'],
+                    'description' => $data['description'],
+                    'category_id' => $data['category_id']
                 ]);
-            
+                // Create a new image associated with the product
+                for( $i=0; $i <$length; $i++)
+                {
+                
+                    Image_Product::create([
+                        'product_id' => $product->product_id,
+                        'image_name' => $imagesNames[$i],
+                        'path' => $table_path[$i],
+                        'image_proper_name' => $table_image_name[$i], // Generate proper name
+                    ]);
+                
+                }
+                DB::commit();
+                return  $responseContent = json_encode(['success' => true,'message' => 'Produkt utworzony pomyślnie'], JSON_UNESCAPED_UNICODE,200);
+            } catch (\Exception $e) {
+                
+                DB::rollBack();
+                return  $responseContent = json_encode(['success' => false,'message' => 'Błąd podczas tworzenia produktu'], JSON_UNESCAPED_UNICODE,500);
             }
-            DB::commit();
-            return  $responseContent = json_encode(['success' => true,'message' => 'Produkt utworzony pomyślnie'], JSON_UNESCAPED_UNICODE,200);
-        } catch (\Exception $e) {
-            
-            DB::rollBack();
-            return  $responseContent = json_encode(['success' => false,'message' => 'Błąd podczas tworzenia produktu'], JSON_UNESCAPED_UNICODE,500);
+        }
+        else
+        {
+            return  $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
         }
     }
 

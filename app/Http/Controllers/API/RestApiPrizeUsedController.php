@@ -10,6 +10,9 @@ use App\Http\Requests\UpdatePrizeUsedRequest;
 use App\Models\Point;
 use App\Models\Prize;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Seller;
+use App\Models\Client;
 
 class RestApiPrizeUsedController extends Controller
 {
@@ -34,40 +37,49 @@ class RestApiPrizeUsedController extends Controller
      */
     public function store(PrizeUsedRequest $request)
     {
-        $data = $request->validated();
 
-        try {
-            DB::beginTransaction();
+        $user_id_session = Auth::id();
+        if($user_id_session = $request->client_id && Client::where('user_id', $user_id_session)->exists())
+        {
+            $data = $request->validated();
 
-            $prize = Prize::find($data['prize_id']);
-            $points = Point::where('client_id', $data['client_id'])->where('seller_id', $prize->seller_id)->first();
-            
+            try {
+                DB::beginTransaction();
 
-            if ($points) {
-                if ($points->points >= $prize->min_points) {
-                    // Subtract points from client
-                    $points->points = $points->points - $prize->min_points;
-                    $points->save();
+                $prize = Prize::find($data['prize_id']);
+                $points = Point::where('client_id', $data['client_id'])->where('seller_id', $prize->seller_id)->first();
+                
 
-                    // Add new prize used
-                    $prizes_used = new Prize_Used();
-                    $prizes_used->prize_id = $data['prize_id'];
-                    $prizes_used->client_id = $data['client_id'];
-                    $prizes_used->used_date = $data['used_date'];
-                    $prizes_used->save();
+                if ($points) {
+                    if ($points->points >= $prize->min_points) {
+                        // Subtract points from client
+                        $points->points = $points->points - $prize->min_points;
+                        $points->save();
 
-                    DB::commit();
-                    return response()->json(['success' => true, 'message' => 'Nagroda została dodana pomyślnie!'], 200, [], JSON_UNESCAPED_UNICODE);
+                        // Add new prize used
+                        $prizes_used = new Prize_Used();
+                        $prizes_used->prize_id = $data['prize_id'];
+                        $prizes_used->client_id = $data['client_id'];
+                        $prizes_used->used_date = $data['used_date'];
+                        $prizes_used->save();
 
+                        DB::commit();
+                        return response()->json(['success' => true, 'message' => 'Nagroda została dodana pomyślnie!'], 200, [], JSON_UNESCAPED_UNICODE);
+
+                    } 
+                    else { return response()->json(['success' => false, 'message' => 'Klient nie ma wystarczającej ilości punktów!'], 404, [], JSON_UNESCAPED_UNICODE); }
                 } 
-                else { return response()->json(['success' => false, 'message' => 'Klient nie ma wystarczającej ilości punktów!'], 404, [], JSON_UNESCAPED_UNICODE); }
+                else { return response()->json(['success' => false, 'message' => 'Klient nie ma wystarczającej ilości punktów!'], 404, [], JSON_UNESCAPED_UNICODE);}
             } 
-            else { return response()->json(['success' => false, 'message' => 'Klient nie ma wystarczającej ilości punktów!'], 404, [], JSON_UNESCAPED_UNICODE);}
-        } 
-        catch (\Exception $e) {
-            
-            DB::rollBack();
-            return response()->json(['success' => false, 'message' => 'Wystąpił błąd podczas przetwarzania transakcji.'], 500, [], JSON_UNESCAPED_UNICODE);
+            catch (\Exception $e) {
+                
+                DB::rollBack();
+                return response()->json(['success' => false, 'message' => 'Wystąpił błąd podczas przetwarzania transakcji.'], 500, [], JSON_UNESCAPED_UNICODE);
+            }
+        }
+        else
+        {
+            return response()->json(['success' => false, 'message' => 'Nie masz uprawnień do dodawania nagród!'], 403, [], JSON_UNESCAPED_UNICODE);
         }
     }
     /**
@@ -92,10 +104,15 @@ class RestApiPrizeUsedController extends Controller
      */
     public function destroy($id)
     {
-        
+        $user_id_session = Auth::id();
+        $client_id = Client::where('user_id', $user_id_session)->first()->client_id;
         $prizes_used = Prize_Used::find($id);
         if($prizes_used != null)
         {
+            if($prizes_used->client_id != $client_id)
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Nie masz uprawnień do usuwania nagród!'], JSON_UNESCAPED_UNICODE,403);    
+            }
             $prizes_used->delete();
             return $responseContent = json_encode(['success' => true,'message' => 'Nagroda została usunięta pomyślnie!'], JSON_UNESCAPED_UNICODE,200);    
         }

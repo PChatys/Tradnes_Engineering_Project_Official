@@ -36,7 +36,13 @@ class RestApiBasketController extends Controller
 
     public function count_product_in_basket($id)
     {
+        $user_id_session = Auth::id();
         $find_shopping_session = Shopping_Session::where('user_id', $id)->first();
+        if($user_id_session != $id)
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak uprawnień do wyświetlenia koszyka'], JSON_UNESCAPED_UNICODE, 403);
+        }
+
         if ($find_shopping_session != null) 
         {
             $find_basket = Basket::where('session_id', $find_shopping_session->session_id)->first();
@@ -71,6 +77,11 @@ class RestApiBasketController extends Controller
      */
     public function store(BasketRequest $request)
     {
+        $user_id_session = Auth::id();
+        if($user_id_session != $request->user_id)
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak uprawnień do dodania produktu do koszyka'], JSON_UNESCAPED_UNICODE, 403);
+        }
         DB::beginTransaction();  
         try {
             $data = $request->validated();
@@ -219,6 +230,7 @@ class RestApiBasketController extends Controller
      */
     public function update( UpdateBasketRequest $request)
     {
+
         DB::beginTransaction();  
         try {
             $data = $request->validated();
@@ -270,9 +282,17 @@ class RestApiBasketController extends Controller
      */
     public function destroy($id)
     {
+        $user_id_session = Auth::id();
         DB::beginTransaction(); 
         try {
+            
             $find_shopping_session = Shopping_Session::where('user_id', $id)->first();
+
+            if($user_id_session != $id)
+            {
+                return $responseContent = json_encode(['success' => false, 'message' => 'Brak uprawnień do usunięcia koszyka'], JSON_UNESCAPED_UNICODE, 403);
+            }
+
             if ($find_shopping_session != null) 
             {
                 $find_basket = Basket::where('session_id', $find_shopping_session->session_id)->first();
