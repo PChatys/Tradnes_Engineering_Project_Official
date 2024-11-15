@@ -22,6 +22,10 @@ use App\Models\Product_Rating;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use App\Http\Requests\OrderArchiveIDRequest;
+use App\Models\Employee;
+use App\Models\Order_Seller;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Client;
 
 
 class RestApiOrderArchiveController extends Controller
@@ -51,104 +55,143 @@ class RestApiOrderArchiveController extends Controller
 
     public function show_by_order_id(OrderArchiveIDRequest $request)
     {
-        $data = $request->validated();
-        $order_archive = Order_Archive::where('order_id',$data['order_id'])->with([
-            'shipping_address_archive'=> function($query){
-                $query->select('address_id','name','surname','phone_number');
-            },])->paginate($this->perPage);
+        $user_session_id = Auth::id();
 
-        return response()->json($order_archive);
+        if(Client::where('user_id',$user_session_id)->exists() && Detail_Order::where('user_id',$user_session_id)->where('order_id',$request->order_id)->exists()
+        || Seller::where('user_id',$user_session_id)->exists() && Order_Seller::where('seller_id',Seller::where('user_id',$user_session_id)->first()->seller_id)->where('order_id',$request->order_id)->exists()
+        || Employee::where('user_id',$user_session_id)->exists()
+        )
+        {       
+
+            $data = $request->validated();
+            $order_archive = Order_Archive::where('order_id',$data['order_id'])->with([
+                'shipping_address_archive'=> function($query){
+                    $query->select('address_id','name','surname','phone_number');
+                },])->paginate($this->perPage);
+
+            return response()->json($order_archive);
+        }
+        else
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zamówienia!'], JSON_UNESCAPED_UNICODE,403);
+        }
 
     }
 
     public function show_items_in_order(OrderArchiveIDRequest $request)
     {
-        $data = $request->validated();
-
         
-        $items = Ordered_Product_Archive::with('product_archive.image_archive', 'product_archive.user_archive')
-            ->where('order_id', $data['order_id']) 
-            ->get() 
-            ->mapToGroups(function ($item) {
-                
+        $user_session_id = Auth::id();
 
-                //Each item in the collection represents a product in the order.
-                $product = $item->product_archive;
-                $user = $product->user_archive;
+        if(Client::where('user_id',$user_session_id)->exists() && Detail_Order::where('user_id',$user_session_id)->where('order_id',$request->order_id)->exists()
+        || Seller::where('user_id',$user_session_id)->exists() && Order_Seller::where('seller_id',Seller::where('user_id',$user_session_id)->first()->seller_id)->where('order_id',$request->order_id)->exists()
+        || Employee::where('user_id',$user_session_id)->exists()
+        )
+        { 
+            $data = $request->validated();
 
-                // Groupping products by seller
-                return [
-                    $user->user_id => [
-                        'order_id' => $item->order_id,
-                        'quantity' => $item->quantity,
-                        'price' => $item->price,
-                        'product_archive' => [
-                            'product_archive_id' => $product->product_archive_id,
-                            'name' => $product->name,
-                            //'description' => $product->description,
-                            'price' => $product->price,
-                            'condition' => $product->condition,
-                            //'category_name' => $product->category_name,
-                            'company_name' => $product->company_name,
-                            'image_archive' => [
-                                'image_proper_name' => $product->image_archive->pluck('image_proper_name'),
-                                'path' => $product->image_archive->pluck('path')
+            
+            $items = Ordered_Product_Archive::with('product_archive.image_archive', 'product_archive.user_archive')
+                ->where('order_id', $data['order_id']) 
+                ->get() 
+                ->mapToGroups(function ($item) {
+                    
+
+                    //Each item in the collection represents a product in the order.
+                    $product = $item->product_archive;
+                    $user = $product->user_archive;
+
+                    // Groupping products by seller
+                    return [
+                        $user->user_id => [
+                            'order_id' => $item->order_id,
+                            'quantity' => $item->quantity,
+                            'price' => $item->price,
+                            'product_archive' => [
+                                'product_archive_id' => $product->product_archive_id,
+                                'name' => $product->name,
+                                //'description' => $product->description,
+                                'price' => $product->price,
+                                'condition' => $product->condition,
+                                //'category_name' => $product->category_name,
+                                'company_name' => $product->company_name,
+                                'image_archive' => [
+                                    'image_proper_name' => $product->image_archive->pluck('image_proper_name'),
+                                    'path' => $product->image_archive->pluck('path')
+                                ],
                             ],
-                        ],
-                    ]
-                ];
-            })
-            ->map(function ($items, $seller) {
-                // Return the seller's ID and all products from the order
-                return [
-                    'user_id' => $seller,
-                    'products_archive' => $items->all()
-                ];
-            });
+                        ]
+                    ];
+                })
+                ->map(function ($items, $seller) {
+                    // Return the seller's ID and all products from the order
+                    return [
+                        'user_id' => $seller,
+                        'products_archive' => $items->all()
+                    ];
+                });
 
-        // iF there are no products in the order, return an error message
-        if ($items->isEmpty()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Brak produktów w zamówieniu!'
-            ], 404, [], JSON_UNESCAPED_UNICODE);
+            // iF there are no products in the order, return an error message
+            if ($items->isEmpty()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Brak produktów w zamówieniu!'
+                ], 404, [], JSON_UNESCAPED_UNICODE);
+            }
+
+            
+            return response()->json($items->values());
         }
-
-        
-        return response()->json($items->values());
+        else
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zamówienia!'], JSON_UNESCAPED_UNICODE,403);
+        }
     }
 
 
     public function show_order_address(OrderArchiveIDRequest $request)
     {
-        $data = $request->validated();
         
-        
-        $order = Order_Archive::with('shipping_address_archive')->where('order_id', $data['order_id'])->first();
-        
+        $user_session_id = Auth::id();
 
-        if (!$order) {  return response()->json(['success' => false,'message' => 'Brak adresu w archiwum numer: ' . $data['order_id']], 404, [], JSON_UNESCAPED_UNICODE); }
-        
-        // Create a response with the address from the archive
-        $response = [
-            'order_archive_id' => $order->order_archive_id,
-            'order_id' => $order->order_id,
-            'address_id' => $order->address_id,
-            'shipping_address_archive' => [
-                'address_id' => $order->shipping_address_archive->address_id,
-                'name' => $order->shipping_address_archive->name,
-                'surname' => $order->shipping_address_archive->surname,
-                'phone_number' => $order->shipping_address_archive->phone_number,
-                'street' => $order->shipping_address_archive->street,
-                'house_number' => $order->shipping_address_archive->house_number,
-                'apartment_number' => $order->shipping_address_archive->apartment_number,
-                'city' => $order->shipping_address_archive->city,
-                'zip_code' => $order->shipping_address_archive->zip_code,
-                'name_company' => $order->shipping_address_archive->name_company
-            ]
-        ];
+        if(Client::where('user_id',$user_session_id)->exists() && Detail_Order::where('user_id',$user_session_id)->where('order_id',$request->order_id)->exists()
+        || Seller::where('user_id',$user_session_id)->exists() && Order_Seller::where('seller_id',Seller::where('user_id',$user_session_id)->first()->seller_id)->where('order_id',$request->order_id)->exists()
+        || Employee::where('user_id',$user_session_id)->exists()
+        )
+        { 
+            $data = $request->validated();
+            
+            
+            $order = Order_Archive::with('shipping_address_archive')->where('order_id', $data['order_id'])->first();
+            
 
-        return response()->json($response);
+            if (!$order) {  return response()->json(['success' => false,'message' => 'Brak adresu w archiwum numer: ' . $data['order_id']], 404, [], JSON_UNESCAPED_UNICODE); }
+            
+            // Create a response with the address from the archive
+            $response = [
+                'order_archive_id' => $order->order_archive_id,
+                'order_id' => $order->order_id,
+                'address_id' => $order->address_id,
+                'shipping_address_archive' => [
+                    'address_id' => $order->shipping_address_archive->address_id,
+                    'name' => $order->shipping_address_archive->name,
+                    'surname' => $order->shipping_address_archive->surname,
+                    'phone_number' => $order->shipping_address_archive->phone_number,
+                    'street' => $order->shipping_address_archive->street,
+                    'house_number' => $order->shipping_address_archive->house_number,
+                    'apartment_number' => $order->shipping_address_archive->apartment_number,
+                    'city' => $order->shipping_address_archive->city,
+                    'zip_code' => $order->shipping_address_archive->zip_code,
+                    'name_company' => $order->shipping_address_archive->name_company
+                ]
+            ];
+
+            return response()->json($response);
+        }
+        else
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zamówienia!'], JSON_UNESCAPED_UNICODE,403);
+        }
     }
 
 

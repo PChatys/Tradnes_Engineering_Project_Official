@@ -148,6 +148,20 @@ class RestApiOrderController extends Controller
 
     public function show_order_for_seller(OrderListSellerRequest $request)
 {
+    $user_session_id = Auth::id(); 
+    $seller = Seller::where('user_id', $user_session_id)->first();
+
+    if (!$seller || $seller->seller_id != $request->seller_id) 
+    {
+        return response()->json(['success' => false,'message' => 'Nie masz dostępu do tego zasobu!'], 401);
+    }
+
+    $orderAccess = Order_Seller::where('seller_id', $seller->seller_id)->where('order_id', $request->order_id)->exists();
+
+    if (!$orderAccess) 
+    { 
+        return response()->json(['success' => false,'message' => 'Nie masz dostępu do tego zamówienia!'], 401);
+    }
     $data = $request->validated();
 
     // Download all items from the order for the seller
@@ -187,6 +201,12 @@ class RestApiOrderController extends Controller
 
     public function show_orders_users_list(ListOrderByUserIDRequest $request)
     {
+        $user_session_id = Auth::id();
+        if($user_session_id != $request->user_id && Client::where('user_id', $user_session_id)->exists() == false || Employee::where('user_id', $user_session_id)->exists() == false)
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Nie jesteś zalogowany!'], JSON_UNESCAPED_UNICODE, 401);
+        }   
+        
         $data = $request->validated();
         $orders_by_user_id = Detail_Order::where('user_id', $data['user_id'])->get();
 

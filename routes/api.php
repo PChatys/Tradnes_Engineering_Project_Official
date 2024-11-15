@@ -228,21 +228,21 @@ Route::middleware('guest')->group(function () {
         Route::middleware(['web', 'auth.employee' ])->get('/order_details/list', [RestApiOrderController::class, 'index']);  // List order details [Employee] - All orders
         Route::middleware(['web', 'auth.all'])->get('/order_details/seller', [RestApiOrderController::class, 'index_order_seller_id']);  // Show order details by seller_id 
         
-        //List order items [ No security without list/user and list/seller]
+        //List order items [ Security done]
         Route::middleware(['web', 'auth.all'])->get('/order_details/list_items', [RestApiOrderController::class, 'show_items_in_order']); // List order details
-        Route::middleware(['web', 'auth.all'])->get('/order_details/list/user', [RestApiOrderController::class, 'show_orders_users_list']); // List order details by user_id [Security !!!!!!!!
-        Route::middleware(['web', 'auth.all'])->get('/order_details/list/seller', [RestApiOrderController::class, 'show_order_for_seller']); // List order details by seller_id [ Security !!!!!!!
+        Route::middleware(['web', 'auth.employee_and_client'])->get('/order_details/list/user', [RestApiOrderController::class, 'show_orders_users_list']); // List order details by user_id [Security !!!!!!!!
+        Route::middleware(['web', 'auth.seller'])->get('/order_details/list/seller', [RestApiOrderController::class, 'show_order_for_seller']); // List order details by seller_id [ Security !!!!!!!
 
         //List payments [ Security done]
         Route::middleware(['web', 'auth.employee' ])->get('/payment/list', [RestApiOrderController::class, 'show_payments']); // List payments
     
         //Archive orders
-        Route::post('/archive_orders/add', [RestApiOrderArchiveController::class, 'store']);  // Add archive order details 
+        Route::middleware(['web', 'auth.all' ])->post('/archive_orders/add', [RestApiOrderArchiveController::class, 'store']);  // Add archive order details 
         Route::middleware(['web', 'auth.employee' ])->get('/archive_orders/list', [RestApiOrderArchiveController::class, 'index']);  // List archive order details [Employee] - All orders 
-        Route::get('/archive_orders/show_order_id', [RestApiOrderArchiveController::class, 'show_by_order_id']);  // Show archive order details by order_id 
-        Route::get('/archive_orders/show_items_in_order', [RestApiOrderArchiveController::class, 'show_items_in_order']);  // Show archive order details by order_id 
-        Route::get('/archive_orders/show_order_address' , [RestApiOrderArchiveController::class, 'show_order_address']); // Show archive order address by order_id 
-        Route::delete('/archive_orders/delete', [RestApiOrderArchiveController::class, 'destroy']); // Delete archive order details by order_id
+        Route::middleware(['web', 'auth.all' ])->get('/archive_orders/show_order_id', [RestApiOrderArchiveController::class, 'show_by_order_id']);  // Show archive order details by order_id 
+        Route::middleware(['web', 'auth.all' ])->get('/archive_orders/show_items_in_order', [RestApiOrderArchiveController::class, 'show_items_in_order']);  // Show archive order details by order_id 
+        Route::middleware(['web', 'auth.all' ])->get('/archive_orders/show_order_address' , [RestApiOrderArchiveController::class, 'show_order_address']); // Show archive order address by order_id 
+        Route::middleware(['web', 'auth.employee' ])->delete('/archive_orders/delete', [RestApiOrderArchiveController::class, 'destroy']); // Delete archive order details by order_id
 
 
        //Employee
