@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "@inertiajs/react";
 import ProductRating from "@/Components/ProductRating";
 import useInView from "@/Hooks/useInView";
@@ -17,6 +17,35 @@ const ProductCard = ({ product, auth }) => {
     const [showCartIcon, setShowCartIcon] = useState(false);
     const [showSuccessPanel, setShowSuccessPanel] = useState(false);
     const [isFavorite, setIsFavorite] = useState(false);
+
+    // Load favorite product IDs from session storage
+    useEffect(() => {
+        const favoriteProducts = sessionStorage.getItem("favoriteProducts");
+
+        if (favoriteProducts) {
+            try {
+                const parsedFavorites = JSON.parse(favoriteProducts);
+
+                if (
+                    Array.isArray(parsedFavorites) &&
+                    parsedFavorites.some(
+                        (favorite) => favorite.product_id === product.product_id
+                    )
+                ) {
+                    setIsFavorite(true);
+                } else {
+                    setIsFavorite(false); // Ustaw na false w przypadku braku dopasowania
+                }
+            } catch (error) {
+                console.error(
+                    "Error parsing favoriteProducts from sessionStorage:",
+                    error
+                );
+            }
+        } else {
+            setIsFavorite(false); // Jeśli brak danych w sessionStorage
+        }
+    }, [product.product_id]);
 
     const triggerToast = (type, message) => {
         setToastType(null);
@@ -61,35 +90,83 @@ const ProductCard = ({ product, auth }) => {
         }
     };
 
-    const addToFavorites = async () => {
+    const toggleFavorite = async () => {
         if (!auth.user) {
             triggerToast(
                 "warning",
-                "Aby dodać produkt do ulubionych musisz być zalogowany."
+                "Aby zarządzać ulubionymi, musisz być zalogowany."
             );
             return;
         }
 
         try {
-            const response = await axios.post("/api/favorites/add", {
-                user_id: auth.user.id,
-                product_id: product.product_id,
-            });
+            const favoriteProducts = JSON.parse(
+                sessionStorage.getItem("favoriteProducts") || "[]"
+            );
 
-            if (response.data.success) {
-                setIsFavorite(true);
-                triggerToast("success", "Produkt dodany do ulubionych!");
-            } else {
-                triggerToast(
-                    "error",
-                    "Nie udało się dodać produktu do ulubionych."
+            if (isFavorite) {
+                const favorite = favoriteProducts.find(
+                    (fav) => fav.product_id === product.product_id
                 );
+
+                if (!favorite) {
+                    triggerToast(
+                        "error",
+                        "Nie znaleziono ulubionego produktu w sesji."
+                    );
+                    return;
+                }
+
+                const response = await axios.delete("/api/favorites/delete", {
+                    data: {
+                        favorite_id: favorite.favorite_id,
+                    },
+                });
+
+                if (response.data.success) {
+                    setIsFavorite(false);
+
+                    const updatedFavorites = favoriteProducts.filter(
+                        (fav) => fav.product_id !== product.product_id
+                    );
+                    sessionStorage.setItem(
+                        "favoriteProducts",
+                        JSON.stringify(updatedFavorites)
+                    );
+
+                    triggerToast(
+                        "success",
+                        "Produkt został usunięty z ulubionych."
+                    );
+                } else {
+                    triggerToast(
+                        "error",
+                        response.data.message ||
+                            "Nie udało się usunąć produktu."
+                    );
+                }
+            } else {
+                const response = await axios.post("/api/favorites/add", {
+                    user_id: auth.user.id,
+                    product_id: product.product_id,
+                });
+
+                if (response.data.success) {
+                    setIsFavorite(true);
+
+                    triggerToast("success", "Produkt dodany do ulubionych!");
+                } else {
+                    triggerToast(
+                        "error",
+                        response.data.message || "Nie udało się dodać produktu."
+                    );
+                }
             }
         } catch (error) {
-            console.error("Error adding to favorites:", error);
+            console.error("Error toggling favorite:", error);
             triggerToast(
                 "error",
-                "Wystąpił błąd podczas dodawania do ulubionych."
+                "Wystąpił błąd podczas zarządzania ulubionymi."
             );
         }
     };
@@ -168,7 +245,7 @@ const ProductCard = ({ product, auth }) => {
                         className={`favorite-icon ${
                             isFavorite ? "favorite" : ""
                         }`}
-                        onClick={addToFavorites}
+                        onClick={toggleFavorite}
                     />
                 </div>
 

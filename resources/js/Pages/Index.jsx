@@ -3,6 +3,7 @@ import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
 import ProductsNav from "@/Components/ProductsNav";
 import RecentlyViewed from "@/Components/RecentlyViewed";
+import LoadFavoritesToSessionStorage from "@/Components/LoadFavoritesToSessionStorage";
 import "../../css/Index.css";
 
 export default function Index({ auth }) {
@@ -19,6 +20,7 @@ export default function Index({ auth }) {
     };
     return (
         <>
+            <LoadFavoritesToSessionStorage userId={auth.user.id} />
             <Navbar user={auth.user} />
             <ProductsNav onCategoryChange={handleCategoryChange} />
             <div className="index-container">

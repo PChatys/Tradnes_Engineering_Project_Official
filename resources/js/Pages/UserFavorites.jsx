@@ -5,6 +5,7 @@ import ProductsNav from "@/Components/ProductsNav";
 import Footer from "@/Components/Footer";
 import Loading from "@/Components/Loading";
 import ProductCard from "@/Components/ProductCard";
+import LoadFavoritesToSessionStorage from "@/Components/LoadFavoritesToSessionStorage";
 import "../../css/UserFavorites.css";
 
 const UserFavorites = ({ auth }) => {
@@ -61,6 +62,7 @@ const UserFavorites = ({ auth }) => {
 
     return (
         <>
+            <LoadFavoritesToSessionStorage userId={auth.user.id} />
             <Navbar user={auth.user} />
             <ProductsNav onCategoryChange={handleCategoryChange} />
             <div className="user-favorites-container">
