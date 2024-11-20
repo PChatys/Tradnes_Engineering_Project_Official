@@ -3,13 +3,24 @@
     padding: 20px 25px;
     color: #eeeeee;
     position: relative;
+    margin-bottom: 20px;
 }
 
 .recently-viewed-container h1 {
     font-size: 25px;
     font-weight: bolder;
     width: 100%;
-    margin-bottom: 16px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #393e46;
+}
+
+.h1-title {
+    cursor: pointer;
+}
+
+.h1-title:hover {
+    color: #eeeeeeb0;
 }
 
 .recently-viewed-grid-wrapper {
