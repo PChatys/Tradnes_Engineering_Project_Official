@@ -43,8 +43,8 @@ export default function RandomGroupCategoryProducts({ auth }) {
             setSelectedMainCategory(randomGroup);
 
             const productsResponse = await fetch(
-                //`/api/products/filter?main_category_id=${randomGroup.main_category_id}&filter_type=rating_desc`
-                `/api/products/filter?group_category_id=1&filter_type=rating_desc`
+                `/api/products/filter?main_category_id=${randomGroup.main_category_id}&filter_type=rating_desc`
+                //`/api/products/filter?group_category_id=1&filter_type=rating_desc`
             );
 
             if (!productsResponse.ok) {
