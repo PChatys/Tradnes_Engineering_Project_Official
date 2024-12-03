@@ -21,10 +21,17 @@ export default function Index({ auth }) {
     };
     return (
         <>
+            {auth.user ?(
             <LoadFavoritesToSessionStorage userId={auth.user.id} />
+        ):(
+
+            <LoadFavoritesToSessionStorage userId={null} />
+        )}
+
             <Navbar user={auth.user} />
             <ProductsNav onCategoryChange={handleCategoryChange} />
             <div className="index-container">
+            
                 <RandomGroupCategoryProducts auth={auth} />
                 <RecentlyViewed auth={auth} />
                 <RandomGroupCategoryProducts auth={auth} />

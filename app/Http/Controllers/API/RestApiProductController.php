@@ -317,7 +317,7 @@ class RestApiProductController extends Controller
     {
 
         $user_session_id = Auth::id();
-        $seller_session_id = Seller::where('user_id', $user_session_id)->first();
+        $seller_session_id = Seller::where('user_id', $user_session_id)->first()->seller_id;
         if($seller_session_id == $request->seller_id && Seller::where('user_id', $user_session_id)->exists()) 
         {
          
