@@ -17,6 +17,9 @@ export default function MyShopNavigation({ sellerId, onProductAdded }) {
                 <Link href={route("shop.opinions")} className="myShop-link">
                     Opinie
                 </Link>
+                <Link href={route("shop.prizes")} className="myShop-link">
+                    Punkty i nagrody
+                </Link>
             </div>
         </div>
     );

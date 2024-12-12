@@ -85,6 +85,13 @@ Route::get('/sklep/opinie', function () {
     return Inertia::render('MyShopOpinions');
 })->middleware(['auth', 'verified'])->name('shop.opinions');
 
+Route::get('/sklep/nagrody', function () {    
+    if (auth()->check() && auth()->user()->type === 1) {
+        return Inertia::render('NotFound');
+    }
+    return Inertia::render('MyShopPrizes');
+})->middleware(['auth', 'verified'])->name('shop.prizes');
+
 Route::get('/sklep/dodaj-produkt', function () {    
     if (auth()->check() && auth()->user()->type === 1) {
         return Inertia::render('NotFound');
