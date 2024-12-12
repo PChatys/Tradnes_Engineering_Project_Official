@@ -18,10 +18,16 @@ export default function MyShopPrizes({ auth }) {
         name: "",
         discount: 0,
         min_points: 0,
+        type_discount: "",
+        start_date: "",
+        end_date: "",
     });
+
     const [newCondition, setNewCondition] = useState({
         amount_divisor: 0,
         points: 0,
+        start_date: "",
+        end_date: "",
     });
 
     const triggerToast = (type, message) => {
@@ -84,15 +90,40 @@ export default function MyShopPrizes({ auth }) {
     };
 
     const handleAddPrize = async () => {
+        if (
+            newPrize.end_date &&
+            newPrize.start_date &&
+            new Date(newPrize.end_date) < new Date(newPrize.start_date)
+        ) {
+            triggerToast(
+                "warning",
+                "Data zakończenia nie może być wcześniejsza niż data rozpoczęcia."
+            );
+            return;
+        }
+
         try {
             const response = await axios.post(`/api/prizes/add`, {
-                ...newPrize,
                 seller_id: sellerId,
+                name: newPrize.name,
+                discount: newPrize.discount,
+                min_points: newPrize.min_points,
+                type_discount: newPrize.type_discount,
+                start_date: newPrize.start_date,
+                end_date: newPrize.end_date,
             });
+
             if (response.data.success) {
                 setPrizes((prev) => [...prev, response.data.prize]);
-                setNewPrize({ name: "", discount: 0, min_points: 0 });
-                triggerToast("success", "Dodano nagrodę.");
+                setNewPrize({
+                    name: "",
+                    discount: 0,
+                    min_points: 0,
+                    type_discount: "",
+                    start_date: "",
+                    end_date: "",
+                });
+                triggerToast("success", response.data.message);
             }
         } catch (err) {
             console.error("Failed to add prize:", err);
@@ -101,15 +132,39 @@ export default function MyShopPrizes({ auth }) {
     };
 
     const handleAddCondition = async () => {
+        if (
+            newCondition.end_date &&
+            newCondition.start_date &&
+            new Date(newCondition.end_date) < new Date(newCondition.start_date)
+        ) {
+            triggerToast(
+                "warning",
+                "Data zakończenia nie może być wcześniejsza niż data rozpoczęcia."
+            );
+            return;
+        }
+
         try {
             const response = await axios.post(
                 `/api/conditions_for_awarding_points/add`,
-                { ...newCondition, seller_id: sellerId }
+                {
+                    seller_id: sellerId,
+                    amount_divisor: newCondition.amount_divisor,
+                    points: newCondition.points,
+                    start_date: newCondition.start_date,
+                    end_date: newCondition.end_date,
+                }
             );
+
             if (response.data.success) {
                 setConditions((prev) => [...prev, response.data.condition]);
-                setNewCondition({ amount_divisor: 0, points: 0 });
-                triggerToast("success", "Dodano warunek.");
+                setNewCondition({
+                    amount_divisor: 0,
+                    points: 0,
+                    start_date: "",
+                    end_date: "",
+                });
+                triggerToast("success", response.data.message);
             }
         } catch (err) {
             console.error("Failed to add condition:", err);
@@ -240,6 +295,40 @@ export default function MyShopPrizes({ auth }) {
                                         })
                                     }
                                 />
+                                <p>Typ zniżki</p>
+                                <input
+                                    type="text"
+                                    placeholder="Typ zniżki"
+                                    value={newPrize.type_discount}
+                                    onChange={(e) =>
+                                        setNewPrize({
+                                            ...newPrize,
+                                            type_discount: e.target.value,
+                                        })
+                                    }
+                                />
+                                <p>Data rozpoczęcia</p>
+                                <input
+                                    type="date"
+                                    value={newPrize.start_date}
+                                    onChange={(e) =>
+                                        setNewPrize({
+                                            ...newPrize,
+                                            start_date: e.target.value,
+                                        })
+                                    }
+                                />
+                                <p>Data zakończenia</p>
+                                <input
+                                    type="date"
+                                    value={newPrize.end_date}
+                                    onChange={(e) =>
+                                        setNewPrize({
+                                            ...newPrize,
+                                            end_date: e.target.value,
+                                        })
+                                    }
+                                />
                                 <button onClick={handleAddPrize}>Dodaj</button>
                             </div>
                         </div>
@@ -296,6 +385,29 @@ export default function MyShopPrizes({ auth }) {
                                         })
                                     }
                                 />
+                                <p>Data rozpoczęcia</p>
+                                <input
+                                    type="date"
+                                    value={newCondition.start_date}
+                                    onChange={(e) =>
+                                        setNewCondition({
+                                            ...newCondition,
+                                            start_date: e.target.value,
+                                        })
+                                    }
+                                />
+                                <p>Data zakończenia</p>
+                                <input
+                                    type="date"
+                                    value={newCondition.end_date}
+                                    onChange={(e) =>
+                                        setNewCondition({
+                                            ...newCondition,
+                                            end_date: e.target.value,
+                                        })
+                                    }
+                                />
+
                                 <button onClick={handleAddCondition}>
                                     Dodaj
                                 </button>
