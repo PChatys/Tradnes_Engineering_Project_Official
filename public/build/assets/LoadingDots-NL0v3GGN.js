@@ -1,1 +1,0 @@
-import{j as s}from"./app-CgRR9urL.js";/* empty css                */function t(){return s.jsxs("div",{className:"loading-dots",children:[s.jsx("div",{className:"dot"}),s.jsx("div",{className:"dot"}),s.jsx("div",{className:"dot"})]})}export{t as L};
