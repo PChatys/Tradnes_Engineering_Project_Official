@@ -80,6 +80,9 @@
 @media (max-width: 768px) {
     .products-page {
         width: 100%;
+        border-radius: 0;
+        padding: 20px 5px;
+        margin-top: 20px;
     }
 
     .product-grid {

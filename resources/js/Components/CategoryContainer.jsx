@@ -1,5 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import Loading from "@/Components/Loading";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+    faAnglesRight,
+    faAngleDown,
+    faX,
+} from "@fortawesome/free-solid-svg-icons";
 
 export default function CategoryContainer({
     categories,
@@ -7,7 +13,10 @@ export default function CategoryContainer({
     onCategoryChange,
     selectedMainCategory,
     setSelectedMainCategory,
+    onClose,
 }) {
+    const [expandedSubs, setExpandedSubs] = useState({});
+
     // Ensure categories are unique
     const uniqueMainCategories = categories.reduce((acc, category) => {
         if (
@@ -25,12 +34,25 @@ export default function CategoryContainer({
 
     const isOtherMainCategory = selectedMainCategory?.name === "Inne";
 
+    const toggleSubVisibility = (mainCategoryId) => {
+        setExpandedSubs((prev) => ({
+            [mainCategoryId]: !prev[mainCategoryId],
+        }));
+    };
+
     return (
         <div className="category-container">
             {loading ? (
                 <Loading />
             ) : (
                 <div className="category-grid">
+                    <button
+                        className="close-button"
+                        onClick={onClose}
+                        aria-label="Close"
+                    >
+                        <FontAwesomeIcon icon={faX} />
+                    </button>
                     {/* Left side: Main Categories */}
                     <ul className="main-category-list">
                         {uniqueMainCategories.length > 0 ? (
@@ -56,6 +78,28 @@ export default function CategoryContainer({
                                     }`}
                                 >
                                     {mainCategory.name}
+                                    <button
+                                        className="expand-button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            toggleSubVisibility(
+                                                mainCategory.main_category_id
+                                            );
+                                        }}
+                                        aria-label="Expand"
+                                    >
+                                        {expandedSubs[
+                                            mainCategory.main_category_id
+                                        ] ? (
+                                            <FontAwesomeIcon
+                                                icon={faAngleDown}
+                                            />
+                                        ) : (
+                                            <FontAwesomeIcon
+                                                icon={faAnglesRight}
+                                            />
+                                        )}
+                                    </button>
                                 </li>
                             ))
                         ) : (

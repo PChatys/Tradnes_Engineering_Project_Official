@@ -87,6 +87,7 @@ export default function CategoryFilter({ onCategoryChange }) {
                     onCategoryChange={handleCategoryChange}
                     selectedMainCategory={selectedMainCategory}
                     setSelectedMainCategory={setSelectedMainCategory}
+                    onClose={() => setCategoryContainerOpen(false)}
                 />
             )}
         </div>
