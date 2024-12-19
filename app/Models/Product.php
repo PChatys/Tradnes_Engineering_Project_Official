@@ -35,12 +35,12 @@ class Product extends Model
         
         public function image_product() 
         {
-            return $this->hasMany(Image_product::class, 'product_id' , 'product_id');
+            return $this->hasMany(Image_Product::class, 'product_id' , 'product_id');
         }
 
         public function product_rating() 
         {
-            return $this->hasMany(Product_rating::class, 'product_id' , 'product_id');
+            return $this->hasMany(Product_Rating::class, 'product_id' , 'product_id');
         }
 
         public function seller() 
@@ -50,12 +50,12 @@ class Product extends Model
 
         public function list_order_items() 
         {
-            return $this->hasMany(List_order_items::class, 'product_id' , 'product_id');
+            return $this->hasMany(List_Order_Items::class, 'product_id' , 'product_id');
         }
 
         public function content_basket() 
         {
-            return $this->hasMany(Content_basket::class, 'product_id' , 'product_id');
+            return $this->hasMany(Content_Basket::class, 'product_id' , 'product_id');
         }
 
         public function favorite() 
@@ -73,7 +73,7 @@ class Product extends Model
 
         public function detail_order() 
         {
-            return $this->belongsToMany(Detail_order::class, 'list_order_items', 'product_id', 'order_id')->withPivot('quantity','price','created_at','updated_at');
+            return $this->belongsToMany(Detail_Order::class, 'list_order_items', 'product_id', 'order_id')->withPivot('quantity','price','created_at','updated_at');
         }
 
         public function client() 

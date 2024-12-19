@@ -38,7 +38,8 @@ class RestApiShippingAddressListController extends Controller
     public function store(ShippingAddressListRequest $request)
     {
         $user_session_id = Auth::id();
-        if($user_session_id != $request->user_id && Client::where('user_id',$user_session_id)->exisis() || Employee::where('user_id',$user_session_id)->exisis())
+
+        if($user_session_id == $request->user_id && Client::where('user_id', $user_session_id)->exists() || Employee::where('user_id',$user_session_id)->exisis())
         {
             
             $data = $request->validated();
