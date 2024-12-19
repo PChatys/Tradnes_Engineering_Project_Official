@@ -54,12 +54,12 @@ class Seller extends Model
 
         public function seller_rating() 
         {
-            return $this->hasMany(Seller_rating::class, 'seller_id' , 'seller_id');
+            return $this->hasMany(Seller_Rating::class, 'seller_id' , 'seller_id');
         }
 
         public function conditions_for_awarding_points() 
         {
-            return $this->hasMany(Conditions_for_awarding_points::class, 'seller_id', 'seller_id');
+            return $this->hasMany(Conditions_For_Awarding_Points::class, 'seller_id', 'seller_id');
         }
 
         public function order_seller() 

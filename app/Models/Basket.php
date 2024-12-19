@@ -33,7 +33,7 @@ class Basket extends Model
 
     public function shopping_session() 
     {
-        return $this->belongsTo(Shopping_session::class, 'session_id' , 'session_id');
+        return $this->belongsTo(Shopping_Session::class, 'session_id' , 'session_id');
     }
 }
 
