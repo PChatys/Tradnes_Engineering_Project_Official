@@ -75,7 +75,7 @@ const ProductGallery = ({
     };
 
     return (
-        <div>
+        <div className="product-gallery">
             {/* Display selected image with arrows */}
             <div className="product-detail-image-container">
                 <button

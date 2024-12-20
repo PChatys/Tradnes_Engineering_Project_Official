@@ -622,4 +622,45 @@
     .add-to-cart-button {
         font-size: 16px;
     }
+
+    .product-detail-container {
+        margin: 0;
+        border-radius: 0;
+    }
+
+    .product-detail {
+        padding: 0;
+    }
+
+    .product-detail .ratings-section {
+        margin: 20px 0;
+        border-radius: 0;
+        padding: 20px;
+    }
+
+    .product-detail-wrapper-left .recently-viewed-container {
+        margin: 0;
+        border-radius: 0;
+        padding: 20px 10px;
+    }
+
+    .product-detail-wrapper-left
+        .recently-viewed-container
+        .product-card
+        .product-image-container {
+        height: 120px;
+    }
+
+    .product-detail-wrapper-left .recently-viewed-container .product-card,
+    .product-detail-wrapper-left
+        .recently-viewed-container
+        .product-card
+        .product-card-content {
+        height: 180px;
+    }
+
+    .product-detail-panel,
+    .company-detail-panel {
+        border-radius: 0;
+    }
 }
