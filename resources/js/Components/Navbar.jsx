@@ -19,6 +19,9 @@ export default function Navbar({ user }) {
         useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [cartCount, setCartCount] = useState(0);
+    const [isVisible, setIsVisible] = useState(true);
+    const [isAtTop, setIsAtTop] = useState(true);
+    const [lastScrollY, setLastScrollY] = useState(0);
 
     useEffect(() => {
         const fetchCartCount = async () => {
@@ -35,6 +38,34 @@ export default function Navbar({ user }) {
         };
         fetchCartCount();
     }, [user]);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            const currentScrollY = window.scrollY;
+
+            if (currentScrollY === 0) {
+                setIsAtTop(true);
+                setIsVisible(true);
+                document.body.classList.add("scrolled-to-top");
+            } else {
+                setIsAtTop(false);
+                document.body.classList.remove("scrolled-to-top");
+
+                if (currentScrollY > lastScrollY && currentScrollY > 50) {
+                    setIsVisible(false);
+                } else {
+                    setIsVisible(true);
+                }
+            }
+
+            setLastScrollY(currentScrollY);
+        };
+
+        window.addEventListener("scroll", handleScroll);
+        return () => {
+            window.removeEventListener("scroll", handleScroll);
+        };
+    }, [lastScrollY]);
 
     // Handle cart button click
     const handleCartClick = () => {
@@ -77,7 +108,11 @@ export default function Navbar({ user }) {
     };
 
     return (
-        <nav className="navbar">
+        <nav
+            className={`navbar ${
+                isAtTop ? "static-navbar" : isVisible ? "visible" : "hidden"
+            }`}
+        >
             <div className="navbar-container">
                 <div className="flex items-center">
                     {!user ? (

@@ -1,9 +1,33 @@
 .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
     justify-content: space-between;
     align-items: center;
+    z-index: 1000;
     padding: 10px 20px;
     background-color: #222831;
     color: #eeeeee;
+    transition: transform 0.3s ease-in-out, position 0.3s ease-in-out;
+}
+
+.navbar.hidden {
+    transform: translateY(-100%);
+}
+
+.navbar.visible {
+    transform: translateY(0);
+}
+
+.navbar.static-navbar {
+    position: fixed;
+    transform: translateY(0);
+    transition: transform 0.3s ease-in-out, position 0.3s ease-in-out;
+}
+
+body.scrolled-to-top .navbar.static-navbar {
+    position: static;
 }
 
 .navbar-container {
@@ -179,5 +203,9 @@
         display: block;
         width: 100%;
         padding: 0 10px;
+    }
+
+    .mobile-search-container input {
+        height: 35px;
     }
 }

@@ -6,6 +6,7 @@ import { resolvePageComponent } from "laravel-vite-plugin/inertia-helpers";
 import { useEffect, useState } from "react";
 import CookieConsentBanner from "./Components/CookieConsentBanner";
 import { setCookie, getCookie } from "@/cookieUtils";
+import BackToTopButton from "./Components/BackToTopButton";
 
 const appName = import.meta.env.VITE_APP_NAME || "Laravel";
 
@@ -40,6 +41,7 @@ createInertiaApp({
                     {showCookieBanner && (
                         <CookieConsentBanner onAccept={handleAcceptCookies} />
                     )}
+                    <BackToTopButton />
                 </>
             );
         };
