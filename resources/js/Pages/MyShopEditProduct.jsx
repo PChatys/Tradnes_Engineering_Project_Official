@@ -8,6 +8,7 @@ import MyShopNavbar from "./Profile/Partials/MyShopPartials/MyShopNavbar";
 import Footer from "@/Components/Footer";
 import Loading from "@/Components/Loading";
 import LoadingDots from "@/Components/LoadingDots";
+import "../../css/MyShop.css";
 
 export default function MyShopEditProduct({ productId, auth }) {
     const [productData, setProductData] = useState({

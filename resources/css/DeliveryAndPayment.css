@@ -10,6 +10,13 @@
     font-size: 20px;
 }
 
+@media (max-width: 768px) {
+    .DeliveryAndPayment-container {
+        flex-direction: column;
+        width: 100%;
+    }
+}
+
 /* ---------------------- left-container ---------------------- */
 .left-container {
     flex: 60%;
@@ -32,6 +39,16 @@
 .recipient-cart .shipping-address {
     font-size: 14px;
     margin: 20px 0;
+}
+
+@media (max-width: 768px) {
+    .left-container {
+        width: 100%;
+    }
+
+    .recipient-cart {
+        border-radius: 0;
+    }
 }
 
 /* ------------- delivery-cart ------------- */
@@ -132,6 +149,12 @@
     font-weight: bolder;
 }
 
+@media (max-width: 768px) {
+    .delivery-cart {
+        border-radius: 0;
+    }
+}
+
 /* ------------- payment-cart ------------- */
 
 .payment-cart {
@@ -144,6 +167,12 @@
 
 .payment-cart h1 {
     font-size: 21px;
+}
+
+@media (max-width: 768px) {
+    .payment-cart {
+        border-radius: 0;
+    }
 }
 
 /* ---------------------- right-container ---------------------- */
@@ -202,4 +231,46 @@
 
 .buy-and-pay-button:hover {
     background-color: #c53030;
+}
+
+@media (max-width: 768px) {
+    .right-container {
+        width: 100%;
+        max-width: none;
+        position: relative;
+    }
+
+    .summary-cart {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 10px;
+        z-index: 50;
+        background-color: #222831;
+        margin: 0;
+        border-top: 1px solid #76abae;
+        border-radius: 0;
+    }
+
+    .summary-cart h1 {
+        margin-bottom: 10px;
+        font-size: 16px;
+        display: none;
+    }
+
+    .summary-cart-item {
+        padding-bottom: 2px;
+        margin-bottom: 0;
+        font-size: 14px;
+    }
+
+    .total-price {
+        font-size: 20px;
+    }
+
+    .buy-and-pay-button {
+        font-size: 16px;
+        margin-top: 10px;
+    }
 }

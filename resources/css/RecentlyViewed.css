@@ -93,3 +93,9 @@
 .recently-viewed-container .product-card .cart-icon-container {
     display: none;
 }
+
+@media (max-width: 768px) {
+    .recently-viewed-container h1 {
+        font-size: 20px;
+    }
+}

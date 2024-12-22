@@ -1,26 +1,65 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "@inertiajs/react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faChevronDown, faChevronUp } from "@fortawesome/free-solid-svg-icons";
 
-export default function MyShopNavigation({ sellerId, onProductAdded }) {
-    const [isModalOpen, setIsModalOpen] = useState(false);
+const MyShopNavigation = () => {
+    const [isExpanded, setIsExpanded] = useState(true);
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsExpanded(window.innerWidth > 768);
+        };
+
+        handleResize();
+        window.addEventListener("resize", handleResize);
+
+        return () => {
+            window.removeEventListener("resize", handleResize);
+        };
+    }, []);
 
     return (
         <div className="myshop-left-container">
             <div className="navigation">
-                <h1>Mój sklep</h1>
-                <Link href={route("shop.index")} className="myShop-link">
-                    Moje produkty
-                </Link>
-                <Link href={route("shop.addProduct")} className="myShop-link">
-                    Dodaj Produkt
-                </Link>
-                <Link href={route("shop.opinions")} className="myShop-link">
-                    Opinie
-                </Link>
-                <Link href={route("shop.prizes")} className="myShop-link">
-                    Punkty i nagrody
-                </Link>
+                <div
+                    className="navigation-header"
+                    onClick={() =>
+                        setIsExpanded((prev) =>
+                            window.innerWidth <= 768 ? !prev : prev
+                        )
+                    }
+                >
+                    <h1>Mój sklep</h1>
+                    {window.innerWidth <= 768 && (
+                        <FontAwesomeIcon
+                            icon={isExpanded ? faChevronUp : faChevronDown}
+                            className="toggle-arrow"
+                        />
+                    )}
+                </div>
+                <div
+                    className={`links-container ${isExpanded ? "active" : ""}`}
+                >
+                    <Link href={route("shop.index")} className="myShop-link">
+                        Moje produkty
+                    </Link>
+                    <Link
+                        href={route("shop.addProduct")}
+                        className="myShop-link"
+                    >
+                        Dodaj Produkt
+                    </Link>
+                    <Link href={route("shop.opinions")} className="myShop-link">
+                        Opinie
+                    </Link>
+                    <Link href={route("shop.prizes")} className="myShop-link">
+                        Punkty i nagrody
+                    </Link>
+                </div>
             </div>
         </div>
     );
-}
+};
+
+export default MyShopNavigation;

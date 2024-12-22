@@ -5,6 +5,7 @@ import MyShopNavbar from "./Profile/Partials/MyShopPartials/MyShopNavbar";
 import Loading from "@/Components/Loading";
 import SellerRatingList from "./Profile/Partials/SellerShopPartials/SellerRatingList";
 import MyShopNavigation from "./Profile/Partials/MyShopPartials/MyShopNavigation";
+import "../../css/MyShop.css";
 
 export default function MyShopOpinions({ auth }) {
     const [loading, setLoading] = useState(true);

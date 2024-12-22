@@ -5,6 +5,7 @@ import MyShopNavbar from "./Profile/Partials/MyShopPartials/MyShopNavbar";
 import Loading from "@/Components/Loading";
 import MyShopNavigation from "./Profile/Partials/MyShopPartials/MyShopNavigation";
 import Toast from "@/Components/Toast";
+import "../../css/MyShop.css";
 
 export default function MyShopPrizes({ auth }) {
     const [loading, setLoading] = useState(true);

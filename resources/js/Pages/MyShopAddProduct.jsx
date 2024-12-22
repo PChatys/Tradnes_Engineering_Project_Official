@@ -7,6 +7,7 @@ import Toast from "@/Components/Toast";
 import LoadingDots from "@/Components/LoadingDots";
 import MyShopNavigation from "./Profile/Partials/MyShopPartials/MyShopNavigation";
 import ImageNameInput from "@/Components/ImageNameInput";
+import "../../css/MyShop.css";
 
 export default function MyShopAddProduct({ auth }) {
     const [loading, setLoading] = useState(true);

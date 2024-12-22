@@ -139,6 +139,12 @@
     margin: auto;
 }
 
+@media (max-width: 768px) {
+    .myshop-container {
+        flex-direction: column;
+    }
+}
+
 /* -------------------------------- myshop-left-container -------------------------------- */
 .myshop-left-container {
     max-width: 300px;
@@ -160,12 +166,29 @@
     gap: 2px;
 }
 
+.navigation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
 .navigation h1 {
     padding-bottom: 10px;
     border-bottom: 1px solid #393e46;
     font-size: 18px;
     font-weight: bold;
     width: 100%;
+}
+
+.toggle-arrow {
+    font-size: 1.2rem;
+    transition: transform 0.3s;
+}
+
+.links-container {
+    display: flex;
+    flex-direction: column;
 }
 
 .navigation .myShop-link {
@@ -181,6 +204,32 @@
 .navigation .myShop-link:hover {
     color: #76abae;
     background-color: #31363f;
+}
+
+@media (max-width: 768px) {
+    .myshop-left-container {
+        max-width: none;
+        margin-top: 0;
+    }
+
+    .navigation {
+        border-radius: 0;
+        padding: 0 20px 20px;
+    }
+
+    .navigation-header {
+        cursor: pointer;
+    }
+
+    .links-container {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-out;
+    }
+
+    .links-container.active {
+        max-height: 300px;
+    }
 }
 
 /* -------------------- AddProduct -------------------- */
@@ -286,7 +335,8 @@ button[type="submit"]:hover {
 
 @media (max-width: 768px) {
     .modal-content {
-        max-width: 90%;
+        width: 100%;
+        border-radius: 0;
         padding: 15px;
     }
 
@@ -305,10 +355,6 @@ button[type="submit"]:hover {
 }
 
 @media (max-width: 480px) {
-    .modal-content {
-        max-width: 95%;
-    }
-
     .modal-close-btn {
         padding: 8px 16px;
     }
@@ -502,6 +548,7 @@ button[type="submit"]:hover {
 .table-cell {
     padding: 12px;
     border-bottom: 1px solid #ddd;
+    overflow: hidden;
 }
 
 .table-row:hover {
@@ -534,6 +581,18 @@ button[type="submit"]:hover {
     background-color: #76abae;
 }
 
+@media (max-width: 768px) {
+    .myshop-right-container {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .products-list {
+        padding: 10px;
+        border-radius: 0;
+    }
+}
+
 /* -------------------- MyShopOpinions -------------------- */
 .myshop-right-container .myshop-rating-list {
     padding: 20px;
@@ -549,6 +608,13 @@ button[type="submit"]:hover {
     font-weight: bold;
     width: 100%;
     margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .myshop-right-container .myshop-rating-list {
+        padding: 10px;
+        border-radius: 0;
+    }
 }
 
 /* -------------------- MyShopPrizes -------------------- */
@@ -652,4 +718,10 @@ button[type="submit"]:hover {
     margin-left: 8px;
     padding: 0 5px;
     font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    .myshop-prize {
+        border-radius: 0;
+    }
 }

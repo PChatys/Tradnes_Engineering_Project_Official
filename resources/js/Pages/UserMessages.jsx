@@ -85,9 +85,7 @@ const UserMessages = ({ auth }) => {
             }
         } catch (error) {
             console.error("Error fetching messages:", error);
-            setError(
-                "Wystąpił błąd podczas ładowania wiadomości. Spróbuj ponownie później."
-            );
+
             setMessages([]);
             setRecipients([]);
         } finally {

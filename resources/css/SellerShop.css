@@ -245,6 +245,10 @@
         flex-direction: column; /* Stack vertically */
     }
 
+    .seller-filters {
+        border-radius: 0;
+    }
+
     .seller-rating {
         max-width: 260px;
         margin: auto;
@@ -255,7 +259,12 @@
         margin-bottom: 20px; /* Add space between panels */
     }
 
-    .products-page {
-        width: 100%; /* Full width for mobile */
+    .seller-shop-container .products-page {
+        width: 100%;
+        border-radius: 0;
+    }
+
+    .seller-shop-container .product-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
