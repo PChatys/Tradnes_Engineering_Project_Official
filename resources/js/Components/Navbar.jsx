@@ -46,11 +46,8 @@ export default function Navbar({ user }) {
             if (currentScrollY === 0) {
                 setIsAtTop(true);
                 setIsVisible(true);
-                document.body.classList.add("scrolled-to-top");
             } else {
                 setIsAtTop(false);
-                document.body.classList.remove("scrolled-to-top");
-
                 if (currentScrollY > lastScrollY && currentScrollY > 50) {
                     setIsVisible(false);
                 } else {
@@ -110,7 +107,11 @@ export default function Navbar({ user }) {
     return (
         <nav
             className={`navbar ${
-                isAtTop ? "static-navbar" : isVisible ? "visible" : "hidden"
+                isAtTop
+                    ? "static-navbar"
+                    : isVisible
+                    ? "fixed-navbar visible"
+                    : "fixed-navbar hidden"
             }`}
         >
             <div className="navbar-container">
