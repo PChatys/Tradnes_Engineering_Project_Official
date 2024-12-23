@@ -546,13 +546,29 @@ button[type="submit"]:hover {
 }
 
 .table-cell {
-    padding: 12px;
+    padding: 5px;
     border-bottom: 1px solid #ddd;
     overflow: hidden;
 }
 
 .table-row:hover {
     background-color: #31363f;
+}
+
+.products-list .productList-image-container {
+    width: 50px;
+    height: 50px;
+    background-color: #e3e3e3;
+    display: flex;
+    justify-items: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.products-list .product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 .table-cell-link a:hover {
@@ -568,7 +584,7 @@ button[type="submit"]:hover {
 
 .action-button {
     margin: 0 5px;
-    background-color: #31363f;
+    background-color: red;
     color: #eeeeee;
     border: none;
     padding: 8px 12px;
@@ -581,6 +597,31 @@ button[type="submit"]:hover {
     background-color: #76abae;
 }
 
+.products-list .dropdown,
+.products-list .dropdown-overlay {
+    position: absolute;
+    background-color: #222831;
+    border: 1px solid #ccc;
+    padding: 10px;
+    z-index: 10;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.products-list label {
+    display: inline-flex;
+    margin: 5px 0;
+    align-items: center;
+}
+
+.products-list input[type="checkbox"] {
+    margin-right: 5px;
+}
+
+.products-list input[type="text"] {
+    color: black;
+}
+
 @media (max-width: 768px) {
     .myshop-right-container {
         width: 100%;
@@ -590,6 +631,11 @@ button[type="submit"]:hover {
     .products-list {
         padding: 10px;
         border-radius: 0;
+    }
+
+    .products-list .productList-image-container {
+        width: 20px;
+        height: 20px;
     }
 }
 

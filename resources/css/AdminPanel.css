@@ -223,6 +223,10 @@
     margin-right: 5px;
 }
 
+.admin-panel input[type="text"] {
+    color: black;
+}
+
 .admin-panel .del-button {
     background-color: red;
     padding: 4px 8px;
@@ -232,10 +236,6 @@
     background-color: #1a1f26;
     padding: 4px 8px;
     margin-left: 5px;
-}
-
-.admin-panel input[type="text"] {
-    color: black;
 }
 
 @media (max-width: 768px) {
