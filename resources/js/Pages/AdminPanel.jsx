@@ -5,6 +5,12 @@ import Footer from "@/Components/Footer";
 import UserList from "./Profile/Partials/AdminPartials/Tables/UserList";
 import SellerList from "./Profile/Partials/AdminPartials/Tables/SellerList";
 import ClientList from "./Profile/Partials/AdminPartials/Tables/ClientList";
+import OpinionList from "./Profile/Partials/AdminPartials/Tables/OpinionList";
+import MainCategories from "./Profile/Partials/AdminPartials/Tables/MainCategories";
+import GroupCategories from "./Profile/Partials/AdminPartials/Tables/GroupCategories";
+import SubCategories from "./Profile/Partials/AdminPartials/Tables/SubCategories";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faArrowTurnUp } from "@fortawesome/free-solid-svg-icons";
 
 export default function AdminPanel({ auth }) {
     const [selectedList, setSelectedList] = useState(null);
@@ -17,8 +23,16 @@ export default function AdminPanel({ auth }) {
                 return <SellerList />;
             case "clients":
                 return <ClientList />;
+            case "opinions":
+                return <OpinionList />;
+            case "mainCategories":
+                return <MainCategories />;
+            case "groupCategories":
+                return <GroupCategories />;
+            case "subCategories":
+                return <SubCategories />;
             default:
-                return <p>Wybierz listę z powyższych opcji.</p>;
+                return <p>Wybierz listę z dostepnych opcji.</p>;
         }
     };
 
@@ -27,24 +41,125 @@ export default function AdminPanel({ auth }) {
             <AdminNavbar user={auth.user} />
             <div className="admin-panel">
                 <div className="list-selector">
-                    <button
-                        onClick={() => setSelectedList("users")}
-                        className={selectedList === "users" ? "active" : ""}
-                    >
-                        Lista użytkowników
-                    </button>
-                    <button
-                        onClick={() => setSelectedList("sellers")}
-                        className={selectedList === "sellers" ? "active" : ""}
-                    >
-                        Lista sprzedawców
-                    </button>
-                    <button
-                        onClick={() => setSelectedList("clients")}
-                        className={selectedList === "clients" ? "active" : ""}
-                    >
-                        Lista klientów
-                    </button>
+                    <ul className="tree-view">
+                        <li>
+                            <button
+                                onClick={() => setSelectedList("users")}
+                                className={
+                                    selectedList === "users" ? "active" : ""
+                                }
+                            >
+                                Użytkownicy
+                            </button>
+                            <ul>
+                                <li>
+                                    <button
+                                        onClick={() =>
+                                            setSelectedList("sellers")
+                                        }
+                                        className={
+                                            selectedList === "sellers"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={faArrowTurnUp}
+                                            className="fa-rotate-90"
+                                        />{" "}
+                                        Sprzedawcy
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        onClick={() =>
+                                            setSelectedList("clients")
+                                        }
+                                        className={
+                                            selectedList === "clients"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={faArrowTurnUp}
+                                            className="fa-rotate-90"
+                                        />{" "}
+                                        Klienci
+                                    </button>
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            <button
+                                onClick={() => setSelectedList("opinions")}
+                                className={
+                                    selectedList === "opinions" ? "active" : ""
+                                }
+                            >
+                                Opinie
+                            </button>
+                        </li>
+                        <li>
+                            Kategorie
+                            <ul>
+                                <li>
+                                    <button
+                                        onClick={() =>
+                                            setSelectedList("mainCategories")
+                                        }
+                                        className={
+                                            selectedList === "mainCategories"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={faArrowTurnUp}
+                                            className="fa-rotate-90"
+                                        />{" "}
+                                        Kategorie główne
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        onClick={() =>
+                                            setSelectedList("groupCategories")
+                                        }
+                                        className={
+                                            selectedList === "groupCategories"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={faArrowTurnUp}
+                                            className="fa-rotate-90"
+                                        />{" "}
+                                        Grupy kategorii
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        onClick={() =>
+                                            setSelectedList("subCategories")
+                                        }
+                                        className={
+                                            selectedList === "subCategories"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={faArrowTurnUp}
+                                            className="fa-rotate-90"
+                                        />{" "}
+                                        Sub kategorie
+                                    </button>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
                 </div>
 
                 <div className="table-container">{renderTable()}</div>

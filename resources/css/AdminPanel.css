@@ -148,13 +148,34 @@
     height: fit-content;
 }
 
+.admin-panel .tree-view {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+.admin-panel .tree-view > li {
+    margin: 10px 0;
+}
+
+.admin-panel .tree-view ul {
+    margin-left: 20px;
+}
+
+.admin-panel .tree-view button.active {
+    font-weight: bold;
+    color: #007bff;
+}
+
 .admin-panel .table-container {
     margin: 40px 20px 20px;
     padding: 10px;
     border-radius: 8px;
     background-color: #222831;
     color: #eeeeee;
+    max-width: 1800px;
     width: 100%;
+    overflow-x: auto;
 }
 
 .admin-panel .table-container h2 {
@@ -188,6 +209,15 @@
 .admin-panel th {
     font-weight: bold;
     position: relative;
+}
+
+.admin-panel .flex {
+    display: flex;
+}
+.admin-panel .description-id {
+    font-size: 10px;
+    color: #eeeeee98;
+    margin-left: 5px;
 }
 
 .admin-panel th:hover .dropdown {
