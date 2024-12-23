@@ -152,6 +152,14 @@ Route::get('/uzytkownik/{sellerId}/{sellerName}/{categoryId}/{categoryName}', fu
     ]);
 })->name('seller.category');
 
+// ---------------------------- Admin ---------------------------- //
+Route::get('/Admin', function () {    
+    if (auth()->check() && auth()->user()->type !== 4) {
+        return Inertia::render('NotFound');
+    }
+    return Inertia::render('AdminPanel');
+})->middleware(['auth', 'verified'])->name('admin.index');
+
 Route::fallback(function () {
     return Inertia::render('NotFound');
 });

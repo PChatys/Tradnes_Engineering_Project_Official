@@ -4,14 +4,14 @@ import {
     faMessage,
     faHeart,
     faShoppingCart,
-    faUser,
     faBars,
     faTimes,
 } from "@fortawesome/free-solid-svg-icons";
-import Dropdown from "@/Components/Dropdown";
 import { Link } from "@inertiajs/react";
 import ApplicationLogo from "@/Components/ApplicationLogo";
 import axios from "axios"; // Import axios for API calls
+import UserDropdown from "./UserDropdown";
+import UserDropdownMobile from "./UserDropdownMobile";
 import "../../css/Navbar.css";
 
 export default function Navbar({ user }) {
@@ -226,35 +226,7 @@ export default function Navbar({ user }) {
                             )}
                         </button>
                     ) : (
-                        <div className="user-dropdown-mobile">
-                            <Dropdown>
-                                <Dropdown.Trigger>
-                                    <button className="nav-button user-button dropdown-trigger">
-                                        <FontAwesomeIcon icon={faUser} />
-                                    </button>
-                                </Dropdown.Trigger>
-                                <Dropdown.Content className="dropdown-content">
-                                    {user.email}
-                                    <Dropdown.Link href={route("profile.edit")}>
-                                        Profil
-                                    </Dropdown.Link>
-                                    {user.type === 2 && (
-                                        <Dropdown.Link
-                                            href={route("shop.index")}
-                                        >
-                                            Mój sklep
-                                        </Dropdown.Link>
-                                    )}
-                                    <Dropdown.Link
-                                        href={route("logout")}
-                                        method="post"
-                                        as="button"
-                                    >
-                                        Wyloguj
-                                    </Dropdown.Link>
-                                </Dropdown.Content>
-                            </Dropdown>
-                        </div>
+                        <UserDropdownMobile user={user} />
                     )}
 
                     <div
@@ -263,37 +235,7 @@ export default function Navbar({ user }) {
                         }`}
                     >
                         {user ? (
-                            <div className="user-dropdown">
-                                <Dropdown>
-                                    <Dropdown.Trigger>
-                                        <button className="nav-button user-button dropdown-trigger">
-                                            <FontAwesomeIcon icon={faUser} />{" "}
-                                            {user.email}
-                                        </button>
-                                    </Dropdown.Trigger>
-                                    <Dropdown.Content className="dropdown-content">
-                                        <Dropdown.Link
-                                            href={route("profile.edit")}
-                                        >
-                                            Profil
-                                        </Dropdown.Link>
-                                        {user.type === 2 && (
-                                            <Dropdown.Link
-                                                href={route("shop.index")}
-                                            >
-                                                Mój sklep
-                                            </Dropdown.Link>
-                                        )}
-                                        <Dropdown.Link
-                                            href={route("logout")}
-                                            method="post"
-                                            as="button"
-                                        >
-                                            Wyloguj
-                                        </Dropdown.Link>
-                                    </Dropdown.Content>
-                                </Dropdown>
-                            </div>
+                            <UserDropdown user={user} />
                         ) : (
                             <div className="auth-buttons">
                                 <Link
