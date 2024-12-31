@@ -165,6 +165,23 @@ Route::fallback(function () {
 });
 
 
+
+
+// Payment routes
+use App\Http\Controllers\PaymentController;
+
+Route::get('/payment', [PaymentController::class, 'createPayment'])->name('payment.create');
+Route::post('/payment/notify', [PaymentController::class, 'notify'])->name('payment.notify');
+Route::get('/payment/success', [PaymentController::class, 'success'])->name('payment.success');
+Route::get('/payment/status', function () {
+    return Inertia::render('PaymentStatus', [
+        'status' => session('status'),
+        'orderId' => session('orderId'),
+        'message' => session('message'),
+    ]);
+})->name('payment.status');
+
+
 require __DIR__.'/auth.php';
 
 

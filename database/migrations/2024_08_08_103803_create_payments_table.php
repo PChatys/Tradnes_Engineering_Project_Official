@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('payments', function (Blueprint $table) {
             
             $table->string('payment_id',45)->primary();
+            $table->string('external_payment_id', 45)->nullable();
             $table->string('payment_type', 50);
-            $table->string('company', 50);
             $table->string('status', 50);
             $table->timestamps();
 

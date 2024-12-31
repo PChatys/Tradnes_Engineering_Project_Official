@@ -21,6 +21,7 @@ use App\Http\Controllers\API\RestApiConditionsForAwardingPointsController;
 use App\Http\Controllers\API\RestApiOrderArchiveController;
 use App\Http\Controllers\API\RestApiShippingAddressListController;
 use App\Http\Controllers\API\RestApiFavoriteController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Middleware\CheckAuthWithoutRedirect;
 
 
@@ -186,7 +187,6 @@ Route::middleware('guest')->group(function () {
         Route::middleware(['web', 'auth.client'])->post('/prizes_usage/add', [RestApiPrizeUsedController::class, 'store']);  // Add prize usage
         Route::middleware(['web', 'auth.employee_and_client'])->delete('/prizes_usage/delete/{id}', [RestApiPrizeUsedController::class, 'destroy']); // Delete prize usage
        
-        ####--> tu skończyłem 
         //Conditions_for_awarding_points [Security done]
         Route::middleware(['web', 'auth.employee' ])->get('/conditions_for_awarding_points/list', [RestApiConditionsForAwardingPointsController::class, 'index']);  // List conditions for awarding points
         Route::middleware(['web', 'auth.seller'])->post('/conditions_for_awarding_points/add', [RestApiConditionsForAwardingPointsController::class, 'store']);  // Add conditions for awarding points
@@ -235,6 +235,7 @@ Route::middleware('guest')->group(function () {
 
         //List payments [ Security done]
         Route::middleware(['web', 'auth.employee' ])->get('/payment/list', [RestApiOrderController::class, 'show_payments']); // List payments
+        Route::post('/payment/show_payment_by_order_id', [PaymentController::class, 'download_status_payment']); // Show payment by order_id
     
         //Archive orders
         Route::middleware(['web', 'auth.all' ])->post('/archive_orders/add', [RestApiOrderArchiveController::class, 'store']);  // Add archive order details 

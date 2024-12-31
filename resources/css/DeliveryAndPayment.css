@@ -274,3 +274,35 @@
         margin-top: 10px;
     }
 }
+
+
+.delivery-options button,
+.payment-options button {
+    margin-right: 10px; /* Adds space between buttons */
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: white;
+    cursor: pointer;
+    display: inline-block;
+    transition: border-color 0.3s ease;
+}
+
+.delivery-options button.selected,
+.payment-options button.selected {
+    border: 2px solid blue; /* Adds blue border to the selected button */
+}
+
+.delivery-logo,
+.payment-logo {
+    width: 30px;
+    height: 30px;
+    margin-right: 8px;
+}
+
+.delivery-options button,
+.payment-options button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

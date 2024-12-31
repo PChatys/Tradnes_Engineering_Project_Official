@@ -256,144 +256,148 @@ class RestApiOrderController extends Controller
     public function store(OrderRequest $request)
     {
         $user_session_id = Auth::id();
-        if($user_session_id != $request->user_id && Client::where('user_id', $user_session_id)->exists() == false || Employee::where('user_id', $user_session_id)->exists() == false)
+        if($user_session_id == $request->user_id && Client::where('user_id', $user_session_id)->exists() == true || Employee::where('user_id', $user_session_id)->exists() == true)
         {
-            return $responseContent = json_encode(['success' => false, 'message' => 'Nie jesteś zalogowany!'], JSON_UNESCAPED_UNICODE, 401);
-        }
-
-        DB::beginTransaction();
-
-        try {
-            $data = $request->validated();
             
-            // Get shopping session and basket
-            $shopping_session = Shopping_Session::where('user_id', $data['user_id'])->firstOrFail();
-            $basket = Basket::where('session_id', $shopping_session->session_id)->firstOrFail();
-            $content_basket = Content_Basket::where('basket_id', $basket->basket_id)->with('product')->get();
-
-            // Check if the basket is empty
-            if ($content_basket->isEmpty()) {
-                return $responseContent = json_encode(['success' => false, 'message' => 'Koszyk jest pusty!'], JSON_UNESCAPED_UNICODE, 400);
-            }
-
-            // Calculate total price for all products in the basket
-            $total_price = $content_basket->sum(function ($product) {
-                return $this->total_price($product->product_id, $product->quantity);
-            });
-
-            // Group products by seller
-            $check_seller = $content_basket->groupBy('product.seller_id');
-            
-            // Generate unique order and payment numbers
-            $order_number = $this->generateOrderNumber();
-            $payment_number = $this->generatePaymentNumber();
-
-            // Create payment
-            $payment = new Payment();
-            $payment->payment_id = $payment_number;
-            $payment->payment_type = $data['payment_type'] ?? "Brak";
-            $payment->company = $data['company'] ?? "Brak";
-            $payment->status = $data['status'] ?? "Oczekuje na płatność";
-            $payment->save();
-
-            
-            //When the user does not have a address, the address from the order is saved in the user's profile
-
-            
-            $user = User::with('client')->where('id', $data['user_id'])->first();
-            
-            if($user->client->street == null || $user->client->house_number == null || $user->client->city == null || $user->client->zip_code == null)
-            {
-                
-                $user->client->street = $data['street'];
-                $user->client->house_number = $data['house_number'];
-                $user->client->city = $data['city'];
-                $user->client->zip_code = $data['zip_code'];
-
-                if(isset($data['apartment_number']) && $data['apartment_number'] != null)
-                {
-                    $user->client->apartment_number = $data['apartment_number'];
-                }
-
-                $user->client->save();
-
-            }
-            
-
-            // Create order
-            $order = new Detail_Order();
-            $order->order_id = $order_number;
-            $order->user_id = $data['user_id'];
-            $order->name = $data['name'];
-            $order->surname = $data['surname'];
-            $order->phone_number = $data['phone_number'] ?? "Brak";
-            $order->street = $data['street'];
-            $order->house_number = $data['house_number'];
-            $order->apartment_number = $data['apartment_number'] ?? "Brak";
-            $order->city = $data['city'];
-            $order->zip_code = $data['zip_code'];
-            $order->company_name = $data['company_name'] ?? "Brak";
-            $order->NIP = $data['NIP'] ?? "Brak";
-            $order->payment_id = $payment->payment_id;
-            $order->total = $total_price;
-            $order->delivery_type = $data['delivery_type'] ?? "Brak";
-            $order->order_status = 'Oczekuje na płatność';
-            $order->save();
-
-            
-            // Prepare order items and orders for sellers for batch insertion
-            $order_items = [];
-            $orders_seller = [];
-            
-            foreach ($check_seller as $seller_id => $products) {
         
-                $total_price_seller = 0;
-                foreach ($products as $product) {
 
-                    //Add product to archive !!!!!!!
-                    
-                    $archive_product = new RestApiOrderArchiveController();
-                    $archive_product->archive_product($product->product_id);
+            DB::beginTransaction();
 
-                    // Create list of ordered items
-                    $list_order_items = new List_Order_Items();
-                    $list_order_items->order_id = $order_number;
-                    $list_order_items->product_id = $product->product_id;
-                    $list_order_items->quantity = $product->quantity;
-                    $list_order_items->price = $this->total_price($product->product_id, $product->quantity);
-                    $total_price_seller += $list_order_items->price;
-                    $list_order_items->save();
+            try {
+                $data = $request->validated();
+                
+                // Get shopping session and basket
+                $shopping_session = Shopping_Session::where('user_id', $data['user_id'])->firstOrFail();
+                $basket = Basket::where('session_id', $shopping_session->session_id)->firstOrFail();
+                $content_basket = Content_Basket::where('basket_id', $basket->basket_id)->with('product')->get();
 
-
-                    
-                    
-                    
+                // Check if the basket is empty
+                if ($content_basket->isEmpty()) {
+                    return $responseContent = json_encode(['success' => false, 'message' => 'Koszyk jest pusty!'], JSON_UNESCAPED_UNICODE, 400);
                 }
 
-                // Create order for seller
-                $order_seller = new Order_Seller();
-                $order_seller->order_id = $order_number;
-                $order_seller->seller_id = $seller_id;
-                $order_seller->total = $total_price_seller;
-                $order_seller->status_order = 'Oczekuje na płatność';
-                $order_seller->save(); 
+                // Calculate total price for all products in the basket
+                $total_price = $content_basket->sum(function ($product) {
+                    return $this->total_price($product->product_id, $product->quantity);
+                });
+
+                // Group products by seller
+                $check_seller = $content_basket->groupBy('product.seller_id');
+                
+                // Generate unique order and payment numbers
+                $order_number = $this->generateOrderNumber();
+                $payment_number = $this->generatePaymentNumber();
+
+                // Create payment
+                $payment = new Payment();
+                $payment->payment_id = $payment_number;
+                $payment->payment_type = $data['payment_type'] ?? "Brak";
+                $payment->status = $data['status'] ?? "Oczekuje na płatność";
+                $payment->save();
+
+                
+                //When the user does not have a address, the address from the order is saved in the user's profile
+
+                
+                $user = User::with('client')->where('id', $data['user_id'])->first();
+                
+                if($user->client->street == null || $user->client->house_number == null || $user->client->city == null || $user->client->zip_code == null)
+                {
+                    
+                    $user->client->street = $data['street'];
+                    $user->client->house_number = $data['house_number'];
+                    $user->client->city = $data['city'];
+                    $user->client->zip_code = $data['zip_code'];
+
+                    if(isset($data['apartment_number']) && $data['apartment_number'] != null)
+                    {
+                        $user->client->apartment_number = $data['apartment_number'];
+                    }
+
+                    $user->client->save();
+
+                }
+                
+
+                // Create order
+                $order = new Detail_Order();
+                $order->order_id = $order_number;
+                $order->user_id = $data['user_id'];
+                $order->name = $data['name'];
+                $order->surname = $data['surname'];
+                $order->phone_number = $data['phone_number'] ?? "Brak";
+                $order->street = $data['street'];
+                $order->house_number = $data['house_number'];
+                $order->apartment_number = $data['apartment_number'] ?? "Brak";
+                $order->city = $data['city'];
+                $order->zip_code = $data['zip_code'];
+                $order->company_name = $data['company_name'] ?? "Brak";
+                $order->NIP = $data['NIP'] ?? "Brak";
+                $order->payment_id = $payment->payment_id;
+                $order->total = $total_price;
+                $order->delivery_type = $data['delivery_type'] ?? "Brak";
+                $order->order_status = 'Oczekuje na płatność';
+                $order->save();
+
+                
+                // Prepare order items and orders for sellers for batch insertion
+                $order_items = [];
+                $orders_seller = [];
+                
+                foreach ($check_seller as $seller_id => $products) {
+            
+                    $total_price_seller = 0;
+                    foreach ($products as $product) {
+
+                        //Add product to archive !!!!!!!
+                        
+                        $archive_product = new RestApiOrderArchiveController();
+                        $archive_product->archive_product($product->product_id);
+
+                        // Create list of ordered items
+                        $list_order_items = new List_Order_Items();
+                        $list_order_items->order_id = $order_number;
+                        $list_order_items->product_id = $product->product_id;
+                        $list_order_items->quantity = $product->quantity;
+                        $list_order_items->price = $this->total_price($product->product_id, $product->quantity);
+                        $total_price_seller += $list_order_items->price;
+                        $list_order_items->save();
+
+
+                        
+                        
+                        
+                    }
+
+                    // Create order for seller
+                    $order_seller = new Order_Seller();
+                    $order_seller->order_id = $order_number;
+                    $order_seller->seller_id = $seller_id;
+                    $order_seller->total = $total_price_seller;
+                    $order_seller->status_order = 'Oczekuje na płatność';
+                    $order_seller->save(); 
+                }
+                
+                // Insert order items and seller orders in bulk
+                List_Order_Items::insert($order_items);
+                Order_Seller::insert($orders_seller);
+
+                // Clear basket and session
+                $content_basket->each->delete();
+                $basket->delete();
+                
+                DB::commit();
+
+                return $responseContent = json_encode(['success' => true, 'message' => 'Zamówienie nr. ' . $order_number . ' zostało złożone!','order_id' => $order_number, ], JSON_UNESCAPED_UNICODE, 200);
+
+            } catch (\Exception $e) {
+                DB::rollBack();
+                return $responseContent = json_encode(['success' => false, 'message' => 'Błąd przy składaniu zamówienia: ' . $e->getMessage()], JSON_UNESCAPED_UNICODE, 500);
             }
-            
-            // Insert order items and seller orders in bulk
-            List_Order_Items::insert($order_items);
-            Order_Seller::insert($orders_seller);
-
-            // Clear basket and session
-            $content_basket->each->delete();
-            $basket->delete();
-            
-            DB::commit();
-
-            return $responseContent = json_encode(['success' => true, 'message' => 'Zamówienie nr. ' . $order_number . ' zostało złożone!'], JSON_UNESCAPED_UNICODE, 200);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return $responseContent = json_encode(['success' => false, 'message' => 'Błąd przy składaniu zamówienia: ' . $e->getMessage()], JSON_UNESCAPED_UNICODE, 500);
+        }
+        else
+        {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Nie masz dostępu do tego zasobu!'], JSON_UNESCAPED_UNICODE, 401);
         }
     }
 

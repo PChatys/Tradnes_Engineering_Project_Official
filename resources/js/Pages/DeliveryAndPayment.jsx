@@ -18,6 +18,35 @@ export default function DeliveryAndPayment({ auth }) {
     const [deliveryType, setDeliveryType] = useState(null);
     const [paymentType, setPaymentType] = useState(null);
 
+
+    // Logos state
+    const [logos, setLogos] = useState({
+        dhl: "",
+        dpd: "",
+        fedex: "",
+        payu: "https://logo.clearbit.com/payu.com",
+        blik: "https://logo.clearbit.com/blik.com"
+    });
+
+
+    // Fetching logos from Clearbit API
+    const fetchLogo = (company) => {
+        const logoUrl = `https://logo.clearbit.com/${company}.com`; // Construct URL dynamically
+        setLogos(prevLogos => ({
+            ...prevLogos,
+            [company]: logoUrl
+        }));
+    };
+
+    // UseEffect to fetch logos for the courier companies
+    useEffect(() => {
+        fetchLogo('dhl');
+        fetchLogo('dpd');
+        fetchLogo('fedex');
+    }, []);
+
+
+
     const fetchCart = async () => {
         if (!userId) {
             console.error("User ID is not defined.");
@@ -60,13 +89,22 @@ export default function DeliveryAndPayment({ auth }) {
     }, [userId]);
 
     const handleBuyAndPayClick = async () => {
-        if (!deliveryAddress) {
-            console.error("No delivery address selected.");
+        if (!deliveryType) {
+            alert("Wybierz metodę dostawy.");
             return;
         }
+        if (!paymentType) {
+            alert("Wybierz metodę płatności.");
+            return;
+        }
+        if (!deliveryAddress) {
+            alert("Nie wybrano adresu dostawy.");
+            return;
+        }
+    
         try {
-            const response = await axios.post("/api/order_details/add", {
-                // Create order
+            // 1. Utwórz zamówienie
+            const orderResponse = await axios.post("/api/order_details/add", {
                 user_id: userId,
                 name: deliveryAddress.name,
                 surname: deliveryAddress.surname,
@@ -79,14 +117,44 @@ export default function DeliveryAndPayment({ auth }) {
                 company_name: deliveryAddress.company_name,
                 NIP: deliveryAddress.NIP,
                 delivery_type: deliveryType,
-                // Create payment
                 payment_type: paymentType,
                 company: null,
                 status: null,
             });
-        } catch (error) {}
+    
+            // Sprawdź czy zamówienie zostało utworzone
+            if (orderResponse.data.success) {
+                console.log(orderResponse.data.message); // Wyświetl komunikat o sukcesie
+                const orderId = orderResponse.data.order_id;
+                console.log("Order ID: ", orderId); // Sprawdź order_id w konsoli
+    
+                // 2. Utwórz płatność
+                const paymentResponse = await axios.get("/payment", {
+                    params: {
+                        order_id: orderId, // Przekaz ID zamówienia
+                        type: paymentType === "BLIK" ? "PBL" : null, // Jeśli BLIK, ustaw typ na "PBL"
+                        value: paymentType === "BLIK" ? "blik" : null, // Jeśli BLIK, ustaw wartość na "blik"
+                    },
+                });
+    
+                // Sprawdź czy płatność została zainicjowana
+                if (paymentResponse.data.status === "SUCCESS") {
+                    const redirectUrl = paymentResponse.data.redirectUri;
+    
+                    // 3. Przekieruj użytkownika na stronę płatności
+                    window.location.href = redirectUrl;
+                } else {
+                    console.error("Payment initialization failed:", paymentResponse.data);
+                }
+            } else {
+                console.error("Order creation failed:", orderResponse.data.message);
+            }
+        } catch (error) {
+            console.error("Error during order or payment process:", error);
+        }
     };
 
+    
     const formatProductNameToSlug = (name) => {
         return name
             .toLowerCase()
@@ -115,7 +183,6 @@ export default function DeliveryAndPayment({ auth }) {
             </>
         );
     }
-
     return (
         <>
             <DeliveryAndPaymentNavbar user={auth.user} />
@@ -140,117 +207,49 @@ export default function DeliveryAndPayment({ auth }) {
                                         >
                                             <h2 className="seller-name">
                                                 Przesyłka od:{" "}
-                                                {
-                                                    sellerGroup.seller_name_company
-                                                }
+                                                {sellerGroup.seller_name_company}
                                             </h2>
-                                            <div className="seller-products-count">
-                                                <p>
-                                                    {formatProductCount(
-                                                        sellerGroup.products
-                                                            .length
-                                                    )}
-                                                </p>
-                                                <p>
-                                                    {calculateSellerTotalPrice(
-                                                        sellerGroup.products
-                                                    )}{" "}
-                                                    zł
-                                                </p>
-                                            </div>
-                                            <ul className="cart-items">
-                                                {sellerGroup.products.map(
-                                                    (item, index) => (
-                                                        <li
-                                                            key={index}
-                                                            className="cart-item"
-                                                        >
-                                                            <div className="cart-item-image-container">
-                                                                <Link
-                                                                    href={route(
-                                                                        "product",
-                                                                        {
-                                                                            productName:
-                                                                                formatProductNameToSlug(
-                                                                                    item
-                                                                                        .product
-                                                                                        .name
-                                                                                ),
-                                                                            productId:
-                                                                                item
-                                                                                    .product
-                                                                                    .product_id,
-                                                                        }
-                                                                    )}
-                                                                >
-                                                                    <img
-                                                                        className="cart-item-image"
-                                                                        src={
-                                                                            item
-                                                                                .product
-                                                                                .image
-                                                                                .path ||
-                                                                            "../../images/digital-picture.png"
-                                                                        }
-                                                                        alt={
-                                                                            item
-                                                                                .product
-                                                                                .name
-                                                                        }
-                                                                    />
-                                                                </Link>
-                                                            </div>
-                                                            <div className="cart-item-details">
-                                                                <Link
-                                                                    href={route(
-                                                                        "product",
-                                                                        {
-                                                                            productName:
-                                                                                formatProductNameToSlug(
-                                                                                    item
-                                                                                        .product
-                                                                                        .name
-                                                                                ),
-                                                                            productId:
-                                                                                item
-                                                                                    .product
-                                                                                    .product_id,
-                                                                        }
-                                                                    )}
-                                                                >
-                                                                    <p className="cart-item-name">
-                                                                        {
-                                                                            item
-                                                                                .product
-                                                                                .name
-                                                                        }
-                                                                    </p>
-                                                                </Link>
-                                                                <p className="cart-item-price">
-                                                                    {
-                                                                        item.quantity
-                                                                    }
-                                                                    {" × "}
-                                                                    {
-                                                                        item
-                                                                            .product
-                                                                            .price
-                                                                    }{" "}
-                                                                    zł
-                                                                </p>
-                                                            </div>
-                                                            <div className="cart-item-full-price">
-                                                                {item.quantity *
-                                                                    item.product
-                                                                        .price}{" "}
-                                                                zł
-                                                            </div>
-                                                        </li>
-                                                    )
-                                                )}
-                                            </ul>
-                                            <div className="delivery-type">
-                                                <h2>Dostawa</h2>
+                                            <div className="delivery-options">
+                                                {/* Delivery options */}
+                                                <button 
+                                                    className={`delivery-option ${deliveryType === 'DHL' ? 'selected' : ''}`}
+                                                    value="DHL"
+                                                    type="button"
+                                                    onClick={() => setDeliveryType("DHL")}
+                                                >
+                                                    <img
+                                                        src={logos.dhl}
+                                                        alt="DHL"
+                                                        className="delivery-logo"
+                                                    />
+                                                    DHL
+                                                </button>
+                                                <button 
+                                                    className={`delivery-option ${deliveryType === 'DPD' ? 'selected' : ''}`}
+                                                    value="DPD"
+                                                    type="button"
+                                                    onClick={() => setDeliveryType("DPD")}
+                                                >
+                                                    <img
+                                                        src={logos.dpd}
+                                                        alt="DPD"
+                                                        className="delivery-logo"
+                                                    />
+                                                    DPD
+                                                </button>
+                                                <button 
+                                                    className={`delivery-option ${deliveryType === 'FedEx' ? 'selected' : ''}`}
+                                                    value="FedEx"
+                                                    type="button"
+                                                    onClick={() => setDeliveryType("FedEx")}
+                                                >
+                                                    <img
+                                                        src={logos.fedex}
+                                                        alt="FedEx"
+                                                        className="delivery-logo"
+                                                    />
+                                                    FedEx
+                                                </button>
                                             </div>
                                         </div>
                                     ))}
@@ -260,6 +259,34 @@ export default function DeliveryAndPayment({ auth }) {
                     </div>
                     <div className="payment-cart">
                         <h1>Metoda płatności</h1>
+                        <div className="payment-options">
+                        <button
+                                className={`payment-option ${paymentType === 'PayU' ? 'selected' : ''}`}
+                                value="payu"
+                                type="button"
+                                onClick={() => setPaymentType("PayU")}
+                            >
+                                <img
+                                    src={logos.payu}
+                                    alt="PayU"
+                                    className="payment-logo"
+                                />
+                                PayU
+                            </button>
+                            <button
+                                className={`payment-option ${paymentType === 'BLIK' ? 'selected' : ''}`}
+                                value="blik"
+                                type="button"
+                                onClick={() => setPaymentType("BLIK")}
+                            >
+                                <img
+                                    src={logos.blik}
+                                    alt="BLIK"
+                                    className="payment-logo"
+                                />
+                                BLIK
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div className="right-container">

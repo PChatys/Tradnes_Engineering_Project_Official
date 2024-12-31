@@ -39,7 +39,14 @@ class VerifyCsrfToken
      *
      * @var array<int, string>
      */
-    protected $except = [];
+    protected $except = [
+
+        'payment/notify', // Dodaj wyjątek dla trasy /payment/notify
+        'api/payment/show_payment_by_order_id' , 
+
+
+
+    ];
 
     /**
      * The globally ignored URIs that should be excluded from CSRF verification.
