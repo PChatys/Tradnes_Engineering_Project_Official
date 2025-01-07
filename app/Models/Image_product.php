@@ -34,7 +34,7 @@ class Image_Product extends Model
             return $this->belongsTo(Product::class, 'product_id' , 'product_id');
         }
 
-
+        
 
         //Relation many to many
 

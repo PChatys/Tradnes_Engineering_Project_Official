@@ -2,12 +2,12 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Shopping_session;
+use App\Models\Shopping_Session;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
-use App\Models\Content_basket;
+use App\Models\Content_Basket;
 
 
 
@@ -52,12 +52,12 @@ class OrderRequest extends FormRequest
                 'exists:users,id',
                 function ($attribute, $value, $fail) {
                     // Check if the user has a shopping session
-                    $shoppingSessionExists = Shopping_session::where('user_id', $value)->exists();
+                    $shoppingSessionExists = Shopping_Session::where('user_id', $value)->exists();
                     if ($shoppingSessionExists) 
                     {
                         
                         // Check if the shopping session has items in the basket
-                        $hasItems = Content_basket::join('basket', 'content_basket.basket_id', '=', 'basket.basket_id')
+                        $hasItems = Content_Basket::join('basket', 'content_basket.basket_id', '=', 'basket.basket_id')
                                                 ->join('shopping_sessions', 'basket.session_id', '=', 'shopping_sessions.session_id')
                                                 ->where('shopping_sessions.user_id', $value)
                                                 ->exists();

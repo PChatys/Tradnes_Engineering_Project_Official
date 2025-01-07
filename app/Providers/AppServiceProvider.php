@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use OpenPayU_Configuration;
+use Illuminate\Support\Facades\Artisan;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -35,5 +36,8 @@ class AppServiceProvider extends ServiceProvider
         OpenPayU_Configuration::setSignatureKey(config('payu.md5'));
         OpenPayU_Configuration::setOauthClientId(config('payu.client_id'));
         OpenPayU_Configuration::setOauthClientSecret(config('payu.client_secret'));
+
     }
+
+    
 }

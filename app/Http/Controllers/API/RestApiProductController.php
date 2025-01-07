@@ -5,6 +5,8 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FilterProductBySellerIDRequest;
 use App\Http\Requests\FilterProductRequest;
+use App\Http\Requests\OrderIDRequest;
+use App\Http\Requests\OrderRequest;
 use App\Http\Requests\ProductRequest;
 use App\Http\Requests\SellerIDRequest;
 use App\Http\Requests\UpdateProductRequest;
@@ -18,6 +20,7 @@ use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManager;
 use Illuminate\Support\Facades\Crypt;
 use App\Http\Requests\UpdateProductPhotoRequest;
+use App\Models\Detail_Order;
 use App\Models\Group_Category;
 use App\Models\Main_Category;
 use PHPUnit\Framework\Attributes\Group;
@@ -861,7 +864,77 @@ class RestApiProductController extends Controller
     }
 
 
+    public function change_size_quantity_down(OrderIDRequest $request)
+    {
+        
+
+         //Begin transaction
+        DB::beginTransaction();
+
+        try {
+            // 
+            $order = Detail_Order::where('order_id', $request['order_id'])->with('list_order_items')->first();
+            
+            if (!$order) {
+                return response()->json(['success' => false, 'message' => 'Nie znaleziono zamówienia'], 404);
+            }
+
+            $products_change_size = $order->list_order_items;
+            
+            foreach ($products_change_size as $product_list) {
+                 // Lock the row in the database (for update) - prevents concurrent access
+                $product = Product::where('product_id', $product_list->product_id)
+                    ->lockForUpdate() // Lock the record for the transaction
+                    ->first();
+
+                // Check if the product exists
+                if (!$product) {
+                    // If the product does not exist, return an error
+                    return response()->json(['success' => false, 'message' => 'Produkt o ID ' . $product_list->product_id . ' nie istnieje'], 404);
+                }
+                
+                // Decrease the quantity
+                if ($product->quantity >= $product_list->quantity) {
+                    $product->quantity -= $product_list->quantity;
+                    $product->save();
+                    
+                } else {
+                    
+                    // If there is not enough quantity
+                    return response()->json(['success' => false, 'message' => 'Brak wystarczającej ilości produktów w magazynie'], 400);
+                }
+                
+            }
+
+            
+            DB::commit();
+            dd("Zmniejszono ilość produktów w magazynie");
+            return response()->json(['success' => true, 'message' => 'Zmniejszono ilość produktów w magazynie'], 200);
+        } catch (\Exception $e) {
+            // If an error occurred, roll back the transaction
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
     
+    
+
+    public function change_size_quantity_up(OrderIDRequest $request)
+    {
+        $data = $request->validated();
+
+        $order = Detail_Order::where('order_id', $data['order_id'])->with('list_order_items.product', 'user.client')->first();
+
+        if (!$order) {
+            return response()->json(['success' => false, 'message' => 'Nie znaleziono zamówienia'], 404);
+        }
+
+        return response()->json(['success' => true, 'order' => $order]);
+    }
+
+
+
 
 
     

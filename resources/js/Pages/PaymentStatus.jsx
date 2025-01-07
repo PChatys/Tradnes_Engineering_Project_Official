@@ -26,6 +26,7 @@ export default function PaymentStatus({ auth, status, orderId, message }) {
 
                 const response = await axios.post(`/api/payment/show_payment_by_order_id`, {
                     orderId: orderId,
+                    flags_email : true,
                 });
 
                 console.log("Pełna odpowiedź API:", response);
@@ -105,10 +106,10 @@ export default function PaymentStatus({ auth, status, orderId, message }) {
 
     // Funkcja do przekierowania na stronę historii zakupów lub stronę główną
     const redirectToHistory = () => {
-        // W przyszłości możesz przekierować na stronę historii zakupów
-        console.log("W przyszłości użytkownik będzie przekierowany do historii zakupów.");
-        // window.location.href = '/history'; // Przekierowanie na stronę historii zakupów w przyszłości
-        window.location.href = '/'; // Tymczasowo przekierowanie na stronę główną
+        console.log("Przekierowywanie użytkownika na /order/confirm_order z orderId:", orderId);
+    
+        // Przekierowanie z parametrem orderId w URL
+        window.location.href = `/order/confirm_order?orderId=${orderId}`;
     };
 
     return (
@@ -145,9 +146,9 @@ export default function PaymentStatus({ auth, status, orderId, message }) {
                         {/* Przycisk przekierowania, jeśli status to 'Opłacone' lub 'Oczekuje na potwierdzenie' */}
                         {(paymentData.payment_status === "Zamówienie opłacone" || paymentData.payment_status === "Oczekiwanie na potwierdzenie") && (
                             <div>
-                                <p>W przyszłości użytkownik będzie przekierowany do historii zakupów.</p>
+                                
                                 <button onClick={redirectToHistory} style={{ marginTop: "20px", padding: "10px 20px", backgroundColor: "#4CAF50", color: "white", fontSize: "16px", borderRadius: "5px" }}>
-                                    Przejdź do historii zakupów
+                                Zobacz szczegóły zamówienia
                                 </button>
                             </div>
                         )}

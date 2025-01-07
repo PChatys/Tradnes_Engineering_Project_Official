@@ -236,6 +236,7 @@ Route::middleware('guest')->group(function () {
         //List payments [ Security done]
         Route::middleware(['web', 'auth.employee' ])->get('/payment/list', [RestApiOrderController::class, 'show_payments']); // List payments
         Route::post('/payment/show_payment_by_order_id', [PaymentController::class, 'download_status_payment']); // Show payment by order_id
+        Route::post('/payment/change_status_cash', [PaymentController::class, 'change_status_payment_cash']); // Change status cash
     
         //Archive orders
         Route::middleware(['web', 'auth.all' ])->post('/archive_orders/add', [RestApiOrderArchiveController::class, 'store']);  // Add archive order details 
@@ -252,6 +253,13 @@ Route::middleware('guest')->group(function () {
        //Acount payment employee
 
 
+
+       // Tested API not included in the documentation
+
+       Route::post('/products/change_size_quantity/down' , [RestApiProductController::class, 'change_size_quantity_down']); // Change size quantity downS
+        Route::post('/products/change_size_quantity/up' , [RestApiProductController::class, 'change_size_quantity_up']); // Change size quantity up
+        Route::post('/test' , [PaymentController::class, 'test']); // Test
+      
 
     });
 //});

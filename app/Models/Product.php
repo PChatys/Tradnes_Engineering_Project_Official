@@ -63,6 +63,11 @@ class Product extends Model
             return $this->hasMany(Favorite::class, 'product_id' , 'product_id');
         }
 
+        public function main_image()
+        {
+            return $this->hasOne(Image_Product::class,'product_id' , 'product_id')->orderBy('image_product_id', 'asc');
+        }
+
 
         //Relation many to many
 

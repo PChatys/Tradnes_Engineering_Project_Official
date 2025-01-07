@@ -128,24 +128,78 @@ export default function DeliveryAndPayment({ auth }) {
                 const orderId = orderResponse.data.order_id;
                 console.log("Order ID: ", orderId); // Sprawdź order_id w konsoli
     
-                // 2. Utwórz płatność
-                const paymentResponse = await axios.get("/payment", {
-                    params: {
-                        order_id: orderId, // Przekaz ID zamówienia
-                        type: paymentType === "BLIK" ? "PBL" : null, // Jeśli BLIK, ustaw typ na "PBL"
-                        value: paymentType === "BLIK" ? "blik" : null, // Jeśli BLIK, ustaw wartość na "blik"
-                    },
-                });
-    
-                // Sprawdź czy płatność została zainicjowana
-                if (paymentResponse.data.status === "SUCCESS") {
-                    const redirectUrl = paymentResponse.data.redirectUri;
-    
-                    // 3. Przekieruj użytkownika na stronę płatności
-                    window.location.href = redirectUrl;
+                if (paymentType !== "Gotówka") {
+                    // 2. Utwórz płatność kartą lub BLIK
+                    try {
+                        const paymentResponse = await axios.get("/payment", {
+                            params: {
+                                order_id: orderId, // Przekaz ID zamówienia
+                                type: paymentType === "BLIK" ? "PBL" : null, // Jeśli BLIK, ustaw typ na "PBL"
+                                value: paymentType === "BLIK" ? "blik" : null, // Jeśli BLIK, ustaw wartość na "blik"
+                            },
+                        });
+                
+                        // Sprawdź, czy płatność została zainicjowana
+                        if (paymentResponse.data.status === "SUCCESS") {
+                            const redirectUrl = paymentResponse.data.redirectUri;
+                
+                            // 3. Przekieruj użytkownika na stronę płatności
+                            window.location.href = redirectUrl;
+                        } else {
+                            console.error("Payment initialization failed:", paymentResponse.data);
+                            // Możesz dodać komunikat o błędzie dla użytkownika
+                            alert("Nie udało się zainicjować płatności. Spróbuj ponownie.");
+                        }
+                    } catch (error) {
+                        console.error("Błąd przy inicjalizacji płatności:", error);
+                        // Obsługa błędu dla użytkownika
+                        alert("Wystąpił błąd podczas przetwarzania płatności. Spróbuj ponownie.");
+                    }
                 } else {
-                    console.error("Payment initialization failed:", paymentResponse.data);
+                    // 2. Utwórz płatność za pobraniem
+                    try {
+                        const ChangeStatusCash = await axios.post("/api/payment/change_status_cash", {
+                            order_id: orderId,
+                        });
+                    
+                        sessionStorage.setItem("orderId", ChangeStatusCash.data.orderId);
+                    
+                        if (ChangeStatusCash.data.status === "SUCCESS") {
+                            console.log(
+                                "Status płatności za pobraniem zaktualizowany: " +
+                                    ChangeStatusCash.data.orderId
+                            );
+                    
+                            // Wywołaj kontroler, który zajmie się przekierowaniem
+                            try {
+                                const redirectResponse = await axios.get(`/get-session?orderId=${orderId}`);
+                                window.location.href = `/order/confirm_order?orderId=${orderId}`; 
+
+                                console.log("Przekierowano na stronę zamówienia:", redirectResponse);
+                            } catch (redirectError) {
+                                console.error(
+                                    "Błąd podczas wywoływania przekierowania w /get-session:",
+                                    redirectError
+                                );
+                                alert("Wystąpił problem podczas przekierowania.");
+                            }
+                        } else {
+                            console.error(
+                                "Błąd przy zmianie statusu płatności za pobraniem:",
+                                ChangeStatusCash.data
+                            );
+                            alert("Nie udało się zmienić statusu płatności za pobraniem.");
+                        }
+                    } catch (error) {
+                        console.error("Błąd przy płatności za pobraniem:", error);
+                        alert("Wystąpił błąd podczas przetwarzania płatności za pobraniem.");
+                    }
                 }
+                
+
+
+
+
             } else {
                 console.error("Order creation failed:", orderResponse.data.message);
             }
@@ -286,6 +340,22 @@ export default function DeliveryAndPayment({ auth }) {
                                 />
                                 BLIK
                             </button>
+                            
+                            {/* //Cash */}
+                            <button
+                                className={`payment-option ${paymentType === 'Gotówka' ? 'selected' : ''}`}
+                                value="cash"
+                                type="button"
+                                onClick={() => setPaymentType("Gotówka")}
+                            >
+                                <img
+                                    src="https://logo.clearbit.com/cash.com"
+                                    alt="cash"
+                                    className="payment-logo"
+                                />
+                                Płatność za pobraniem
+                            </button>
+
                         </div>
                     </div>
                 </div>

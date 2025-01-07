@@ -182,6 +182,19 @@ Route::get('/payment/status', function () {
 })->name('payment.status');
 
 
+Route::get('/order/confirm_order' , function()
+{
+    return Inertia::render('ConfirmOrder', 
+    [
+        'status' => session('status'),
+        'orderId' => session('orderId'),
+        'message' => session('message'),
+    ]);
+})->name('order.confirm_order');
+
+
+Route::get('/get-session', [PaymentController::class, 'getSessionData'])->name('get-session');
+
 require __DIR__.'/auth.php';
 
 

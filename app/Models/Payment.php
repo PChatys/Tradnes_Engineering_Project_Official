@@ -22,7 +22,7 @@ class Payment extends Model
     protected $keyType = 'string';         // If primary key is not integer
      
      
-    protected $fillable = ['payment_type','external_payment_id','company','status'];
+    protected $fillable = ['payment_type','external_payment_id','status'];  // DELETE COMPANY
     
     
     use HasFactory;

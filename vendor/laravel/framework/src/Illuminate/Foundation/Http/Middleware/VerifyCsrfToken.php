@@ -43,6 +43,7 @@ class VerifyCsrfToken
 
         'payment/notify', // Dodaj wyjątek dla trasy /payment/notify
         'api/payment/show_payment_by_order_id' , 
+        
 
 
 

@@ -374,7 +374,7 @@ class RestApiOrderController extends Controller
                     $order_seller->order_id = $order_number;
                     $order_seller->seller_id = $seller_id;
                     $order_seller->total = $total_price_seller;
-                    $order_seller->status_order = 'Oczekuje na płatność';
+                    $order_seller->status_order = 'Oczekiwanie na płatność';
                     $order_seller->save(); 
                 }
                 
