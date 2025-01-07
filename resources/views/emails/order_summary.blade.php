@@ -34,15 +34,20 @@
                     <td>{{ $item->quantity }}</td>
                     <td>{{ number_format($item->price / $item->quantity , 2, ',', ' ') }} PLN</td>
                     <td>{{ number_format($item->price, 2, ',', ' ') }} PLN</td>
-                    <td>
+                    <td style="text-align: center; vertical-align: middle;">
                         @if ($item->product->main_image)
-                        <!-- <img src="{{ $item->product->main_image->path }}" 
-                            alt="{{ $item->product->main_image->image_proper_name }}" 
-                            style="width: 100px; height: 100px;"> -->
-                            
-                            <img src="cid:{{ basename($item->product->main_image->path) }}" 
+                        
+                            <!-- <img src="cid:{{ basename($item->product->main_image->path) }}" 
                                 alt="{{ $item->product->main_image->image_proper_name }}" 
-                                style="width: 100px; height: 100px;">
+                                style="width: 100px; height: 100px;"> -->
+
+                                <!-- <img src="cid:{{ basename($item->product->main_image->path) }}" 
+                                alt="{{ $item->product->main_image->image_proper_name }}" 
+                                style="max-width: 100px; max-height: 100px; width: auto; height: auto;"> -->
+
+                                <img src="cid:{{ basename($item->product->main_image->path) }}" 
+                                alt="{{ $item->product->main_image->image_proper_name }}" 
+                                style="max-width: 100px; max-height: 100px; width: auto; height: auto; image-rendering: -webkit-optimize-contrast;">
                         @else
                             Brak zdjęcia
                         @endif
