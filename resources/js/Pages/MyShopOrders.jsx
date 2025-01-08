@@ -10,8 +10,11 @@ import "../../css/MyShop.css";
 export default function MyShopOrders({ auth }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
+    const [pagination, setPagination] = useState({
+        current_page: 1,
+        last_page: 1,
+        total: 0,
+    });
     const [sellerId, setSellerId] = useState(null);
     const [orders, setOrders] = useState([]);
 
@@ -42,13 +45,13 @@ export default function MyShopOrders({ auth }) {
 
     // Fetch orders only when sellerId is not null
     useEffect(() => {
-        const fetchOrders = async () => {
+        const fetchOrders = async (page = 1) => {
             if (!sellerId) return;
 
             try {
                 setLoading(true);
                 const response = await axios.get(
-                    `/api/order_details/seller?seller_id=${sellerId}`
+                    `/api/order_details/seller?seller_id=${sellerId}&page=${page}`
                 );
                 if (response.data.success === false) {
                     setOrders([]);
@@ -56,10 +59,13 @@ export default function MyShopOrders({ auth }) {
                     return;
                 }
 
-                if (Array.isArray(response.data)) {
+                if (response.data && Array.isArray(response.data.data)) {
                     setOrders(response.data.data);
-                    setTotalPages(response.data.last_page || 1);
-                    setCurrentPage(response.data.current_page || 1);
+                    setPagination({
+                        current_page: response.data.current_page,
+                        last_page: response.data.last_page,
+                        total: response.data.total,
+                    });
                 } else {
                     setOrders([]);
                     setError("Wystąpił błąd podczas ładowania zamówień.");
@@ -75,8 +81,8 @@ export default function MyShopOrders({ auth }) {
             }
         };
 
-        fetchOrders();
-    }, [sellerId]);
+        fetchOrders(pagination.current_page);
+    }, [sellerId, pagination.current_page]);
 
     const handlePageChange = (event, pageNumber) => {
         setCurrentPage(pageNumber); // Update the current page state

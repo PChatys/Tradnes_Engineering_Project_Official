@@ -75,7 +75,7 @@ const UserOrders = ({ auth }) => {
                         orders.map((order) => (
                             <div key={order.order_id} className="order-card">
                                 <h3>Zamówienie: {order.order_id}</h3>
-                                <p>Sprzedawca ID: {order.seller_id}</p>
+                                <p>Sprzedawca: {order.company_name}</p>
 
                                 <table className="order-products-table">
                                     <tbody>
