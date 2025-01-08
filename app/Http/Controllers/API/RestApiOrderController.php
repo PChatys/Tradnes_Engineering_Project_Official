@@ -243,7 +243,6 @@ class RestApiOrderController extends Controller
                         ];
                     })->values();
                 });
-
             if ($order_items->isEmpty()) { return $responseContent = json_encode(['success' => false,'message' => 'Brak produktów w zamówieniu!'], JSON_UNESCAPED_UNICODE,404);}
 
             return response()->json($order_items->values());
