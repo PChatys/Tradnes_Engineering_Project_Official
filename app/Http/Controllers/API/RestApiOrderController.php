@@ -202,49 +202,50 @@ class RestApiOrderController extends Controller
     public function show_orders_users_list(ListOrderByUserIDRequest $request)
     {
         $user_session_id = Auth::id();
-        if($user_session_id != $request->user_id && Client::where('user_id', $user_session_id)->exists() == false || Employee::where('user_id', $user_session_id)->exists() == false)
+        if($user_session_id == $request->user_id && Client::where('user_id', $user_session_id)->exists() == true || Employee::where('user_id', $user_session_id)->exists() == true)
         {
-            return $responseContent = json_encode(['success' => false, 'message' => 'Nie jesteś zalogowany!'], JSON_UNESCAPED_UNICODE, 401);
-        }   
-        
-        $data = $request->validated();
-        $orders_by_user_id = Detail_Order::where('user_id', $data['user_id'])->get();
+            
+            
+            $data = $request->validated();
+            $orders_by_user_id = Detail_Order::where('user_id', $data['user_id'])->get();
 
-        $order_items = List_Order_Items::with(['product.image_product'])
-            ->whereIn('order_id', $orders_by_user_id->pluck('order_id'))
-            ->get(['order_id', 'product_id', 'quantity', 'price'])
-            ->mapToGroups(function ($item) {
-                $product = $item->product;
-                return [
-                    $item->order_id => [
-                        'order_id' => $item->order_id,
-                        'seller_id' => $product->seller_id,
-                        'quantity' => $item->quantity,
-                        'price' => $item->price,
-                        'product' => [
-                            'price' => $product->price,
-                            'name' => $product->name,
-                            'image' => [
-                                'path' => $product->image_product->first()->path ?? null,
-                                'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
-                            ],
-                        ],
-                    ]
-                ];
-            })
-            ->flatMap(function ($Items, $OrderId) {
-                return collect($Items)->groupBy('seller_id')->map(function ($itemsBySeller, $SellerId) use ($OrderId) {
+            $order_items = List_Order_Items::with(['product.image_product'])
+                ->whereIn('order_id', $orders_by_user_id->pluck('order_id'))
+                ->get(['order_id', 'product_id', 'quantity', 'price'])
+                ->mapToGroups(function ($item) {
+                    $product = $item->product;
                     return [
-                        'order_id' => $OrderId,
-                        'seller_id' => $SellerId,
-                        'products' => $itemsBySeller->all()
+                        $item->order_id => [
+                            'order_id' => $item->order_id,
+                            'seller_id' => $product->seller_id,
+                            'quantity' => $item->quantity,
+                            'price' => $item->price,
+                            'product' => [
+                                'price' => $product->price,
+                                'name' => $product->name,
+                                'image' => [
+                                    'path' => $product->image_product->first()->path ?? null,
+                                    'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
+                                ],
+                            ],
+                        ]
                     ];
-                })->values();
-            });
+                })
+                ->flatMap(function ($Items, $OrderId) {
+                    return collect($Items)->groupBy('seller_id')->map(function ($itemsBySeller, $SellerId) use ($OrderId) {
+                        return [
+                            'order_id' => $OrderId,
+                            'seller_id' => $SellerId,
+                            'products' => $itemsBySeller->all()
+                        ];
+                    })->values();
+                });
 
-        if ($order_items->isEmpty()) { return $responseContent = json_encode(['success' => false,'message' => 'Brak produktów w zamówieniu!'], JSON_UNESCAPED_UNICODE,404);}
+            if ($order_items->isEmpty()) { return $responseContent = json_encode(['success' => false,'message' => 'Brak produktów w zamówieniu!'], JSON_UNESCAPED_UNICODE,404);}
 
-        return response()->json($order_items->values());
+            return response()->json($order_items->values());
+        }
+        else{   return $responseContent = json_encode(['success' => false, 'message' => 'Nie jesteś zalogowany!'], JSON_UNESCAPED_UNICODE, 401); } 
     }
 
 
