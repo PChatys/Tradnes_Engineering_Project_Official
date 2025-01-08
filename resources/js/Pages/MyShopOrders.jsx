@@ -17,6 +17,8 @@ export default function MyShopOrders({ auth }) {
     });
     const [sellerId, setSellerId] = useState(null);
     const [orders, setOrders] = useState([]);
+    const [expandedOrderId, setExpandedOrderId] = useState(null);
+    const [orderDetails, setOrderDetails] = useState({});
 
     useEffect(() => {
         const fetchSellerInfo = async () => {
@@ -88,6 +90,10 @@ export default function MyShopOrders({ auth }) {
         setCurrentPage(pageNumber); // Update the current page state
     };
 
+    const handleRowClick = (orderId) => {
+        setExpandedOrderId((prev) => (prev === orderId ? null : orderId)); // Toggle expansion
+    };
+
     if (loading) {
         return (
             <>
@@ -130,9 +136,154 @@ export default function MyShopOrders({ auth }) {
                 <div className="myshop-right-container">
                     <div className="myshop-orders-list">
                         <h1>Zamówienia</h1>
+                        <table className="orders-table">
+                            <thead>
+                                <tr>
+                                    <th>Numer Zamówienia</th>
+                                    <th>Status</th>
+                                    <th>Łączna Kwota</th>
+                                    <th>Data Utworzenia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {orders.map((order) => (
+                                    <React.Fragment key={order.order_id}>
+                                        <tr
+                                            onClick={() =>
+                                                handleRowClick(order.order_id)
+                                            }
+                                            className="order-row"
+                                        >
+                                            <td>{order.order_id}</td>
+                                            <td>{order.status_order}</td>
+                                            <td>{order.total} PLN</td>
+                                            <td>
+                                                {new Date(
+                                                    order.created_at
+                                                ).toLocaleString()}
+                                            </td>
+                                        </tr>
+                                        {expandedOrderId === order.order_id && (
+                                            <tr className="order-details-row">
+                                                <td colSpan="4">
+                                                    <ul>
+                                                        <li>
+                                                            Id płatności:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .payment_id
+                                                            }
+                                                        </li>
+                                                        <li>
+                                                            Typ Dostawy:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .delivery_type
+                                                            }
+                                                        </li>
+                                                        <li>-</li>
+                                                        <li>
+                                                            Email:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .user.email
+                                                            }
+                                                        </li>
+                                                        <li>
+                                                            Imię:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .name
+                                                            }
+                                                        </li>
+                                                        <li>
+                                                            Nazwisko:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .surname
+                                                            }
+                                                        </li>
+                                                        <li>
+                                                            Telefon:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .phone_number
+                                                            }
+                                                        </li>
+                                                        <li>
+                                                            Ulica:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .street
+                                                            }
+                                                        </li>
+                                                        <li>
+                                                            Numer Domu:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .house_number
+                                                            }
+                                                        </li>
+                                                        <li>
+                                                            Numer Mieszkania:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .apartment_number
+                                                            }
+                                                        </li>
+                                                        <li>
+                                                            Miasto:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .city
+                                                            }
+                                                        </li>
+                                                        <li>
+                                                            Kod Pocztowy:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .zip_code
+                                                            }
+                                                        </li>
+                                                        <li>-</li>
+                                                        <li>
+                                                            Firma:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .company_name
+                                                            }
+                                                        </li>
+                                                        <li>
+                                                            NIP:{" "}
+                                                            {
+                                                                order
+                                                                    .detail_order
+                                                                    .NIP
+                                                            }
+                                                        </li>
+                                                    </ul>
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </React.Fragment>
+                                ))}
+                            </tbody>
+                        </table>
                         <PaginationComponent
-                            currentPage={currentPage}
-                            totalPages={totalPages}
+                            currentPage={pagination.current_page}
+                            totalPages={pagination.last_page}
                             handlePageChange={handlePageChange}
                         />
                     </div>

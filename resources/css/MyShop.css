@@ -789,9 +789,37 @@ button[type="submit"]:hover {
     margin-bottom: 20px;
 }
 
+.myshop-orders-list .orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+}
+
+.myshop-orders-list .orders-table th,
+.myshop-orders-list .orders-table td {
+    padding: 8px;
+    text-align: center;
+    font-size: 13px;
+    border-bottom: 1px solid #ddd;
+}
+
+.myshop-orders-list .orders-table th {
+    background-color: #31363f;
+    color: #eeeeee;
+    font-weight: bold;
+}
+
+.myshop-orders-list .order-details-row td {
+    text-align: left;
+}
+
 @media (max-width: 768px) {
     .myshop-right-container .myshop-orders-list {
         padding: 10px;
         border-radius: 0;
+    }
+
+    .myshop-orders-list .orders-table td {
+        font-size: 10px;
     }
 }
