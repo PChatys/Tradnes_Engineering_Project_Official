@@ -220,7 +220,7 @@ class RestApiOrderController extends Controller
                         $item->order_id => [
                             'order_id' => $item->order_id,
                             'seller_id' => $product->seller_id,
-                            'company_name' => $product->seller->company->name,
+                            'company_name' => $product->seller->company->name ?? null,
                             'quantity' => $item->quantity,
                             'price' => $item->price,
                             'product' => [
@@ -236,15 +236,18 @@ class RestApiOrderController extends Controller
                 })
                 ->flatMap(function ($Items, $OrderId) {
                     return collect($Items)->groupBy('seller_id')->map(function ($itemsBySeller, $SellerId) use ($OrderId) {
+                        $companyName = $itemsBySeller->first()['company_name'] ?? null; 
                         return [
                             'order_id' => $OrderId,
                             'seller_id' => $SellerId,
+                            'company_name' => $companyName,
                             'products' => $itemsBySeller->all()
                         ];
                     })->values();
                 });
             if ($order_items->isEmpty()) { return $responseContent = json_encode(['success' => false,'message' => 'Brak produktów w zamówieniu!'], JSON_UNESCAPED_UNICODE,404);}
 
+            
             return response()->json($order_items->values());
         }
         else{   return $responseContent = json_encode(['success' => false, 'message' => 'Nie jesteś zalogowany!'], JSON_UNESCAPED_UNICODE, 401); } 
