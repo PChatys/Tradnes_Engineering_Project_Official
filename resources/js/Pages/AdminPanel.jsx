@@ -11,6 +11,7 @@ import MainCategories from "./Profile/Partials/AdminPartials/Tables/MainCategori
 import GroupCategories from "./Profile/Partials/AdminPartials/Tables/GroupCategories";
 import SubCategories from "./Profile/Partials/AdminPartials/Tables/SubCategories";
 import ProductsList from "./Profile/Partials/AdminPartials/Tables/ProductsList";
+import OrdersList from "./Profile/Partials/AdminPartials/Tables/OrdersList";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowTurnUp } from "@fortawesome/free-solid-svg-icons";
 
@@ -37,6 +38,8 @@ export default function AdminPanel({ auth }) {
                 return <SubCategories />;
             case "products":
                 return <ProductsList />;
+            case "orders":
+                return <OrdersList />;
             default:
                 return <p>Wybierz listę z dostepnych opcji.</p>;
         }
@@ -204,6 +207,16 @@ export default function AdminPanel({ auth }) {
                                 }
                             >
                                 Produkty
+                            </button>
+                        </li>
+                        <li>
+                            <button
+                                onClick={() => setSelectedList("orders")}
+                                className={
+                                    selectedList === "orders" ? "active" : ""
+                                }
+                            >
+                                Zamówienia
                             </button>
                         </li>
                     </ul>
