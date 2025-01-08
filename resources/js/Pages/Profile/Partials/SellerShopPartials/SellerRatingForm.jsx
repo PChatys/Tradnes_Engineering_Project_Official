@@ -37,6 +37,7 @@ export default function SellerRatingForm({ sellerId, user, refreshData }) {
             });
 
             if (response.data.success) {
+                triggerToast("success", "Dodano opinię.");
                 refreshData();
                 setNewRating({ rating: 0, content: "" });
             } else {

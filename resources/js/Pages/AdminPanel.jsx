@@ -6,9 +6,11 @@ import UserList from "./Profile/Partials/AdminPartials/Tables/UserList";
 import SellerList from "./Profile/Partials/AdminPartials/Tables/SellerList";
 import ClientList from "./Profile/Partials/AdminPartials/Tables/ClientList";
 import OpinionList from "./Profile/Partials/AdminPartials/Tables/OpinionList";
+import SellerOpinionList from "./Profile/Partials/AdminPartials/Tables/SellerOpinionList";
 import MainCategories from "./Profile/Partials/AdminPartials/Tables/MainCategories";
 import GroupCategories from "./Profile/Partials/AdminPartials/Tables/GroupCategories";
 import SubCategories from "./Profile/Partials/AdminPartials/Tables/SubCategories";
+import ProductsList from "./Profile/Partials/AdminPartials/Tables/ProductsList";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowTurnUp } from "@fortawesome/free-solid-svg-icons";
 
@@ -25,12 +27,16 @@ export default function AdminPanel({ auth }) {
                 return <ClientList />;
             case "opinions":
                 return <OpinionList />;
+            case "sellerOpinions":
+                return <SellerOpinionList />;
             case "mainCategories":
                 return <MainCategories />;
             case "groupCategories":
                 return <GroupCategories />;
             case "subCategories":
                 return <SubCategories />;
+            case "products":
+                return <ProductsList />;
             default:
                 return <p>Wybierz listę z dostepnych opcji.</p>;
         }
@@ -91,14 +97,45 @@ export default function AdminPanel({ auth }) {
                             </ul>
                         </li>
                         <li>
-                            <button
-                                onClick={() => setSelectedList("opinions")}
-                                className={
-                                    selectedList === "opinions" ? "active" : ""
-                                }
-                            >
-                                Opinie
-                            </button>
+                            Opinie
+                            <ul>
+                                <li>
+                                    <button
+                                        onClick={() =>
+                                            setSelectedList("opinions")
+                                        }
+                                        className={
+                                            selectedList === "opinions"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={faArrowTurnUp}
+                                            className="fa-rotate-90"
+                                        />{" "}
+                                        Opinie produktów
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        onClick={() =>
+                                            setSelectedList("sellerOpinions")
+                                        }
+                                        className={
+                                            selectedList === "sellerOpinions"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={faArrowTurnUp}
+                                            className="fa-rotate-90"
+                                        />{" "}
+                                        Opinie sprzedawców
+                                    </button>
+                                </li>
+                            </ul>
                         </li>
                         <li>
                             Kategorie
@@ -158,6 +195,16 @@ export default function AdminPanel({ auth }) {
                                     </button>
                                 </li>
                             </ul>
+                        </li>
+                        <li>
+                            <button
+                                onClick={() => setSelectedList("products")}
+                                className={
+                                    selectedList === "products" ? "active" : ""
+                                }
+                            >
+                                Produkty
+                            </button>
                         </li>
                     </ul>
                 </div>

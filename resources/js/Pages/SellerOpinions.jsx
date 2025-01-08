@@ -35,14 +35,14 @@ export default function SellerOpinions({ sellerId, sellerName }) {
                         {!auth.user ? (
                             <RatingForm
                                 sellerId={sellerId}
-                                auth={auth.user}
+                                user={auth.user}
                                 refreshData={() => setCurrentPage(1)}
                             />
                         ) : (
                             auth.user.type !== 2 && (
                                 <RatingForm
                                     sellerId={sellerId}
-                                    auth={auth.user}
+                                    user={auth.user}
                                     refreshData={() => setCurrentPage(1)}
                                 />
                             )
