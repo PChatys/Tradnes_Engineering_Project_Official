@@ -99,6 +99,13 @@ Route::get('/sklep/nagrody', function () {
     return Inertia::render('MyShopPrizes');
 })->middleware(['auth', 'verified'])->name('shop.prizes');
 
+Route::get('/sklep/zamowienia', function () {    
+    if (auth()->check() && auth()->user()->type === 1) {
+        return Inertia::render('NotFound');
+    }
+    return Inertia::render('MyShopOrders');
+})->middleware(['auth', 'verified'])->name('shop.orders');
+
 Route::get('/sklep/dodaj-produkt', function () {    
     if (auth()->check() && auth()->user()->type === 1) {
         return Inertia::render('NotFound');

@@ -771,3 +771,27 @@ button[type="submit"]:hover {
         border-radius: 0;
     }
 }
+
+/* -------------------- MyShopOrders -------------------- */
+.myshop-right-container .myshop-orders-list {
+    padding: 20px;
+    background-color: #222831;
+    width: 100%;
+    border-radius: 10px;
+}
+
+.myshop-orders-list h1 {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #393e46;
+    font-size: 20px;
+    font-weight: bold;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .myshop-right-container .myshop-orders-list {
+        padding: 10px;
+        border-radius: 0;
+    }
+}

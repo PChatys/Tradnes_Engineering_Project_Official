@@ -56,6 +56,9 @@ const MyShopNavigation = () => {
                     <Link href={route("shop.prizes")} className="myShop-link">
                         Punkty i nagrody
                     </Link>
+                    <Link href={route("shop.orders")} className="myShop-link">
+                        Zamówienia
+                    </Link>
                 </div>
             </div>
         </div>
