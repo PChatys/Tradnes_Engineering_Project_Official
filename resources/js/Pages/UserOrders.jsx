@@ -74,8 +74,19 @@ const UserOrders = ({ auth }) => {
                     ) : orders.length > 0 ? (
                         orders.map((order) => (
                             <div key={order.order_id} className="order-card">
+                                <h2 className="order-date">
+                                    Data złożenia zamówienia:{" "}
+                                    {new Date(
+                                        order.create_at
+                                    ).toLocaleDateString("pl-PL", {
+                                        year: "numeric",
+                                        month: "long",
+                                        day: "numeric",
+                                    })}
+                                </h2>
                                 <h3>Zamówienie: {order.order_id}</h3>
                                 <p>Sprzedawca: {order.company_name}</p>
+                                <p>Status: {order.order_status}</p>
 
                                 <table className="order-products-table">
                                     <tbody>
