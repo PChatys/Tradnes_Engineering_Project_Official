@@ -18,6 +18,11 @@ const UserDropdownMobile = ({ user }) => {
                     <Dropdown.Link href={route("profile.edit")}>
                         Profil
                     </Dropdown.Link>
+                    {user.type === 1 && (
+                        <Dropdown.Link href={route("profile.orders")}>
+                            Moje zamówienia
+                        </Dropdown.Link>
+                    )}
                     {user.type === 4 && (
                         <Dropdown.Link href={route("admin.index")}>
                             Panel Admina

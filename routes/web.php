@@ -44,6 +44,13 @@ Route::get('/moje-konto/ulubione', function () {
     return Inertia::render('UserFavorites');
 })->name('profile.favorites');
 
+Route::get('/moje-konto/zamowienia', function () {  
+    if (!auth()->check()) {
+        return Inertia::render('NotFound');
+    }
+    return Inertia::render('UserOrders');
+})->name('profile.orders');
+
 // ---------------------------- Products list---------------------------- //
 Route::get('/produkty', function () {    
     if (auth()->check() && auth()->user()->type === 2) {
