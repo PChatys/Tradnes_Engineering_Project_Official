@@ -211,7 +211,7 @@ class RestApiOrderController extends Controller
             $data = $request->validated();
             $orders_by_user_id = Detail_Order::where('user_id', $data['user_id'])->get();
 
-            $order_items = List_Order_Items::with(['product.image_product' , 'product.seller.company'])
+            $order_items = List_Order_Items::with(['product.image_product' , 'product.seller.company' , 'detail_order'])
                 ->whereIn('order_id', $orders_by_user_id->pluck('order_id'))
                 ->get(['order_id', 'product_id', 'quantity', 'price'])
                 ->mapToGroups(function ($item) {
@@ -220,6 +220,8 @@ class RestApiOrderController extends Controller
                         $item->order_id => [
                             'order_id' => $item->order_id,
                             'seller_id' => $product->seller_id,
+                            'order_status' =>  $item->detail_order->order_status,
+                            'create_at' => $item->detail_order->created_at,
                             'company_name' => $product->seller->company->name ?? null,
                             'quantity' => $item->quantity,
                             'price' => $item->price,
@@ -237,9 +239,13 @@ class RestApiOrderController extends Controller
                 ->flatMap(function ($Items, $OrderId) {
                     return collect($Items)->groupBy('seller_id')->map(function ($itemsBySeller, $SellerId) use ($OrderId) {
                         $companyName = $itemsBySeller->first()['company_name'] ?? null; 
+                        $orderStatus = $itemsBySeller->first()['order_status'];
+                        $createAt = $itemsBySeller->first()['create_at'];
                         return [
                             'order_id' => $OrderId,
                             'seller_id' => $SellerId,
+                            'order_status' => $orderStatus,
+                            'create_at' => $createAt,
                             'company_name' => $companyName,
                             'products' => $itemsBySeller->all()
                         ];
