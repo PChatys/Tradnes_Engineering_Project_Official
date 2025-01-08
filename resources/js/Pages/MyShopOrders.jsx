@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Footer from "@/Components/Footer";
 import MyShopNavbar from "./Profile/Partials/MyShopPartials/MyShopNavbar";
+import PaginationComponent from "@/Components/PaginationComponent";
 import Loading from "@/Components/Loading";
 import MyShopNavigation from "./Profile/Partials/MyShopPartials/MyShopNavigation";
 import "../../css/MyShop.css";
@@ -9,6 +10,8 @@ import "../../css/MyShop.css";
 export default function MyShopOrders({ auth }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
     const [sellerId, setSellerId] = useState(null);
     const [orders, setOrders] = useState([]);
 
@@ -45,7 +48,7 @@ export default function MyShopOrders({ auth }) {
             try {
                 setLoading(true);
                 const response = await axios.get(
-                    `/api/order_details/list/seller?seller_id=${sellerId}`
+                    `/api/order_details/seller?seller_id=${sellerId}`
                 );
                 if (response.data.success === false) {
                     setOrders([]);
@@ -54,7 +57,9 @@ export default function MyShopOrders({ auth }) {
                 }
 
                 if (Array.isArray(response.data)) {
-                    setOrders(response.data);
+                    setOrders(response.data.data);
+                    setTotalPages(response.data.last_page || 1);
+                    setCurrentPage(response.data.current_page || 1);
                 } else {
                     setOrders([]);
                     setError("Wystąpił błąd podczas ładowania zamówień.");
@@ -72,6 +77,10 @@ export default function MyShopOrders({ auth }) {
 
         fetchOrders();
     }, [sellerId]);
+
+    const handlePageChange = (event, pageNumber) => {
+        setCurrentPage(pageNumber); // Update the current page state
+    };
 
     if (loading) {
         return (
@@ -115,6 +124,11 @@ export default function MyShopOrders({ auth }) {
                 <div className="myshop-right-container">
                     <div className="myshop-orders-list">
                         <h1>Zamówienia</h1>
+                        <PaginationComponent
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            handlePageChange={handlePageChange}
+                        />
                     </div>
                 </div>
             </div>

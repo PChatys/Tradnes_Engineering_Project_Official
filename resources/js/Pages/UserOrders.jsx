@@ -30,9 +30,6 @@ const UserOrders = ({ auth }) => {
 
             if (Array.isArray(response.data)) {
                 setOrders(response.data);
-                // for (const order of response.data) {
-                //     await fetchPaymentDetails(order.order_id);
-                // }
             } else {
                 setOrders([]);
                 setError("Wystąpił błąd podczas ładowania zamówień.");
@@ -45,35 +42,6 @@ const UserOrders = ({ auth }) => {
             setOrders([]);
         } finally {
             setLoading(false);
-        }
-    };
-
-    const fetchPaymentDetails = async (orderId) => {
-        try {
-            const response = await axios.post(
-                `/api/payment/show_payment_by_order_id?order_id=${orderId}`
-            );
-
-            if (response.data.success === false) {
-                setPaymentDetails((prevDetails) => ({
-                    ...prevDetails,
-                    [orderId]: { error: "Brak szczegółów płatności" },
-                }));
-                return;
-            }
-
-            setPaymentDetails((prevDetails) => ({
-                ...prevDetails,
-                [orderId]: response.data,
-            }));
-        } catch (error) {
-            console.error("Error fetching payment details:", error);
-            setPaymentDetails((prevDetails) => ({
-                ...prevDetails,
-                [orderId]: {
-                    error: "Błąd podczas pobierania szczegółów płatności",
-                },
-            }));
         }
     };
 
