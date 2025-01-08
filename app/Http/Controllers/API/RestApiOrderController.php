@@ -55,7 +55,7 @@ class RestApiOrderController extends Controller
 
     }
 
-
+    // All orders for the seller (seller_id) (details  of the order) 
     public function index_order_seller_id(OrderSellerIDRequest $request)
     {
         $user_session_id = Auth::id();
@@ -146,59 +146,61 @@ class RestApiOrderController extends Controller
     }
 
 
+    // Display product in order by order order_id for the seller
     public function show_order_for_seller(OrderListSellerRequest $request)
-{
-    $user_session_id = Auth::id(); 
-    $seller = Seller::where('user_id', $user_session_id)->first();
-
-    if (!$seller || $seller->seller_id != $request->seller_id) 
     {
-        return response()->json(['success' => false,'message' => 'Nie masz dostępu do tego zasobu!'], 401);
-    }
+        $user_session_id = Auth::id(); 
+        $seller = Seller::where('user_id', $user_session_id)->first();
 
-    $orderAccess = Order_Seller::where('seller_id', $seller->seller_id)->where('order_id', $request->order_id)->exists();
-
-    if (!$orderAccess) 
-    { 
-        return response()->json(['success' => false,'message' => 'Nie masz dostępu do tego zamówienia!'], 401);
-    }
-    $data = $request->validated();
-
-    // Download all items from the order for the seller
-    $items = List_Order_Items::with(['product.image_product'])->where('order_id', $data['order_id'])->whereHas('product', function ($query) use ($data) 
+        if (!$seller || $seller->seller_id != $request->seller_id) 
         {
-                        // Filter by seller_id
-            $query->where('seller_id', $data['seller_id']);
-        })
-        ->get(['order_id', 'product_id', 'quantity', 'price'])
-        ->groupBy('order_id') // Group by order_id
-        ->map(function ($items, $orderId) {
-            return [
-                'order_id' => $orderId,
-                'products' => $items->map(function ($item) {
-                    $product = $item->product;
-                    return [
-                        'order_id' => $item->order_id,
-                        'seller_id' => $product->seller_id,
-                        'quantity' => $item->quantity,
-                        'price' => $item->price,
-                        'product' => [
-                            'price' => $product->price,
-                            'name' => $product->name,
-                            'image' => [
-                                'path' => $product->image_product->first()->path ?? null,
-                                'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
+            return response()->json(['success' => false,'message' => 'Nie masz dostępu do tego zasobu!'], 401);
+        }
+
+        $orderAccess = Order_Seller::where('seller_id', $seller->seller_id)->where('order_id', $request->order_id)->exists();
+
+        if (!$orderAccess) 
+        { 
+            return response()->json(['success' => false,'message' => 'Nie masz dostępu do tego zamówienia!'], 401);
+        }
+        $data = $request->validated();
+
+        // Download all items from the order for the seller
+        $items = List_Order_Items::with(['product.image_product'])->where('order_id', $data['order_id'])->whereHas('product', function ($query) use ($data) 
+            {
+                            // Filter by seller_id
+                $query->where('seller_id', $data['seller_id']);
+            })
+            ->get(['order_id', 'product_id', 'quantity', 'price'])
+            ->groupBy('order_id') // Group by order_id
+            ->map(function ($items, $orderId) {
+                return [
+                    'order_id' => $orderId,
+                    'products' => $items->map(function ($item) {
+                        $product = $item->product;
+                        return [
+                            'order_id' => $item->order_id,
+                            'seller_id' => $product->seller_id,
+                            'quantity' => $item->quantity,
+                            'price' => $item->price,
+                            'product' => [
+                                'price' => $product->price,
+                                'name' => $product->name,
+                                'image' => [
+                                    'path' => $product->image_product->first()->path ?? null,
+                                    'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
+                                ],
                             ],
-                        ],
-                    ];
-                }),
-            ];
-        });
+                        ];
+                    }),
+                ];
+            });
 
-    return response()->json($items); // Zwróć wynik jako JSON
-}
+        return response()->json($items); // Zwróć wynik jako JSON
+    }
 
 
+    // Display orders for the user by user_id
     public function show_orders_users_list(ListOrderByUserIDRequest $request)
     {
         $user_session_id = Auth::id();
@@ -209,7 +211,7 @@ class RestApiOrderController extends Controller
             $data = $request->validated();
             $orders_by_user_id = Detail_Order::where('user_id', $data['user_id'])->get();
 
-            $order_items = List_Order_Items::with(['product.image_product'])
+            $order_items = List_Order_Items::with(['product.image_product' , 'product.seller.company'])
                 ->whereIn('order_id', $orders_by_user_id->pluck('order_id'))
                 ->get(['order_id', 'product_id', 'quantity', 'price'])
                 ->mapToGroups(function ($item) {
@@ -218,6 +220,7 @@ class RestApiOrderController extends Controller
                         $item->order_id => [
                             'order_id' => $item->order_id,
                             'seller_id' => $product->seller_id,
+                            'company_name' => $product->seller->company->name,
                             'quantity' => $item->quantity,
                             'price' => $item->price,
                             'product' => [
