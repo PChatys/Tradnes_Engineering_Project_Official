@@ -86,7 +86,13 @@ const UserOrders = ({ auth }) => {
                                 </h2>
                                 <h3>Zamówienie: {order.order_id}</h3>
                                 <p>Sprzedawca: {order.company_name}</p>
-                                <p>Status: {order.order_status}</p>
+                                <p
+                                    className={`order-status ${order.order_status
+                                        .toLowerCase()
+                                        .replace(/ /g, "-")}`}
+                                >
+                                    Status: {order.order_status}
+                                </p>
 
                                 <table className="order-products-table">
                                     <tbody>

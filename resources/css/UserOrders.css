@@ -42,6 +42,33 @@
     color: #eeeeee98;
 }
 
+.order-status {
+    font-weight: bold;
+}
+
+.order-status.zamówienie-anulowane,
+.order-status.płatność-anulowana {
+    color: red;
+}
+
+.order-status.zamówienie-opłacone {
+    color: blue;
+}
+
+.order-status.oczekuje-na-potwierdzenie,
+.order-status.oczekuje-na-płatność {
+    color: orange;
+}
+
+.order-status.w-trakcie-realizacji {
+    color: yellow;
+}
+
+.order-status.wysłane,
+.order-status.dostarczone {
+    color: green;
+}
+
 .order-products-table {
     width: 100%;
     border-collapse: collapse;
