@@ -86,12 +86,43 @@ export default function MyShopOrders({ auth }) {
         fetchOrders(pagination.current_page);
     }, [sellerId, pagination.current_page]);
 
+    const fetchOrderDetails = async (orderId) => {
+        try {
+            const response = await axios.get(
+                `/api/order_details/list/seller?seller_id=${sellerId}&order_id=${orderId}`
+            );
+
+            const data = response.data;
+
+            console.log(data[orderId]);
+            console.log(data[orderId]?.products);
+
+            if (data[orderId]) {
+                setOrderDetails((prevDetails) => ({
+                    ...prevDetails,
+                    [orderId]: data[orderId]?.products,
+                }));
+                console.log(orderDetails);
+            } else {
+                console.error("Brak produktów dla zamówienia:", orderId);
+            }
+        } catch (error) {
+            console.error(
+                `Błąd podczas pobierania szczegółów zamówienia ${orderId}:`,
+                error
+            );
+        }
+    };
+
     const handlePageChange = (event, pageNumber) => {
         setCurrentPage(pageNumber); // Update the current page state
     };
 
     const handleRowClick = (orderId) => {
-        setExpandedOrderId((prev) => (prev === orderId ? null : orderId)); // Toggle expansion
+        setExpandedOrderId((prev) => (prev === orderId ? null : orderId));
+        if (!orderDetails[orderId]) {
+            fetchOrderDetails(orderId); // Pobierz szczegóły zamówienia
+        }
     };
 
     if (loading) {
@@ -185,7 +216,6 @@ export default function MyShopOrders({ auth }) {
                                                         </li>
                                                         <li>-</li>
                                                         <li>
-                                                            Email:{" "}
                                                             {
                                                                 order
                                                                     .detail_order
@@ -193,15 +223,11 @@ export default function MyShopOrders({ auth }) {
                                                             }
                                                         </li>
                                                         <li>
-                                                            Imię:{" "}
                                                             {
                                                                 order
                                                                     .detail_order
                                                                     .name
-                                                            }
-                                                        </li>
-                                                        <li>
-                                                            Nazwisko:{" "}
+                                                            }{" "}
                                                             {
                                                                 order
                                                                     .detail_order
@@ -209,7 +235,7 @@ export default function MyShopOrders({ auth }) {
                                                             }
                                                         </li>
                                                         <li>
-                                                            Telefon:{" "}
+                                                            Tel:{" "}
                                                             {
                                                                 order
                                                                     .detail_order
@@ -217,23 +243,18 @@ export default function MyShopOrders({ auth }) {
                                                             }
                                                         </li>
                                                         <li>
-                                                            Ulica:{" "}
+                                                            Ul.{" "}
                                                             {
                                                                 order
                                                                     .detail_order
                                                                     .street
-                                                            }
-                                                        </li>
-                                                        <li>
-                                                            Numer Domu:{" "}
+                                                            }{" "}
                                                             {
                                                                 order
                                                                     .detail_order
                                                                     .house_number
                                                             }
-                                                        </li>
-                                                        <li>
-                                                            Numer Mieszkania:{" "}
+                                                            {" / "}
                                                             {
                                                                 order
                                                                     .detail_order
@@ -241,15 +262,11 @@ export default function MyShopOrders({ auth }) {
                                                             }
                                                         </li>
                                                         <li>
-                                                            Miasto:{" "}
                                                             {
                                                                 order
                                                                     .detail_order
                                                                     .city
-                                                            }
-                                                        </li>
-                                                        <li>
-                                                            Kod Pocztowy:{" "}
+                                                            }{" "}
                                                             {
                                                                 order
                                                                     .detail_order
@@ -273,6 +290,45 @@ export default function MyShopOrders({ auth }) {
                                                                     .NIP
                                                             }
                                                         </li>
+                                                    </ul>
+
+                                                    <p className="orderedProducts">
+                                                        Produkty zamówienia:
+                                                    </p>
+                                                    <ul>
+                                                        {orderDetails[
+                                                            order.order_id
+                                                        ] ? (
+                                                            orderDetails[
+                                                                order.order_id
+                                                            ].map((product) => (
+                                                                <li
+                                                                    key={
+                                                                        product.product_id
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        product
+                                                                            .product
+                                                                            .name
+                                                                    }{" "}
+                                                                    -{" "}
+                                                                    {
+                                                                        product.quantity
+                                                                    }{" "}
+                                                                    x{" "}
+                                                                    {
+                                                                        product.price
+                                                                    }{" "}
+                                                                    PLN
+                                                                </li>
+                                                            ))
+                                                        ) : (
+                                                            <li>
+                                                                Ładowanie
+                                                                produktów...
+                                                            </li>
+                                                        )}
                                                     </ul>
                                                 </td>
                                             </tr>

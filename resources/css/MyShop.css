@@ -778,6 +778,7 @@ button[type="submit"]:hover {
     background-color: #222831;
     width: 100%;
     border-radius: 10px;
+    overflow-x: auto;
 }
 
 .myshop-orders-list h1 {
@@ -811,6 +812,12 @@ button[type="submit"]:hover {
 
 .myshop-orders-list .order-details-row td {
     text-align: left;
+}
+
+.myshop-orders-list .orderedProducts {
+    margin: 8px 0 3px;
+    font-weight: bold;
+    color: #eeeeee95;
 }
 
 @media (max-width: 768px) {
