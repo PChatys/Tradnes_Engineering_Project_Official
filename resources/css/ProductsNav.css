@@ -4,6 +4,10 @@
     border-bottom: 1px solid #393e46;
     padding-top: 10px;
 }
+
+.products-nav-container.fi {
+    padding-top: 67px;
+}
 .products-nav {
     display: flex;
     max-width: 1200px;
@@ -12,6 +16,12 @@
     justify-content: space-between;
     border-top: 1px solid #393e46;
     vertical-align: middle;
+}
+
+@media (max-width: 768px) {
+    .products-nav-container.fi {
+        padding-top: 113px;
+    }
 }
 
 /* ---------------------- CategoryFilter ---------------------- */

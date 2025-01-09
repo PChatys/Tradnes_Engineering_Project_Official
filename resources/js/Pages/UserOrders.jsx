@@ -4,7 +4,6 @@ import Navbar from "@/Components/Navbar";
 import ProductsNav from "@/Components/ProductsNav";
 import Footer from "@/Components/Footer";
 import Loading from "@/Components/Loading";
-import ProductCard from "@/Components/ProductCard";
 import LoadFavoritesToSessionStorage from "@/Components/LoadFavoritesToSessionStorage";
 import "../../css/UserOrders.css";
 
@@ -12,7 +11,6 @@ const UserOrders = ({ auth }) => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [orders, setOrders] = useState([]);
-    const [paymentDetails, setPaymentDetails] = useState({});
 
     const fetchOrders = async () => {
         if (!auth.user?.id) return;
@@ -29,7 +27,14 @@ const UserOrders = ({ auth }) => {
             }
 
             if (Array.isArray(response.data)) {
-                setOrders(response.data);
+                // Sort orders by creation date (newest first)
+                const sortedOrders = response.data.sort((a, b) => {
+                    const dateA = new Date(a.create_at);
+                    const dateB = new Date(b.create_at);
+                    return dateB - dateA; // Sorting in descending order (newest first)
+                });
+
+                setOrders(sortedOrders);
             } else {
                 setOrders([]);
                 setError("Wystąpił błąd podczas ładowania zamówień.");
@@ -82,6 +87,8 @@ const UserOrders = ({ auth }) => {
                                         year: "numeric",
                                         month: "long",
                                         day: "numeric",
+                                        hour: "2-digit",
+                                        minute: "2-digit",
                                     })}
                                 </h2>
                                 <h3>Zamówienie: {order.order_id}</h3>

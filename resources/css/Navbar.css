@@ -9,6 +9,7 @@
     background-color: #222831;
     color: #eeeeee;
     transition: transform 0.3s ease-in-out, position 0.3s ease-in-out;
+    height: 67px;
 }
 
 .navbar.hidden {
@@ -158,6 +159,9 @@
 
 /* Responsive Styles */
 @media (max-width: 768px) {
+    .navbar {
+        height: 113px;
+    }
     .logo-image {
         width: 200px;
     }
