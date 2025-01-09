@@ -157,6 +157,12 @@
     display: none;
 }
 
+.user-dropdown-mobile p {
+    font-size: 14px;
+    padding: 8px 16px;
+    color: #eeeeee99;
+}
+
 /* Responsive Styles */
 @media (max-width: 768px) {
     .navbar {
