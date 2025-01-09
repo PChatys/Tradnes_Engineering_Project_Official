@@ -123,6 +123,35 @@ const ProductDetail = ({ auth }) => {
         }
     };
 
+    const buyNow = async () => {
+        if (!auth.user) {
+            return triggerToast(
+                "warning",
+                "Aby kupić produkt musisz być zalogowany."
+            );
+        }
+
+        try {
+            const response = await axios.post("/api/basket/add", {
+                user_id: auth.user.id,
+                product_id: productId,
+                quantity: 1,
+            });
+
+            if (response.data.success) {
+                window.location.href = route("cart");
+            } else {
+                triggerToast(
+                    "error",
+                    "Nie udało się dodać produktu do koszyka."
+                );
+            }
+        } catch (error) {
+            console.error("Error during 'Buy Now':", error);
+            triggerToast("error", "Wystąpił błąd podczas realizacji zakupu.");
+        }
+    };
+
     const handleClosePanel = () => setShowSuccessPanel(false);
     const handleContinueShopping = () => handleClosePanel();
     const handleGoToCart = () => (window.location.href = route("cart"));
@@ -214,53 +243,67 @@ const ProductDetail = ({ auth }) => {
                                 </div>
                                 <div className="mobile-noflex">
                                     <p className="product-detail-quantity">
-                                        Ilość: {product.quantity}
+                                        {product.quantity > 0
+                                            ? `Ilość: ${product.quantity}`
+                                            : "Produkt niedostępny"}
                                     </p>
-                                    <div className="quantity-selector">
-                                        <button
-                                            className="quantity-button"
-                                            onClick={() =>
-                                                setQuantity(
-                                                    Math.max(1, quantity - 1)
-                                                )
-                                            }
-                                        >
-                                            -
-                                        </button>
-                                        <input
-                                            type="text"
-                                            className="quantity-input"
-                                            value={quantity}
-                                            min="1"
-                                            readOnly
-                                        />
-                                        <button
-                                            className="quantity-button"
-                                            onClick={() =>
-                                                setQuantity((prev) =>
-                                                    Math.min(
-                                                        prev + 1,
-                                                        product.quantity
+                                    {product.quantity > 0 ? (
+                                        <div className="quantity-selector">
+                                            <button
+                                                className="quantity-button"
+                                                onClick={() =>
+                                                    setQuantity(
+                                                        Math.max(
+                                                            1,
+                                                            quantity - 1
+                                                        )
                                                     )
-                                                )
-                                            }
-                                        >
-                                            +
-                                        </button>
-                                    </div>
+                                                }
+                                            >
+                                                -
+                                            </button>
+                                            <input
+                                                type="text"
+                                                className="quantity-input"
+                                                value={quantity}
+                                                min="1"
+                                                readOnly
+                                            />
+                                            <button
+                                                className="quantity-button"
+                                                onClick={() =>
+                                                    setQuantity((prev) =>
+                                                        Math.min(
+                                                            prev + 1,
+                                                            product.quantity
+                                                        )
+                                                    )
+                                                }
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+                                    ) : null}
                                 </div>
                             </div>
-                            <div className="button-container">
-                                <button className="buy-now-button">
-                                    Kup Teraz
-                                </button>
-                                <button
-                                    className="add-to-cart-button"
-                                    onClick={addToCart}
-                                >
-                                    Dodaj do Koszyka
-                                </button>
-                            </div>
+                            {product.quantity > 0 ? (
+                                <div className="button-container">
+                                    <button
+                                        className="buy-now-button"
+                                        onClick={buyNow}
+                                        disabled={product.quantity === 0}
+                                    >
+                                        Kup Teraz
+                                    </button>
+                                    <button
+                                        className="add-to-cart-button"
+                                        onClick={addToCart}
+                                        disabled={product.quantity === 0}
+                                    >
+                                        Dodaj do Koszyka
+                                    </button>
+                                </div>
+                            ) : null}
                         </div>
                     </div>
 
