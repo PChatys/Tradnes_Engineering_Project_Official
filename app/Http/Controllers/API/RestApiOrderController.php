@@ -83,7 +83,7 @@ class RestApiOrderController extends Controller
             },
             
             
-            ])->select('order_id','total','status_order','created_at')->where('seller_id', $data['seller_id'])->paginate($this->perPage);
+            ])->select('order_id','total','status_order','created_at')->where('seller_id', $data['seller_id'])->orderBy('created_at', 'asc')->paginate($this->perPage);
         if($orders_seller->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak zamówień dla sprzedawcy w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
@@ -205,6 +205,7 @@ class RestApiOrderController extends Controller
 
 
     // Display orders for the user by user_id
+    /*
     public function show_orders_users_list(ListOrderByUserIDRequest $request)
     {
         $user_session_id = Auth::id();
@@ -226,7 +227,7 @@ class RestApiOrderController extends Controller
                     $order_status = $item->detail_order->order_status;
 
                     // Check if the order status is 'In the process of partial implementation' or 'In the process of implementation'
-                    if (in_array($order_status, ['W trakcie częściowej realizacji', 'W trakcie realizacji' , 'W trakcie częściowej wysyłki' , 'Zamówienie wysłane'])) {
+                    if (in_array($order_status, ['W trakcie częściowej realizacji', 'W trakcie realizacji' , 'W trakcie częściowej wysyłki' , 'Zamówienie wysłane', 'Zamówienie częściowo dostarczone'])) {
                         // Get the order status from the detail_order for specific seller_id and order_id
                        
                         $order_status = Order_Seller::where('order_id' , $item->order_id)->where('seller_id', $item->product->seller_id)->first()->status_order ?? $order_status;
@@ -278,6 +279,90 @@ class RestApiOrderController extends Controller
         }
         else{   return $responseContent = json_encode(['success' => false, 'message' => 'Nie jesteś zalogowany!'], JSON_UNESCAPED_UNICODE, 401); } 
     }
+*/
+
+    public function show_orders_users_list(ListOrderByUserIDRequest $request)
+    {
+        $user_session_id = 1;//Auth::id();
+        if ($user_session_id == $request->user_id && (Client::where('user_id', $user_session_id)->exists() || Employee::where('user_id', $user_session_id)->exists())) 
+        {
+            $data = $request->validated();
+            $orders_by_user_id = Detail_Order::where('user_id', $data['user_id'])->with('order_seller')->get();
+
+            // Dowload items with sorting and pagination
+            $order_items_query = List_Order_Items::with(['product.image_product', 'product.seller.company', 'detail_order'])
+                ->whereIn('order_id', $orders_by_user_id->pluck('order_id'))
+                ->orderBy('created_at', 'asc'); // Sortowanie po najnowszej dacie
+
+
+            $paginated_order_items = $order_items_query
+                ->paginate($this->perPage);
+
+            //Modyfication of elements after pagination
+            $order_items = $paginated_order_items->getCollection()->mapToGroups(function ($item) {
+                $product = $item->product;
+
+                // Default order status
+                $order_status = $item->detail_order->order_status;
+
+                // Check if the order status needs to be fetched from Order_Seller
+                if (in_array($order_status, ['W trakcie częściowej realizacji', 'W trakcie realizacji', 'W trakcie częściowej wysyłki', 'Zamówienie wysłane', 'Zamówienie częściowo dostarczone'])) 
+                {
+                    $order_status = Order_Seller::where('order_id', $item->order_id)
+                        ->where('seller_id', $item->product->seller_id)
+                        ->first()
+                        ->status_order ?? $order_status;
+                }
+
+                return [
+                    $item->order_id => [
+                        'order_id' => $item->order_id,
+                        'seller_id' => $product->seller_id,
+                        'order_status' => $order_status,
+                        'create_at' => $item->detail_order->created_at,
+                        'company_name' => $product->seller->company->name ?? null,
+                        'quantity' => $item->quantity,
+                        'price' => $item->price,
+                        'product' => [
+                            'price' => $product->price,
+                            'name' => $product->name,
+                            'image' => [
+                                'path' => $product->image_product->first()->path ?? null,
+                                'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
+                            ],
+                        ],
+                    ],
+                ];
+            })->flatMap(function ($Items, $OrderId) {
+                return collect($Items)->groupBy('seller_id')->map(function ($itemsBySeller, $SellerId) use ($OrderId) {
+                    $firstItem = $itemsBySeller->first(); // First product for a seller
+                    $companyName = $firstItem['company_name'] ?? null;
+
+                    $orderStatus = $firstItem['order_status'];
+                    $createAt = $firstItem['create_at'];
+
+                    return [
+                        'order_id' => $OrderId,
+                        'seller_id' => $SellerId,
+                        'order_status' => $orderStatus,
+                        'create_at' => $createAt,
+                        'company_name' => $companyName,
+                        'products' => $itemsBySeller->all(), // All products for a seller
+                    ];
+                })->values();
+            });
+            if ($order_items->isEmpty()) { return $responseContent = json_encode(['success' => false,'message' => 'Brak produktów w zamówieniu!'], JSON_UNESCAPED_UNICODE,404);}
+                    
+
+            // Zastąpienie kolekcji w paginacji zmodyfikowanymi danymi
+            $paginated_order_items->setCollection($order_items->values());
+
+            return response()->json($paginated_order_items);
+        } 
+        else { return $responseContent = json_encode(['success' => false, 'message' => 'Nie jesteś zalogowany!'], JSON_UNESCAPED_UNICODE, 401); }
+    }
+
+
 
 
     
@@ -486,7 +571,7 @@ class RestApiOrderController extends Controller
     public function change_status_order(OrderStatusRequest $request)
     {
         //Autoryzacja
-        $user_session_id = 5;//Auth::id();
+        $user_session_id = Auth::id();
         
 
 

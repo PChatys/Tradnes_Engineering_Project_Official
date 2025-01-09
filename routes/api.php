@@ -249,7 +249,7 @@ Route::middleware('guest')->group(function () {
 
         //Change status order
 
-        Route::post('/order/change_status_order', [RestApiOrderController::class, 'change_status_order']); // Change status order
+        Route::middleware(['web', 'auth.all' ])->post('/order/change_status_order', [RestApiOrderController::class, 'change_status_order']); // Change status order
        //Employee
 
 
