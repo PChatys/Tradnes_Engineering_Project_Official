@@ -42,3 +42,17 @@ body {
 .back-to-top:hover {
     background-color: #374151;
 }
+
+.guest-bg {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    max-width: 440px;
+    margin: 50px auto;
+}
+
+.guest-bg .logo-image {
+    margin: auto;
+    width: 100%;
+}
