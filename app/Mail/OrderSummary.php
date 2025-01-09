@@ -62,20 +62,37 @@ class OrderSummary extends Mailable
                                        ->view('emails.order_summary_canceled');
                     break;
                 
-                case 'w trakcie częściowej realizacji':
+                case 'w trakcie częściowej realizacji': // Zrobione
                     $message = $message->subject("Twoje zamówienie jest w trakcie realizacji - Nr: {$orderId}")
                                         ->view('emails.order_in_progress');
                     break;
             
-                case 'w trakcie realizacji':
+                case 'w trakcie realizacji': // Zrobione
                     $message = $message->subject("Twoje zamówienie jest w trakcie realizacji - Nr: {$orderId}")
                                        ->view('emails.order_in_progress');
                     break;
             
-                case 'zamówienie wysłane':
+                case 'zamówienie wysłane': // Zrobione
                     $message = $message->subject("Twoje zamówienie zostało wysłane - Nr: {$orderId}")
                                        ->view('emails.order_shipped');
                     break;
+                
+                case 'w trakcie częściowej wysyłki': // Zrobione
+                    $message = $message->subject("Twoje zamówienie zostało wysłane - Nr: {$orderId}")
+                                       ->view('emails.order_shipped');
+                    break;
+                
+                case 'zamówienie dostarczone': 
+                    $message = $message->subject("Twoje zamówienie zostało dostarczone - Nr: {$orderId}")
+                                        ->view('emails.order_delivered');
+                    break;
+
+                case 'zamówienie częściowo dostarczone': 
+                    $message = $message->subject("Twoje zamówienie zostało dostarczone - Nr: {$orderId}")
+                                        ->view('emails.order_delivered');
+                    break;
+                
+                
             
                 default:
                     // Możesz dodać domyślny przypadek na wypadek nieznanych statusów
