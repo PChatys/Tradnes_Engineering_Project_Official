@@ -41,7 +41,7 @@ class PaymentController extends Controller
         $paymentData = [
             ############################################################################################################################################################
                                                 #Pamiętaj o zmianie notifyUrl na adres swojej aplikacji, np. route('payment.notify') jezli to hosting lokalny to np. ngrok
-            'notifyUrl' =>'https://49e3-89-64-22-126.ngrok-free.app/payment/notify', // route('payment.notify'), // URL do obsługi powiadomień o statusie płatności ####
+            'notifyUrl' =>'https://3795-89-64-22-126.ngrok-free.app/payment/notify', // route('payment.notify'), // URL do obsługi powiadomień o statusie płatności ####
             ############################################################################################################################################################
             'continueUrl' => route('payment.success', ['orderId' => $order->order_id]), // URL do przekierowania po płatności
             'customerIp' => $request->ip(),
@@ -155,9 +155,10 @@ class PaymentController extends Controller
             $order->order_status = 'Zamówienie opłacone';
             $order->payment->status = 'Zamówienie opłacone';
             $order->payment->external_payment_id = $externalPaymentId;
-            $order->payment->save();  // Zapisz zmiany w tabeli payment
-            $transactionStatus = 'success';  // Ustawienie statusu transakcji na 'success'
-            $order->save();  // Zapisz zmiany w tabeli zamówienia
+            $order->payment->save(); 
+            $transactionStatus = 'success';  // Set transaction status to 'success'
+            $order->save();  
+            
             // Update status for each seller
             foreach ($order_seller as $seller) {
                 $seller->status_order = 'Zamówienie opłacone';
@@ -166,10 +167,10 @@ class PaymentController extends Controller
 
             
              // Wywołanie metody z RestApiProductController
-                $restApiProductController = new RestApiProductController();
-                $response = $restApiProductController->change_size_quantity_down(new OrderIDRequest([
-                    'order_id' => $orderId
-                ])); 
+                // $restApiProductController = new RestApiProductController();
+                // $response = $restApiProductController->change_size_quantity_down(new OrderIDRequest([
+                //     'order_id' => $orderId
+                // ])); 
            
 
             break;
@@ -189,32 +190,25 @@ class PaymentController extends Controller
     
 
         case 'PENDING':
-            $order->order_status = 'Oczekiwanie na płatność';
-            $order->payment->status = 'Oczekiwanie na płatność';
+            $order->order_status = 'Oczekuje na płatność';
+            $order->payment->status = 'Oczekuje na płatność';
             $order->payment->save();  // Zapisz zmiany w tabeli payment
             $transactionStatus = 'pending';  // Ustawienie statusu transakcji na 'pending'S
             break;
     
 
         case 'WAITING_FOR_CONFIRMATION':
-            $order->order_status = 'Oczekiwanie na potwierdzenie';
-            $order->payment->status = 'Oczekiwanie na potwierdzenie';
+            $order->order_status = 'Oczekuje na potwierdzenie';
+            $order->payment->status = 'Oczekuje na potwierdzenie';
             $order->payment->external_payment_id = $externalPaymentId;
             $order->payment->save();  // Zapisz zmiany w tabeli payment
             $transactionStatus = 'waiting_for_confirmation';  // Ustawienie statusu transakcji na 'waiting_for_confirmation'
 
             foreach ($order_seller as $seller) {
-                $seller->status_order = 'Oczekiwanie na potwierdzenie';
+                $seller->status_order = 'Oczekuje na potwierdzenie';
                 $seller->save();
             }
 
-
-             // Wywołanie metody z RestApiProductController  #################### to jest tylko dla srodowiska testowego############# (brak odpowiedzi z banku w przypadku testowym)
-             $restApiProductController = new RestApiProductController();
-             $response = $restApiProductController->change_size_quantity_down(new OrderIDRequest([
-                 'order_id' => $orderId
-             ])); 
-            ######################################################################################################################################
             break;
     
 
@@ -332,7 +326,8 @@ class PaymentController extends Controller
             session(['orderId' => $data['order_id']]); // Ustaw nowe orderId w sesji
             session()->save(); // Zapisz sesję  
 
-            
+            if ($request->flags_email == true){ SendOrderSummaryEmail::dispatch($data['order_id']);  } // Wysłanie maila z potwierdzeniem zamówienia 
+
             $responseContent = json_encode([
                 'status' => 'SUCCESS',
                 'message' => 'Status płatności został zmieniony na "Płatność za pobraniem"',

@@ -25,6 +25,10 @@ use App\Models\Seller;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Client;
+use App\Http\Controllers\API\RestApiOrderArchiveController;
+use App\Http\Requests\OrderIDRequest;
+use App\Http\Requests\OrderStatusRequest;
+use App\Jobs\SendOrderSummaryEmail;
 
 class RestApiOrderController extends Controller
 {
@@ -386,7 +390,7 @@ class RestApiOrderController extends Controller
                     $order_seller->order_id = $order_number;
                     $order_seller->seller_id = $seller_id;
                     $order_seller->total = $total_price_seller;
-                    $order_seller->status_order = 'Oczekiwanie na płatność';
+                    $order_seller->status_order = 'Oczekuje na płatność';
                     $order_seller->save(); 
                 }
                 
@@ -397,6 +401,13 @@ class RestApiOrderController extends Controller
                 // Clear basket and session
                 $content_basket->each->delete();
                 $basket->delete();
+
+                // Send a request to the API to reduce the quantity of products in the warehouse
+                $restApiProductController = new RestApiProductController();
+                $response = $restApiProductController->change_size_quantity_down(new OrderIDRequest([
+                    'order_id' => $order_number
+                ])); 
+
                 
                 DB::commit();
 
@@ -454,6 +465,158 @@ class RestApiOrderController extends Controller
         else{  return response()->json($payments); }
     }
 
+
+
+    public function change_status_order(OrderStatusRequest $request)
+    {
+        //Autoryzacja
+        $user_session_id = 5;//Auth::id();
+        
+
+
+        //Pobranie danych z requesta
+        $data = $request->validated();
+
+        switch ($data['status']) {
+            case 'cancelled': // ONLY USER CAN CANCEL ORDER
+                if($user_session_id == $request->user_id && Client::where('user_id', $user_session_id)->exists() && Detail_Order::where('order_id', $data['order_id'])->where('user_id', $user_session_id)->exists() || Employee::where('user_id', $user_session_id)->exists())
+                {
+                    $order = Detail_Order::where('order_id', $data['order_id'])->with('payment','order_seller' )->first();
+
+                    if($order->order_status == "Zamówienie anulowane" || $order->order_status == "Zamówienie wysłane")
+                    {
+                        return $responseContent = json_encode(['success' => false, 'message' => 'Nie można zmienić statusu zamówienia!'], JSON_UNESCAPED_UNICODE, 400);
+                    }
+
+                    $order->order_status = 'Zamówienie anulowane';
+                    $order->save();
+                
+
+                    $order_seller = $order->order_seller;
+
+                    foreach ($order_seller as $seller) {
+                        $seller->status_order = 'Zamówienie anulowane';
+                        $seller->save();
+                    }
+
+                    $payment = $order->payment;
+
+                    $payment->status = 'Zamówienie anulowane';
+                    $payment->save();
+
+
+                    //Send Email to user
+                    SendOrderSummaryEmail::dispatch($data['order_id']);
+
+                    return $responseContent = json_encode(['success' => true, 'message' => 'Zamówienie zostało anulowane!'], JSON_UNESCAPED_UNICODE, 200);
+                }
+                else{ return $responseContent = json_encode(['success' => false, 'message' => 'Nie masz dostępu do tego zasobu!'], JSON_UNESCAPED_UNICODE, 401); }
+
+                break;
+
+
+            case 'in_preparation': // oNLY SELLER CAN CHANGE STATUS TO IN PREPARATION
+            {
+                if($user_session_id == $request->user_id && Seller::where('user_id', $user_session_id)->exists() && Order_Seller::where('order_id' , $data['order_id'])->where('seller_id' , Seller::where('user_id', $user_session_id)->value('seller_id'))->exists() || Employee::where('user_id', $user_session_id)->exists() == true)
+                {
+                    try {
+                        DB::beginTransaction();
+                    
+                        $order = Detail_Order::where('order_id', $data['order_id'])->with('order_seller')->first();
+                    
+                        if ($order->order_status == "Zamówienie anulowane" || $order->order_status == "Zamówienie wysłane") {
+                            return $responseContent = json_encode(['success' => false, 'message' => 'Nie można zmienić statusu zamówienia!'], JSON_UNESCAPED_UNICODE, 400);
+                        }
+                    
+                        // // Aktualizacja statusu zamówienia
+                        // $order->order_status = 'W trakcie częściowej realizacji';
+                        // $order->save();
+                    
+                        // Pobranie order_seller
+                        $order_seller = $order->order_seller;
+                        $total_sellers = count($order_seller);
+                        $count_sellers = 0;
+                        $choose_seller_id = Seller::where('user_id', $user_session_id)->value('seller_id');
+
+                        // Aktualizacja danych sprzedawcy
+                        foreach ($order_seller as $seller) 
+                        {
+                            if($choose_seller_id == $seller->seller_id)
+                            {
+                                $seller->status_order = 'W trakcie realizacji';
+                                $seller->save();
+                                $count_sellers++;
+                                
+                            }
+                            else if( $seller->status_order == 'W trakcie realizacji')
+                            {
+                                $count_sellers++;
+                            }
+                           
+                        }
+
+                        // Aktualizacja statusu zamówienia
+                        if ($count_sellers == $total_sellers) {
+                            $order->order_status = 'W trakcie realizacji';
+                            $order->save();
+                        }
+                        else 
+                        {
+                            $order->order_status = 'W trakcie częściowej realizacji';
+                            $order->save();
+                        }
+                        // Wywołanie zadania z przekazaniem seller_id
+                        SendOrderSummaryEmail::dispatch($data['order_id'], $choose_seller_id);
+                    
+                        DB::commit();
+                    
+                        return $responseContent = json_encode(['success' => true, 'message' => 'Zamówienie jest w trakcie realizacji!'], JSON_UNESCAPED_UNICODE, 200);
+                    } catch (\Exception $e) {
+                        DB::rollBack();
+                    
+                        // Obsługa błędu
+                        return $responseContent = json_encode(['success' => false, 'message' => 'Wystąpił błąd podczas przetwarzania zamówienia!', 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE, 500);
+                    }
+                }
+                else{ return $responseContent = json_encode(['success' => false, 'message' => 'Nie masz dostępu do tego zasobu!'], JSON_UNESCAPED_UNICODE, 401); }
+
+                break;
+            }
+
+            case 'shipped': // ONLY SELLER CAN CHANGE STATUS TO SHIPPED
+            {
+                if($user_session_id == $request->user_id && Seller::where('user_id', $user_session_id)->exists() && Order_Seller::where('order_id' , $data['order_id'])->where('seller_id' , Seller::where('user_id', $user_session_id)->value('seller_id'))->exists() || Employee::where('user_id', $user_session_id)->exists() == true)
+                {
+                    $order = Detail_Order::where('order_id', $data['order_id'])->with('order_seller')->first();
+
+                    if($order->order_status == "Zamówienie anulowane" || $order->order_status == "Zamówienie wysłane")
+                    {
+                        return $responseContent = json_encode(['success' => false, 'message' => 'Nie można zmienić statusu zamówienia!'], JSON_UNESCAPED_UNICODE, 400);
+                    }
+
+                    $order->order_status = 'Zamówienie wysłane';
+                    $order->save();
+
+                    $order_seller = $order->order_seller;
+
+                    foreach ($order_seller as $seller) {
+                        $seller->status_order = 'Zamówienie wysłane';
+                        $seller->save();
+                    }
+
+                    //Send Email to user
+                    SendOrderSummaryEmail::dispatch($data['order_id']);
+
+                    return $responseContent = json_encode(['success' => true, 'message' => 'Zamówienie zostało wysłane!'], JSON_UNESCAPED_UNICODE, 200);
+                }
+                else{ return $responseContent = json_encode(['success' => false, 'message' => 'Nie masz dostępu do tego zasobu!'], JSON_UNESCAPED_UNICODE, 401); }
+
+                break;
+            }
+        }
+
+
+    }
     /**
      * Update the specified resource in storage.
      */

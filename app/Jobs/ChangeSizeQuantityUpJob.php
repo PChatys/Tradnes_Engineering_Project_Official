@@ -60,8 +60,10 @@ class ChangeSizeQuantityUpJob implements ShouldQueue
                     $product->quantity += $product_list->quantity; // Increase the quantity
                     $product->save();
 
-                    $order->order_status = 'Zamówienie Anulowane';
+                    $order->order_status = 'Zamówienie anulowane';
                     $order->save();
+
+                    
                 } else {
                     // If product does not exist, throw an exception
                     throw new \Exception('Produkt o ID ' . $product_list->product_id . ' nie istnieje w bazie danych.');

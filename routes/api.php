@@ -247,6 +247,9 @@ Route::middleware('guest')->group(function () {
         Route::middleware(['web', 'auth.employee' ])->delete('/archive_orders/delete', [RestApiOrderArchiveController::class, 'destroy']); // Delete archive order details by order_id
 
 
+        //Change status order
+
+        Route::post('/order/change_status_order', [RestApiOrderController::class, 'change_status_order']); // Change status order
        //Employee
 
 

@@ -908,7 +908,7 @@ class RestApiProductController extends Controller
 
             
             DB::commit();
-            dd("Zmniejszono ilość produktów w magazynie");
+            
             return response()->json(['success' => true, 'message' => 'Zmniejszono ilość produktów w magazynie'], 200);
         } catch (\Exception $e) {
             // If an error occurred, roll back the transaction
