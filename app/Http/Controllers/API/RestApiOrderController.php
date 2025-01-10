@@ -324,6 +324,7 @@ class RestApiOrderController extends Controller
                         'quantity' => $item->quantity,
                         'price' => $item->price,
                         'product' => [
+                            'product_id' => $product->product_id,
                             'price' => $product->price,
                             'name' => $product->name,
                             'image' => [
