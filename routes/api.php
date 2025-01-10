@@ -56,6 +56,8 @@ Route::middleware('guest')->group(function () {
         Route::put('/users/update/{id}', [UserController::class, 'update']);//[###########Do naprawy !!!!!!!###########] // Update user (Univesal update data in clients table and sellers table) || Aktualizacja uzytkownikow w tabeeli archiwum uzytkownikow
         Route::patch('/users/update/{id}', [UserController::class, 'update']); // Update user
 
+        Route::put('/users/update_is_blocked ', [UserController::class, 'update_is_blocked']); // Update is_blocked user
+
         Route::post('/users/add_other_type_account' , [RegisteredUserController::class, 'add_other_type_account']); // Add other type account
         ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

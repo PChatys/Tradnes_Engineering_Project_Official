@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\UpdateUserDataRequest;
+use App\Http\Requests\UserIDRequest;
 use App\Models\User;
 use App\Models\Seller;
 use App\Models\Client;
@@ -123,6 +124,32 @@ class UserController extends Controller
         }
     }
     
+
+
+    public function update_is_blocked(UserIDRequest $request)
+    {
+        $data = $request->validated();
+        $user = User::find($data['user_id']);
+        if ($user) 
+        {
+            if($user->is_blocked == 0)
+            {
+                $user->is_blocked = 1;
+                $user->save();
+                return response()->json(['message' => 'Uzytkownik zostal zablokowany'], 200);
+            }
+            else
+            {
+                $user->is_blocked = 0;
+                $user->save();
+                return response()->json(['message' => 'Uzytkownik zostal odblokowany'], 200);
+            }
+        } 
+        else 
+        {
+            return response()->json(['error' => 'Nie znaleziono uzytkownika'], 404);
+        }
+    }
 
     /**
      * Remove the specified resource from storage.
