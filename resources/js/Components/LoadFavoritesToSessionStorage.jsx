@@ -21,10 +21,25 @@ const LoadFavoritesToSessionStorage = ({ userId }) => {
 
                 const data = await response.json();
 
-                const favoriteProducts = data.map((favorite) => ({
-                    favorite_id: favorite.favorite_id,
-                    product_id: favorite.product_id,
-                }));
+                if (data.success === false) {
+                    sessionStorage.setItem(
+                        "favoriteProducts",
+                        JSON.stringify([])
+                    );
+                    return;
+                }
+
+                const favoriteProducts = Array.isArray(data)
+                    ? data.map((favorite) => ({
+                          favorite_id: favorite.favorite_id,
+                          product_id: favorite.product_id,
+                      }))
+                    : Array.isArray(data.favorites)
+                    ? data.favorites.map((favorite) => ({
+                          favorite_id: favorite.favorite_id,
+                          product_id: favorite.product_id,
+                      }))
+                    : [];
 
                 sessionStorage.setItem(
                     "favoriteProducts",

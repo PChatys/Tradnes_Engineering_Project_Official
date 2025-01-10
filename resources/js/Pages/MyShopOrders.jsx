@@ -94,23 +94,27 @@ export default function MyShopOrders({ auth }) {
 
             const data = response.data;
 
-            console.log(data[orderId]);
-            console.log(data[orderId]?.products);
-
-            if (data[orderId]) {
+            if (data[orderId] && Array.isArray(data[orderId]?.products)) {
                 setOrderDetails((prevDetails) => ({
                     ...prevDetails,
                     [orderId]: data[orderId]?.products,
                 }));
-                console.log(orderDetails);
             } else {
-                console.error("Brak produktów dla zamówienia:", orderId);
+                console.warn("Brak produktów dla zamówienia:", orderId);
+                setOrderDetails((prevDetails) => ({
+                    ...prevDetails,
+                    [orderId]: [],
+                }));
             }
         } catch (error) {
             console.error(
                 `Błąd podczas pobierania szczegółów zamówienia ${orderId}:`,
                 error
             );
+            setOrderDetails((prevDetails) => ({
+                ...prevDetails,
+                [orderId]: [],
+            }));
         }
     };
 
@@ -301,28 +305,42 @@ export default function MyShopOrders({ auth }) {
                                                         ] ? (
                                                             orderDetails[
                                                                 order.order_id
-                                                            ].map((product) => (
-                                                                <li
-                                                                    key={
-                                                                        product.product_id
-                                                                    }
-                                                                >
-                                                                    {
+                                                            ].length > 0 ? (
+                                                                orderDetails[
+                                                                    order
+                                                                        .order_id
+                                                                ].map(
+                                                                    (
                                                                         product
-                                                                            .product
-                                                                            .name
-                                                                    }{" "}
-                                                                    -{" "}
-                                                                    {
-                                                                        product.quantity
-                                                                    }{" "}
-                                                                    x{" "}
-                                                                    {
-                                                                        product.price
-                                                                    }{" "}
-                                                                    PLN
+                                                                    ) => (
+                                                                        <li
+                                                                            key={
+                                                                                product.product_id
+                                                                            }
+                                                                        >
+                                                                            {
+                                                                                product
+                                                                                    .product
+                                                                                    .name
+                                                                            }{" "}
+                                                                            -{" "}
+                                                                            {
+                                                                                product.quantity
+                                                                            }{" "}
+                                                                            x{" "}
+                                                                            {
+                                                                                product.price
+                                                                            }{" "}
+                                                                            PLN
+                                                                        </li>
+                                                                    )
+                                                                )
+                                                            ) : (
+                                                                <li>
+                                                                    Brak
+                                                                    produktów
                                                                 </li>
-                                                            ))
+                                                            )
                                                         ) : (
                                                             <li>
                                                                 Ładowanie
