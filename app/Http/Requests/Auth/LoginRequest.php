@@ -46,6 +46,7 @@ class LoginRequest extends FormRequest
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
+                'email' => 'Nieprawidłowe dane logowania.',
             ]);
         }
 
@@ -81,5 +82,17 @@ class LoginRequest extends FormRequest
     public function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+    }
+
+    public function messages(): array
+    {
+        return [
+            'email.required' => 'Email jest wymagany.',
+            'email.string' => 'Email musi być ciągiem znaków.',
+            'email.email' => 'Email musi być poprawnym adresem email.',
+            'password.required' => 'Hasło jest wymagane.',
+            'password.string' => 'Hasło musi być ciągiem znaków.',
+            'email.exists' => 'Podany email nie istnieje.',
+        ];
     }
 }

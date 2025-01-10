@@ -20,6 +20,10 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log; 
 use App\Models\Image_Company;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\UserIDRequest;
+use App\Models\Shipping_Address_List;
+use Illuminate\Support\Facades\DB;
+use App\Http\Requests\UserDetailsRequest;
 
 class RegisteredUserController extends Controller
 {
@@ -134,6 +138,123 @@ class RegisteredUserController extends Controller
 
         
 
+    public function add_other_type_account(UserDetailsRequest $request)
+{
+    // Rozpoczynamy transakcję
+    DB::beginTransaction();
+
+    try {
+        
+        $check_account_type = User::where('id', $request->user_id)
+            ->with('seller.company', 'client.company')
+            ->first();
+
+        $responseMessage = ''; 
+
+       
+        if ($check_account_type->type == 1) {
+
+        
+            if ($check_account_type->client->company != null) {
+               
+                
+                $seller = Seller::create([
+                    'user_id' => $request->user_id,
+                    'company_id' => $check_account_type->client->company->company_id,
+                    'name' => $check_account_type->client->name,
+                    'surname' => $check_account_type->client->surname,
+                    'phone_number' => $check_account_type->client->phone_number,
+                ]);
+                $responseMessage = 'Twoje konto zostało rozszerzone o konto sprzedającego.';
+            } else {
+               
+
+                
+                
+                $company = Company::create([
+                    'name' => $request->company_name,
+                    'street' => $request->street,
+                    'house_number' => $request->house_number,
+                    'local_number' => $request->local_number ?? null,
+                    'city' => $request->city,
+                    'zip_code' => $request->zip_code,
+                    'NIP' => $request->NIP,
+                ]);
+
+                
+               
+                $seller = Seller::create([
+                    'user_id' => $request->user_id,
+                    'company_id' => $company->company_id,
+                    'name' => $check_account_type->client->name,
+                    'surname' => $check_account_type->client->surname,
+                    'phone_number' => $check_account_type->client->phone_number,
+                ]);
+
+                $responseMessage = 'Twoje konto zostało rozszerzone o konto sprzedającego z nową firmą.';
+            }
+
+            $check_account_type->type = 3;
+            $check_account_type->save();
+        }
+
+       
+        if ($check_account_type->type == 2) {
+
+            
+            $client = Client::create([
+                'user_id' => $request->user_id,
+                'name' => $check_account_type->seller->name,
+                'surname' => $check_account_type->seller->surname,
+                'street' => $check_account_type->seller->company->street,
+                'house_number' => $check_account_type->seller->company->house_number,
+                'appartment_number' => $check_account_type->seller->company->local_number ?? null,
+                'phone_number' => $check_account_type->seller->phone_number,
+                'city' => $check_account_type->seller->company->city,
+                'zip_code' => $check_account_type->seller->company->zip_code,
+                'company_id' => $check_account_type->seller->company->company_id,
+            ]);
+            
+
+           
+            $shipping_addresses_list = Shipping_Address_List::create([
+                'user_id' => $request->user_id,
+                'name' => $check_account_type->seller->name,
+                'surname' => $check_account_type->seller->surname,
+                'phone_number' => $check_account_type->seller->phone_number,
+                'street' => $check_account_type->seller->company->street,
+                'house_number' => $check_account_type->seller->company->house_number,
+                'apartment_number' => $check_account_type->seller->company->local_number,
+                'city' => $check_account_type->seller->company->city,
+                'zip_code' => $check_account_type->seller->company->zip_code,
+                'company_name' => $check_account_type->seller->company->name,
+                'NIP' => $check_account_type->seller->company->NIP,
+            ]);
+
+            $responseMessage = 'Twoje konto zostało rozszerzone o konto kupującego.';
+
+            $check_account_type->type = 3;
+            $check_account_type->save();
+        }
+        else if($check_account_type->type == 3){
+            return response()->json(['error' => 'Konto użytkownika zostało już rozszerzone.'], 400);
+        }
+
+       
+        DB::commit();
+
+        
+        return response()->json(['message' => $responseMessage], 200);
+
+    } catch (\Exception $e) {
+       
+        DB::rollBack();
+
+    
+        return response()->json(['error' => 'Coś poszło nie tak! Spróbuj ponownie.', 'exception' => $e->getMessage()], 500);
+
+    }
+}
 
 
 

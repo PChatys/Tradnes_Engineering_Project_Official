@@ -23,8 +23,8 @@ use App\Http\Controllers\API\RestApiShippingAddressListController;
 use App\Http\Controllers\API\RestApiFavoriteController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Middleware\CheckAuthWithoutRedirect;
-
-
+use Illuminate\Auth\Events\Registered;
+use App\Http\Controllers\Auth\RegisteredUserController;
 
 ###################################################################
 //######################Security###################################
@@ -55,6 +55,8 @@ Route::middleware('guest')->group(function () {
         Route::delete('/users/delete/', [RestApiUserArchiveController::class, 'store']); // Delete user
         Route::put('/users/update/{id}', [UserController::class, 'update']);//[###########Do naprawy !!!!!!!###########] // Update user (Univesal update data in clients table and sellers table) || Aktualizacja uzytkownikow w tabeeli archiwum uzytkownikow
         Route::patch('/users/update/{id}', [UserController::class, 'update']); // Update user
+
+        Route::post('/users/add_other_type_account' , [RegisteredUserController::class, 'add_other_type_account']); // Add other type account
         ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
         //Cliets
@@ -87,7 +89,7 @@ Route::middleware('guest')->group(function () {
         Route::middleware(['web', 'auth.employee_and_seller'])->put('/rating_products/update/{id}', [RestApiProductRatingController::class, 'update']); // Update rating product
         Route::middleware(['web', 'auth.employee_and_seller'])->patch('/rating_products/update/{id}', [RestApiProductRatingController::class, 'update']); // Update rating product
         
-        //Products [Security without destroy !!!]
+        //Products [Security  done]
         Route::middleware(['web', 'auth.employee'])->get('/products/list', [RestApiProductController::class, 'index']);   // List products
         Route::get('/products/{id}', [RestApiProductController::class, 'show']);   // Show product
         Route::middleware(['web', 'auth.seller'])->post('/products/add', [RestApiProductController::class, 'store']);   // Add product
