@@ -34,7 +34,7 @@ export default function DeliveryAndPayment({ auth }) {
     };
 
     // Logos state
-    const [logos, setLogos] = useState({
+    const [logos] = useState({
         dhl: "../../images/logos/dhl-logo.webp",
         dpd: "../../images/logos/dpd-logo.webp",
         fedex: "../../images/logos/fedex-logo.webp",
@@ -401,7 +401,7 @@ export default function DeliveryAndPayment({ auth }) {
                                                     )
                                                 )}
                                             </ul>
-                                            <div className="delivery-type">
+                                            <div className="delivery-options">
                                                 <h2>Dostawa</h2>
                                                 <button
                                                     className={`delivery-option ${
