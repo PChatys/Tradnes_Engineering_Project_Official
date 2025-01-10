@@ -283,7 +283,7 @@ class RestApiOrderController extends Controller
 
     public function show_orders_users_list(ListOrderByUserIDRequest $request)
     {
-        $user_session_id = 1;//Auth::id();
+        $user_session_id = Auth::id();
         if ($user_session_id == $request->user_id && (Client::where('user_id', $user_session_id)->exists() || Employee::where('user_id', $user_session_id)->exists())) 
         {
             $data = $request->validated();

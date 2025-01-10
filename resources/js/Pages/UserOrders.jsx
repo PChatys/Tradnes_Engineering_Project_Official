@@ -3,14 +3,33 @@ import axios from "axios";
 import Navbar from "@/Components/Navbar";
 import ProductsNav from "@/Components/ProductsNav";
 import Footer from "@/Components/Footer";
+import PaginationComponent from "@/Components/PaginationComponent";
 import Loading from "@/Components/Loading";
 import LoadFavoritesToSessionStorage from "@/Components/LoadFavoritesToSessionStorage";
+import Toast from "@/Components/Toast";
 import "../../css/UserOrders.css";
 
 const UserOrders = ({ auth }) => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [orders, setOrders] = useState([]);
+    const [pagination, setPagination] = useState({
+        current_page: 1,
+        last_page: 1,
+        total: 0,
+    });
+    const [toastType, setToastType] = useState(null);
+    const [toastMessage, setToastMessage] = useState("");
+
+    const triggerToast = (type, message) => {
+        setToastType(null);
+        setToastMessage("");
+
+        setTimeout(() => {
+            setToastType(type);
+            setToastMessage(message);
+        }, 100);
+    };
 
     const fetchOrders = async () => {
         if (!auth.user?.id) return;
@@ -26,15 +45,20 @@ const UserOrders = ({ auth }) => {
                 return;
             }
 
-            if (Array.isArray(response.data)) {
+            if (Array.isArray(response.data.data)) {
                 // Sort orders by creation date (newest first)
-                const sortedOrders = response.data.sort((a, b) => {
+                const sortedOrders = response.data.data.sort((a, b) => {
                     const dateA = new Date(a.create_at);
                     const dateB = new Date(b.create_at);
                     return dateB - dateA; // Sorting in descending order (newest first)
                 });
 
                 setOrders(sortedOrders);
+                setPagination({
+                    current_page: response.data.current_page,
+                    last_page: response.data.last_page,
+                    total: response.data.total,
+                });
             } else {
                 setOrders([]);
                 setError("Wystąpił błąd podczas ładowania zamówień.");
@@ -65,6 +89,39 @@ const UserOrders = ({ auth }) => {
     useEffect(() => {
         fetchOrders();
     }, []);
+
+    const handlePageChange = (event, pageNumber) => {
+        setCurrentPage(pageNumber); // Update the current page state
+    };
+
+    const handleStatusChange = async (orderId, status) => {
+        try {
+            const response = await axios.post(
+                `/api/order/change_status_order?order_id=${orderId}&status=${status}&user_id=${auth.user.id}`
+            );
+
+            const data = await response.data;
+
+            if (data.success) {
+                triggerToast("success", data.message);
+                setOrders((prevOrders) =>
+                    prevOrders.map((order) =>
+                        order.id === orderId
+                            ? { ...order, status: status }
+                            : order
+                    )
+                );
+            } else {
+                triggerToast("error", data.message);
+            }
+        } catch (error) {
+            console.error("Błąd podczas zmiany statusu zamówienia:", error);
+            triggerToast(
+                "error",
+                "Wystąpił błąd podczas zmiany statusu zamówienia."
+            );
+        }
+    };
 
     return (
         <>
@@ -100,6 +157,20 @@ const UserOrders = ({ auth }) => {
                                 >
                                     Status: {order.order_status}
                                 </p>
+                                {order.order_status !==
+                                    "Zamówienie anulowane" && (
+                                    <button
+                                        className="order-card-button"
+                                        onClick={() =>
+                                            handleStatusChange(
+                                                order.order_id,
+                                                "cancelled"
+                                            )
+                                        }
+                                    >
+                                        Anuluj Zamówienie
+                                    </button>
+                                )}
 
                                 <table className="order-products-table">
                                     <tbody>
@@ -139,9 +210,15 @@ const UserOrders = ({ auth }) => {
                     ) : (
                         <p>{error || "Brak zamówień do wyświetlenia."}</p>
                     )}
+                    <PaginationComponent
+                        currentPage={pagination.current_page}
+                        totalPages={pagination.last_page}
+                        handlePageChange={handlePageChange}
+                    />
                 </div>
             </div>
             <Footer />
+            <Toast type={toastType} message={toastMessage} />
         </>
     );
 };
