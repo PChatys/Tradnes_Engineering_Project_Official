@@ -162,25 +162,26 @@ const UserOrders = ({ auth }) => {
                                 >
                                     Status: {order.order_status}
                                 </p>
-                                {order.order_status !==
-                                    "Zamówienie anulowane" && (
-                                    <button
-                                        className="order-card-button"
-                                        onClick={() =>
-                                            handleStatusChange(
-                                                order.order_id,
-                                                "cancelled"
-                                            )
-                                        }
-                                        disabled={isProcessing}
-                                    >
-                                        {isProcessing ? (
-                                            <LoadingDots />
-                                        ) : (
-                                            "Anuluj Zamówienie"
-                                        )}
-                                    </button>
-                                )}
+                                {order.order_status == "zamówienie opłacone" &&
+                                    order.order_status ==
+                                        "Płatność za pobraniem" && (
+                                        <button
+                                            className="order-card-button"
+                                            onClick={() =>
+                                                handleStatusChange(
+                                                    order.order_id,
+                                                    "cancelled"
+                                                )
+                                            }
+                                            disabled={isProcessing}
+                                        >
+                                            {isProcessing ? (
+                                                <LoadingDots />
+                                            ) : (
+                                                "Anuluj Zamówienie"
+                                            )}
+                                        </button>
+                                    )}
 
                                 <table className="order-products-table">
                                     <tbody>

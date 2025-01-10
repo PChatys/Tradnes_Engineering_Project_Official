@@ -26,8 +26,13 @@ export default function Products({ auth }) {
     const [groupCategories, setGroupCategories] = useState([]);
     const [subCategories, setSubCategories] = useState([]);
 
+    const [searchTerm, setSearchTerm] = useState(() => {
+        return sessionStorage.getItem("searchTerm") || "";
+    });
+
     useEffect(() => {
         const savedCategory = sessionStorage.getItem("selectedCategory");
+
         if (savedCategory) {
             const { categoryType, categoryId, categoryName } =
                 JSON.parse(savedCategory);
@@ -75,7 +80,10 @@ export default function Products({ auth }) {
         setLoading(true);
 
         try {
-            // Initialize categoryParam based on selected categories
+            const searchParam = searchTerm
+                ? `&search_phrase=${encodeURIComponent(searchTerm)}`
+                : "";
+
             const categoryParam = selectedSubCategory
                 ? `&category_id=${selectedSubCategory.categoryId}`
                 : selectedGroupCategory
@@ -84,9 +92,11 @@ export default function Products({ auth }) {
                 ? `&main_category_id=${selectedMainCategory.categoryId}`
                 : "";
 
+            const finalParam = `${searchParam}${categoryParam}`;
+
             // Fetch products based on selected categories
             const response = await fetch(
-                `/api/products/filter?page=${page}${categoryParam}&filter_type=${sort}`
+                `/api/products/filter?page=${page}${finalParam}&filter_type=${sort}`
             );
 
             if (!response.ok) {
@@ -117,6 +127,7 @@ export default function Products({ auth }) {
         selectedMainCategory,
         selectedGroupCategory,
         selectedSubCategory,
+        searchTerm,
         pagination.current_page,
         sortOption,
     ]);
@@ -126,12 +137,17 @@ export default function Products({ auth }) {
     };
 
     const handleCategoryChange = (categoryType, categoryId, categoryName) => {
+        sessionStorage.setItem(
+            "selectedCategory",
+            JSON.stringify({ categoryType, categoryId, categoryName })
+        );
+        setSearchTerm(null);
         if (categoryType === "main") {
             setSelectedMainCategory({ categoryId, categoryName });
             setSelectedGroupCategory(null);
             setSelectedSubCategory(null);
 
-            setGroupCategories([]); // Clear previous categories
+            setGroupCategories([]);
             setSubCategories([]);
             fetchGroupCategories(categoryId);
         } else if (categoryType === "group") {
@@ -188,59 +204,71 @@ export default function Products({ auth }) {
         <>
             <Navbar user={auth.user} />
             <ProductsNav onCategoryChange={handleCategoryChange} />
-            <div className="products-page-container">
-                <div className="side-panel-container">
-                    <p>
-                        {selectedSubCategory
-                            ? selectedSubCategory.categoryName
-                            : selectedGroupCategory
-                            ? selectedGroupCategory.categoryName
-                            : selectedMainCategory
-                            ? selectedMainCategory.categoryName
-                            : "Wybierz kategorię"}
-                    </p>
-                    <div className="category-list">
-                        {selectedMainCategory && groupCategories.length > 0 && (
-                            <ul>
-                                {groupCategories.map((group) => (
-                                    <li
-                                        key={group.group_category_id}
-                                        onClick={() =>
-                                            handleCategoryChange(
-                                                "group",
-                                                group.group_category_id,
-                                                group.name
-                                            )
-                                        }
-                                    >
-                                        {group.name}
-                                    </li>
+            <div
+                className={`products-page-container ${searchTerm ? "row" : ""}`}
+            >
+                {!searchTerm ? (
+                    <div className="side-panel-container">
+                        <p>
+                            {selectedSubCategory
+                                ? selectedSubCategory.categoryName
+                                : selectedGroupCategory
+                                ? selectedGroupCategory.categoryName
+                                : selectedMainCategory
+                                ? selectedMainCategory.categoryName
+                                : "Wybierz kategorię"}
+                        </p>
+                        <div className="category-list">
+                            {selectedMainCategory &&
+                                groupCategories.length > 0 && (
+                                    <ul>
+                                        {groupCategories.map((group) => (
+                                            <li
+                                                key={group.group_category_id}
+                                                onClick={() =>
+                                                    handleCategoryChange(
+                                                        "group",
+                                                        group.group_category_id,
+                                                        group.name
+                                                    )
+                                                }
+                                            >
+                                                {group.name}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            {selectedGroupCategory &&
+                                subCategories.length > 0 &&
+                                (console.log(subCategories),
+                                (
+                                    <ul>
+                                        {subCategories.map((sub) => (
+                                            <li
+                                                key={sub.category_id}
+                                                onClick={() =>
+                                                    handleCategoryChange(
+                                                        "sub",
+                                                        sub.category_id,
+                                                        sub.name
+                                                    )
+                                                }
+                                            >
+                                                {sub.name}
+                                            </li>
+                                        ))}
+                                    </ul>
                                 ))}
-                            </ul>
-                        )}
-                        {selectedGroupCategory &&
-                            subCategories.length > 0 &&
-                            (console.log(subCategories),
-                            (
-                                <ul>
-                                    {subCategories.map((sub) => (
-                                        <li
-                                            key={sub.category_id}
-                                            onClick={() =>
-                                                handleCategoryChange(
-                                                    "sub",
-                                                    sub.category_id,
-                                                    sub.name
-                                                )
-                                            }
-                                        >
-                                            {sub.name}
-                                        </li>
-                                    ))}
-                                </ul>
-                            ))}
+                        </div>
                     </div>
-                </div>
+                ) : (
+                    <div className="searchTerm-container">
+                        <p className="searchTerm-name">
+                            <span>Wyniki wyszukiwawnia dla: </span>
+                            {searchTerm} <span> ({pagination.total})</span>
+                        </p>
+                    </div>
+                )}
                 <div className="products-page">
                     <div className="products-page-top">
                         <SortingOptions

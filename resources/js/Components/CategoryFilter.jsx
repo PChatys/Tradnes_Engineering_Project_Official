@@ -53,6 +53,7 @@ export default function CategoryFilter({ onCategoryChange }) {
 
     const handleCategoryChange = (type, categoryId, categoryName) => {
         onCategoryChange(type, categoryId, categoryName);
+        sessionStorage.removeItem("searchTerm");
         setCategoryContainerOpen(false);
     };
 

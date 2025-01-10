@@ -6,9 +6,28 @@
     gap: 20px;
 }
 
+.products-page-container.row {
+    display: block; /* Resetuje flexbox */
+    flex: none;
+    align-self: auto;
+    justify-content: normal;
+    align-items: normal;
+}
+
 .products-page-container .error {
     color: #eeeeee;
     margin: auto;
+}
+
+.searchTerm-container {
+    width: 100%;
+    color: #eeeeee;
+    padding: 20px;
+    margin-top: 10px;
+}
+
+.searchTerm-container span {
+    color: #eeeeee95;
 }
 
 /* -------------------- side-panel-container -------------------- */
@@ -17,7 +36,7 @@
     padding: 20px;
     background-color: #222831;
     border-radius: 10px;
-    margin-top: 100px;
+    margin-top: 20px;
     color: #eeeeee;
     height: min-content;
 }
@@ -50,16 +69,17 @@
 
 /* ---------------------- Products ---------------------- */
 .products-page {
-    width: 70%;
+    width: 100%;
     padding: 20px;
     background-color: #222831;
-    margin-top: 100px;
+    margin-top: 20px;
     border-radius: 10px;
 }
 .products-page-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-bottom: 15px;
 }
 
 .products-page-top > :nth-child(1) {

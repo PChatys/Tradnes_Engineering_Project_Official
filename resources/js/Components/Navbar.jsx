@@ -12,6 +12,7 @@ import ApplicationLogo from "@/Components/ApplicationLogo";
 import axios from "axios"; // Import axios for API calls
 import UserDropdown from "./UserDropdown";
 import UserDropdownMobile from "./UserDropdownMobile";
+import SearchComponent from "@/Components/SearchComponent";
 import "../../css/Navbar.css";
 
 export default function Navbar({ user }) {
@@ -100,8 +101,10 @@ export default function Navbar({ user }) {
         setShowingNavigationDropdown(!showingNavigationDropdown);
     };
 
-    const handleSearchChange = (event) => {
-        setSearchTerm(event.target.value);
+    const handleSearch = (event) => {
+        if (event.key === "Enter") {
+            console.log(searchTerm);
+        }
     };
 
     return (
@@ -130,24 +133,12 @@ export default function Navbar({ user }) {
                 </div>
                 {!user ? (
                     <div className="search-container">
-                        <input
-                            type="text"
-                            placeholder="Szukaj..."
-                            value={searchTerm}
-                            onChange={handleSearchChange}
-                            className="search-input"
-                        />
+                        <SearchComponent />
                     </div>
                 ) : (
                     user.type !== 2 && (
                         <div className="search-container">
-                            <input
-                                type="text"
-                                placeholder="Szukaj..."
-                                value={searchTerm}
-                                onChange={handleSearchChange}
-                                className="search-input"
-                            />
+                            <SearchComponent />
                         </div>
                     )
                 )}
@@ -258,13 +249,7 @@ export default function Navbar({ user }) {
 
             {/* Mobile view search input */}
             <div className="mobile-search-container">
-                <input
-                    type="text"
-                    placeholder="Szukaj..."
-                    value={searchTerm}
-                    onChange={handleSearchChange}
-                    className="search-input"
-                />
+                <SearchComponent />
             </div>
         </nav>
     );

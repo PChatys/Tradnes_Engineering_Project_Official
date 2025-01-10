@@ -271,17 +271,6 @@ export default function MyShopOrders({ auth }) {
                                                             onClick={() =>
                                                                 handleStatusChange(
                                                                     order.order_id,
-                                                                    "cancelled"
-                                                                )
-                                                            }
-                                                        >
-                                                            Anuluj
-                                                        </button>
-                                                        <button
-                                                            className="order-actions-button"
-                                                            onClick={() =>
-                                                                handleStatusChange(
-                                                                    order.order_id,
                                                                     "in_preparation"
                                                                 )
                                                             }

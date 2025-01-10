@@ -3,9 +3,9 @@
     align-items: center;
     color: #eeeeee;
     height: 40px;
-    margin: 0;
-    margin-bottom: 40px;
-    margin-right: 5px;
+    margin: auto 0;
+    position: relative;
+    width: fit-content;
 }
 
 .products-page-top .current-page {
