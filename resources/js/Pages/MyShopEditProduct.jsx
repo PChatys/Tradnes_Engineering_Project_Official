@@ -23,6 +23,7 @@ export default function MyShopEditProduct({ productId, auth }) {
         path: [],
     });
     const [sellerId, setSellerId] = useState(null);
+    const [imageErrors, setImageErrors] = useState([]);
     const [imageFiles, setImageFiles] = useState([]);
     const [imageNames, setImageNames] = useState([]);
     const [imagePaths, setImagePaths] = useState([]);
@@ -250,18 +251,18 @@ export default function MyShopEditProduct({ productId, auth }) {
 
                 if (response2.data.success) {
                     setError("");
-                    triggerToast("succes", "Produkt zaktualizowany");
+                    triggerToast("success", "Produkt zaktualizowany");
                 } else {
                     console.log("Upload response:", response2.data);
                     setError(
                         "Błąd przy przesyłaniu zdjęć: " + response2.data.message
                     );
-                    triggerToast("succes", "Produkt zaktualizowany");
+                    triggerToast("success", "Produkt zaktualizowany");
                     setIsSubmitting(false);
                 }
             } else {
                 setError("Błąd: " + response.data.message);
-                triggerToast("succes", "Produkt zaktualizowany");
+                triggerToast("success", "Produkt zaktualizowany");
                 setIsSubmitting(false);
             }
             await fetchProduct();
@@ -278,6 +279,14 @@ export default function MyShopEditProduct({ productId, auth }) {
                     (error.response?.data.message ||
                         "Wystąpił nieoczekiwany błąd.")
             );
+            const errors = error.response?.data.data
+                ? Object.entries(error.response.data.data).flatMap(
+                      ([key, messages]) =>
+                          messages.map((message) => `${key}: ${message}`)
+                  )
+                : [];
+
+            setImageErrors(errors);
             setIsSubmitting(false);
             await fetchProduct();
         }
@@ -485,6 +494,18 @@ export default function MyShopEditProduct({ productId, auth }) {
                                 onImageOrderChange={handleImageOrderChange}
                                 onDeleteImage={handleDeleteImage}
                             />
+
+                            <div>
+                                {imageErrors && imageErrors.length > 0 && (
+                                    <div className="error-list">
+                                        <ul>
+                                            {imageErrors.map((error, index) => (
+                                                <li key={index}>{error}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                            </div>
 
                             <button
                                 type="submit"

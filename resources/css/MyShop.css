@@ -333,6 +333,13 @@ button[type="submit"]:hover {
     background-color: #c53030;
 }
 
+.myshop-right-container .error-list {
+    padding: 0 15px;
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: rgba(255, 25, 0, 0.89);
+}
+
 @media (max-width: 768px) {
     .modal-content {
         width: 100%;
