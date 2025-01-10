@@ -28,13 +28,30 @@ class AuthenticatedSessionController extends Controller
      * Handle an incoming authentication request.
      */
     public function store(LoginRequest $request): RedirectResponse
-    {
-        $request->authenticate();
+{
+    // Autentykacja użytkownika
+    $request->authenticate();
 
-        $request->session()->regenerate();
+    // Pobranie aktualnie zalogowanego użytkownika
+    $user = Auth::user();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+    // Sprawdzenie, czy użytkownik jest zablokowany
+    if ($user->is_blocked) {
+        // Wylogowanie użytkownika
+        Auth::logout();
+
+        // Zwrócenie komunikatu o błędzie
+        return redirect()->route('login')->withErrors([
+            'email' => 'Twoje konto zostało zablokowane. Skontaktuj się z administratorem.'
+        ]);
     }
+
+    // Regeneracja sesji po pomyślnym zalogowaniu
+    $request->session()->regenerate();
+
+    // Przekierowanie na stronę docelową
+    return redirect()->intended(route('dashboard', absolute: false));
+}
 
     /**
      * Destroy an authenticated session.

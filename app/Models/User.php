@@ -28,6 +28,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'status',
         'type',
         'password',
+        'is_blocked',
     ];
 
     /**
