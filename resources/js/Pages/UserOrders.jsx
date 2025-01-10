@@ -5,6 +5,7 @@ import ProductsNav from "@/Components/ProductsNav";
 import Footer from "@/Components/Footer";
 import PaginationComponent from "@/Components/PaginationComponent";
 import Loading from "@/Components/Loading";
+import LoadingDots from "@/Components/LoadingDots";
 import LoadFavoritesToSessionStorage from "@/Components/LoadFavoritesToSessionStorage";
 import Toast from "@/Components/Toast";
 import "../../css/UserOrders.css";
@@ -20,6 +21,7 @@ const UserOrders = ({ auth }) => {
     });
     const [toastType, setToastType] = useState(null);
     const [toastMessage, setToastMessage] = useState("");
+    const [isProcessing, setIsProcessing] = useState(false);
 
     const triggerToast = (type, message) => {
         setToastType(null);
@@ -95,6 +97,7 @@ const UserOrders = ({ auth }) => {
     };
 
     const handleStatusChange = async (orderId, status) => {
+        setIsProcessing(true);
         try {
             const response = await axios.post(
                 `/api/order/change_status_order?order_id=${orderId}&status=${status}&user_id=${auth.user.id}`
@@ -106,8 +109,8 @@ const UserOrders = ({ auth }) => {
                 triggerToast("success", data.message);
                 setOrders((prevOrders) =>
                     prevOrders.map((order) =>
-                        order.id === orderId
-                            ? { ...order, status: status }
+                        order.order_id === orderId
+                            ? { ...order, order_status: "Zamówienie anulowane" }
                             : order
                     )
                 );
@@ -120,6 +123,8 @@ const UserOrders = ({ auth }) => {
                 "error",
                 "Wystąpił błąd podczas zmiany statusu zamówienia."
             );
+        } finally {
+            setIsProcessing(false);
         }
     };
 
@@ -167,8 +172,13 @@ const UserOrders = ({ auth }) => {
                                                 "cancelled"
                                             )
                                         }
+                                        disabled={isProcessing}
                                     >
-                                        Anuluj Zamówienie
+                                        {isProcessing ? (
+                                            <LoadingDots />
+                                        ) : (
+                                            "Anuluj Zamówienie"
+                                        )}
                                     </button>
                                 )}
 

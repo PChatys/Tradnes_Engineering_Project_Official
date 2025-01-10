@@ -48,20 +48,20 @@
 
 .order-status.zamówienie-anulowane,
 .order-status.płatność-anulowana {
-    color: red;
+    color: rgba(255, 0, 0, 0.891);
 }
 
 .order-status.zamówienie-opłacone {
-    color: blue;
+    color: rgba(0, 128, 0, 0.903);
 }
 
 .order-status.oczekuje-na-potwierdzenie,
 .order-status.oczekuje-na-płatność {
-    color: orange;
+    color: rgba(255, 166, 0, 0.863);
 }
 
 .order-status.w-trakcie-realizacji {
-    color: yellow;
+    color: rgba(255, 255, 0, 0.718);
 }
 
 .order-status.wysłane,
