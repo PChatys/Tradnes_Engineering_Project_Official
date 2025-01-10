@@ -191,29 +191,29 @@ class RestApiProductController extends Controller
 
 
         if (isset($data['search_phrase']) && !empty($data['search_phrase'])) {
-            $searchPhrase = strtolower($data['search_phrase']); // Konwersja frazy na małe litery
+            $searchPhrase = strtolower($data['search_phrase']); 
         
-            // Pobranie wszystkich kategorii z ich relacjami
+            // Download all categories with their relationships
             $categories = Main_Category::with(['group_category.category'])->get();
         
-            // Filtrowanie ID kategorii pasujących do frazy
+            // Filtering category IDs that match the phrase
             $category_ids = $categories->flatMap(function ($cat) use ($searchPhrase) {
                 $matchedCategories = collect();
         
-                // Dopasowanie nazwy głównej kategorii
+                // Main category name matching
                 if (str_contains(strtolower($cat->name), $searchPhrase)) {
                     $matchedCategories = $matchedCategories->merge(
                         $cat->group_category->flatMap(fn($group) => $group->category)
                     );
                 }
         
-                // Dopasowanie nazw grup kategorii
+                // Matching group category names
                 foreach ($cat->group_category as $group) {
                     if (str_contains(strtolower($group->name), $searchPhrase)) {
                         $matchedCategories = $matchedCategories->merge($group->category);
                     }
         
-                    // Dopasowanie nazw kategorii
+                    // Matching category names
                     foreach ($group->category as $category) {
                         if (str_contains(strtolower($category->name), $searchPhrase)) {
                             $matchedCategories->push($category);
@@ -224,7 +224,7 @@ class RestApiProductController extends Controller
                 return $matchedCategories->pluck('category_id');
             })->unique();
         
-            // Filtrowanie produktów na podstawie frazy i kategorii
+            // Filtering products based on the phrase and categories
             $products = $products->where(function ($query) use ($searchPhrase, $category_ids) {
                 $query->whereIn('category_id', $category_ids)
                       ->orWhereRaw('LOWER(name) LIKE ?', ['%' . $searchPhrase . '%'])
