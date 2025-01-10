@@ -19,6 +19,7 @@ export default function MyShopOrders({ auth }) {
     const [orders, setOrders] = useState([]);
     const [expandedOrderId, setExpandedOrderId] = useState(null);
     const [orderDetails, setOrderDetails] = useState({});
+    const [sortOrder, setSortOrder] = useState("desc");
 
     useEffect(() => {
         const fetchSellerInfo = async () => {
@@ -62,7 +63,12 @@ export default function MyShopOrders({ auth }) {
                 }
 
                 if (response.data && Array.isArray(response.data.data)) {
-                    setOrders(response.data.data);
+                    const sortedOrders = response.data.data.sort((a, b) =>
+                        sortOrder === "asc"
+                            ? new Date(a.created_at) - new Date(b.created_at)
+                            : new Date(b.created_at) - new Date(a.created_at)
+                    );
+                    setOrders(sortedOrders);
                     setPagination({
                         current_page: response.data.current_page,
                         last_page: response.data.last_page,
@@ -84,7 +90,7 @@ export default function MyShopOrders({ auth }) {
         };
 
         fetchOrders(pagination.current_page);
-    }, [sellerId, pagination.current_page]);
+    }, [sellerId, pagination.current_page, sortOrder]);
 
     const fetchOrderDetails = async (orderId) => {
         try {
@@ -116,6 +122,10 @@ export default function MyShopOrders({ auth }) {
                 [orderId]: [],
             }));
         }
+    };
+
+    const handleSort = () => {
+        setSortOrder((prevOrder) => (prevOrder === "asc" ? "desc" : "asc"));
     };
 
     const handlePageChange = (event, pageNumber) => {
@@ -177,7 +187,13 @@ export default function MyShopOrders({ auth }) {
                                     <th>Numer Zamówienia</th>
                                     <th>Status</th>
                                     <th>Łączna Kwota</th>
-                                    <th>Data Utworzenia</th>
+                                    <th
+                                        onClick={handleSort}
+                                        style={{ cursor: "pointer" }}
+                                    >
+                                        Data Utworzenia{" "}
+                                        {sortOrder === "asc" ? "↑" : "↓"}
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -187,7 +203,12 @@ export default function MyShopOrders({ auth }) {
                                             onClick={() =>
                                                 handleRowClick(order.order_id)
                                             }
-                                            className="order-row"
+                                            className={`order-row ${
+                                                expandedOrderId ===
+                                                order.order_id
+                                                    ? "expanded"
+                                                    : ""
+                                            }`}
                                         >
                                             <td>{order.order_id}</td>
                                             <td>{order.status_order}</td>
@@ -299,7 +320,7 @@ export default function MyShopOrders({ auth }) {
                                                     <p className="orderedProducts">
                                                         Produkty zamówienia:
                                                     </p>
-                                                    <ul>
+                                                    <ul className="orderedProductsList">
                                                         {orderDetails[
                                                             order.order_id
                                                         ] ? (

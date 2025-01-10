@@ -11,6 +11,7 @@ import axios from "axios";
 import SuccessPanel from "@/Components/ProductDetailComponents/SuccessPanel";
 import ProductRatingSection from "@/Pages/Profile/Partials/ProductDetailPartials/ProductRatingSection";
 import Loading from "@/Components/Loading";
+import LoadingDots from "@/Components/LoadingDots";
 import InquiryModal from "./Profile/Partials/ProductDetailPartials/InquiryModal";
 import ProductRating from "@/Components/ProductRating";
 import ProductGallery from "@/Components/ProductDetailComponents/ProductGallery";
@@ -32,6 +33,7 @@ const ProductDetail = ({ auth }) => {
     const [galleryStartIndex, setGalleryStartIndex] = useState(0);
     const ratingSectionRef = useRef(null);
     const [receiverId, setReceiverId] = useState(null);
+    const [isProcessing, setIsProcessing] = useState(false);
 
     const triggerToast = (type, message) => {
         setToast({ type, message });
@@ -99,6 +101,8 @@ const ProductDetail = ({ auth }) => {
             );
         }
 
+        setIsProcessing(true);
+
         try {
             const response = await axios.post("/api/basket/add", {
                 user_id: auth.user.id,
@@ -120,6 +124,8 @@ const ProductDetail = ({ auth }) => {
                 "error",
                 "Wystąpił błąd podczas dodawania produktu do koszyka."
             );
+        } finally {
+            setIsProcessing(false);
         }
     };
 
@@ -130,6 +136,8 @@ const ProductDetail = ({ auth }) => {
                 "Aby kupić produkt musisz być zalogowany."
             );
         }
+
+        setIsProcessing(true);
 
         try {
             const response = await axios.post("/api/basket/add", {
@@ -149,6 +157,8 @@ const ProductDetail = ({ auth }) => {
         } catch (error) {
             console.error("Error during 'Buy Now':", error);
             triggerToast("error", "Wystąpił błąd podczas realizacji zakupu.");
+        } finally {
+            setIsProcessing(false);
         }
     };
 
@@ -291,16 +301,30 @@ const ProductDetail = ({ auth }) => {
                                     <button
                                         className="buy-now-button"
                                         onClick={buyNow}
-                                        disabled={product.quantity === 0}
+                                        disabled={
+                                            product.quantity === 0 ||
+                                            isProcessing
+                                        }
                                     >
-                                        Kup Teraz
+                                        {isProcessing ? (
+                                            <LoadingDots />
+                                        ) : (
+                                            "Kup Teraz"
+                                        )}
                                     </button>
                                     <button
                                         className="add-to-cart-button"
                                         onClick={addToCart}
-                                        disabled={product.quantity === 0}
+                                        disabled={
+                                            product.quantity === 0 ||
+                                            isProcessing
+                                        }
                                     >
-                                        Dodaj do Koszyka
+                                        {isProcessing ? (
+                                            <LoadingDots />
+                                        ) : (
+                                            "Dodaj do Koszyka"
+                                        )}
                                     </button>
                                 </div>
                             ) : null}

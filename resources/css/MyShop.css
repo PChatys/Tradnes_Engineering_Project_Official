@@ -796,12 +796,25 @@ button[type="submit"]:hover {
     margin: 20px 0;
 }
 
+.myshop-orders-list .order-row {
+    cursor: pointer;
+}
+
 .myshop-orders-list .orders-table th,
 .myshop-orders-list .orders-table td {
     padding: 8px;
     text-align: center;
     font-size: 13px;
-    border-bottom: 1px solid #ddd;
+}
+
+.myshop-orders-list .orders-table .order-row {
+    border-top: 1px solid #ddd;
+}
+
+.myshop-orders-list .order-row.expanded {
+    border-bottom: 1px solid #6b6b6b65;
+    background-color: #1c2129;
+    color: #eeeeeec2;
 }
 
 .myshop-orders-list .orders-table th {
@@ -812,12 +825,17 @@ button[type="submit"]:hover {
 
 .myshop-orders-list .order-details-row td {
     text-align: left;
+    background-color: #1c2129;
 }
 
 .myshop-orders-list .orderedProducts {
     margin: 8px 0 3px;
     font-weight: bold;
     color: #eeeeee95;
+}
+
+.myshop-orders-list .orderedProductsList {
+    margin-bottom: 20px;
 }
 
 @media (max-width: 768px) {
