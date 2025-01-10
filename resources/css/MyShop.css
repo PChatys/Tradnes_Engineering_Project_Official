@@ -823,9 +823,22 @@ button[type="submit"]:hover {
     font-weight: bold;
 }
 
-.myshop-orders-list .order-details-row td {
+.myshop-orders-list .order-details-row td,
+.myshop-orders-list .order-actions-row td {
     text-align: left;
     background-color: #1c2129;
+}
+
+.myshop-orders-list .order-actions-button {
+    background-color: #28303a;
+    padding: 4px 8px;
+    margin-left: 5px;
+    border-radius: 5px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.myshop-orders-list .order-actions-button:hover {
+    background-color: #343f4c;
 }
 
 .myshop-orders-list .orderedProducts {

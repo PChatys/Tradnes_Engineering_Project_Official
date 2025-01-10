@@ -5,6 +5,7 @@ import MyShopNavbar from "./Profile/Partials/MyShopPartials/MyShopNavbar";
 import PaginationComponent from "@/Components/PaginationComponent";
 import Loading from "@/Components/Loading";
 import MyShopNavigation from "./Profile/Partials/MyShopPartials/MyShopNavigation";
+import Toast from "@/Components/Toast";
 import "../../css/MyShop.css";
 
 export default function MyShopOrders({ auth }) {
@@ -20,6 +21,18 @@ export default function MyShopOrders({ auth }) {
     const [expandedOrderId, setExpandedOrderId] = useState(null);
     const [orderDetails, setOrderDetails] = useState({});
     const [sortOrder, setSortOrder] = useState("desc");
+    const [toastType, setToastType] = useState(null);
+    const [toastMessage, setToastMessage] = useState("");
+
+    const triggerToast = (type, message) => {
+        setToastType(null);
+        setToastMessage("");
+
+        setTimeout(() => {
+            setToastType(type);
+            setToastMessage(message);
+        }, 100);
+    };
 
     useEffect(() => {
         const fetchSellerInfo = async () => {
@@ -46,49 +59,49 @@ export default function MyShopOrders({ auth }) {
         }
     }, [auth.user.id]);
 
+    const fetchOrders = async (page = 1) => {
+        if (!sellerId) return;
+
+        try {
+            setLoading(true);
+            const response = await axios.get(
+                `/api/order_details/seller?seller_id=${sellerId}&page=${page}`
+            );
+            if (response.data.success === false) {
+                setOrders([]);
+                setError("Brak zamówień");
+                return;
+            }
+
+            if (response.data && Array.isArray(response.data.data)) {
+                const sortedOrders = response.data.data.sort((a, b) =>
+                    sortOrder === "asc"
+                        ? new Date(a.created_at) - new Date(b.created_at)
+                        : new Date(b.created_at) - new Date(a.created_at)
+                );
+                setOrders(sortedOrders);
+                setPagination({
+                    current_page: response.data.current_page,
+                    last_page: response.data.last_page,
+                    total: response.data.total,
+                });
+            } else {
+                setOrders([]);
+                setError("Wystąpił błąd podczas ładowania zamówień.");
+            }
+        } catch (error) {
+            console.error("Error fetching orders:", error);
+            setError(
+                "Wystąpił błąd podczas ładowania zamówień. Spróbuj ponownie później."
+            );
+            setOrders([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     // Fetch orders only when sellerId is not null
     useEffect(() => {
-        const fetchOrders = async (page = 1) => {
-            if (!sellerId) return;
-
-            try {
-                setLoading(true);
-                const response = await axios.get(
-                    `/api/order_details/seller?seller_id=${sellerId}&page=${page}`
-                );
-                if (response.data.success === false) {
-                    setOrders([]);
-                    setError("Brak zamówień");
-                    return;
-                }
-
-                if (response.data && Array.isArray(response.data.data)) {
-                    const sortedOrders = response.data.data.sort((a, b) =>
-                        sortOrder === "asc"
-                            ? new Date(a.created_at) - new Date(b.created_at)
-                            : new Date(b.created_at) - new Date(a.created_at)
-                    );
-                    setOrders(sortedOrders);
-                    setPagination({
-                        current_page: response.data.current_page,
-                        last_page: response.data.last_page,
-                        total: response.data.total,
-                    });
-                } else {
-                    setOrders([]);
-                    setError("Wystąpił błąd podczas ładowania zamówień.");
-                }
-            } catch (error) {
-                console.error("Error fetching orders:", error);
-                setError(
-                    "Wystąpił błąd podczas ładowania zamówień. Spróbuj ponownie później."
-                );
-                setOrders([]);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         fetchOrders(pagination.current_page);
     }, [sellerId, pagination.current_page, sortOrder]);
 
@@ -121,6 +134,35 @@ export default function MyShopOrders({ auth }) {
                 ...prevDetails,
                 [orderId]: [],
             }));
+        }
+    };
+
+    const handleStatusChange = async (orderId, status) => {
+        try {
+            const response = await axios.post(
+                `/api/order/change_status_order?order_id=${orderId}&status=${status}&user_id=${auth.user.id}`
+            );
+
+            const data = await response.data;
+
+            if (data.success) {
+                triggerToast("success", data.message);
+                setOrders((prevOrders) =>
+                    prevOrders.map((order) =>
+                        order.id === orderId
+                            ? { ...order, status: status }
+                            : order
+                    )
+                );
+            } else {
+                triggerToast("error", data.message);
+            }
+        } catch (error) {
+            console.error("Błąd podczas zmiany statusu zamówienia:", error);
+            triggerToast(
+                "error",
+                "Wystąpił błąd podczas zmiany statusu zamówienia."
+            );
         }
     };
 
@@ -220,157 +262,199 @@ export default function MyShopOrders({ auth }) {
                                             </td>
                                         </tr>
                                         {expandedOrderId === order.order_id && (
-                                            <tr className="order-details-row">
-                                                <td colSpan="4">
-                                                    <ul>
-                                                        <li>
-                                                            Id płatności:{" "}
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .payment_id
+                                            <>
+                                                <tr className="order-actions-row">
+                                                    <td colSpan="4">
+                                                        Status:
+                                                        <button
+                                                            className="order-actions-button"
+                                                            onClick={() =>
+                                                                handleStatusChange(
+                                                                    order.order_id,
+                                                                    "cancelled"
+                                                                )
                                                             }
-                                                        </li>
-                                                        <li>
-                                                            Typ Dostawy:{" "}
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .delivery_type
+                                                        >
+                                                            Anuluj
+                                                        </button>
+                                                        <button
+                                                            className="order-actions-button"
+                                                            onClick={() =>
+                                                                handleStatusChange(
+                                                                    order.order_id,
+                                                                    "in_preparation"
+                                                                )
                                                             }
-                                                        </li>
-                                                        <li>-</li>
-                                                        <li>
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .user.email
+                                                        >
+                                                            W trakcie realizacji
+                                                        </button>
+                                                        <button
+                                                            className="order-actions-button"
+                                                            onClick={() =>
+                                                                handleStatusChange(
+                                                                    order.order_id,
+                                                                    "shipped"
+                                                                )
                                                             }
-                                                        </li>
-                                                        <li>
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .name
-                                                            }{" "}
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .surname
-                                                            }
-                                                        </li>
-                                                        <li>
-                                                            Tel:{" "}
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .phone_number
-                                                            }
-                                                        </li>
-                                                        <li>
-                                                            Ul.{" "}
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .street
-                                                            }{" "}
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .house_number
-                                                            }
-                                                            {" / "}
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .apartment_number
-                                                            }
-                                                        </li>
-                                                        <li>
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .city
-                                                            }{" "}
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .zip_code
-                                                            }
-                                                        </li>
-                                                        <li>-</li>
-                                                        <li>
-                                                            Firma:{" "}
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .company_name
-                                                            }
-                                                        </li>
-                                                        <li>
-                                                            NIP:{" "}
-                                                            {
-                                                                order
-                                                                    .detail_order
-                                                                    .NIP
-                                                            }
-                                                        </li>
-                                                    </ul>
+                                                        >
+                                                            Wysłane
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                <tr className="order-details-row">
+                                                    <td colSpan="4">
+                                                        <ul>
+                                                            <li>
+                                                                Id płatności:{" "}
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .payment_id
+                                                                }
+                                                            </li>
+                                                            <li>
+                                                                Typ Dostawy:{" "}
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .delivery_type
+                                                                }
+                                                            </li>
+                                                            <li>-</li>
+                                                            <li>
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .user
+                                                                        .email
+                                                                }
+                                                            </li>
+                                                            <li>
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .name
+                                                                }{" "}
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .surname
+                                                                }
+                                                            </li>
+                                                            <li>
+                                                                Tel:{" "}
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .phone_number
+                                                                }
+                                                            </li>
+                                                            <li>
+                                                                Ul.{" "}
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .street
+                                                                }{" "}
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .house_number
+                                                                }
+                                                                {" / "}
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .apartment_number
+                                                                }
+                                                            </li>
+                                                            <li>
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .city
+                                                                }{" "}
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .zip_code
+                                                                }
+                                                            </li>
+                                                            <li>-</li>
+                                                            <li>
+                                                                Firma:{" "}
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .company_name
+                                                                }
+                                                            </li>
+                                                            <li>
+                                                                NIP:{" "}
+                                                                {
+                                                                    order
+                                                                        .detail_order
+                                                                        .NIP
+                                                                }
+                                                            </li>
+                                                        </ul>
 
-                                                    <p className="orderedProducts">
-                                                        Produkty zamówienia:
-                                                    </p>
-                                                    <ul className="orderedProductsList">
-                                                        {orderDetails[
-                                                            order.order_id
-                                                        ] ? (
-                                                            orderDetails[
+                                                        <p className="orderedProducts">
+                                                            Produkty zamówienia:
+                                                        </p>
+                                                        <ul className="orderedProductsList">
+                                                            {orderDetails[
                                                                 order.order_id
-                                                            ].length > 0 ? (
+                                                            ] ? (
                                                                 orderDetails[
                                                                     order
                                                                         .order_id
-                                                                ].map(
-                                                                    (
-                                                                        product
-                                                                    ) => (
-                                                                        <li
-                                                                            key={
-                                                                                product.product_id
-                                                                            }
-                                                                        >
-                                                                            {
-                                                                                product
-                                                                                    .product
-                                                                                    .name
-                                                                            }{" "}
-                                                                            -{" "}
-                                                                            {
-                                                                                product.quantity
-                                                                            }{" "}
-                                                                            x{" "}
-                                                                            {
-                                                                                product.price
-                                                                            }{" "}
-                                                                            PLN
-                                                                        </li>
+                                                                ].length > 0 ? (
+                                                                    orderDetails[
+                                                                        order
+                                                                            .order_id
+                                                                    ].map(
+                                                                        (
+                                                                            product
+                                                                        ) => (
+                                                                            <li
+                                                                                key={
+                                                                                    product.product_id
+                                                                                }
+                                                                            >
+                                                                                {
+                                                                                    product
+                                                                                        .product
+                                                                                        .name
+                                                                                }{" "}
+                                                                                -{" "}
+                                                                                {
+                                                                                    product.quantity
+                                                                                }{" "}
+                                                                                x{" "}
+                                                                                {
+                                                                                    product.price
+                                                                                }{" "}
+                                                                                PLN
+                                                                            </li>
+                                                                        )
                                                                     )
+                                                                ) : (
+                                                                    <li>
+                                                                        Brak
+                                                                        produktów
+                                                                    </li>
                                                                 )
                                                             ) : (
                                                                 <li>
-                                                                    Brak
-                                                                    produktów
+                                                                    Ładowanie
+                                                                    produktów...
                                                                 </li>
-                                                            )
-                                                        ) : (
-                                                            <li>
-                                                                Ładowanie
-                                                                produktów...
-                                                            </li>
-                                                        )}
-                                                    </ul>
-                                                </td>
-                                            </tr>
+                                                            )}
+                                                        </ul>
+                                                    </td>
+                                                </tr>
+                                            </>
                                         )}
                                     </React.Fragment>
                                 ))}
@@ -385,6 +469,7 @@ export default function MyShopOrders({ auth }) {
                 </div>
             </div>
             <Footer />
+            <Toast type={toastType} message={toastMessage} />
         </>
     );
 }
