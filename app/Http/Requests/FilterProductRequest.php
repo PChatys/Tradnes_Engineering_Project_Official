@@ -32,6 +32,7 @@ class FilterProductRequest extends FormRequest
         $rules = [
            
            'filter_type' => 'string',
+           'search_phrase'=>'string',
            'category_id' => 'integer|exists:categories,category_id',
            'group_category_id' => 'integer|exists:group_categories,group_category_id',
            'main_category_id' => 'integer|exists:main_categories,main_category_id',
@@ -71,6 +72,7 @@ class FilterProductRequest extends FormRequest
             'filter_type.string' => 'Filter musi być ciągiem znaków',
             'category_id.integer' => 'Id kategorii musi być liczbą całkowitą',
             'category_id.exists' => 'Kategoria o podanym id nie istnieje',
+            ''
 
 
                 

@@ -186,6 +186,52 @@ class RestApiProductController extends Controller
             $products = $products->where('seller_id', $data['seller_id']);
         }
 
+
+        //Search phrase 
+
+
+        if (isset($data['search_phrase']) && !empty($data['search_phrase'])) {
+            $searchPhrase = strtolower($data['search_phrase']); // Konwersja frazy na małe litery
+        
+            // Pobranie wszystkich kategorii z ich relacjami
+            $categories = Main_Category::with(['group_category.category'])->get();
+        
+            // Filtrowanie ID kategorii pasujących do frazy
+            $category_ids = $categories->flatMap(function ($cat) use ($searchPhrase) {
+                $matchedCategories = collect();
+        
+                // Dopasowanie nazwy głównej kategorii
+                if (str_contains(strtolower($cat->name), $searchPhrase)) {
+                    $matchedCategories = $matchedCategories->merge(
+                        $cat->group_category->flatMap(fn($group) => $group->category)
+                    );
+                }
+        
+                // Dopasowanie nazw grup kategorii
+                foreach ($cat->group_category as $group) {
+                    if (str_contains(strtolower($group->name), $searchPhrase)) {
+                        $matchedCategories = $matchedCategories->merge($group->category);
+                    }
+        
+                    // Dopasowanie nazw kategorii
+                    foreach ($group->category as $category) {
+                        if (str_contains(strtolower($category->name), $searchPhrase)) {
+                            $matchedCategories->push($category);
+                        }
+                    }
+                }
+        
+                return $matchedCategories->pluck('category_id');
+            })->unique();
+        
+            // Filtrowanie produktów na podstawie frazy i kategorii
+            $products = $products->where(function ($query) use ($searchPhrase, $category_ids) {
+                $query->whereIn('category_id', $category_ids)
+                      ->orWhereRaw('LOWER(name) LIKE ?', ['%' . $searchPhrase . '%'])
+                      ->orWhereRaw('LOWER(description) LIKE ?', ['%' . $searchPhrase . '%']);
+            });
+        }
+
         $products = $products->with([
             'category' => function ($query) {
                 $query->select('category_id', 'name');  // Select only the necessary columns
