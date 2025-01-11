@@ -1,1 +1,5 @@
+<<<<<<<< HEAD:public/build/assets/NotFound-CdCsCtEv.js
 import{j as o,a as s,F as a,f as t}from"./app-BMM3or7C.js";import{A as e}from"./ApplicationLogo-F-3tgdwp.js";import{F as n}from"./Footer-CW4UyGbY.js";/* empty css              */const d=()=>o.jsxs(o.Fragment,{children:[o.jsx("div",{className:"NotFound-top",children:o.jsx(s,{href:"/",children:o.jsx(e,{})})}),o.jsxs("div",{className:"NotFound-center",children:[o.jsx("p",{className:"NotFound-text",children:"Nic tu nie ma"}),o.jsx(a,{icon:t,className:"NotFound-icon"})]}),o.jsx(n,{})]});export{d as default};
+========
+import{j as o,a as s,F as a,f as t}from"./app-CEc7bdHP.js";import{A as e}from"./ApplicationLogo-DwFJd5WZ.js";import{F as n}from"./Footer-B7XwZGqa.js";/* empty css              */const d=()=>o.jsxs(o.Fragment,{children:[o.jsx("div",{className:"NotFound-top",children:o.jsx(s,{href:"/",children:o.jsx(e,{})})}),o.jsxs("div",{className:"NotFound-center",children:[o.jsx("p",{className:"NotFound-text",children:"Nic tu nie ma"}),o.jsx(a,{icon:t,className:"NotFound-icon"})]}),o.jsx(n,{})]});export{d as default};
+>>>>>>>> b4edec7d639555707c2ae60cfb2b8def050229df:public/build/assets/NotFound-5-GULACR.js

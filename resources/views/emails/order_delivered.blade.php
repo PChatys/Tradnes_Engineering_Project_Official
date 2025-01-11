@@ -16,7 +16,7 @@
         <li>Numer zamówienia: {{ $order->order_id }}</li>
         <li>Data zamówienia: {{ $order->created_at }}</li>
         <li>Kwota całkowita: {{ number_format($order->total, 2, ',', ' ') }} PLN</li>
-        <li>Status zamówienia: {{ $order->order_status }}</li>
+        <li>Status zamówienia: {{ $order_status_save }}</li>
     </ul>
 
     <h2>Szczegóły dostarczonych produktów z sklepu {{ $sellerName }}:</h2>
