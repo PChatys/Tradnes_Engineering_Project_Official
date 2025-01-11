@@ -44,6 +44,7 @@ class OrderSummary extends Mailable
         $message = $this->with([
             'order' => $this->order,
             'productsBySeller' => $this->productsBySeller,
+            'order_status_save' => $this->order_status,
         ]);
     
         $orderId = $this->order->order_id;  // Zmienna zawierająca numer zamówienia
