@@ -10,6 +10,10 @@ use App\Jobs\ChangeSizeQuantityUpJob;
 use Illuminate\Support\Facades\Schedule;
 use App\Models\Detail_Order;
 use App\Models\Order_Seller;
+use App\Models\User;
+use App\Jobs\SendVerificationEmail;
+use App\Jobs\DeleteAcountEmail;
+use Illuminate\Container\Attributes\Log;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -108,3 +112,63 @@ Artisan::command('schedule:update-order-status', function () {
     $this->info('Zadanie wykonane: zaktualizowano status zamówień starszych niż 2 godziny z losowym wyborem sprzedawcy.');
 })->describe('Aktualizuje status zamówień o statusie "W trakcie wysyłki" lub "W trakcie częściowej wysyłki" starszych niż 2 godziny z losowym wyborem sprzedawcy.');
 
+
+Artisan::command('schedule:delete-unverified-users', function () {
+    // Pobieranie użytkowników, którzy mają `email_verified_at` jako NULL i zostali utworzeni ponad 3 dni temu
+    $usersToDelete = \App\Models\User::whereNull('email_verified_at')
+        ->where('created_at', '<', now('Europe/Warsaw')->subDays(3))
+        ->get();
+    
+    foreach ($usersToDelete as $user) {
+        // Logowanie usunięcia użytkownika (opcjonalne)
+        $this->info("Usuwanie użytkownika: {$user->email}");
+        
+        // Ładowanie informacji o użytkowniku (klient lub sprzedawca)
+        $userInformation = $user->loadMissing(['client', 'seller']);
+        $userProfile = $userInformation->client ?? $userInformation->seller;
+
+        if (!$userProfile) {
+            // Jeżeli nie znaleziono profilu, logujemy to i przechodzimy do kolejnego użytkownika
+            $this->info("Brak profilu dla użytkownika: {$user->email}");
+            continue;
+        }
+
+        // Przygotowanie danych do wysyłki e-mail
+        $name = $userProfile->name;
+        $surname = $userProfile->surname;
+        $email = $user->email;
+        $creationDate = $user->created_at->format('Y-m-d');
+
+        // Usunięcie użytkownika
+        $user->delete();
+        
+
+        // Wysłanie zadania do kolejki z danymi o usuniętym użytkowniku
+        DeleteAcountEmail::dispatch($name, $surname, $email, $creationDate);
+
+    }
+
+    $this->info('Zadanie wykonane: usunięto niezweryfikowanych użytkowników starszych niż 3 dni.');
+})
+->describe('Usuwa użytkowników, którzy nie zweryfikowali e-maila w ciągu 3 dni od utworzenia.')
+->daily(); // Uruchamiane raz dziennie o północy
+
+
+Artisan::command('schedule:send-verification-reminders', function () {
+    // Pobieranie użytkowników, którzy mają `email_verified_at` jako NULL i zostali utworzeni ponad 1 dzień temu
+    $usersToRemind = \App\Models\User::whereNull('email_verified_at')
+        ->where('created_at', '<', now('Europe/Warsaw')->subDays(1))
+        ->get();
+    
+    foreach ($usersToRemind as $user) {
+        // Logowanie wysłania przypomnienia (opcjonalne)
+        $this->info("Wysyłanie przypomnienia do użytkownika: {$user->email}");
+        
+        // Wysłanie przypomnienia o weryfikacji
+        SendVerificationEmail::dispatch($user);
+    }
+
+    $this->info('Zadanie wykonane: wysłano przypomnienia o weryfikacji dla użytkowników.');
+})
+->describe('Wysyła przypomnienie o weryfikacji e-maila do użytkowników, którzy nie zweryfikowali e-maila w ciągu 1 dnia od utworzenia.')
+->daily(); // Uruchamiane raz dziennie o północy

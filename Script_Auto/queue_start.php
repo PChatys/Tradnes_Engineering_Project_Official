@@ -6,13 +6,12 @@ $projectPath = '/home/server799400/ftp/tradenest/public_html/MarketPlace_X_with_
 // Ustawienie katalogu roboczego
 chdir($projectPath);
 
-// Komenda Artisan do uruchomienia kolejki
+
 $command = 'php artisan queue:work --stop-when-empty';
 
 $output = [];
 $returnVar = null;
 
-// Wykonanie komendy
 exec($command, $output, $returnVar);
 
 // Wyświetlenie wyniku

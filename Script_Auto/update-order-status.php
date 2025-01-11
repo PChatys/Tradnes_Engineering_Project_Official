@@ -6,13 +6,13 @@ $projectPath = '/home/server799400/ftp/tradenest/public_html/MarketPlace_X_with_
 // Ustawienie katalogu roboczego
 chdir($projectPath);
 
-// Komenda Artisan do wykonania
+
 $command = 'php artisan schedule:update-order-status';
 
 $output = [];
 $returnVar = null;
 
-// Wykonanie komendy
+
 exec($command, $output, $returnVar);
 
 // Wyświetlenie wyniku

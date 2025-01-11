@@ -196,7 +196,7 @@ class RestApiMessageArchiveController extends Controller
         
         return response()->json(['success' => false, 'message' => 'Nieprawidłowy typ użytkownika.'], 400, [], JSON_UNESCAPED_UNICODE);
     }
-    logger($type);
+   
     
         // ===============Check if contact exists in archive [Contact_Archive]============================
         $contact_archive_query = null;
