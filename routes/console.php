@@ -33,7 +33,7 @@ Artisan::command('schedule:delete-old-orders', function () {
         logger('Zamówienia do usunięcia: ' . $orders->count());
         // Uruchomienie zadania w kolejce
         ChangeSizeQuantityUpJob::dispatch($order->order_id);
-        SendOrderSummaryEmail::dispatch($order->order_id);
+        SendOrderSummaryEmail::dispatch($order->order_id , null , $order->order_status);
     }
 
     $this->info('Zadanie wykonane: usunięto zamówienia starsze niż 1 dzień.');
@@ -49,7 +49,7 @@ Artisan::command('schedule:send-payment-confirmation', function () {
         
     foreach ($orders as $order) {
         // Wysyłanie wiadomości o dokonaniu zapłaty
-        SendOrderSummaryEmail::dispatch($order->order_id);
+        SendOrderSummaryEmail::dispatch($order->order_id , null , $order->order_status);
     }
 
     $this->info('Zadanie wykonane: wysłano e-mail o dokonaniu zapłaty dla zamówień oczekujących na płatność starszych niż 1 godzina.');
@@ -101,7 +101,7 @@ Artisan::command('schedule:update-order-status', function () {
                 $order->save();
 
                 // Wyślij e-mail do użytkownika
-                SendOrderSummaryEmail::dispatch($order->order_id, $random_seller->seller_id);
+                SendOrderSummaryEmail::dispatch($order->order_id, $random_seller->seller_id , $order->order_status);
             }
         });
 

@@ -20,6 +20,7 @@ class SendOrderSummaryEmail implements ShouldQueue
 
     protected $orderId;
     protected $seller_id;
+    protected $order_save_status;
 
     /**
      * Create a new job instance.
@@ -27,10 +28,11 @@ class SendOrderSummaryEmail implements ShouldQueue
      * @param int $orderId
      * @param int|null $seller_id
      */
-    public function __construct(string $orderId, ?int $seller_id = null)
+    public function __construct(string $orderId, ?int $seller_id = null , $order_save_status)
     {
         $this->orderId = $orderId;
         $this->seller_id = $seller_id;
+        $this->order_save_status = $order_save_status;
     }
 
     /**
@@ -81,7 +83,7 @@ class SendOrderSummaryEmail implements ShouldQueue
             ]);
 
             // Wysłanie e-maila z podsumowaniem zamówienia
-            Mail::to($email)->send(new OrderSummary($order, $productsBySeller, $order_status));
+            Mail::to($email)->send(new OrderSummary($order, $productsBySeller, $order_status , $this->order_save_status));
 
             Log::info("E-mail z podsumowaniem zamówienia został wysłany.", [
                 'order_id' => $this->orderId,

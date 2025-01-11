@@ -590,6 +590,11 @@ class RestApiOrderController extends Controller
                         return $responseContent = json_encode(['success' => false, 'message' => 'Nie można zmienić statusu zamówienia!'], JSON_UNESCAPED_UNICODE, 400);
                     }
 
+                    if($order->order_status=="Zamówienie anulowane")
+                    {
+                        return $responseContent = json_encode(['error' => false, 'message' => 'Nie można ponownie anulować zamówienia, ponieważ zostało już wcześniej anulowane!'], JSON_UNESCAPED_UNICODE, 400);
+                    }
+
                     $order->order_status = 'Zamówienie anulowane';
                     $order->save();
                 
@@ -608,7 +613,7 @@ class RestApiOrderController extends Controller
 
 
                     //Send Email to user
-                    SendOrderSummaryEmail::dispatch($data['order_id']);
+                    SendOrderSummaryEmail::dispatch($data['order_id']  ,null , $order->order_status);
 
                     return $responseContent = json_encode(['success' => true, 'message' => 'Zamówienie zostało anulowane!'], JSON_UNESCAPED_UNICODE, 200);
                 }
@@ -626,8 +631,13 @@ class RestApiOrderController extends Controller
                     
                         $order = Detail_Order::where('order_id', $data['order_id'])->with('order_seller')->first();
                     
-                        if ($order->order_status == "Zamówienie anulowane" || $order->order_status == "Zamówienie wysłane") {
+                        if ($order->order_status == "Zamówienie anulowane" || $order->order_status == "Zamówienie wysłane" || $order->order_status == "Zamówienie anulowane" || $order->order_status == "Oczekuje na płatność" || $order->order_status == "Zamówienie dostarczone" || $order->order_status == "Zamówienie częściowo dostarczone") {
                             return $responseContent = json_encode(['success' => false, 'message' => 'Nie można zmienić statusu zamówienia!'], JSON_UNESCAPED_UNICODE, 400);
+                        }
+
+                        if($order->order_status == "W trakcie realizacji" || $order->order_status == "W trakcie częściowej realizacji")
+                        {
+                            return $responseContent = json_encode(['success' => false, 'message' => 'Nie można ponownie zmienić statusu zamówienia, ponieważ jest już w trakcie realizacji!'], JSON_UNESCAPED_UNICODE, 400);
                         }
                     
                         // // Aktualizacja statusu zamówienia
@@ -668,7 +678,7 @@ class RestApiOrderController extends Controller
                             $order->save();
                         }
                         // Wywołanie zadania z przekazaniem seller_id
-                        SendOrderSummaryEmail::dispatch($data['order_id'], $choose_seller_id);
+                        SendOrderSummaryEmail::dispatch($data['order_id'], $choose_seller_id , $order->order_status);
                     
                         DB::commit();
                     
@@ -693,11 +703,15 @@ class RestApiOrderController extends Controller
                         DB::beginTransaction();
                         $order = Detail_Order::where('order_id', $data['order_id'])->with('order_seller')->first();
 
-                        if($order->order_status == "Zamówienie anulowane" || $order->order_status == "Zamówienie wysłane")
+                        if($order->order_status == "Zamówienie anulowane" || $order->order_status == "Zamówienie częściowo dostarczone" || $order->order_status == "Zamówienie dostarczone" || $order->order_status == "Zamówienie anulowane" || $order->order_status == "Oczekuje na płatność")
                         {
                             return $responseContent = json_encode(['success' => false, 'message' => 'Nie można zmienić statusu zamówienia!'], JSON_UNESCAPED_UNICODE, 400);
                         }
 
+                        else if($order->order_status == "Zamówienie wysłane" || $order->order_status == "W trakcie częściowej wysyłki")
+                        {
+                            return $responseContent = json_encode(['success' => false, 'message' => 'Nie można ponownie zmienić statusu zamówienia, ponieważ jest już wysłane!'], JSON_UNESCAPED_UNICODE, 400);
+                        }
                         ######################endregion
                         // Pobranie order_seller
                         $order_seller = $order->order_seller;
@@ -734,7 +748,7 @@ class RestApiOrderController extends Controller
                         }
 
                         //Send Email to user
-                        SendOrderSummaryEmail::dispatch($data['order_id'], $choose_seller_id);
+                        SendOrderSummaryEmail::dispatch($data['order_id'], $choose_seller_id , $order->order_status);
 
                         DB::commit();
 

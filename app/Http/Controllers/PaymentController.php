@@ -41,7 +41,7 @@ class PaymentController extends Controller
         $paymentData = [
             ############################################################################################################################################################
                                                 #Pamiętaj o zmianie notifyUrl na adres swojej aplikacji, np. route('payment.notify') jezli to hosting lokalny to np. ngrok
-            'notifyUrl' =>'https://6f66-89-64-22-126.ngrok-free.app/payment/notify', // route('payment.notify'), // URL do obsługi powiadomień o statusie płatności ####
+            'notifyUrl' => 'https://2b61-89-64-22-126.ngrok-free.app/payment/notify', // route('payment.notify'), // URL do obsługi powiadomień o statusie płatności ####
             ############################################################################################################################################################
             'continueUrl' => route('payment.success', ['orderId' => $order->order_id]), // URL do przekierowania po płatności
             'customerIp' => $request->ip(),
@@ -272,7 +272,7 @@ class PaymentController extends Controller
         {
 
             logger("Dispatching SendOrderSummaryEmail for order ID: {$request->orderId}");
-            SendOrderSummaryEmail::dispatch($request->orderId); // Wysłanie maila z potwierdzeniem zamówienia
+            SendOrderSummaryEmail::dispatch($request->orderId, null , $payment->order_status); // Wysłanie maila z potwierdzeniem zamówienia
 
         }
 
@@ -326,7 +326,9 @@ class PaymentController extends Controller
             session(['orderId' => $data['order_id']]); // Ustaw nowe orderId w sesji
             session()->save(); // Zapisz sesję  
 
-            if ($request->flags_email == true){ SendOrderSummaryEmail::dispatch($data['order_id']);  } // Wysłanie maila z potwierdzeniem zamówienia 
+            if ($request->flags_email == true){ SendOrderSummaryEmail::dispatch($data['order_id'] , null , $order->order_status); 
+            logger("Wysałano email za pobraniem dla zamówienia ID: {$data['order_id']}");
+            } // Wysłanie maila z potwierdzeniem zamówienia 
 
             $responseContent = json_encode([
                 'status' => 'SUCCESS',

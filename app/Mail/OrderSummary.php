@@ -14,6 +14,7 @@ class OrderSummary extends Mailable
     public $order;
     public $productsBySeller;  // Dodanie zmiennej
     public $order_status;
+    public $order_save_status;
 
     /**
      * Create a new message instance.
@@ -21,12 +22,14 @@ class OrderSummary extends Mailable
      * @param Detail_Order $order
      * @param $productsBySeller
      * @param $order_status
+     * @param $order_save_status
      */
-    public function __construct(Detail_Order $order, $productsBySeller, $order_status)
+    public function __construct(Detail_Order $order, $productsBySeller, $order_status , $order_save_status)
     {
         $this->order = $order;
         $this->productsBySeller = $productsBySeller;  // Przypisanie zmiennej
         $this->order_status = $order_status;
+        $this->order_save_status = $order_save_status;
     }
 
     /**
@@ -46,12 +49,17 @@ class OrderSummary extends Mailable
         $orderId = $this->order->order_id;  // Zmienna zawierająca numer zamówienia
 
     
-        switch (mb_strtolower(trim($this->order_status), 'UTF-8')) {
+        switch (mb_strtolower(trim($this->order_save_status), 'UTF-8')) {
                 case 'oczekuje na płatność':  // Zrobione
                     $message = $message->subject("Oczekiwanie na płatność - Nr: {$orderId}")
                                        ->view('emails.order_retry_payment');
                     break;
             
+                case 'płatność za pobraniem':  // Zrobione
+                        $message = $message->subject("Twoje zamówienie zostało przyjęte do realizacji - Nr: {$orderId}")
+                                       ->view('emails.order_summary');
+                    break;
+                    
                 case 'zamówienie opłacone': // Zrobione  ( oczekuje na potwierdzenie)
                     $message = $message->subject("Twoje zamówienie zostało opłacone - Nr: {$orderId}")
                                        ->view('emails.order_summary');

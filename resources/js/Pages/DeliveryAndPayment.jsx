@@ -171,6 +171,7 @@ export default function DeliveryAndPayment({ auth }) {
                             "/api/payment/change_status_cash",
                             {
                                 order_id: orderId,
+                                flags_email: true,
                             }
                         );
 
