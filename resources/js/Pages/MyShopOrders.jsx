@@ -138,6 +138,13 @@ export default function MyShopOrders({ auth }) {
     };
 
     const handleStatusChange = async (orderId, status) => {
+        const statusMapping = {
+            in_preparation: "W trakcie realizacji",
+            shipped: "Zamówienie wysłane",
+        };
+
+        const mappedStatus = statusMapping[status] || status;
+
         try {
             const response = await axios.post(
                 `/api/order/change_status_order?order_id=${orderId}&status=${status}&user_id=${auth.user.id}`
@@ -149,8 +156,8 @@ export default function MyShopOrders({ auth }) {
                 triggerToast("success", data.message);
                 setOrders((prevOrders) =>
                     prevOrders.map((order) =>
-                        order.id === orderId
-                            ? { ...order, status: status }
+                        order.order_id === orderId
+                            ? { ...order, status_order: mappedStatus }
                             : order
                     )
                 );
@@ -253,7 +260,13 @@ export default function MyShopOrders({ auth }) {
                                             }`}
                                         >
                                             <td>{order.order_id}</td>
-                                            <td>{order.status_order}</td>
+                                            <td
+                                                className={`status_order ${order.status_order
+                                                    .toLowerCase()
+                                                    .replace(/ /g, "-")}`}
+                                            >
+                                                {order.status_order}
+                                            </td>
                                             <td>{order.total} PLN</td>
                                             <td>
                                                 {new Date(
@@ -263,33 +276,41 @@ export default function MyShopOrders({ auth }) {
                                         </tr>
                                         {expandedOrderId === order.order_id && (
                                             <>
-                                                <tr className="order-actions-row">
-                                                    <td colSpan="4">
-                                                        Status:
-                                                        <button
-                                                            className="order-actions-button"
-                                                            onClick={() =>
-                                                                handleStatusChange(
-                                                                    order.order_id,
-                                                                    "in_preparation"
-                                                                )
-                                                            }
-                                                        >
-                                                            W trakcie realizacji
-                                                        </button>
-                                                        <button
-                                                            className="order-actions-button"
-                                                            onClick={() =>
-                                                                handleStatusChange(
-                                                                    order.order_id,
-                                                                    "shipped"
-                                                                )
-                                                            }
-                                                        >
-                                                            Wysłane
-                                                        </button>
-                                                    </td>
-                                                </tr>
+                                                {order.status_order !==
+                                                    "Zamówienie anulowane" &&
+                                                    order.status_order !==
+                                                        "Zamówienie dostarczone" &&
+                                                    order.status_order !==
+                                                        "Oczekuje na płatność" && (
+                                                        <tr className="order-actions-row">
+                                                            <td colSpan="4">
+                                                                Status:
+                                                                <button
+                                                                    className="order-actions-button"
+                                                                    onClick={() =>
+                                                                        handleStatusChange(
+                                                                            order.order_id,
+                                                                            "in_preparation"
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    W trakcie
+                                                                    realizacji
+                                                                </button>
+                                                                <button
+                                                                    className="order-actions-button"
+                                                                    onClick={() =>
+                                                                        handleStatusChange(
+                                                                            order.order_id,
+                                                                            "shipped"
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    Wysłane
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    )}
                                                 <tr className="order-details-row">
                                                     <td colSpan="4">
                                                         <ul>
@@ -391,56 +412,121 @@ export default function MyShopOrders({ auth }) {
                                                         <p className="orderedProducts">
                                                             Produkty zamówienia:
                                                         </p>
-                                                        <ul className="orderedProductsList">
+                                                        <table className="orderedProductsTable">
                                                             {orderDetails[
                                                                 order.order_id
                                                             ] ? (
-                                                                orderDetails[
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th></th>
+                                                                        <th>
+                                                                            Nazwa
+                                                                            produktu
+                                                                        </th>
+                                                                        <th>
+                                                                            Ilość
+                                                                        </th>
+                                                                        <th>
+                                                                            Cena
+                                                                            za
+                                                                            sztukę
+                                                                            (PLN)
+                                                                        </th>
+                                                                        <th>
+                                                                            Łączna
+                                                                            cena
+                                                                            (PLN)
+                                                                        </th>
+                                                                    </tr>
+                                                                </thead>
+                                                            ) : null}
+
+                                                            <tbody>
+                                                                {orderDetails[
                                                                     order
                                                                         .order_id
-                                                                ].length > 0 ? (
+                                                                ] ? (
                                                                     orderDetails[
                                                                         order
                                                                             .order_id
-                                                                    ].map(
-                                                                        (
-                                                                            product
-                                                                        ) => (
-                                                                            <li
-                                                                                key={
-                                                                                    product.product_id
-                                                                                }
-                                                                            >
-                                                                                {
-                                                                                    product
-                                                                                        .product
-                                                                                        .name
-                                                                                }{" "}
-                                                                                -{" "}
-                                                                                {
-                                                                                    product.quantity
-                                                                                }{" "}
-                                                                                x{" "}
-                                                                                {
-                                                                                    product.price
-                                                                                }{" "}
-                                                                                PLN
-                                                                            </li>
+                                                                    ].length >
+                                                                    0 ? (
+                                                                        orderDetails[
+                                                                            order
+                                                                                .order_id
+                                                                        ].map(
+                                                                            (
+                                                                                product
+                                                                            ) => (
+                                                                                <tr
+                                                                                    key={
+                                                                                        product.product_id
+                                                                                    }
+                                                                                >
+                                                                                    <td>
+                                                                                        <div className="product-image-container">
+                                                                                            <img
+                                                                                                src={
+                                                                                                    product
+                                                                                                        .product
+                                                                                                        .image
+                                                                                                        ?.path ||
+                                                                                                    "../../images/digital-picture.png"
+                                                                                                }
+                                                                                                alt={
+                                                                                                    product.name ||
+                                                                                                    "Product image"
+                                                                                                }
+                                                                                                className="product-image"
+                                                                                            />
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {
+                                                                                            product
+                                                                                                .product
+                                                                                                .name
+                                                                                        }
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {
+                                                                                            product.quantity
+                                                                                        }
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {
+                                                                                            product.price
+                                                                                        }
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {(
+                                                                                            product.quantity *
+                                                                                            product.price
+                                                                                        ).toFixed(
+                                                                                            2
+                                                                                        )}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            )
                                                                         )
+                                                                    ) : (
+                                                                        <tr>
+                                                                            <td colSpan="4">
+                                                                                Brak
+                                                                                produktów
+                                                                            </td>
+                                                                        </tr>
                                                                     )
                                                                 ) : (
-                                                                    <li>
-                                                                        Brak
-                                                                        produktów
-                                                                    </li>
-                                                                )
-                                                            ) : (
-                                                                <li>
-                                                                    Ładowanie
-                                                                    produktów...
-                                                                </li>
-                                                            )}
-                                                        </ul>
+                                                                    <tr>
+                                                                        <td colSpan="4">
+                                                                            Ładowanie
+                                                                            produktów...
+                                                                        </td>
+                                                                    </tr>
+                                                                )}
+                                                            </tbody>
+                                                        </table>
                                                     </td>
                                                 </tr>
                                             </>

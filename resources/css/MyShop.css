@@ -854,13 +854,53 @@ button[type="submit"]:hover {
     color: #eeeeee95;
 }
 
-.myshop-orders-list .orderedProductsList {
-    margin-bottom: 20px;
+.myshop-orders-list .orderedProductsTable {
+    margin: 10px 0 20px;
+    width: 100%;
+}
+
+.myshop-orders-list .product-image-container {
+    width: 35px;
+    height: 35px;
+    background-color: #e3e3e3;
+    display: flex;
+    justify-items: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.myshop-orders-list .product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.status_order.zamówienie-anulowane,
+.status_order.płatność-anulowana {
+    color: rgba(255, 0, 0, 0.891);
+}
+
+.status_order.zamówienie-opłacone {
+    color: rgba(2, 173, 2, 0.903);
+}
+
+.status_order.oczekuje-na-potwierdzenie,
+.status_order.oczekuje-na-płatność {
+    color: rgba(255, 166, 0, 0.863);
+}
+
+.status_order.w-trakcie-realizacji {
+    color: rgba(255, 255, 0, 0.718);
+}
+
+.status_order.zamówienie-wysłane,
+.status_order.zamówienie-dostarczone {
+    color: rgba(2, 173, 2, 0.903);
 }
 
 @media (max-width: 768px) {
     .myshop-right-container .myshop-orders-list {
-        padding: 10px;
+        padding: 20px;
         border-radius: 0;
     }
 
