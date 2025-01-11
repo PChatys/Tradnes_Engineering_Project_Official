@@ -223,7 +223,14 @@ const ProductDetail = ({ auth }) => {
                                 Stan: {product.condition}
                             </p>
                             <p className="product-detail-description">
-                                {product.description}
+                                {product.description
+                                    .split("\n")
+                                    .map((line, index) => (
+                                        <React.Fragment key={index}>
+                                            {line}
+                                            <br />
+                                        </React.Fragment>
+                                    ))}
                             </p>
                             <p className="product-detail-category">
                                 Kategoria: {product.category.name}
