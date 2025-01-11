@@ -162,7 +162,7 @@ const UserOrders = ({ auth }) => {
                                 >
                                     Status: {order.order_status}
                                 </p>
-                                {order.order_status == "zamówienie opłacone" &&
+                                {order.order_status == "Zamówienie opłacone" &&
                                     order.order_status ==
                                         "Płatność za pobraniem" && (
                                         <button
