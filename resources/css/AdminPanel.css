@@ -260,12 +260,18 @@
 .admin-panel .del-button {
     background-color: red;
     padding: 4px 8px;
+    margin: 10px 0 20px;
 }
 
-.admin-panel .edit-button {
+.admin-panel .edit-button,
+.admin-panel .block-button {
     background-color: #1a1f26;
     padding: 4px 8px;
     margin-left: 5px;
+}
+
+.admin-panel button:hover {
+    opacity: 0.8;
 }
 
 .admin-panel .productsList-image-container {
@@ -282,6 +288,28 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+}
+
+.admin-panel .user-row.expanded.one td {
+    border: none;
+}
+
+.admin-panel .user-row.expanded td {
+    border-bottom: 1px solid #ddd;
+}
+
+.admin-panel .user-row.expanded:hover,
+.admin-panel .user-row.expanded.one:hover {
+    background-color: transparent;
+}
+
+.user-row.blocked {
+    background-color: #ff000059;
+    color: #eeeeeec4;
+}
+
+.user-row.blocked:hover {
+    background-color: #ff000034;
 }
 
 @media (max-width: 768px) {

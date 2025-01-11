@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Loading from "@/Components/Loading";
+import Toast from "@/Components/Toast";
+import PaginationComponent from "@/Components/PaginationComponent";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilter } from "@fortawesome/free-solid-svg-icons";
 
 export default function UserList() {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [toastType, setToastType] = useState(null);
+    const [toastMessage, setToastMessage] = useState("");
     const [sortConfig, setSortConfig] = useState({ key: "", direction: "asc" });
     const [filters, setFilters] = useState({
         role: [],
@@ -14,15 +18,35 @@ export default function UserList() {
         type: [],
         email: "", // Add email filter state
     });
+    const [pagination, setPagination] = useState({
+        current_page: 1,
+        last_page: 1,
+        total: 0,
+    });
     const [dropdownVisible, setDropdownVisible] = useState(null);
     const [selectedUserId, setSelectedUserId] = useState(null); // State to track selected user
     const [emailInputVisible, setEmailInputVisible] = useState(false); // State to toggle email input field
+
+    const triggerToast = (type, message) => {
+        setToastType(null);
+        setToastMessage("");
+
+        setTimeout(() => {
+            setToastType(type);
+            setToastMessage(message);
+        }, 100);
+    };
 
     useEffect(() => {
         const fetchUsers = async () => {
             try {
                 const response = await axios.get("api/users/list");
                 setUsers(response.data.data);
+                setPagination({
+                    current_page: response.data.current_page,
+                    last_page: response.data.last_page,
+                    total: response.data.total,
+                });
             } catch (error) {
                 console.error("Error fetching users:", error);
             } finally {
@@ -112,12 +136,55 @@ export default function UserList() {
         }
     };
 
+    const toggleBlockUser = async (userId, isCurrentlyBlocked, role) => {
+        if (role === "admin") {
+            triggerToast(
+                "warning",
+                "Nie można zablokować użytkownika z rolą Administrator."
+            );
+            return;
+        }
+        try {
+            const response = await axios.put(
+                `/api/users/update_is_blocked?user_id=${userId}`
+            );
+
+            if (response.status === 200) {
+                triggerToast("success", response.data.message);
+
+                setUsers((prevUsers) =>
+                    prevUsers.map((user) =>
+                        user.id === userId
+                            ? { ...user, is_blocked: !isCurrentlyBlocked }
+                            : user
+                    )
+                );
+            } else {
+                console.warn(
+                    "Nie udało się zaktualizować statusu blokady:",
+                    response.data.error || "Nieznany błąd"
+                );
+                triggerToast("error", response.data.error || "Nieznany błąd");
+            }
+        } catch (error) {
+            console.error("Błąd podczas zmiany statusu blokady:", error);
+            triggerToast(
+                "error",
+                "Wystąpił błąd podczas zmiany statusu blokady użytkownika."
+            );
+        }
+    };
+
     const handleRowClick = (userId) => {
         setSelectedUserId(selectedUserId === userId ? null : userId); // Toggle visibility of options
     };
 
     const handleEmailHeaderClick = () => {
         setEmailInputVisible(!emailInputVisible); // Toggle email input visibility
+    };
+
+    const handlePageChange = (event, pageNumber) => {
+        setCurrentPage(pageNumber); // Update the current page state
     };
 
     return (
@@ -265,7 +332,14 @@ export default function UserList() {
                 <tbody>
                     {sortedUsers.map((user) => (
                         <React.Fragment key={user.id}>
-                            <tr onClick={() => handleRowClick(user.id)}>
+                            <tr
+                                onClick={() => handleRowClick(user.id)}
+                                className={`user-row ${
+                                    selectedUserId === user.id
+                                        ? "expanded one"
+                                        : ""
+                                } ${user.is_blocked ? "blocked" : ""}`}
+                            >
                                 <td>{user.id}</td>
                                 <td>{user.email}</td>
                                 <td>{user.role}</td>
@@ -284,7 +358,13 @@ export default function UserList() {
                                 </td>
                             </tr>
                             {selectedUserId === user.id && (
-                                <tr>
+                                <tr
+                                    className={`user-row ${
+                                        selectedUserId === user.id
+                                            ? "expanded"
+                                            : ""
+                                    }`}
+                                >
                                     <td colSpan="8">
                                         <button
                                             className="del-button"
@@ -295,6 +375,22 @@ export default function UserList() {
                                         <button className="edit-button">
                                             Edytuj
                                         </button>
+                                        {user.role !== "admin" ? (
+                                            <button
+                                                className="block-button"
+                                                onClick={() =>
+                                                    toggleBlockUser(
+                                                        user.id,
+                                                        user.is_blocked,
+                                                        user.role
+                                                    )
+                                                }
+                                            >
+                                                {user.is_blocked
+                                                    ? "Odblokuj"
+                                                    : "Zablokuj"}
+                                            </button>
+                                        ) : null}
                                     </td>
                                 </tr>
                             )}
@@ -302,6 +398,12 @@ export default function UserList() {
                     ))}
                 </tbody>
             </table>
+            <PaginationComponent
+                currentPage={pagination.current_page}
+                totalPages={pagination.last_page}
+                handlePageChange={handlePageChange}
+            />
+            <Toast type={toastType} message={toastMessage} />
         </>
     );
 }
