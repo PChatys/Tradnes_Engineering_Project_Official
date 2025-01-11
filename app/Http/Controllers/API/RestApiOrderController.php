@@ -292,7 +292,7 @@ class RestApiOrderController extends Controller
             // Dowload items with sorting and pagination
             $order_items_query = List_Order_Items::with(['product.image_product', 'product.seller.company', 'detail_order'])
                 ->whereIn('order_id', $orders_by_user_id->pluck('order_id'))
-                ->orderBy('created_at', 'asc'); // Sortowanie po najnowszej dacie
+                ->orderBy('created_at', 'desc'); // Sortowanie po najnowszej dacie
 
 
             $paginated_order_items = $order_items_query
@@ -352,6 +352,7 @@ class RestApiOrderController extends Controller
                     ];
                 })->values();
             });
+           
             if ($order_items->isEmpty()) { return $responseContent = json_encode(['success' => false,'message' => 'Brak produktów w zamówieniu!'], JSON_UNESCAPED_UNICODE,404);}
                     
 

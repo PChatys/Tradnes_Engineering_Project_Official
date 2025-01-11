@@ -220,7 +220,7 @@ Route::middleware('guest')->group(function () {
         
         //Archive messages [Security done]
         Route::middleware(['web', 'auth.employee' ])->get('/archive_messages/list', [RestApiMessageArchiveController::class, 'index']);  // List archive messages
-        Route::middleware(['web', 'auth.employee' ])->post('/archive_messages/add', [RestApiMessageArchiveController::class, 'store']);  // Add archive chat 
+        Route::post('/archive_messages/add', [RestApiMessageArchiveController::class, 'store']);  // Add archive chat middleware(['web', 'auth.employee' ])->
         Route::middleware(['web', 'auth.employee' ])->delete('/archive_messages/delete/{id}', [RestApiMessageArchiveController::class, 'destroy']); // Delete archive chat by chat_id
 
         //Archive users (dokonczyc chat , zalaczniki i zamowinia wykonane !!!!!!)
