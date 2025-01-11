@@ -12,6 +12,7 @@ import GroupCategories from "./Profile/Partials/AdminPartials/Tables/GroupCatego
 import SubCategories from "./Profile/Partials/AdminPartials/Tables/SubCategories";
 import ProductsList from "./Profile/Partials/AdminPartials/Tables/ProductsList";
 import OrdersList from "./Profile/Partials/AdminPartials/Tables/OrdersList";
+import ArchiveOrdersList from "./Profile/Partials/AdminPartials/Tables/ArchiveOrdersList";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowTurnUp } from "@fortawesome/free-solid-svg-icons";
 
@@ -40,6 +41,8 @@ export default function AdminPanel({ auth }) {
                 return <ProductsList />;
             case "orders":
                 return <OrdersList />;
+            case "archiveOrders":
+                return <ArchiveOrdersList />;
             default:
                 return <p>Wybierz listę z dostepnych opcji.</p>;
         }
@@ -210,14 +213,45 @@ export default function AdminPanel({ auth }) {
                             </button>
                         </li>
                         <li>
-                            <button
-                                onClick={() => setSelectedList("orders")}
-                                className={
-                                    selectedList === "orders" ? "active" : ""
-                                }
-                            >
-                                Zamówienia
-                            </button>
+                            Zamówienia
+                            <ul>
+                                <li>
+                                    <button
+                                        onClick={() =>
+                                            setSelectedList("orders")
+                                        }
+                                        className={
+                                            selectedList === "orders"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={faArrowTurnUp}
+                                            className="fa-rotate-90"
+                                        />{" "}
+                                        Aktualne zamówienia
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        onClick={() =>
+                                            setSelectedList("archiveOrders")
+                                        }
+                                        className={
+                                            selectedList === "archiveOrders"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={faArrowTurnUp}
+                                            className="fa-rotate-90"
+                                        />{" "}
+                                        Archiwalne zamówienia
+                                    </button>
+                                </li>
+                            </ul>
                         </li>
                     </ul>
                 </div>
