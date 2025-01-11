@@ -95,16 +95,6 @@ export default function MyShopAddProduct({ auth }) {
         setProductData({ ...productData, [e.target.name]: e.target.value });
     };
 
-    const handleDescriptionChange = (e) => {
-        const input = e.target.value;
-        const lines = input.split("\n");
-        const updatedText = lines.map((line) => line.trimEnd() + "\n").join("");
-        setProductData((prevData) => ({
-            ...prevData,
-            description: updatedText,
-        }));
-    };
-
     const handleImageChange = (files) => {
         setImageFiles(files);
         const names = Array.from(files).map((file) => file.name);
@@ -412,7 +402,7 @@ export default function MyShopAddProduct({ auth }) {
                                 <textarea
                                     name="description"
                                     value={productData.description}
-                                    onChange={handleDescriptionChange}
+                                    onChange={handleChange}
                                     required
                                 />
                             </div>

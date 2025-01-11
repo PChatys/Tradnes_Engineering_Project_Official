@@ -267,9 +267,71 @@ const ProductCard = ({ product, auth }) => {
                                     className="product-image"
                                 />
                             </div>
-                            <h2 className="product-name">{product.name}</h2>
-                            <p className="product-price">{product.price} zł</p>
+                            <div className="list-column-one">
+                                <h2 className="product-name">{product.name}</h2>
+                                {product.description && (
+                                    <div className="product-description-container">
+                                        <p className="product-description">
+                                            {product.description
+                                                .split("\n")
+                                                .map((line, index) => (
+                                                    <React.Fragment key={index}>
+                                                        {line}
+                                                        <br />
+                                                    </React.Fragment>
+                                                ))}
+                                        </p>
+                                    </div>
+                                )}
+                                <div
+                                    className="product-rating-list"
+                                    style={{ cursor: "pointer" }}
+                                >
+                                    <p>{averageRating}</p>
+                                    <p>{renderStars(averageRating)}</p>
+                                    <p>({ratingCount} ocen)</p>
+                                </div>
+                            </div>
+                            <div className="list-column-two">
+                                <p className="product-price">
+                                    {product.price} zł
+                                </p>
+                                <p className="product-condition">
+                                    Stan: {product.condition}
+                                </p>
 
+                                <div>
+                                    <button
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            event.preventDefault();
+                                            addToCart();
+                                        }}
+                                        className="product-add-to-cart"
+                                    >
+                                        Dodaj do koszyka
+                                    </button>
+                                    <div
+                                        className="list-favorite-icon-container"
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            event.preventDefault();
+                                        }}
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={
+                                                isFavorite
+                                                    ? faHeart
+                                                    : faHeartRegular
+                                            }
+                                            className={`favorite-icon ${
+                                                isFavorite ? "favorite" : ""
+                                            }`}
+                                            onClick={toggleFavorite}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
                             <div
                                 className="product-rating"
                                 style={{ cursor: "pointer" }}

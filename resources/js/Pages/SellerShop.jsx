@@ -11,11 +11,14 @@ import TopPaginationComponent from "@/Components/TopPaginationComponent";
 import SortingOptions from "@/Components/SortingOptions";
 import Loading from "@/Components/Loading";
 import ProductCard from "@/Components/ProductCard";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faList, faGrip } from "@fortawesome/free-solid-svg-icons";
 
 export default function SellerShop({ sellerId, sellerName }) {
     const { auth } = usePage().props;
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [displayStyle, setDisplayStyle] = useState("list");
     const [error, setError] = useState(null);
     const [pagination, setPagination] = useState({
         current_page: 1,
@@ -170,6 +173,10 @@ export default function SellerShop({ sellerId, sellerName }) {
         fetchProducts(1, newSortOption); // Fetch products with new sort option
     };
 
+    const toggleDisplayStyle = () => {
+        setDisplayStyle((prev) => (prev === "grid" ? "list" : "grid"));
+    };
+
     if (loading) {
         return (
             <>
@@ -259,6 +266,12 @@ export default function SellerShop({ sellerId, sellerName }) {
 
                 <div className="products-page">
                     <div className="products-page-top">
+                        <button onClick={toggleDisplayStyle}>
+                            <FontAwesomeIcon
+                                icon={displayStyle === "grid" ? faList : faGrip}
+                                className="fa-icon"
+                            />
+                        </button>
                         <SortingOptions
                             sortOption={sortOption}
                             setSortOption={handleSortChange}
@@ -271,26 +284,43 @@ export default function SellerShop({ sellerId, sellerName }) {
                             />
                         )}
                     </div>
-                    <div className="product-grid">
-                        {products.length === 0 ? (
-                            <p>Brak produktów do wyświetlenia.</p>
+                    <div
+                        className={`products-page ${
+                            displayStyle === "list" ? "list-view" : "grid-view"
+                        }`}
+                    >
+                        {products.length > 0 ? (
+                            <div
+                                className={
+                                    displayStyle === "grid"
+                                        ? "product-grid"
+                                        : "product-list"
+                                }
+                            >
+                                {products.map((product) => {
+                                    return (
+                                        <ProductCard
+                                            product={product}
+                                            key={product.product_id}
+                                            auth={auth}
+                                        />
+                                    );
+                                })}
+                            </div>
                         ) : (
-                            products.map((product) => (
-                                <ProductCard
-                                    product={product}
-                                    key={product.product_id}
-                                />
-                            ))
+                            <p className="error">
+                                Brak produktów do wyświetlenia.
+                            </p>
+                        )}
+
+                        {pagination.total > 0 && (
+                            <PaginationComponent
+                                currentPage={pagination.current_page}
+                                totalPages={pagination.last_page}
+                                handlePageChange={handlePageChange}
+                            />
                         )}
                     </div>
-
-                    {pagination.total > 0 && (
-                        <PaginationComponent
-                            currentPage={pagination.current_page}
-                            totalPages={pagination.last_page}
-                            handlePageChange={handlePageChange}
-                        />
-                    )}
                 </div>
             </div>
             <Footer />
