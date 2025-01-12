@@ -5,12 +5,18 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OrderIDRequest;
 use App\Http\Requests\OrderRequest;
+use App\Http\Requests\UserIDRequest;
+use App\Models\Basket;
+use App\Models\Content_Basket;
 use App\Models\Delivery;
 use App\Models\List_Order_Items;
 use Illuminate\Http\Request;
 use App\Models\Order_Seller;
 use App\Models\Package;
 use App\Models\Product;
+use App\Models\Seller;
+use App\Models\Shopping_Session;
+use Illuminate\Mail\Mailables\Content;
 
 class RestApiDeliveryController extends Controller
 {
@@ -46,19 +52,26 @@ class RestApiDeliveryController extends Controller
     /**
      * Sprawdza, czy paczka mieści się w produktach
      */
-    public function calculatePackageSize(OrderIDRequest $request)
+    public function calculatePackageSize(UserIDRequest $request)
     {
+        $shopping_session = Shopping_Session::where('user_id', $request->user_id)->first();
+        $Basket = Basket::where('session_id', $shopping_session->session_id)->get();
+        $content_basket = Content_Basket::whereIn('basket_id', $Basket->pluck('basket_id'))->get();
+        if($content_basket->isEmpty())
+        {
+            return response()->json(['message' => 'Brak produktów w koszyku'], 404);
+        }
         
-        $list_ordered_products = List_Order_Items::where('order_id', $request->order_id)->get();
         $package_test = []; // Zainicjalizuj tablicę dla wyników
         $package = []; // Zainicjalizuj tablicę dla paczek
         $search_product = [];
 
         // Pobieranie identyfikatorów produktów z zamówienia
-        foreach ($list_ordered_products as $product) {
+        foreach ($content_basket as $product) {
             $search_product[] = $product->product_id;
         }
 
+        
         // Grupowanie produktów po sprzedawcy
         $products = Product::whereIn('product_id', $search_product)->get()->groupBy('seller_id');
 
@@ -69,62 +82,88 @@ class RestApiDeliveryController extends Controller
 
             // Oblicz wagę i objętość dla produktów danego sprzedawcy
             foreach ($productGroup as $product) {
-                $quantity_product = List_Order_Items::where('product_id', $product->product_id)
-                    ->where('order_id', $request->order_id)->first()->quantity;
-
+                $quantity_product = Content_Basket::where('product_id', $product->product_id)
+                    ->where('basket_id', $Basket->pluck('basket_id'))->first()->quantity;
+                
                 $totalWeight += $product->weight * $quantity_product;
                 $totalVolume += ($product->width * $product->height * $product->length) * $quantity_product;
+               
             }
 
             // Szukaj paczek dla całkowitej wagi i objętości
             $search_package = Package::where('weight', '>=', $totalWeight)
                 ->where('volume', '>=', $totalVolume)
-                ->whereIn('company', ['dpd', 'dhl', 'fedex'])
                 ->orderBy('weight', 'asc')->get();
 
             if ($search_package->isEmpty()) {
                 // Jeśli nie znaleziono, dziel produkty na pojedyncze
                 foreach ($productGroup as $product) {
-                    $quantity_product = List_Order_Items::where('product_id', $product->product_id)
-                        ->where('order_id', $request->order_id)->first()->quantity;
+                    $quantity_product = Content_Basket::where('product_id', $product->product_id)
+                    ->where('basket_id', $Basket->pluck('basket_id'))->first()->quantity;
 
                     $singleWeight = $product->weight;
                     $singleVolume = $product->width * $product->height * $product->length;
 
                     $search_package = Package::where('weight', '>=', $singleWeight)
                         ->where('volume', '>=', $singleVolume)
-                        ->whereIn('company', ['dpd', 'dhl', 'fedex'])
                         ->orderBy('weight', 'asc')->get();
 
-                    // Dodawaj do $package_test, nawet jeśli paczka nie została znaleziona
-                    $package_test[] = [
-                        'product_id' => $product->product_id,
-                        'name' => $product->name,
-                        'quantity' => $quantity_product,
-                        'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
-                        'seller_id' => $sellerId,
-                        'type_search' => 'single',
-                    ];
+                        if ($search_package->isEmpty()) {
+                            // Jeśli nie znaleziono, dziel produkty na pojedyncze
+                           
+            
+                                $singleWeight = $product->weight * $quantity_product;
+                                $singleVolume = $product->width * $product->height * $product->length * $quantity_product;
+            
+                                $search_package = Package::where('weight', '>=', $singleWeight)
+                                    ->where('volume', '>=', $singleVolume)
+                                    ->orderBy('weight', 'asc')->get();
+            
+                                // Dodawaj do $package_test, nawet jeśli paczka nie została znaleziona
+                                $package_test[] = [
+                                    'product_id' => $product->product_id,
+                                    'name' => $product->name,
+                                    'quantity' => $quantity_product,
+                                    'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
+                                    'seller_id' => $sellerId,
+                                    'basket_id' => $Basket->pluck('basket_id'),
+                                    'type_search' => 'single_group',
+                                ];
+                            
+                        }
+                        else{
+                            // Dodawaj do $package_test, nawet jeśli paczka nie została znaleziona
+                            $package_test[] = [
+                                'product_id' => $product->product_id,
+                                'name' => $product->name,
+                                'quantity' => $quantity_product,
+                                'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
+                                'seller_id' => $sellerId,
+                                'basket_id' => $Basket->pluck('basket_id'),
+                                'type_search' => 'single',
+                            ];
+                        }
                 }
             } else {
                 // Jeśli paczka została znaleziona dla całej grupy
                 foreach ($productGroup as $product) {
-                    $quantity_product = List_Order_Items::where('product_id', $product->product_id)
-                        ->where('order_id', $request->order_id)->first()->quantity;
+                    $quantity_product = Content_Basket::where('product_id', $product->product_id)
+                    ->where('basket_id', $Basket->pluck('basket_id'))->first()->quantity;
 
                     $package_test[] = [
-                        'product_id' => $product->product_id,
+                        'product_id' => "all",
                         'name' => $product->name,
                         'quantity' => $quantity_product,
                         'package_id' => $search_package[0]->package_id,
                         'seller_id' => $sellerId,
+                        'basket_id' => $Basket->pluck('basket_id'),
                         'type_search' => 'group',
                     ];
                 }
             }
         }
 
-        dd($package_test);
+        
         $delivers= null;
         // Wyświetl całość
         $package = $this->check_mesurement($package_test);
@@ -149,7 +188,7 @@ class RestApiDeliveryController extends Controller
     public function search_delivers($package)
     {
         $DELIVERS_BOX = [];
-
+        
         foreach ($package as $pack) 
         {
             $Box = Package::where('package_id', $pack['package_id'])->first();
@@ -217,6 +256,47 @@ class RestApiDeliveryController extends Controller
                 ->where('length', '>=', $Box->length)
                 ->first();
         
+            if($pack['product_id'] == 'all')
+            {
+                $Seller = Seller::where('seller_id', $pack['seller_id'])->with('company')->first();
+                
+            
+                $DELIVERS_BOX[] = [
+                    'product_id' => $pack['product_id'],
+                    'name' => 'Zamówienie od sprzedawcy '.$Seller->company->name,
+                    'quantity' => $pack['quantity'],
+                    'seller_id' => $pack['seller_id'],
+                    'type_search' => $pack['type_search'],
+                    'dhl' => 
+                    [
+                        'company' => 'dhl', 
+                        'package_id' => $dhl ? $dhl->package_id : null,
+                        'price' => $dhl ? $dhl->price : null,
+                        'quantity' => $pack['quantity'],
+                        'size_category' => $dhl ? $dhl->size_category : null,
+                    ],
+                    'dpd' => 
+                    [
+                        'company' => 'dpd', 
+                        'package_id' => $DPD ? $DPD->package_id : null,
+                        'price' => $DPD ? $DPD->price : null,
+                        'quantity' => $pack['quantity'],
+                        'size_category' => $DPD ? $DPD->size_category : null,
+                    ],
+                    'fedex' => 
+                    [
+                        'company' => 'fedex', 
+                        'package_id' => $Fedex ? $Fedex->package_id : null,
+                        'price' => $Fedex ? $Fedex->price : null,
+                        'quantity' => $pack['quantity'],
+                        'size_category' => $Fedex ? $Fedex->size_category : null,
+                    ]
+                ];
+
+
+
+            }
+            else{
             // Dodajemy dane do tablicy, zabezpieczając przed null
             $DELIVERS_BOX[] = [
                 'product_id' => $pack['product_id'],
@@ -249,6 +329,7 @@ class RestApiDeliveryController extends Controller
                     'size_category' => $Fedex ? $Fedex->size_category : null,
                 ]
             ];
+        }
         }
 
         return $DELIVERS_BOX;
@@ -308,7 +389,7 @@ class RestApiDeliveryController extends Controller
                     ];
                 } else {
                     // Szukamy paczki na podstawie wagi i wymiarów
-                    $quantity = List_Order_Items::where('product_id', $product->product_id)->where('order_id', $package['order_id'])->first()->quantity;
+                    $quantity = Content_Basket::where('product_id', $product->product_id)->where('basket_id', $package['basket_id'])->first()->quantity;
                     $totalWeight = $product->weight * $quantity;
                     $search_package = Package::where('weight', '>=', $totalWeight)
                         ->where('width', '>=', $product->width)
