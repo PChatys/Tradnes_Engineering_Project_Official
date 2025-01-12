@@ -16,7 +16,7 @@ class Delivery extends Model
     protected $primaryKey = 'delivery_id'; 
      
      
-    protected $fillable = ['order_id','user_id'];
+    protected $fillable = ['order_id','user_id', 'seller_id', 'package_id'];
       
 
     use HasFactory;
@@ -29,6 +29,11 @@ class Delivery extends Model
     public function detail_order()
     {
         return $this->belongsTo(Detail_Order::class, 'order_id' , 'order_id'); 
+    }
+
+    public function package()
+    {
+        return $this->belongsTo(Package::class, 'package_id' , 'package_id');
     }
 
 }

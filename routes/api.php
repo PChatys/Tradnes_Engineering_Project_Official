@@ -18,9 +18,11 @@ use App\Http\Controllers\API\RestApiUserArchiveController;
 use App\Http\Controllers\API\RestApiSellerRatingController;
 use App\Http\Controllers\API\RestApiOrderController;
 use App\Http\Controllers\API\RestApiConditionsForAwardingPointsController;
+use App\Http\Controllers\API\RestApiDeliveryController;
 use App\Http\Controllers\API\RestApiOrderArchiveController;
 use App\Http\Controllers\API\RestApiShippingAddressListController;
 use App\Http\Controllers\API\RestApiFavoriteController;
+use App\Http\Controllers\API\RestApiPackageController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Middleware\CheckAuthWithoutRedirect;
 use Illuminate\Auth\Events\Registered;
@@ -251,6 +253,17 @@ Route::middleware('guest')->group(function () {
         Route::middleware(['web', 'auth.employee' ])->delete('/archive_orders/delete', [RestApiOrderArchiveController::class, 'destroy']); // Delete archive order details by order_id
 
 
+
+        //Package
+        Route::middleware(['web', 'auth.employee' ])->get('package/list', [RestApiPackageController::class, 'index']);  // List package
+        Route::middleware(['web', 'auth.employee' ])->post('package/store', [RestApiPackageController::class, 'store']); // Add package
+        Route::middleware(['web', 'auth.employee' ])->put('package/update', [RestApiPackageController::class, 'update']); // Update package
+        Route::middleware(['web', 'auth.employee' ])->delete('package/delete', [RestApiPackageController::class, 'destroy']); // Delete package
+
+        Route::get('/package/calculating_package_size', [RestApiDeliveryController::class, 'calculatePackageSize']); // Calculating package size
+
+    
+        
         //Change status order
 
         Route::middleware(['web', 'auth.all' ])->post('/order/change_status_order', [RestApiOrderController::class, 'change_status_order']); // Change status order

@@ -20,6 +20,10 @@ return new class extends Migration
             $table->decimal('price', 8, 2);
             $table->integer('quantity');
             $table->string('condition',50);
+            $table->float('length');
+            $table->float('width');
+            $table->float('height');
+            $table->float('weight');
             $table->unsignedSmallInteger('category_id');
             $table->timestamps();
 

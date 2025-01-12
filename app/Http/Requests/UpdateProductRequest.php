@@ -36,6 +36,10 @@ class UpdateProductRequest extends FormRequest
             'price' => 'nullable|numeric',
             'quantity' => 'nullable|integer',
             'condition' => 'nullable|string',
+            'length' => 'nullable|numeric',
+            'width' => 'nullable|numeric',
+            'height' => 'nullable|numeric',
+            'weight' => 'nullable|numeric',
             'category_id' => 'integer|exists:categories,category_id',
             'image_name.*' => 'string|max:255', // Allows an array of image names
             'image_name_new.*' => 'string|max:255', // Allows an array of new image names
@@ -93,6 +97,16 @@ class UpdateProductRequest extends FormRequest
 
             
             'category_id.exists' => 'Id kategorii musi istnieć w tabeli kategorii',
+
+            'length.numeric' => 'Długość produktu musi być liczbą',
+
+            'width.numeric' => 'Szerokość produktu musi być liczbą',
+
+            'height.numeric' => 'Wysokość produktu musi być liczbą',
+
+            'weight.numeric' => 'Waga produktu musi być liczbą',
+
+            
             
         ];
 

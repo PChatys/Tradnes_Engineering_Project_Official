@@ -431,6 +431,10 @@ class RestApiProductController extends Controller
                     'price' => $data['price'],
                     'quantity' => $data['quantity'],
                     'condition' => $data['condition'],
+                    'length' => $data['length'],
+                    'width' => $data['width'],
+                    'height' => $data['height'],
+                    'weight' => $data['weight'],
                     'description' => $data['description'],
                     'category_id' => $data['category_id']
                 ]);
@@ -532,6 +536,12 @@ class RestApiProductController extends Controller
                 $product->condition = $data['condition'] ?? $product->condition;
                 $product->description = $data['description'] ?? $product->description;
                 $product->category_id = $data['category_id'] ?? $product->category_id;
+                
+                $product->length = $data['length'] ?? $product->length;
+                $product->width = $data['width'] ?? $product->width;
+                $product->height = $data['height'] ?? $product->height;
+                $product->weight = $data['weight'] ?? $product->weight;
+
                 $product->save();
 
                 DB::commit();

@@ -17,9 +17,11 @@ return new class extends Migration
             $table->string('order_id', 50);
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('seller_id');
+            $table->unsignedBigInteger('package_id');
             
             //Relationships
             $table->foreign('order_id')->references('order_id')->on('details_order')->onDelete('cascade');
+            $table->foreig('package_id')->references('package_id')->on('packages')->onDelete('cascade');
             
         });
     }

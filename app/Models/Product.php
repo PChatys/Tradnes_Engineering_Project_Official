@@ -16,7 +16,7 @@ class Product extends Model
     protected $primaryKey = 'product_id'; 
      
      
-    protected $fillable = ['seller_id','name','description','price','quantity','condition','category_id','created_at','updated_at'];
+    protected $fillable = ['seller_id','name','description','price','quantity','condition','category_id','created_at','updated_at','length','width','height','weight'];
     
 
     use HasFactory;

@@ -38,6 +38,12 @@ class ProductRequest extends FormRequest
             'price' => 'required|numeric',
             'quantity' => 'required|integer',
             'condition' => 'required|string',
+
+            'length' => 'required|numeric',
+            'width' => 'required|numeric',
+            'height' => 'required|numeric',
+            'weight' => 'required|numeric',
+
             'category_id' => 'required|integer|exists:categories,category_id',
             'image_name.*' => 'required|string|max:255', // Allows an array of image names
             'image_file.*' => 'required|image|mimes:jpeg,png,jpg|max:1536', // Allows an array of image files
@@ -100,6 +106,20 @@ class ProductRequest extends FormRequest
             'image_file.image' => 'Plik obrazka musi być obrazem',
             'image_file.mimes' => 'Plik obrazka musi być w formacie jpeg, png lub jpg',
             'image_file.max' => 'Plik obrazka nie może być większy niż 1.5 MB',
+
+            'length.required' => 'Długość produktu jest wymagana',
+            'length.numeric' => 'Długość produktu musi być liczbą',
+
+            'width.required' => 'Szerokość produktu jest wymagana',
+            'width.numeric' => 'Szerokość produktu musi być liczbą',
+
+            'height.required' => 'Wysokość produktu jest wymagana',
+            'height.numeric' => 'Wysokość produktu musi być liczbą',
+
+            'weight.required' => 'Waga produktu jest wymagana',
+            'weight.numeric' => 'Waga produktu musi być liczbą',
+
+            
 
 
         ];
