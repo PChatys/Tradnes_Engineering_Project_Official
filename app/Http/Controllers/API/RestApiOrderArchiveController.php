@@ -310,7 +310,7 @@ class RestApiOrderArchiveController extends Controller
         
 
         $product_archive = Product_Archive::with('image_archive')
-        ->whereRaw('LOWER(REPLACE(REPLACE(TRIM(description), \' \', \'\'), \'\r\', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', str_replace(["\r", "\n"], '', $product->description)))]) // ->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
+        ->where('updated_at', '<=', $product->updated_at->toDateTimeString()) // ->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
 
         ->whereRaw('LOWER(REPLACE(TRIM(name), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product->name))])
         ->whereRaw('price = ?', [trim($product->price)])
@@ -407,8 +407,8 @@ class RestApiOrderArchiveController extends Controller
         $product_archive = Product_Archive::where('product_id', $product->product_id)
             ->where('price', $product->price / $product->quantity)
             ->where('created_at', '<=', $product->created_at->toDateTimeString())
-
-            ->whereRaw('LOWER(REPLACE(REPLACE(TRIM(description), \' \', \'\'), \'\r\', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', str_replace(["\r", "\n"], '', $product->description)))]) //->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
+            ->where('updated_at', '<=', $product->updated_at->toDateTimeString()) 
+            
             ->whereRaw('LOWER(REPLACE(TRIM(name), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->name))])
             ->whereRaw('LOWER(TRIM(condition)) = ?', [strtolower(trim($product_active->condition))])
             ->whereRaw('LOWER(TRIM(category_name)) = ?', [strtolower(trim($product_active->category->name))])
@@ -426,7 +426,7 @@ class RestApiOrderArchiveController extends Controller
             ->where('price', $product->price / $product->quantity)
             ->where('created_at', '>=', $product->created_at->toDateTimeString())
 
-            ->whereRaw('LOWER(REPLACE(REPLACE(TRIM(description), \' \', \'\'), \'\r\', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', str_replace(["\r", "\n"], '', $product->description)))]) // ->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
+            ->where('updated_at', '<=', $product->updated_at->toDateTimeString()) // ->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
             ->whereRaw('LOWER(REPLACE(TRIM(name), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->name))])
             ->whereRaw('LOWER(TRIM(condition)) = ?', [strtolower(trim($product_active->condition))])
             ->whereRaw('LOWER(TRIM(category_name)) = ?', [strtolower(trim($product_active->category->name))])
@@ -438,6 +438,7 @@ class RestApiOrderArchiveController extends Controller
           
         }
             
+       
         if ($product_archive->count() == 0) 
         {
             $this->archive_product($product->product_id);

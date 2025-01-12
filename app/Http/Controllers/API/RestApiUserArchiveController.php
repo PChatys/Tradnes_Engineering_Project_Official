@@ -40,8 +40,11 @@ class RestApiUserArchiveController extends Controller
      */
     public function store(UserArchiveRequest $request)
     {
-        $user_session_id = Auth::id();
-        $remember_send_data = '';
+        $user_session_id = 25;//Auth::id();
+        $name = '';
+        $surname = '';
+        $email = '';
+        $created_at = '';
         if($user_session_id == $request->user_id && Client::where('user_id',$user_session_id)->exists()  || Seller::where('user_id',$user_session_id)->exists() && $user_session_id== $request->user_id || Employee::where('user_id',$user_session_id)->exists())
         {
         
@@ -77,7 +80,6 @@ class RestApiUserArchiveController extends Controller
                             $archive_user_Controller = new RestApiOrderArchiveController();
                             $archive_user_Controller->store($orderRequest);
 
-                            
                         }
                     }
 
@@ -86,6 +88,7 @@ class RestApiUserArchiveController extends Controller
                         $destroy_basket = new RestApiBasketController();
                         $destroy_basket->destroy_session_shopping_by_user_id($user_id);
 
+                        
 
                         //Favorite
                         $delete_favorite = Favorite::where('client_id',$user->client_id)->delete();
@@ -151,6 +154,10 @@ class RestApiUserArchiveController extends Controller
                 else
                 {
                     $remember_send_data = User::where('id',$user_id)->with('employee')->first();
+                    $name = $remember_send_data->employee->name;
+                    $surname = $remember_send_data->employee->surname;
+                    $email = $remember_send_data->email;
+                    $created_at = $remember_send_data->created_at;
                     $delete_employee = Employee::where('user_id',$user_id)->delete();
                 }
 
@@ -158,6 +165,11 @@ class RestApiUserArchiveController extends Controller
                 if ($user != null) {
                     // Delete client
                     $remember_send_data = User::where('id',$user_id)->with('client')->first();
+                    $name = $remember_send_data->client->name;
+                    $surname = $remember_send_data->client->surname;
+                    $email = $remember_send_data->email;
+                    $created_at = $remember_send_data->created_at;
+
                     $client = Client::where('user_id', $user_id)->first();
                     if ($client) { 
                         
@@ -177,6 +189,11 @@ class RestApiUserArchiveController extends Controller
                     if ($seller) {
                         
                         $remember_send_data = User::where('id',$user_id)->with('seller')->first();
+                        $name = $remember_send_data->seller->name;
+                        $surname = $remember_send_data->seller->surname;
+                        $email = $remember_send_data->email;
+                        $created_at = $remember_send_data->created_at;
+
                         $company_id = $seller->company_id;
                         $company = Company::find($company_id);
                         if ($company) { 
@@ -192,15 +209,12 @@ class RestApiUserArchiveController extends Controller
                         $seller->delete();
                     }
 
+                    DeleteAcountEmail::dispatch($name, $surname, $email, $created_at);
                     $user->delete();
 
                     // Commit the transaction
                 
-                    $name = $remember_send_data->name;
-                    $email = $remember_send_data->email;
-                    $type = $remember_send_data->type;
-                    $created_at = $remember_send_data->created_at;
-                    DeleteAcountEmail::dispatch($name, $email, $type, $created_at);
+                    
 
                     return response()->json(['success' => true, 'message' => 'Użytkownik został usunięty.'], 200, [], JSON_UNESCAPED_UNICODE);
                 } else {

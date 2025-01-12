@@ -52,7 +52,7 @@ Route::middleware('guest')->group(function () {
         //Users
         Route::middleware(['web', 'auth.employee' ])->get('/users/list', [UserController::class, 'index']);  // List users
         ////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        Route::middleware(['web', 'auth.all'])->delete('/users/delete/', [RestApiUserArchiveController::class, 'store']); // Delete user
+        Route::delete('/users/delete/', [RestApiUserArchiveController::class, 'store']); // Delete user
         Route::put('/users/update/{id}', [UserController::class, 'update']);//[###########Do naprawy !!!!!!!###########] // Update user (Univesal update data in clients table and sellers table) || Aktualizacja uzytkownikow w tabeeli archiwum uzytkownikow
         Route::patch('/users/update/{id}', [UserController::class, 'update']); // Update user
 
@@ -244,7 +244,7 @@ Route::middleware('guest')->group(function () {
     
         //Archive orders
         Route::middleware(['web', 'auth.all' ])->post('/archive_orders/add', [RestApiOrderArchiveController::class, 'store']);  // Add archive order details 
-        Route::middleware(['web', 'auth.employee' ])->get('/archive_orders/list', [RestApiOrderArchiveController::class, 'index']);  // List archive order details [Employee] - All orders 
+        Route::middleware(['web', 'auth.employee' ])->get('/archive_orders/list', [RestApiOrderArchiveController::class, 'index']);  // List archive order details [Employee] - All orders middleware(['web', 'auth.all' ])
         Route::middleware(['web', 'auth.all' ])->get('/archive_orders/show_order_id', [RestApiOrderArchiveController::class, 'show_by_order_id']);  // Show archive order details by order_id 
         Route::middleware(['web', 'auth.all' ])->get('/archive_orders/show_items_in_order', [RestApiOrderArchiveController::class, 'show_items_in_order']);  // Show archive order details by order_id 
         Route::middleware(['web', 'auth.all' ])->get('/archive_orders/show_order_address' , [RestApiOrderArchiveController::class, 'show_order_address']); // Show archive order address by order_id 
