@@ -66,7 +66,7 @@ class RestApiBasketController extends Controller
             $user = User::find($id);
             if($user == null)
             {
-                return $responseContent = json_encode(['success' => false, 'message' => 'Użytkownik nie został znaleziony'], JSON_UNESCAPED_UNICODE, 404);
+                return $responseContent = json_encode(['success' => false, 'message' => 'Użytkownik nie został znaleziony'], JSON_UNESCAPED_UNICODE, 200);
             }
             return response()->json(['count' => 0]);
         }
