@@ -83,7 +83,7 @@ class RestApiProductController extends Controller
         // Check if products are empty
         if ($products->isEmpty()) 
         {
-            return response()->json(['success' => false, 'message' => 'Brak produktów w bazie danych!'], 404);
+            return response()->json(['success' => false, 'message' => 'Brak produktów w bazie danych!'], 200);
         } 
         else {  
              return response()->json($products); }
@@ -247,7 +247,7 @@ class RestApiProductController extends Controller
 
         // Return a response if no products are found
         if ($products->total() === 0) {
-            return response()->json(['success' => false, 'message' => 'Brak produktów w bazie danych!'], 404, [], JSON_UNESCAPED_UNICODE);
+            return response()->json(['success' => false, 'message' => 'Brak produktów w bazie danych!'], 200, [], JSON_UNESCAPED_UNICODE);
         } else {
             return response()->json($products);
         }
@@ -348,10 +348,10 @@ class RestApiProductController extends Controller
                 return response()->json(['success' => true, 'product' => $cookie_product]);
             }
 
-            return response()->json(['success' => false, 'message' => 'Brak oglądanych produktów'], 404);
+            return response()->json(['success' => false, 'message' => 'Brak oglądanych produktów'], 200);
 
         }
-        else{ return response()->json(['success' => false, 'message' => 'Brak oglądanych produktów'], 404); }
+        else{ return response()->json(['success' => false, 'message' => 'Brak oglądanych produktów'], 200); }
 
     }
 
