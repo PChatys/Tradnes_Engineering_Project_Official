@@ -110,7 +110,7 @@ class RestApiShippingAddressListController extends Controller
             {
                 return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
             }
-            return $responseContent = json_encode(['success' => false,'message' => 'Brak adresów w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak adresów w bazie danych!'], JSON_UNESCAPED_UNICODE,200);
         }
         return response ()->json(['success' => true,'data' => $shipping_address],200);
     }

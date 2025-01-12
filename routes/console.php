@@ -172,3 +172,28 @@ Artisan::command('schedule:send-verification-reminders', function () {
 })
 ->describe('Wysyła przypomnienie o weryfikacji e-maila do użytkowników, którzy nie zweryfikowali e-maila w ciągu 1 dnia od utworzenia.')
 ->daily(); // Uruchamiane raz dziennie o północy
+
+
+
+
+Artisan::command('schedule:update-pending-orders', function () {
+    // Pobranie zamówień o statusie innym niż "Oczekuje na potwierdzenie",
+    // które zostały zaktualizowane ponad 5 minut temu
+    $orders = Detail_Order::where('order_status', '=', 'Oczekuje na potwierdzenie')
+        ->where('updated_at', '<', now('Europe/Warsaw')->subMinutes(5)) // Zamówienia starsze niż 5 minut
+        ->get();
+    
+    foreach ($orders as $order) {
+        // Logowanie informacji o zamówieniu
+        logger('Zmiana statusu zamówienia ID: ' . $order->order_id);
+
+        // Zmiana statusu zamówienia na "Oczekuje na potwierdzenie"
+        $order->order_status = 'Zamówienie opłacone';
+        $order->save();
+        
+        // Możliwość dodania zadania w kolejce lub innych operacji
+        SendOrderSummaryEmail::dispatch($order->order_id, null, $order->order_status);
+    }
+
+    $this->info('Zadanie wykonane: zmieniono status zamówień starszych niż 5 minut na "Oczekuje na potwierdzenie".');
+})->describe('Zmienia status zamówień starszych niż 5 minut na "Oczekuje na potwierdzenie".');
