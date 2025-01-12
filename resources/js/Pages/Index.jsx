@@ -21,10 +21,8 @@ export default function Index({ auth }) {
     };
     return (
         <>
-            {auth.user ? (
+            {auth.user && auth.user.type !== 4 && auth.user.type !== 2 && (
                 <LoadFavoritesToSessionStorage userId={auth.user.id} />
-            ) : (
-                <LoadFavoritesToSessionStorage userId={null} />
             )}
 
             <Navbar user={auth.user} />

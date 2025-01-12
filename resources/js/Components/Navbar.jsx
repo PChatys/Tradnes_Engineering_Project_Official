@@ -25,19 +25,21 @@ export default function Navbar({ user }) {
     const [lastScrollY, setLastScrollY] = useState(0);
 
     useEffect(() => {
-        const fetchCartCount = async () => {
-            if (user) {
-                try {
-                    const response = await axios.get(
-                        `/api/basket/count/${user.id}`
-                    );
-                    setCartCount(response.data.count);
-                } catch (error) {
-                    console.error("Error fetching cart count:", error);
+        if (!user) {
+            const fetchCartCount = async () => {
+                if (user) {
+                    try {
+                        const response = await axios.get(
+                            `/api/basket/count/${user.id}`
+                        );
+                        setCartCount(response.data.count);
+                    } catch (error) {
+                        console.error("Error fetching cart count:", error);
+                    }
                 }
-            }
-        };
-        fetchCartCount();
+            };
+            fetchCartCount();
+        }
     }, [user]);
 
     useEffect(() => {

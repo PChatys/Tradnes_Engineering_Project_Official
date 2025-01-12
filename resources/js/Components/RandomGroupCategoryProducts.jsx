@@ -135,20 +135,24 @@ export default function RandomGroupCategoryProducts({ auth }) {
                             className="recently-viewed-grid"
                             ref={recentlyViewedRef}
                         >
-                            {products.map((product) => (
-                                <ProductCard
-                                    product={{
-                                        product_id: product.product_id,
-                                        name: product.name,
-                                        price: product.price,
-                                        image_product: [
-                                            { path: product.image },
-                                        ],
-                                    }}
-                                    key={product.id}
-                                    auth={auth}
-                                />
-                            ))}
+                            {products.map((product) => {
+                                const imageProduct = [
+                                    { path: product.image_product[0].path },
+                                ];
+
+                                return (
+                                    <ProductCard
+                                        product={{
+                                            product_id: product.product_id,
+                                            name: product.name,
+                                            price: product.price,
+                                            image_product: imageProduct,
+                                        }}
+                                        key={product.id}
+                                        auth={auth}
+                                    />
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
