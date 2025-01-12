@@ -17,7 +17,7 @@ return new class extends Migration
             $table->unsignedBigInteger('product_id');
             $table->unsignedBigInteger('user_id');
             $table->string('name');
-            $table->string('description', 2000);
+            $table->string('description', 10000);
             $table->decimal('price', 8, 2);
             $table->string('condition', 50);
             $table->string('category_name', 50);

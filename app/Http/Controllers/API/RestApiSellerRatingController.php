@@ -47,7 +47,7 @@ public function show_rating_by_seller_id(SellerIDRatingRequest $request)
     {
         return response()->json($rating_seller);
     }
-    else{ return  $responseContent = json_encode(['success' => true,'message' => 'Nie znaleziono opini dla danego sprzedawcy'], JSON_UNESCAPED_UNICODE,404); }
+    else{ return  $responseContent = json_encode(['success' => true,'message' => 'Nie znaleziono opini dla danego sprzedawcy'], JSON_UNESCAPED_UNICODE,200); }
 }
 
     /**
@@ -107,7 +107,7 @@ public function show_rating_by_seller_id(SellerIDRatingRequest $request)
                 $query->select('id', 'email'); 
             }
         ])->where('seller_id', $id)->orderBy('created_at', 'desc')->paginate($this->perPage);
-        if($rating_seller->isEmpty()){ return $responseContent = json_encode(['success' => false,'message' => 'Brak opinii w bazie danych!'], JSON_UNESCAPED_UNICODE,404); }
+        if($rating_seller->isEmpty()){ return $responseContent = json_encode(['success' => false,'message' => 'Brak opinii w bazie danych!'], JSON_UNESCAPED_UNICODE,200); }
 
         else{  return response()->json($rating_seller); }
     }

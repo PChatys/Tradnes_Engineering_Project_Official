@@ -72,7 +72,7 @@ class RestApiFavoriteController extends Controller
         $client_id = Client::where('user_id',$data['user_id'])->first();
         if($client_id == null)
         {
-            return $responseContent = json_encode(['success' => false,'message' => 'Klient nie został znaleziony!'], JSON_UNESCAPED_UNICODE,404);
+            return $responseContent = json_encode(['success' => false,'message' => 'Klient nie został znaleziony!'], JSON_UNESCAPED_UNICODE,200);
         }
         $client_id = $client_id->client_id;
         $favorites = Favorite::with([
@@ -86,7 +86,7 @@ class RestApiFavoriteController extends Controller
 
         if($favorites->isEmpty())
         {
-            return $responseContent = json_encode(['success' => false,'message' => 'Brak ulubionych produktów w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak ulubionych produktów w bazie danych!'], JSON_UNESCAPED_UNICODE,200);
         }
         else{  return response()->json($favorites); }
     }

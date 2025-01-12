@@ -57,7 +57,7 @@ class RestApiProductRatingController extends Controller
         {
             return response()->json($rating_product);
         }
-        else{ return  $responseContent = json_encode(['success' => true,'message' => 'Nie znaleziono opini dla danego produktu'], JSON_UNESCAPED_UNICODE,404); }
+        else{ return  $responseContent = json_encode(['success' => true,'message' => 'Nie znaleziono opini dla danego produktu'], JSON_UNESCAPED_UNICODE,200); }
 
     }
 
@@ -102,7 +102,7 @@ class RestApiProductRatingController extends Controller
             }
         ])->find($id);
         if($rating_product != null){ return response()->json($rating_product); }
-        else{ return  $responseContent = json_encode(['success' => true,'message' => 'Opinia nie została znaleziona'], JSON_UNESCAPED_UNICODE,404); }
+        else{ return  $responseContent = json_encode(['success' => true,'message' => 'Opinia nie została znaleziona'], JSON_UNESCAPED_UNICODE,200); }
         
 
     
@@ -125,7 +125,7 @@ class RestApiProductRatingController extends Controller
         }
         else
         {
-            return  $responseContent = json_encode(['success' => true,'message' => 'Nie znaleziono opini dla danego produktu'], JSON_UNESCAPED_UNICODE,404);
+            return  $responseContent = json_encode(['success' => true,'message' => 'Nie znaleziono opini dla danego produktu'], JSON_UNESCAPED_UNICODE,200);
         }
 
     
