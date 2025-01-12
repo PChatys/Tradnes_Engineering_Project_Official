@@ -874,7 +874,7 @@ class RestApiProductController extends Controller
             ])->paginate($this->perPage);
         if($products->isEmpty())
         {
-            return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów w danej kategorii!'], JSON_UNESCAPED_UNICODE, 404);
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów w danej kategorii!'], JSON_UNESCAPED_UNICODE, 200);
         }
         else{   return response()->json($products);   }
         
@@ -892,7 +892,7 @@ class RestApiProductController extends Controller
             ])->paginate($this->perPage);
         if($products->isEmpty())
         {
-            return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów tego sprzedawcy!'], JSON_UNESCAPED_UNICODE, 404);
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów tego sprzedawcy!'], JSON_UNESCAPED_UNICODE, 200);
         }
         else{   return response()->json($products);   }
         
