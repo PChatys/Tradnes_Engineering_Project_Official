@@ -38,7 +38,7 @@ class RestApiCategoryController extends Controller
             ])->select('main_category_id','name')->get();
         if($categories->isEmpty())
         {
-            return $responseContent = json_encode(['success' => false,'message' => 'Brak kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+            return $responseContent = json_encode(['success' => true,'message' => 'Brak kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,200);
         }
         else{  return response()->json($categories); }
         
@@ -53,7 +53,7 @@ class RestApiCategoryController extends Controller
 
         if($group_categories->isEmpty())
         {
-            return $responseContent = json_encode(['success' => false,'message' => 'Brak grup kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak grup kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,200);
         }
         else{  return response()->json($group_categories); }
 
@@ -67,7 +67,7 @@ class RestApiCategoryController extends Controller
         $categories = Categorie::where('group_category_id',$data['group_category_id'])->select('category_id','name')->get();
         if($categories->isEmpty())
         {
-            return $responseContent = json_encode(['success' => false,'message' => 'Brak kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,200); // 404
         }
         else{  return response()->json($categories); }
     }
@@ -157,7 +157,7 @@ class RestApiCategoryController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Brak kategorii z produktami dla tego sprzedawcy!'
-            ], 404, [], JSON_UNESCAPED_UNICODE);
+            ], 200, [], JSON_UNESCAPED_UNICODE);
         }
 
         return response()->json($categories);
@@ -180,7 +180,7 @@ class RestApiCategoryController extends Controller
         }
         else
         {
-            return $responseContent = json_encode(['success' => true,'message' => 'Główna kategoria nie została znaleziona'], JSON_UNESCAPED_UNICODE,404);
+            return $responseContent = json_encode(['success' => false,'message' => 'Główna kategoria nie została znaleziona'], JSON_UNESCAPED_UNICODE,200);
         }
     }
 
@@ -199,7 +199,7 @@ class RestApiCategoryController extends Controller
         }
         else
         {
-            return $responseContent = json_encode(['success' => true,'message' => 'Grupa kategorii nie została znaleziona'], JSON_UNESCAPED_UNICODE,404);
+            return $responseContent = json_encode(['success' => false,'message' => 'Grupa kategorii nie została znaleziona'], JSON_UNESCAPED_UNICODE,404);
         }
     }
 
@@ -216,7 +216,7 @@ class RestApiCategoryController extends Controller
         }
         else
         {
-            return $responseContent = json_encode(['success' => true,'message' => 'Kategoria nie została znaleziona'], JSON_UNESCAPED_UNICODE,404);
+            return $responseContent = json_encode(['success' => false,'message' => 'Kategoria nie została znaleziona'], JSON_UNESCAPED_UNICODE,404);
         }
 
 

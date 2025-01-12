@@ -205,7 +205,7 @@ class RestApiBasketController extends Controller
                     // Check if basket is empty
                 if ($grouped_items->isEmpty()) {
                     return response()->json([
-                        'success' => false,
+                        'success' => true,
                         'message' => 'Koszyk nie zawiera produktów!',
                     ], 404, [], JSON_UNESCAPED_UNICODE);
                 }

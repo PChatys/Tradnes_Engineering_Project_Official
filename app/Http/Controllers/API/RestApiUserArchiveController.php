@@ -40,7 +40,7 @@ class RestApiUserArchiveController extends Controller
      */
     public function store(UserArchiveRequest $request)
     {
-        $user_session_id = 25;//Auth::id();
+        $user_session_id = 24;//Auth::id();
         $name = '';
         $surname = '';
         $email = '';
@@ -51,7 +51,30 @@ class RestApiUserArchiveController extends Controller
             
                 $data = $request->validated();
                 $user_id = $data['user_id'];
-                $user = User::find($user_id)->with('client','seller')->first();
+                $user = User::find($user_id)->first();
+                if($user == null)
+                {
+                    return response()->json(['success' => false, 'message' => 'Nie znaleziono użytkownika'], 404, [], JSON_UNESCAPED_UNICODE);
+                }
+
+                if($user->type==1)
+                {
+                    $user = User::where('id',$user_id)->with('client')->first();
+                }
+                elseif($user->type==2)
+                {
+                    $user = User::where('id',$user_id)->with('seller')->first();
+                }
+
+                elseif($user->type==3)
+                {
+                    $user = User::where('id',$user_id)->with('employee')->first();
+                }
+                elseif($user->type==4)
+                {
+                    $user = User::where('id',$user_id)->with('seller','client')->first();
+                }
+
 
                 if($user->type == 2 && Order_Seller::where('seller_id',$user->seller_id)->exists() == true)
                 {
@@ -83,6 +106,8 @@ class RestApiUserArchiveController extends Controller
                         }
                     }
 
+                   
+                    
                     if($user->type == 1 || $user->type == 3)
                     {
                         $destroy_basket = new RestApiBasketController();
@@ -90,23 +115,32 @@ class RestApiUserArchiveController extends Controller
 
                         
 
-                        //Favorite
-                        $delete_favorite = Favorite::where('client_id',$user->client_id)->delete();
+                        $favorite_exists = Favorite::where('client_id', $user->client_id)->exists();
+                        if ($favorite_exists) {
+                            $delete_favorite = Favorite::where('client_id', $user->client_id)->delete();
+                        }
 
-                        //Prize_used
+                        // 'Prize_Used'
+                        $prizes_used_exists = Prize_Used::where('client_id', $user->client_id)->exists();
+                        if ($prizes_used_exists) {
+                            $delete_prizes_used = Prize_Used::where('client_id', $user->client_id)->delete();
+                        }
 
-                        $delete_prizes_used = Prize_Used::where('client_id',$user->client_id)->delete();
+                        // 'Point'
+                        $points_exists = Point::where('client_id', $user->client_id)->exists();
+                        if ($points_exists) {
+                            $delete_points = Point::where('client_id', $user->client_id)->delete();
+                        }
 
-                        //Points
-                        $delete_points = Point::where('client_id',$user->client_id)->delete();
-
-                        //shipping_addres_list
-
-                        $delete_shipping_address = Shipping_Address_List::where('user_id',$user->id)->delete();
-                
-                    
+                        // 'Shipping_Address_List'
+                        $shipping_address_exists = Shipping_Address_List::where('user_id', $user->id)->exists();
+                        if ($shipping_address_exists) {
+                            
+                            $delete_shipping_address = Shipping_Address_List::where('user_id', $user->id)->delete();
+                        }
+                        
                     }
-
+   
                     if($user->type == 2 || $user->type == 3)
                     {
 
@@ -123,31 +157,40 @@ class RestApiUserArchiveController extends Controller
                                 $product->delete();
                             }
                         }
-                        //Seller raiting 
-
-                        $delete_seller_raiting = Seller_Rating::where('seller_id',$user->seller_id)->delete();
-
-                        //Order_Seller
-
-                        $delete_order_seller = Order_Seller::where('seller_id',$user->seller_id)->delete();
-
-                        //Delete conditions for awarding points
-
-                        $delete_conditions_for_awarding_points = Conditions_For_Awarding_Points::where('seller_id',$user->seller_id)->delete();
-
-                        //Delete Prize
-                        $delete_prize = Prize::where('seller_id',$user->seller_id)->get();
                         
-                        if($delete_prize->count() > 0)
-                        {
+                        // 'Seller_Rating'
+                        $seller_rating_exists = Seller_Rating::where('seller_id', $user->seller_id)->exists();
+                        if ($seller_rating_exists) {
+                            $delete_seller_raiting = Seller_Rating::where('seller_id', $user->seller_id)->delete();
+                        }
 
-                            foreach($delete_prize as $prize)
+                        // 'Order_Seller'
+                        $order_seller_exists = Order_Seller::where('seller_id', $user->seller_id)->exists();
+                        if ($order_seller_exists) {
+                            $delete_order_seller = Order_Seller::where('seller_id', $user->seller_id)->delete();
+                        }
+
+                        // 'Conditions_For_Awarding_Points'
+                        $conditions_for_awarding_points_exists = Conditions_For_Awarding_Points::where('seller_id', $user->seller_id)->exists();
+                        if ($conditions_for_awarding_points_exists) {
+                            $delete_conditions_for_awarding_points = Conditions_For_Awarding_Points::where('seller_id', $user->seller_id)->delete();
+                        }
+
+                        // 'Prize'
+                        $prize_exists = Prize::where('seller_id', $user->seller_id)->exists();
+                        if ($prize_exists) 
+                        {
+                            foreach($prize_exists as $prize)
                             {
                                 $delete_prizes_used = Prize_Used::where('prize_id',$prize->prize_id)->delete();
                                 $prize->delete();
                             }
+                        
+                            $delete_prize = Prize::where('seller_id', $user->seller_id)->delete();
                         }
-
+                        
+                             
+                        
                     }
                     
                 }
@@ -162,17 +205,20 @@ class RestApiUserArchiveController extends Controller
                 }
 
                 
+
                 if ($user != null) {
                     // Delete client
+                    
+
+                    $client = Client::where('user_id', $user_id)->first();
+                    if ($client) { 
+                        
                     $remember_send_data = User::where('id',$user_id)->with('client')->first();
                     $name = $remember_send_data->client->name;
                     $surname = $remember_send_data->client->surname;
                     $email = $remember_send_data->email;
                     $created_at = $remember_send_data->created_at;
 
-                    $client = Client::where('user_id', $user_id)->first();
-                    if ($client) { 
-                        
 
                         $company_id = $client->company_id;
                         $company = Company::find($company_id);

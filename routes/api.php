@@ -52,7 +52,7 @@ Route::middleware('guest')->group(function () {
         //Users
         Route::middleware(['web', 'auth.employee' ])->get('/users/list', [UserController::class, 'index']);  // List users
         ////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        Route::delete('/users/delete/', [RestApiUserArchiveController::class, 'store']); // Delete user
+        Route::delete('/users/delete/', [RestApiUserArchiveController::class, 'store']); // Delete user [###########Do naprawy !!!!!!!###########] // Delete user and add user to archive_users table
         Route::put('/users/update/{id}', [UserController::class, 'update']);//[###########Do naprawy !!!!!!!###########] // Update user (Univesal update data in clients table and sellers table) || Aktualizacja uzytkownikow w tabeeli archiwum uzytkownikow
         Route::patch('/users/update/{id}', [UserController::class, 'update']); // Update user
 
