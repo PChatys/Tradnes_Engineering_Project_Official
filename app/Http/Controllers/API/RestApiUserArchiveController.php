@@ -15,7 +15,23 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\API\RestApiMessageArchiveController;
+use App\Models\Conditions_For_Awarding_Points;
+use App\Models\Detail_Order;
 use App\Models\Employee;
+use App\Models\Favorite;
+use App\Models\Prize_Used;
+use App\Models\Point;
+use App\Models\Product;
+use App\Models\Product_Rating;
+use App\Models\Shipping_Address_List;
+use App\Models\Image_Product;
+use App\Models\Order_Seller;
+use App\Models\Prize;
+use App\Http\Controllers\API\RestApiOrderArchiveController;
+use App\Http\Controllers\API\RestApiBasketController;
+use App\Http\Requests\OrderArchiveRequest;
+use App\Jobs\DeleteAcountEmail;
+use App\Models\Seller_Rating;
 
 class RestApiUserArchiveController extends Controller
 {
@@ -24,65 +40,180 @@ class RestApiUserArchiveController extends Controller
      */
     public function store(UserArchiveRequest $request)
     {
-        $user_session_id = Auth::id();
-
-        if($user_session_id != $request->user_id && Client::where('user_id',$user_session_id)->exists() == false || Seller::where('user_id',$user_session_id)->exists() == false && $user_session_id!= $request->user_id || Employee::where('user_id',$user_session_id)->exists() == false){
-            return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu'], JSON_UNESCAPED_UNICODE,403);
-        }
-        // Start a database transaction
-        DB::beginTransaction();
-
-        try {
-            $data = $request->validated();
-            $user_id = $data['user_id'];
+        $user_session_id =1 ; //Auth::id();
+        $remember_send_data = '';
+        if($user_session_id == $request->user_id && Client::where('user_id',$user_session_id)->exists()  || Seller::where('user_id',$user_session_id)->exists() && $user_session_id== $request->user_id || Employee::where('user_id',$user_session_id)->exists())
+        {
+        
             
-            // Archive user
-            $archive_user_Controller = new RestApiMessageArchiveController();
-            $archive_user_Controller->archive_users($user_id);
+                $data = $request->validated();
+                $user_id = $data['user_id'];
+                $user = User::find($user_id)->with('client','seller')->first();
 
-            $user = User::find($user_id);
-            if ($user != null) {
-                // Delete client
-                $client = Client::where('user_id', $user_id)->first();
-                if ($client) { 
-                    $client->delete(); 
+                if($user->type == 2 && Order_Seller::where('seller_id',$user->seller_id)->exists() == true)
+                {
+                    return $responseContent = json_encode(['success' => false,'message' => 'Nie można usunąć konta sprzedawcy, ponieważ ma on zamówienia!'], JSON_UNESCAPED_UNICODE,403);
                 }
 
-                // Delete seller
-                $seller = Seller::where('user_id', $user_id)->first();
-                if ($seller) {
-                    $seller->delete();
+                // Archive user
+                $archive_user_Controller = new RestApiMessageArchiveController();
+                $archive_user_Controller->archive_users($user_id);
 
-                    $company_id = $seller->company_id;
-                    $company = Company::find($company_id);
-                    if ($company) { 
-                        $company->delete(); 
+                if($user->type != 4)
+                {
+
+                    //Delete all orders and archive them
+                    $order_archive = Detail_Order::where('user_id',$user_id)->get();
+                    
+                    if ($order_archive->count() > 0)
+                    {
+
+                        foreach($order_archive as $order){
+
+                            $orderRequest = new OrderArchiveRequest([
+                                'order_id' => $order->order_id, // Dopasowanie danych
+                            ]);
+
+                            $archive_user_Controller = new RestApiOrderArchiveController();
+                            $archive_user_Controller->store($orderRequest);
+
+                            
+                        }
                     }
 
-                    $image_company = Image_Company::where('company_id', $company_id)->first();
-                    if ($image_company) {
-                        $image_company->delete();
+                    if($user->type == 1 || $user->type == 3)
+                    {
+                        $destroy_basket = new RestApiBasketController();
+                        $destroy_basket->destroy_session_shopping_by_user_id($user_id);
+
+
+                        //Favorite
+                        $delete_favorite = Favorite::where('client_id',$user->client_id)->delete();
+
+                        //Prize_used
+
+                        $delete_prizes_used = Prize_Used::where('client_id',$user->client_id)->delete();
+
+                        //Points
+                        $delete_points = Point::where('client_id',$user->client_id)->delete();
+
+                        //shipping_addres_list
+
+                        $delete_shipping_address = Shipping_Address_List::where('user_id',$user->id)->delete();
+                
+                    
                     }
+
+                    if($user->type == 2 || $user->type == 3)
+                    {
+
+                        //Delete product and raiting and image  product
+
+                        $delete_product = Product::where('seller_id',$user->seller_id)->get();
+                        if($delete_product->count() > 0)
+                        {
+                            foreach($delete_product as $product)
+                            {
+                                
+                                $delete_raiting = Product_Rating::where('product_id',$product->product_id)->delete();
+                                $delete_image = Image_Product::where('product_id',$product->product_id)->delete();
+                                $product->delete();
+                            }
+                        }
+                        //Seller raiting 
+
+                        $delete_seller_raiting = Seller_Rating::where('seller_id',$user->seller_id)->delete();
+
+                        //Order_Seller
+
+                        $delete_order_seller = Order_Seller::where('seller_id',$user->seller_id)->delete();
+
+                        //Delete conditions for awarding points
+
+                        $delete_conditions_for_awarding_points = Conditions_For_Awarding_Points::where('seller_id',$user->seller_id)->delete();
+
+                        //Delete Prize
+                        $delete_prize = Prize::where('seller_id',$user->seller_id)->get();
+                        
+                        if($delete_prize->count() > 0)
+                        {
+
+                            foreach($delete_prize as $prize)
+                            {
+                                $delete_prizes_used = Prize_Used::where('prize_id',$prize->prize_id)->delete();
+                                $prize->delete();
+                            }
+                        }
+
+                    }
+                    
+                }
+                else
+                {
+                    $remember_send_data = User::where('id',$user_id)->with('employee')->first();
+                    $delete_employee = Employee::where('user_id',$user_id)->delete();
                 }
 
-                $user->delete();
+                
+                if ($user != null) {
+                    // Delete client
+                    $remember_send_data = User::where('id',$user_id)->with('client')->first();
+                    $client = Client::where('user_id', $user_id)->first();
+                    if ($client) { 
+                        
 
-                // Commit the transaction
-                DB::commit();
+                        $company_id = $client->company_id;
+                        $company = Company::find($company_id);
+                        if ($company) { 
+                            $company->delete(); 
+                        }
 
-                return response()->json(['success' => true, 'message' => 'Użytkownik został usunięty.'], 200, [], JSON_UNESCAPED_UNICODE);
-            } else {
-                // Rollback the transaction
-                DB::rollBack();
+                        $client->delete(); 
+                    }
 
-                return response()->json(['success' => false, 'message' => 'Nie znaleziono użytkownika'], 404, [], JSON_UNESCAPED_UNICODE);
-            }
-        } catch (\Exception $e) {
-            // Rollback the transaction in case of error
-            DB::rollBack();
+                   
+                    // Delete seller
+                    $seller = Seller::where('user_id', $user_id)->first();
+                    if ($seller) {
+                        
+                        $remember_send_data = User::where('id',$user_id)->with('seller')->first();
+                        $company_id = $seller->company_id;
+                        $company = Company::find($company_id);
+                        if ($company) { 
+                            $company->delete(); 
+                        }
 
-            // Log the error message or handle it as needed
-            return response()->json(['success' => false, 'message' => 'Wystąpił błąd podczas usuwania użytkownika'], 500, [], JSON_UNESCAPED_UNICODE);
+
+                        $image_company = Image_Company::where('company_id', $company_id)->first();
+                        if ($image_company) {
+                            $image_company->delete();
+                        }
+
+                        $seller->delete();
+                    }
+
+                    $user->delete();
+
+                    // Commit the transaction
+                
+                    $name = $remember_send_data->name;
+                    $email = $remember_send_data->email;
+                    $type = $remember_send_data->type;
+                    $created_at = $remember_send_data->created_at;
+                    DeleteAcountEmail::dispatch($name, $email, $type, $created_at);
+
+                    return response()->json(['success' => true, 'message' => 'Użytkownik został usunięty.'], 200, [], JSON_UNESCAPED_UNICODE);
+                } else {
+                    // Rollback the transaction
+                    DB::rollBack();
+
+                    return response()->json(['success' => false, 'message' => 'Nie znaleziono użytkownika'], 404, [], JSON_UNESCAPED_UNICODE);
+                }
+            
+        }
+        else
+        {
+            return response()->json(['success' => false, 'message' => 'Nie masz uprawnień do usunięcia tego użytkownika'], 403, [], JSON_UNESCAPED_UNICODE);
         }
     }
 

@@ -203,7 +203,9 @@ class RestApiOrderArchiveController extends Controller
      */
     public function store(OrderArchiveRequest $request)
     {
-        $data = $request->validated();  
+       
+        $data = $request;
+        
 
         $order = Detail_Order::with('delivery')->find($data['order_id']);
         if(!$order)
@@ -308,7 +310,8 @@ class RestApiOrderArchiveController extends Controller
         
 
         $product_archive = Product_Archive::with('image_archive')
-        ->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product->description))])
+        ->whereRaw('LOWER(REPLACE(REPLACE(TRIM(description), \' \', \'\'), \'\r\', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', str_replace(["\r", "\n"], '', $product->description)))]) // ->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
+
         ->whereRaw('LOWER(REPLACE(TRIM(name), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product->name))])
         ->whereRaw('price = ?', [trim($product->price)])
         ->whereRaw('LOWER(TRIM(condition)) = ?', [strtolower(trim($product->condition))])
@@ -324,7 +327,7 @@ class RestApiOrderArchiveController extends Controller
         
         if($product_archive->isEmpty() || !$product_archive)  // isEmpty musi zostać sprawdza czy jest puste
         {
-           
+          
             //Create a new product in the archive
             $product_archive = new Product_Archive();
             
@@ -338,7 +341,7 @@ class RestApiOrderArchiveController extends Controller
             $product_archive->company_name = $product->seller->company->name;
             $product_archive->save();
             
-
+            
             if(isset($product->image_product) && $product->image_product != null)
             {
                 try {
@@ -381,6 +384,7 @@ class RestApiOrderArchiveController extends Controller
                     }
 
                     DB::commit(); 
+                    
                 } catch (\Exception $e) {
                     DB::rollback(); 
                     return response()->json(['success' => false,'message' => 'Wystąpił błąd podczas archiwizacji: ' . $e->getMessage()], 500, [], JSON_UNESCAPED_UNICODE);
@@ -394,6 +398,7 @@ class RestApiOrderArchiveController extends Controller
     {
         $product_active = Product::with('seller','category','seller.company','image_product' )->find($product->product_id);
 
+        
         $product_image_find = $product_active->image_product;
         //$product_image_find = Image_Product::where('product_id',$product->product_id)->get();
 
@@ -403,7 +408,7 @@ class RestApiOrderArchiveController extends Controller
             ->where('price', $product->price / $product->quantity)
             ->where('created_at', '<=', $product->created_at->toDateTimeString())
 
-            ->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
+            ->whereRaw('LOWER(REPLACE(REPLACE(TRIM(description), \' \', \'\'), \'\r\', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', str_replace(["\r", "\n"], '', $product->description)))]) //->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
             ->whereRaw('LOWER(REPLACE(TRIM(name), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->name))])
             ->whereRaw('LOWER(TRIM(condition)) = ?', [strtolower(trim($product_active->condition))])
             ->whereRaw('LOWER(TRIM(category_name)) = ?', [strtolower(trim($product_active->category->name))])
@@ -412,16 +417,16 @@ class RestApiOrderArchiveController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
             
+            
         //=====================================================================================
-
         
-        if(!$product_archive)
+        if($product_archive->count() == 0)
         {
             $product_archive = Product_Archive::where('product_id', $product->product_id)
             ->where('price', $product->price / $product->quantity)
             ->where('created_at', '>=', $product->created_at->toDateTimeString())
 
-            ->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
+            ->whereRaw('LOWER(REPLACE(REPLACE(TRIM(description), \' \', \'\'), \'\r\', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', str_replace(["\r", "\n"], '', $product->description)))]) // ->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
             ->whereRaw('LOWER(REPLACE(TRIM(name), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->name))])
             ->whereRaw('LOWER(TRIM(condition)) = ?', [strtolower(trim($product_active->condition))])
             ->whereRaw('LOWER(TRIM(category_name)) = ?', [strtolower(trim($product_active->category->name))])
@@ -430,16 +435,16 @@ class RestApiOrderArchiveController extends Controller
 
             ->orderBy('created_at', 'asc')
             ->get(); 
+          
         }
             
-        if (!$product_archive) 
+        if ($product_archive->count() == 0) 
         {
-            dd("null key");
+            $this->archive_product($product->product_id);
 
-            return null;
+           
         }
         $product_archive = $this->check_archive_product_is_exist($product_image_find, $product_archive,true);
-
 
         return $product_archive->first()->product_archive_id;
     }
@@ -451,7 +456,7 @@ class RestApiOrderArchiveController extends Controller
     public function check_archive_product_is_exist($product_image_find, $product_archive,$flag = true)
     {
 
-               
+              
         if ($product_archive->isNotEmpty() && $product_image_find->isNotEmpty()) 
         {
             $images_product = $product_image_find;
@@ -473,7 +478,7 @@ class RestApiOrderArchiveController extends Controller
                     {
                         if (!in_array($archive_image_name, $product_image_names)) 
                         {
-                            dd("różne zdjęcia");
+                            //dd("różne zdjęcia");
                             $find = false;
                             break; 
                         } 

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('address_id');
             $table->string('payment_id',45)->unique();
             $table->decimal('total', 10, 2);
-            $table->string('status', 20);
+            $table->string('status', 40);
             $table->dateTime('archive_date');
 
             //Relationships
