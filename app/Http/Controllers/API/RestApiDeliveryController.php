@@ -96,13 +96,13 @@ class RestApiDeliveryController extends Controller
                 ->orderBy('weight', 'asc')->get();
 
             if ($search_package->isEmpty()) {
-                // Jeśli nie znaleziono, dziel produkty na pojedyncze
+                // Jeśli nie znaleziono, dziel produkty na pojedyncze 
                 foreach ($productGroup as $product) {
                     $quantity_product = Content_Basket::where('product_id', $product->product_id)
                     ->where('basket_id', $Basket->pluck('basket_id'))->first()->quantity;
 
-                    $singleWeight = $product->weight;
-                    $singleVolume = $product->width * $product->height * $product->length;
+                    $singleWeight = $product->weight * $quantity_product;
+                    $singleVolume = $product->width * $product->height * $product->length * $quantity_product;
 
                     $search_package = Package::where('weight', '>=', $singleWeight)
                         ->where('volume', '>=', $singleVolume)
@@ -112,13 +112,29 @@ class RestApiDeliveryController extends Controller
                             // Jeśli nie znaleziono, dziel produkty na pojedyncze
                            
             
-                                $singleWeight = $product->weight * $quantity_product;
-                                $singleVolume = $product->width * $product->height * $product->length * $quantity_product;
+                                $singleWeight = $product->weight;
+                                $singleVolume = $product->width * $product->height * $product->length;
             
                                 $search_package = Package::where('weight', '>=', $singleWeight)
                                     ->where('volume', '>=', $singleVolume)
                                     ->orderBy('weight', 'asc')->get();
-            
+                                    if ($search_package->isEmpty()) {
+                                        $package_test[] = [
+                                            'product_id' => $product->product_id,
+                                            'name' => $product->name,
+                                            'quantity' => $quantity_product,
+                                            'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
+                                            'seller_id' => $sellerId,
+                                            'basket_id' => $Basket->pluck('basket_id'),
+                                            'type_search' => 'none',
+                                        ];
+                                    
+                                    
+                                    }
+                                    else
+                                    {
+
+                                    
                                 // Dodawaj do $package_test, nawet jeśli paczka nie została znaleziona
                                 $package_test[] = [
                                     'product_id' => $product->product_id,
@@ -127,8 +143,9 @@ class RestApiDeliveryController extends Controller
                                     'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
                                     'seller_id' => $sellerId,
                                     'basket_id' => $Basket->pluck('basket_id'),
-                                    'type_search' => 'single_group',
+                                    'type_search' => 'single',
                                 ];
+                            }
                             
                         }
                         else{
@@ -136,11 +153,11 @@ class RestApiDeliveryController extends Controller
                             $package_test[] = [
                                 'product_id' => $product->product_id,
                                 'name' => $product->name,
-                                'quantity' => $quantity_product,
+                                'quantity' => ceil($this->count_product($search_package[0]->weight, $search_package[0]->volume, $product->weight, $product->width * $product->height * $product->length)/$quantity_product),
                                 'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
                                 'seller_id' => $sellerId,
                                 'basket_id' => $Basket->pluck('basket_id'),
-                                'type_search' => 'single',
+                                'type_search' => 'single_group',
                             ];
                         }
                 }
@@ -153,7 +170,7 @@ class RestApiDeliveryController extends Controller
                     $package_test[] = [
                         'product_id' => "all",
                         'name' => $product->name,
-                        'quantity' => $quantity_product,
+                        'quantity' => 1,
                         'package_id' => $search_package[0]->package_id,
                         'seller_id' => $sellerId,
                         'basket_id' => $Basket->pluck('basket_id'),
@@ -445,6 +462,22 @@ class RestApiDeliveryController extends Controller
     
         $helper($array, []);
         return $results;
+    }
+
+
+    public function count_product($weight_package, $volume_package, $weight, $volume)
+    {
+        $count_weight = 0;
+        $count_volume = 0;
+        $count = 0;
+        while($weight_package > $count_weight && $volume_package > $count_volume)
+        {
+            $count_volume += $volume;
+            $count_weight += $weight;
+            $count +=1 ; 
+        }
+
+        return $count;
     }
 
 /**
