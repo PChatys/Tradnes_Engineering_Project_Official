@@ -269,9 +269,13 @@ const ProductCard = ({ product, auth }) => {
                             </div>
                             <div>
                                 <div className="list-column-one">
-                                    <h2 className="product-name">
-                                        {product.name}
-                                    </h2>
+                                    {product.name && (
+                                        <div className="product-name-container">
+                                            <h2 className="product-name">
+                                                {product.name}
+                                            </h2>
+                                        </div>
+                                    )}
                                     {product.description && (
                                         <div className="product-description-container">
                                             <p className="product-description">

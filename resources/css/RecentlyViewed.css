@@ -69,26 +69,46 @@
 }
 
 .recently-viewed-container .product-card {
-    min-width: 160px;
     width: 160px;
-    height: 280px;
+    height: 260px;
 }
 
 .recently-viewed-container .product-card .product-card-content {
     display: flex;
     flex-direction: column;
     position: relative;
+    height: 260px;
+}
+
+.recently-viewed-container .product-card .product-name-container {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+}
+
+.recently-viewed-container .product-card .product-name-container::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 30px; /* Wysokość efektu zanikania */
+    background: linear-gradient(transparent, #222831); /* Efekt zanikania */
 }
 
 .recently-viewed-container .product-card .product-name {
     margin-top: 5px;
     overflow-y: hidden;
-    font-size: 14px;
+    font-size: 10px;
+    height: 50px;
+    overflow-y: hidden;
+    padding-bottom: 3px;
 }
 
 .recently-viewed-container .product-card .product-price {
-    margin-top: auto;
+    margin-top: 10px;
     font-weight: bold;
+    bottom: 0;
 }
 
 .recently-viewed-container .product-card .product-description {
@@ -97,9 +117,18 @@
 
 .recently-viewed-container .product-card .product-image-container {
     height: 160px;
-    max-width: 160px;
+    width: 160px;
+    background-color: #e3e3e3;
+    display: flex;
+    justify-items: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.recently-viewed-container .product-card .product-image {
     width: 100%;
-    overflow-y: hidden;
+    height: 100%;
+    object-fit: contain;
 }
 
 .recently-viewed-container .product-card .product-rating,
@@ -127,5 +156,20 @@
 @media (max-width: 768px) {
     .recently-viewed-container h1 {
         font-size: 20px;
+    }
+
+    .recently-viewed-container .product-card {
+        width: 120px;
+        height: 240px;
+    }
+
+    .recently-viewed-container .product-card .product-image-container {
+        height: 120px;
+        width: 120px;
+    }
+
+    .recently-viewed-container .product-card .product-card-content {
+        width: 120px;
+        height: 240px;
     }
 }

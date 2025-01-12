@@ -34,7 +34,7 @@ class ProductRequest extends FormRequest
             //'email' => 'required|string|lowercase|email|max:255|unique:users,email',
             'seller_id' => 'required|integer|exists:sellers,seller_id',
             'name' => 'required|string|max:255',
-            'description' => 'required|string|max:2000',
+            'description' => 'required|string|max:10000',
             'price' => 'required|numeric',
             'quantity' => 'required|integer',
             'condition' => 'required|string',
@@ -80,7 +80,7 @@ class ProductRequest extends FormRequest
             'name.max' => 'Nazwa produktu nie może być dłuższa niż 255 znaków',
 
             'description.required' => 'Opis produktu jest wymagany',
-            'description.max' => 'Opis produktu nie może być dłuższy niż 2000 znaków',
+            'description.max' => 'Opis produktu nie może być dłuższy niż 10 000 znaków',
 
             'price.required' => 'Cena produktu jest wymagana',
             'price.numeric' => 'Cena produktu musi być liczbą',
