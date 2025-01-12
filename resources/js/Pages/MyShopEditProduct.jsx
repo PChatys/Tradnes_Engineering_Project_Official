@@ -19,6 +19,10 @@ export default function MyShopEditProduct({ productId, auth }) {
         condition: "",
         description: "",
         category_id: "",
+        length: "",
+        width: "",
+        height: "",
+        weight: "",
         image_name: [],
         path: [],
     });
@@ -110,6 +114,19 @@ export default function MyShopEditProduct({ productId, auth }) {
     useEffect(() => {
         fetchProduct();
     }, [categories]);
+
+    const handleDimensionChange = (e) => {
+        const { name, value } = e.target;
+
+        const validatedValue = ["height", "length", "width"].includes(name)
+            ? Math.max(0, Math.min(Number(value), 10000))
+            : value;
+
+        setProductData({
+            ...productData,
+            [name]: validatedValue,
+        });
+    };
 
     const handleChange = (e) => {
         setProductData({ ...productData, [e.target.name]: e.target.value });
@@ -476,6 +493,90 @@ export default function MyShopEditProduct({ productId, auth }) {
                                             </select>
                                         </div>
                                     )}
+                            </div>
+                            <div className="form-row">
+                                <div className="form-column">
+                                    <div className="form-group">
+                                        <label>Długość (cm):</label>
+                                        <input
+                                            type="number"
+                                            name="length"
+                                            value={productData.length}
+                                            onChange={handleDimensionChange}
+                                            required
+                                            max={10000}
+                                            min={0}
+                                            title="Wartość musi być w przedziale 0 - 10,000"
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Szerokość (cm):</label>
+                                        <input
+                                            type="number"
+                                            name="width"
+                                            value={productData.width}
+                                            onChange={handleDimensionChange}
+                                            required
+                                            max={10000}
+                                            min={0}
+                                            title="Wartość musi być w przedziale 0 - 10,000"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="form-column">
+                                    <div className="form-group">
+                                        <label>Wysokość (cm):</label>
+                                        <input
+                                            type="number"
+                                            name="height"
+                                            value={productData.height}
+                                            onChange={handleDimensionChange}
+                                            required
+                                            max={10000}
+                                            min={0}
+                                            title="Wartość musi być w przedziale 0 - 10,000"
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Waga (kg):</label>
+                                        <input
+                                            type="number"
+                                            name="weight"
+                                            value={productData.weight}
+                                            onChange={handleDimensionChange}
+                                            required
+                                            max={10000}
+                                            min={0}
+                                            title="Wartość musi być w przedziale 0 - 10,000"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="form-group">
+                                    <div className="cube-3d-container">
+                                        <div className="cube">
+                                            <div className="face">
+                                                <span className="dimension width">
+                                                    {productData.width +
+                                                        " cm" || "?"}
+                                                </span>
+                                            </div>
+                                            <div className="face"></div>
+                                            <div className="face">
+                                                <span className="dimension length">
+                                                    {productData.length +
+                                                        " cm" || "?"}
+                                                </span>
+                                                <span className="dimension height">
+                                                    {productData.height +
+                                                        " cm" || "?"}
+                                                </span>
+                                            </div>
+                                            <div className="face"></div>
+                                            <div className="face"></div>
+                                            <div className="face"></div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                             <div className="form-group">
                                 <label>Opis:</label>

@@ -312,6 +312,7 @@ textarea {
 .form-row {
     display: flex;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
@@ -339,6 +340,101 @@ button[type="submit"]:hover {
     margin: 0 0 20px;
     font-size: 14px;
     color: rgba(255, 25, 0, 0.89);
+}
+
+.form-row .form-column {
+    display: flex;
+    flex-direction: column;
+    margin-right: 10px;
+}
+
+.form-row .form-column input {
+    width: 120px;
+}
+
+.cube-3d-container {
+    margin: 50px auto 0;
+    width: 200px;
+    height: 200px;
+    perspective: 800px;
+}
+
+.cube {
+    width: 100px;
+    height: 100px;
+    transform-style: preserve-3d;
+    transform: rotateX(-30deg) rotateY(-45deg);
+    position: relative;
+    margin: auto;
+}
+
+.cube .face {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: transparent; /* Przezroczyste wnętrze */
+    border: 1px solid rgba(224, 139, 12, 0.826); /* Widoczne krawędzie */
+}
+
+.cube .face:nth-child(1) {
+    transform: rotateY(0deg) translateZ(50px); /* Front */
+}
+.cube .face:nth-child(2) {
+    transform: rotateY(180deg) translateZ(50px); /* Back */
+}
+.cube .face:nth-child(3) {
+    transform: rotateY(90deg) translateZ(50px); /* Right */
+}
+.cube .face:nth-child(4) {
+    transform: rotateY(-90deg) translateZ(50px); /* Left */
+}
+.cube .face:nth-child(5) {
+    transform: rotateX(90deg) translateZ(50px); /* Top */
+}
+.cube .face:nth-child(6) {
+    transform: rotateX(-90deg) translateZ(50px); /* Bottom */
+}
+
+.dimension {
+    position: absolute;
+    font-size: 14px;
+    padding: 2px 5px;
+    font-weight: bold;
+    height: 21px;
+    width: 100px;
+    overflow: hidden;
+}
+
+.dimension.length {
+    bottom: -25px;
+    left: 10px;
+}
+
+.dimension.width {
+    left: 0;
+    bottom: -25px;
+}
+
+.dimension.height {
+    position: absolute;
+    top: 40%;
+    right: -60px;
+    transform: rotate(-90deg);
+}
+
+@media (max-width: 868px) {
+    .form-row .form-column {
+        display: flex;
+        flex-direction: row;
+    }
+
+    .form-row .form-column .form-group {
+        margin-right: 10px;
+    }
+
+    .form-row .form-column input {
+        width: 100%;
+    }
 }
 
 @media (max-width: 768px) {
