@@ -40,7 +40,7 @@ class RestApiUserArchiveController extends Controller
      */
     public function store(UserArchiveRequest $request)
     {
-        $user_session_id =1 ; //Auth::id();
+        $user_session_id = Auth::id();
         $remember_send_data = '';
         if($user_session_id == $request->user_id && Client::where('user_id',$user_session_id)->exists()  || Seller::where('user_id',$user_session_id)->exists() && $user_session_id== $request->user_id || Employee::where('user_id',$user_session_id)->exists())
         {
