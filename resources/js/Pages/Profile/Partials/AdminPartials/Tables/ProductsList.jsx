@@ -292,7 +292,7 @@ export default function ProductsList() {
                 <tbody>
                     {sortedProducts.map((product) => (
                         <React.Fragment key={product.product_id}>
-                            <tr>
+                            <tr className="pruductsList-productRow">
                                 <td>
                                     <div className="productsList-image-container">
                                         <img
