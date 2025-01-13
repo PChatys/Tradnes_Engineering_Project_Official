@@ -47,8 +47,8 @@ class SendVerificationEmail implements ShouldQueue
         );
 
         // Pobieranie informacji o użytkowniku i jego profilu (klient/sprzedawca)
-        $userInformation = $this->user->loadMissing(['client', 'seller']);
-        $userProfile = $userInformation->client ?? $userInformation->seller;
+        $userInformation = $this->user->loadMissing(['client', 'seller' , 'employee']);
+        $userProfile = $userInformation->client ?? $userInformation->seller ?? $userInformation->employee;
 
         if (!$userProfile) {
             logger('Nie znaleziono profilu użytkownika dla ID: ' . $this->user->id);

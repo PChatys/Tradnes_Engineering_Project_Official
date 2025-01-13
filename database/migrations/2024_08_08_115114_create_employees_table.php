@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('surname', 30);
             $table->string('street', 30);
             $table->string('house_number',10 );
-            $table->string('apartment_number',15);
+            $table->string('apartment_number',15)->nullable();
             $table->string('city',30);
             $table->string('zip_code', 10);
             $table->string('phone_number')->length(15);

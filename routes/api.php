@@ -71,6 +71,10 @@ Route::middleware('guest')->group(function () {
         ##[ No security]
         Route::get('/sellers/show', [RestApiSellerController::class, 'show']); // Show seller by user_id
         Route::get('/sellers/show_user_id', [RestApiSellerController::class, 'showUser']); // Show user_id by seller_id
+
+
+        //Employee
+        Route::post('/employee/register', [UserController::class, 'NewRegisterEmployee']); // Register employee
         
 
 
