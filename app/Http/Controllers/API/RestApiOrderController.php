@@ -29,6 +29,7 @@ use App\Http\Controllers\API\RestApiOrderArchiveController;
 use App\Http\Requests\OrderIDRequest;
 use App\Http\Requests\OrderStatusRequest;
 use App\Jobs\SendOrderSummaryEmail;
+use App\Models\Delivery;
 
 class RestApiOrderController extends Controller
 {
@@ -373,6 +374,7 @@ class RestApiOrderController extends Controller
      */
     public function store(OrderRequest $request)
     {
+        dd($request->delivery_types , $request->all());
         $user_session_id = Auth::id();
         if($user_session_id == $request->user_id && Client::where('user_id', $user_session_id)->exists() == true || Employee::where('user_id', $user_session_id)->exists() == true)
         {
@@ -781,5 +783,27 @@ class RestApiOrderController extends Controller
     public function destroy(Detail_Order $details_Order)
     {
         //
+    }
+
+
+
+    public function add_package_to_delivery($packages, $order_id)
+    {
+
+
+
+        foreach($packages as $package)
+        {
+            $new_packages_delivery = new Delivery();
+
+            $new_packages_delivery = $package['order_id'];
+            $new_packages_delivery = $package['user_id'];
+            $new_packages_delivery = $package['seller_id'];
+            $new_packages_delivery = $package['package_id'];
+            $new_packages_delivery-> save();
+        }
+        
+        
+
     }
 }

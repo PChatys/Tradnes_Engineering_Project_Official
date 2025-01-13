@@ -29,18 +29,25 @@ class UpdateUserDataRequest extends FormRequest
     {
         // Retrieve the user type from the request data
         
-        // Base validation rules
-        $user = User::find($this->input('id'));
+        $user_id = $this->input('id');
+
+    // Jeśli 'id' nie jest przekazane, rzucamy wyjątek
+    if (!$user_id) 
+    {
+        return [ 'id' => 'required|integer'];
+    }
+    else
+    {
+
+    // Wyszukujemy użytkownika po 'id'
+    $user = User::find($user_id);
         $user_account_type = $user->type;
+        dd($user_account_type);
         $rules = [
 
             'id' => 'required|integer',
-            'type'=> 'integer',
             //'email' => 'string|lowercase|email|max:255|unique:users,email',
             //'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'name' => 'required|string|max:20',
-            'surname' => 'required|string|max:50',
-            'phone_number' => 'nullable|string|max:15',
 
         ];
 
@@ -75,6 +82,7 @@ class UpdateUserDataRequest extends FormRequest
 
             ]);
         }
+    }
 
         return $rules;
     }
@@ -106,6 +114,9 @@ class UpdateUserDataRequest extends FormRequest
 
             //'email.email' => 'E-mail musi być poprawny.',
             //'email.unique' => 'E-mail jest już zajęty.',
+            'id.required' => 'Identyfikator użytkownika jest wymagany.',
+            'id.integer' => 'Identyfikator użytkownika musi być liczbą całkowitą.',
+
 
             'password.required' => 'Hasło jest wymagane.',
             'password.confirmed' => 'Hasła nie są takie same.',
