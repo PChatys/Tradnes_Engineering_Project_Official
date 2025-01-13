@@ -260,7 +260,7 @@ Route::middleware('guest')->group(function () {
         Route::middleware(['web', 'auth.employee' ])->put('package/update', [RestApiPackageController::class, 'update']); // Update package
         Route::middleware(['web', 'auth.employee' ])->delete('package/delete', [RestApiPackageController::class, 'destroy']); // Delete package
 
-        Route::get('/package/calculating_package_size', [RestApiDeliveryController::class, 'calculatePackageSize']); // Calculating package size
+        Route::middleware(['web', 'auth.all' ])->get('/package/calculating_package_size', [RestApiDeliveryController::class, 'calculatePackageSize']); // Calculating package size
 
     
         

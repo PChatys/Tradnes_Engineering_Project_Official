@@ -5,12 +5,18 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OrderIDRequest;
 use App\Http\Requests\OrderRequest;
+use App\Http\Requests\UserIDRequest;
+use App\Models\Basket;
+use App\Models\Content_Basket;
 use App\Models\Delivery;
 use App\Models\List_Order_Items;
 use Illuminate\Http\Request;
 use App\Models\Order_Seller;
 use App\Models\Package;
 use App\Models\Product;
+use App\Models\Seller;
+use App\Models\Shopping_Session;
+use Illuminate\Mail\Mailables\Content;
 
 class RestApiDeliveryController extends Controller
 {
@@ -41,186 +47,476 @@ class RestApiDeliveryController extends Controller
     // }
 
 
-    public function calculatePackageSize(OrderIDRequest $request)
-{
-    // Pobierz wszystkie zamówione produkty z bazy danych na podstawie ID zamówienia
-    $list_ordered_products = List_Order_Items::where('order_id', $request->order_id)->get();
+   
 
-    // Tablica przechowująca ID produktów
-    $search_product = [];
-    
-    foreach ($list_ordered_products as $product) {
-        $search_product[] = $product->product_id;
-    }
+    /**
+     * Sprawdza, czy paczka mieści się w produktach
+     */
+    public function calculatePackageSize(UserIDRequest $request)
+    {
+        $shopping_session = Shopping_Session::where('user_id', $request->user_id)->first();
+        $Basket = Basket::where('session_id', $shopping_session->session_id)->get();
+        $content_basket = Content_Basket::whereIn('basket_id', $Basket->pluck('basket_id'))->get();
+        if($content_basket->isEmpty())
+        {
+            return response()->json(['message' => 'Brak produktów w koszyku'], 404);
+        }
+        
+        $package_test = []; // Zainicjalizuj tablicę dla wyników
+        $package = []; // Zainicjalizuj tablicę dla paczek
+        $search_product = [];
 
-    // Pobierz dane produktów z bazy na podstawie ID produktów z zamówienia
-    $products = Product::whereIn('product_id', $search_product)->get()->groupBy('seller_id');
-
-    // Tablica do przechowywania paczek
-    $packages = [];
-
-    // Przechodzimy po produktach dla każdego sprzedawcy
-    foreach ($products as $sellerId => $productGroup) {
-        echo "Sprzedawca ID: " . $sellerId . "\n";
-
-        // Obliczamy łączną objętość i wagę wszystkich produktów tego sprzedawcy
-        $totalVolume = 0;
-        $totalWeight = 0;
-        $productDimensions = [];
-        foreach ($productGroup as $product) {
-            // Obliczamy objętość produktu (mnożymy długość, szerokość, wysokość przez ilość)
-            $totalVolume += ($product->width * $product->height * $product->length) * $product->quantity;
-            $totalWeight += $product->weight * $product->quantity;
-            $productDimensions[] = [
-                'length' => $product->length,
-                'width' => $product->width,
-                'height' => $product->height,
-                'weight' => $product->weight,
-            ];
+        // Pobieranie identyfikatorów produktów z zamówienia
+        foreach ($content_basket as $product) {
+            $search_product[] = $product->product_id;
         }
 
-        // Szukamy paczki, której objętość i waga są większe lub równe łącznej objętości i wadze produktów tego sprzedawcy
-        $search_package = Package::where('volume', '>=', $totalVolume)
-                                 ->where('weight', '>=', $totalWeight)  // Uwzględniamy maksymalną wagę paczki
-                                 ->whereIn('company', ['dpd', 'dhl', 'fedex'])  // Wybieramy paczki tylko od DPD, DHL i FedEx
-                                 ->orderBy('volume', 'asc')
-                                 ->first();
+        
+        // Grupowanie produktów po sprzedawcy
+        $products = Product::whereIn('product_id', $search_product)->get()->groupBy('seller_id');
 
-                                 DD($search_package , $totalVolume , $totalWeight);
-        if ($search_package) {
-            // Jeśli paczka pomieści wszystkie produkty, dodajemy ją do tablicy paczek
-            $packageDimensions = [
-                'length' => $search_package->length,
-                'width' => $search_package->width,
-                'height' => $search_package->height,
-                'weight' => $search_package->max_weight, // Maksymalna waga paczki
-            ];
+        // Iteracja po sprzedawcach
+        foreach ($products as $sellerId => $productGroup) {
+            $totalWeight = 0; // Całkowita waga
+            $totalVolume = 0; // Całkowita objętość
 
-            // Tworzymy wszystkie możliwe permutacje wymiarów paczki i produktów
-            $packagePermutations = $this->getPermutations($packageDimensions);
-            $productPermutations = [];
-            foreach ($productDimensions as $dim) {
-                $productPermutations[] = $this->getPermutations($dim);
+            // Oblicz wagę i objętość dla produktów danego sprzedawcy
+            foreach ($productGroup as $product) {
+                $quantity_product = Content_Basket::where('product_id', $product->product_id)
+                    ->where('basket_id', $Basket->pluck('basket_id'))->first()->quantity;
+                
+                $totalWeight += $product->weight * $quantity_product;
+                $totalVolume += ($product->width * $product->height * $product->length) * $quantity_product;
+               
             }
 
-            // Próbujemy dopasować paczkę do wszystkich produktów
-            $packageFits = $this->checkFit($packagePermutations, $productPermutations);
+            // Szukaj paczek dla całkowitej wagi i objętości
+            $search_package = Package::where('weight', '>=', $totalWeight)
+                ->where('volume', '>=', $totalVolume)
+                ->orderBy('weight', 'asc')->get();
 
-            if ($packageFits) {
-                // Jeśli paczka pasuje, dodajemy ją do paczek
-                $packages[] = $search_package;
-                echo "Dopasowana paczka dla wszystkich produktów sprzedawcy ID: " . $sellerId . "\n";
-                echo "Firma kurierska: " . $search_package->carrier . "\n";
-                echo "Długość paczki: " . $search_package->length . " cm\n";
-                echo "Szerokość paczki: " . $search_package->width . " cm\n";
-                echo "Wysokość paczki: " . $search_package->height . " cm\n";
-                echo "Objętość paczki: " . $search_package->volume . " cm³\n";
-                echo "Maksymalna waga paczki: " . $search_package->max_weight . " kg\n";
-            } else {
-                // Jeśli paczka nie pomieści wszystkich produktów, dzielimy produkty na paczki
-                echo "Produkty sprzedawcy ID: " . $sellerId . " nie zmieszczą się w jednej paczce, dzielimy je na paczki.\n";
+            if ($search_package->isEmpty()) {
+                // Jeśli nie znaleziono, dziel produkty na pojedyncze 
+                foreach ($productGroup as $product) {
+                    $quantity_product = Content_Basket::where('product_id', $product->product_id)
+                    ->where('basket_id', $Basket->pluck('basket_id'))->first()->quantity;
 
-                // Dzielimy produkty na paczki
-                $remainingProducts = $productGroup;
-                while (count($remainingProducts) > 0) {
-                    $currentPackageVolume = 0;
-                    $currentPackageWeight = 0;
-                    $currentPackage = [];
-                    $currentPackagePermutations = $packagePermutations; // Dla każdego produktu sprawdzamy permutacje
+                    $singleWeight = $product->weight * $quantity_product;
+                    $singleVolume = $product->width * $product->height * $product->length * $quantity_product;
 
-                    foreach ($remainingProducts as $index => $product) {
-                        // Obliczanie objętości i wagi produktu
-                        $productVolume = ($product->width * $product->height * $product->length) * $product->quantity;
-                        $productWeight = $product->weight * $product->quantity;
+                    $search_package = Package::where('weight', '>=', $singleWeight)
+                        ->where('volume', '>=', $singleVolume)
+                        ->orderBy('weight', 'asc')->get();
 
-                        // Sprawdzamy, czy produkt zmieści się w aktualnej paczce
-                        $productDims = [
-                            'length' => $product->length,
-                            'width' => $product->width,
-                            'height' => $product->height,
-                            'weight' => $product->weight,
-                        ];
-                        $productPermutations = $this->getPermutations($productDims);
+                        if ($search_package->isEmpty()) {
+                            // Jeśli nie znaleziono, dziel produkty na pojedyncze
+                           
+            
+                                $singleWeight = $product->weight;
+                                $singleVolume = $product->width * $product->height * $product->length;
+            
+                                $search_package = Package::where('weight', '>=', $singleWeight)
+                                    ->where('volume', '>=', $singleVolume)
+                                    ->orderBy('weight', 'asc')->get();
+                                    if ($search_package->isEmpty()) {
+                                        $package_test[] = [
+                                            'product_id' => $product->product_id,
+                                            'name' => $product->name,
+                                            'quantity' => $quantity_product,
+                                            'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
+                                            'seller_id' => $sellerId,
+                                            'basket_id' => $Basket->pluck('basket_id'),
+                                            'type_search' => 'none',
+                                        ];
+                                    
+                                    
+                                    }
+                                    else
+                                    {
 
-                        // Jeśli produkt pasuje do paczki, dodajemy go do paczki
-                        if ($this->checkFit($currentPackagePermutations, [$productPermutations]) &&
-                            $currentPackageWeight + $productWeight <= $search_package->max_weight) {
-                            $currentPackage[] = $product;
-                            $currentPackageVolume += $productVolume;
-                            $currentPackageWeight += $productWeight;
-                            unset($remainingProducts[$index]);
+                                    
+                                // Dodawaj do $package_test, nawet jeśli paczka nie została znaleziona
+                                $package_test[] = [
+                                    'product_id' => $product->product_id,
+                                    'name' => $product->name,
+                                    'quantity' => $quantity_product,
+                                    'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
+                                    'seller_id' => $sellerId,
+                                    'basket_id' => $Basket->pluck('basket_id'),
+                                    'type_search' => 'single',
+                                ];
+                            }
+                            
                         }
-                    }
-
-                    // Tworzymy paczkę z aktualnie dobranych produktów
-                    echo "Stworzono paczkę z produktami:\n";
-                    foreach ($currentPackage as $product) {
-                        echo "Produkt ID: " . $product->product_id . "\n";
-                    }
-
-                    // Dodajemy paczkę do tablicy paczek
-                    $packages[] = $search_package;
+                        else{
+                            // Dodawaj do $package_test, nawet jeśli paczka nie została znaleziona
+                            $package_test[] = [
+                                'product_id' => $product->product_id,
+                                'name' => $product->name,
+                                'quantity' => ceil($this->count_product($search_package[0]->weight, $search_package[0]->volume, $product->weight, $product->width * $product->height * $product->length)/$quantity_product),
+                                'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
+                                'seller_id' => $sellerId,
+                                'basket_id' => $Basket->pluck('basket_id'),
+                                'type_search' => 'single_group',
+                            ];
+                        }
                 }
-            }
-        } else {
-            // Jeśli paczka nie pasuje, wypisujemy komunikat
-            echo "Brak odpowiedniej paczki dla produktów sprzedawcy ID: " . $sellerId . "\n";
-        }
-    }
+            } else {
+                // Jeśli paczka została znaleziona dla całej grupy
+                foreach ($productGroup as $product) {
+                    $quantity_product = Content_Basket::where('product_id', $product->product_id)
+                    ->where('basket_id', $Basket->pluck('basket_id'))->first()->quantity;
 
-    // Na koniec, wyświetlamy informacje o paczkach
-    echo "Podsumowanie paczek:\n";
-    foreach ($packages as $package) {
-        echo "Firma kurierska: " . $package->carrier . "\n";
-        echo "Długość paczki: " . $package->length . " cm\n";
-        echo "Szerokość paczki: " . $package->width . " cm\n";
-        echo "Wysokość paczki: " . $package->height . " cm\n";
-        echo "Objętość paczki: " . $package->volume . " cm³\n";
-        echo "Maksymalna waga paczki: " . $package->max_weight . " kg\n";
-    }
-}
-
-// Funkcja do generowania permutacji wymiarów (długość, szerokość, wysokość)
-private function getPermutations($dimensions)
-{
-    $permutations = [];
-    $dimensionsKeys = array_keys($dimensions);
-    
-    // Generowanie wszystkich permutacji (6 możliwości dla 3 wymiarów)
-    foreach ($dimensionsKeys as $k1 => $v1) {
-        foreach ($dimensionsKeys as $k2 => $v2) {
-            foreach ($dimensionsKeys as $k3 => $v3) {
-                if ($k1 !== $k2 && $k2 !== $k3 && $k1 !== $k3) {
-                    $permutations[] = [
-                        'length' => $dimensions[$v1],
-                        'width' => $dimensions[$v2],
-                        'height' => $dimensions[$v3],
+                    $package_test[] = [
+                        'product_id' => "all",
+                        'name' => $product->name,
+                        'quantity' => 1,
+                        'package_id' => $search_package[0]->package_id,
+                        'seller_id' => $sellerId,
+                        'basket_id' => $Basket->pluck('basket_id'),
+                        'type_search' => 'group',
                     ];
                 }
             }
         }
-    }
-    
-    return $permutations;
-}
 
-// Funkcja do sprawdzania, czy paczka pasuje do produktów w różnych permutacjach
-private function checkFit($packagePermutations, $productPermutations)
-{
-    foreach ($packagePermutations as $packagePerm) {
-        foreach ($productPermutations as $productPerm) {
-            if (
-                $packagePerm['length'] >= $productPerm['length'] &&
-                $packagePerm['width'] >= $productPerm['width'] &&
-                $packagePerm['height'] >= $productPerm['height']
-            ) {
-                return true; // Jeśli pasuje, zwracamy true
-            }
+        
+        $delivers= null;
+        // Wyświetl całość
+        $package = $this->check_mesurement($package_test);
+        if($package)
+        {
+        $delivers = $this->search_delivers($package);
+        }
+
+        if($delivers)
+        {
+            return response()->json($delivers);
+        }
+        else
+        {
+            return response()->json(['message' => 'Nie znaleziono paczek dla zamówienia'], 404);
         }
     }
-    
-    return false; // Jeśli żadna permutacja nie pasuje
+
+
+
+
+    public function search_delivers($package)
+    {
+        $DELIVERS_BOX = [];
+        
+        foreach ($package as $pack) 
+        {
+            $Box = Package::where('package_id', $pack['package_id'])->first();
+            
+            // Sprawdzamy, czy paczka istnieje
+            if (!$Box) {
+                // Jeśli paczka nie istnieje, kontynuujemy do następnej paczki
+
+                $DELIVERS_BOX[] = [
+                    'product_id' => $pack['product_id'],
+                    'name' => $pack['name'],
+                    'quantity' => $pack['quantity'],
+                    'seller_id' => $pack['seller_id'],
+                    'type_search' => $pack['type_search'],
+
+                    'dhl' => 
+                    [
+                        'company' => 'dhl', 
+                        'package_id' => null,
+                        'price' =>  null,
+                        'quantity' => $pack['quantity'],
+                        'size_category' => null,
+                    ],
+                    'dpd' => 
+                    [
+                        'company' => 'dpd', 
+                        'package_id' => null,
+                        'price' => null,
+                        'quantity' => $pack['quantity'],
+                        'size_category' => null,
+                    ],
+                    'fedex' => 
+                    [
+                        'company' => 'fedex', 
+                        'package_id' =>  null,
+                        'price' => null,
+                        'quantity' => $pack['quantity'],
+                        'size_category' => null,
+                    ]
+                ];
+                continue;
+            }
+        
+            // Dhl
+            $dhl = Package::where('company', 'dhl')
+                ->where('weight', '>=', $Box->weight)
+                ->where('width', '>=', $Box->width)
+                ->where('height', '>=', $Box->height)
+                ->where('length', '>=', $Box->length)
+                ->first();
+        
+            // Dpd
+            $DPD = Package::where('company', 'dpd')
+                ->where('weight', '>=', $Box->weight)
+                ->where('width', '>=', $Box->width)
+                ->where('height', '>=', $Box->height)
+                ->where('length', '>=', $Box->length)
+                ->first();
+        
+            // Fedex
+            $Fedex = Package::where('company', 'fedex')
+                ->where('weight', '>=', $Box->weight)
+                ->where('width', '>=', $Box->width)
+                ->where('height', '>=', $Box->height)
+                ->where('length', '>=', $Box->length)
+                ->first();
+        
+            if($pack['product_id'] == 'all')
+            {
+                $Seller = Seller::where('seller_id', $pack['seller_id'])->with('company')->first();
+                
+            
+                $DELIVERS_BOX[] = [
+                    'product_id' => $pack['product_id'],
+                    'name' => 'Zamówienie od sprzedawcy '.$Seller->company->name,
+                    'quantity' => $pack['quantity'],
+                    'seller_id' => $pack['seller_id'],
+                    'type_search' => $pack['type_search'],
+                    'dhl' => 
+                    [
+                        'company' => 'dhl', 
+                        'package_id' => $dhl ? $dhl->package_id : null,
+                        'price' => $dhl ? $dhl->price : null,
+                        'quantity' => $pack['quantity'],
+                        'size_category' => $dhl ? $dhl->size_category : null,
+                    ],
+                    'dpd' => 
+                    [
+                        'company' => 'dpd', 
+                        'package_id' => $DPD ? $DPD->package_id : null,
+                        'price' => $DPD ? $DPD->price : null,
+                        'quantity' => $pack['quantity'],
+                        'size_category' => $DPD ? $DPD->size_category : null,
+                    ],
+                    'fedex' => 
+                    [
+                        'company' => 'fedex', 
+                        'package_id' => $Fedex ? $Fedex->package_id : null,
+                        'price' => $Fedex ? $Fedex->price : null,
+                        'quantity' => $pack['quantity'],
+                        'size_category' => $Fedex ? $Fedex->size_category : null,
+                    ]
+                ];
+
+
+
+            }
+            else{
+            // Dodajemy dane do tablicy, zabezpieczając przed null
+            $DELIVERS_BOX[] = [
+                'product_id' => $pack['product_id'],
+                'name' => $pack['name'],
+                'quantity' => $pack['quantity'],
+                'seller_id' => $pack['seller_id'],
+                'type_search' => $pack['type_search'],
+                'dhl' => 
+                [
+                    'company' => 'dhl', 
+                    'package_id' => $dhl ? $dhl->package_id : null,
+                    'price' => $dhl ? $dhl->price : null,
+                    'quantity' => $pack['quantity'],
+                    'size_category' => $dhl ? $dhl->size_category : null,
+                ],
+                'dpd' => 
+                [
+                    'company' => 'dpd', 
+                    'package_id' => $DPD ? $DPD->package_id : null,
+                    'price' => $DPD ? $DPD->price : null,
+                    'quantity' => $pack['quantity'],
+                    'size_category' => $DPD ? $DPD->size_category : null,
+                ],
+                'fedex' => 
+                [
+                    'company' => 'fedex', 
+                    'package_id' => $Fedex ? $Fedex->package_id : null,
+                    'price' => $Fedex ? $Fedex->price : null,
+                    'quantity' => $pack['quantity'],
+                    'size_category' => $Fedex ? $Fedex->size_category : null,
+                ]
+            ];
+        }
+        }
+
+        return $DELIVERS_BOX;
+       
+
+
+    }
+
+
+    public function check_mesurement($package_test)
+{
+    $packages = []; // Tablica przechowująca wszystkie paczki do zwrócenia
+
+    foreach ($package_test as $package) 
+    {
+        if ($package['type_search'] === 'single') 
+        {
+            $package_check = Package::where('package_id', $package['package_id'])->first();
+
+            if ($package_check) 
+            {
+                // Wymiary paczki w bazie danych
+                $packageDimensions = [
+                    $package_check->height,
+                    $package_check->width,
+                    $package_check->length,
+                ];
+
+                $product = Product::where('product_id', $package['product_id'])->first();
+                // Wymiary do sprawdzenia
+                $dimensionsToCheck = [
+                    $product->height,
+                    $product->width,
+                    $product->length,
+                ];
+
+                // Generowanie permutacji wymiarów
+                $isFit = false;
+                foreach ($this->permutations($dimensionsToCheck) as $permutation) {
+                    if ($packageDimensions[0] >= $permutation[0] &&
+                        $packageDimensions[1] >= $permutation[1] &&
+                        $packageDimensions[2] >= $permutation[2]) {
+                        $isFit = true;
+                        break;
+                    }
+                }
+
+                if ($isFit) {
+                    // Dodaj paczkę do tablicy, jeśli pasuje
+                    $packages[] = [
+                        'product_id' => $product->product_id,
+                        'name' => $product->name,
+                        'quantity' => $package['quantity'], // Zakładając, że quantity jest w $package
+                        'package_id' => $package['package_id'],
+                        'seller_id' => $package['seller_id'],
+                        'type_search' => 'single',
+                    ];
+                } else {
+                    // Szukamy paczki na podstawie wagi i wymiarów
+                    $quantity = Content_Basket::where('product_id', $product->product_id)->where('basket_id', $package['basket_id'])->first()->quantity;
+                    $totalWeight = $product->weight * $quantity;
+                    $search_package = Package::where('weight', '>=', $totalWeight)
+                        ->where('width', '>=', $product->width)
+                        ->where('height', '>=', $product->height)
+                        ->where('length', '>=', $product->length)
+                        ->orderBy('weight', 'asc')
+                        ->first(); // Pobieramy tylko pierwszą paczkę
+
+                    // Dodajemy paczkę, jeśli została znaleziona
+                    $packages[] = [
+                        'product_id' => $product->product_id,
+                        'name' => $product->name,
+                        'quantity' => $quantity,
+                        'package_id' => $search_package[0]->package_id,
+                        'seller_id' => $package['seller_id'],
+                        'type_search' => 'single',
+                    ];
+                }
+            }
+            else
+            {
+                
+                $packages[] = $package;
+            }
+        } 
+        else {
+            // Dodaj paczkę, jeśli nie ma typu 'single'
+            $packages[] = $package;
+        }
+    }
+
+   return $packages;
 }
+
+
+    function permutations($array) {
+        $results = [];
+    
+        // Funkcja rekurencyjna do generowania permutacji
+        $helper = function ($items, $current) use (&$results, &$helper) {
+            if (empty($items)) {
+                $results[] = $current;
+            } else {
+                for ($i = 0; $i < count($items); $i++) {
+                    $newItems = $items;
+                    $newCurrent = $current;
+                    $newCurrent[] = $newItems[$i];
+                    array_splice($newItems, $i, 1);
+                    $helper($newItems, $newCurrent);
+                }
+            }
+        };
+    
+        $helper($array, []);
+        return $results;
+    }
+
+
+    public function count_product($weight_package, $volume_package, $weight, $volume)
+    {
+        $count_weight = 0;
+        $count_volume = 0;
+        $count = 0;
+        while($weight_package > $count_weight && $volume_package > $count_volume)
+        {
+            $count_volume += $volume;
+            $count_weight += $weight;
+            $count +=1 ; 
+        }
+
+        return $count;
+    }
+
+/**
+ * Dzieli produkty na mniejsze paczki, jeśli całkowita waga lub wymiary są za duże
+ */
+
+
+   
+
+    /**
+     * Dzieli produkty na mniejsze paczki, jeśli całkowita waga lub wymiary są za duże
+     */
+    
+
+    /**
+     * Generowanie permutacji dla wymiarów
+     */
+    // private function getPermutations($dimensions)
+    // {
+    //     $permutations = [];
+    //     $dimensionsKeys = array_keys($dimensions);
+
+    //     // Generowanie permutacji dla 3 wymiarów (6 kombinacji)
+    //     foreach ($dimensionsKeys as $k1 => $v1) {
+    //         foreach ($dimensionsKeys as $k2 => $v2) {
+    //             foreach ($dimensionsKeys as $k3 => $v3) {
+    //                 if ($k1 !== $k2 && $k2 !== $k3 && $k1 !== $k3) {
+    //                     $permutations[] = [
+    //                         'length' => $dimensions[$v1],
+    //                         'width' => $dimensions[$v2],
+    //                         'height' => $dimensions[$v3],
+    //                     ];
+    //                 }
+    //             }
+    //         }
+    //     }
+
+    //     return $permutations;
+    // }
 
 
 
