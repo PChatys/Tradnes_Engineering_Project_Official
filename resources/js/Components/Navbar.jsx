@@ -25,7 +25,7 @@ export default function Navbar({ user }) {
     const [lastScrollY, setLastScrollY] = useState(0);
 
     useEffect(() => {
-        if (!user) {
+        if (user) {
             const fetchCartCount = async () => {
                 if (user) {
                     try {

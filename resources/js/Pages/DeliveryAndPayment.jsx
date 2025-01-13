@@ -22,6 +22,7 @@ export default function DeliveryAndPayment({ auth }) {
     const [deliveryType, setDeliveryType] = useState(null);
     const [paymentType, setPaymentType] = useState(null);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [availableDelivery, setAvailableDelivery] = useState(null);
 
     const triggerToast = (type, message) => {
         setToastType(null);
@@ -61,6 +62,26 @@ export default function DeliveryAndPayment({ auth }) {
             setCart(cartItemsGroupedBySeller);
         } catch (error) {
             console.error("Error fetching cart:", error);
+        }
+        try {
+            const response = await axios.get(
+                `/api/package/calculating_package_size?user_id=${auth.user.id}`
+            );
+
+            const data = await response.data;
+
+            if (data.success) {
+                triggerToast("success", data.message);
+                setAvailableDelivery(data);
+            } else {
+                triggerToast("error", data.message);
+            }
+        } catch (error) {
+            console.error("Błąd podczas wyboru dostawy:", error);
+            triggerToast(
+                "error",
+                "Wystąpił błąd podczas podczas wyboru dostawy."
+            );
         }
         setLoading(false);
     };
@@ -260,6 +281,10 @@ export default function DeliveryAndPayment({ auth }) {
         }, 0);
     };
 
+    const handleDeliveryType = async (deliveryType) => {
+        setDeliveryType(deliveryType);
+    };
+
     if (loading) {
         return (
             <>
@@ -413,7 +438,9 @@ export default function DeliveryAndPayment({ auth }) {
                                                     value="DHL"
                                                     type="button"
                                                     onClick={() =>
-                                                        setDeliveryType("DHL")
+                                                        handleDeliveryType(
+                                                            "DHL"
+                                                        )
                                                     }
                                                 >
                                                     <img
@@ -431,7 +458,9 @@ export default function DeliveryAndPayment({ auth }) {
                                                     value="DPD"
                                                     type="button"
                                                     onClick={() =>
-                                                        setDeliveryType("DPD")
+                                                        handleDeliveryType(
+                                                            "DPD"
+                                                        )
                                                     }
                                                 >
                                                     <img
@@ -449,7 +478,9 @@ export default function DeliveryAndPayment({ auth }) {
                                                     value="FedEx"
                                                     type="button"
                                                     onClick={() =>
-                                                        setDeliveryType("FedEx")
+                                                        handleDeliveryType(
+                                                            "FedEx"
+                                                        )
                                                     }
                                                 >
                                                     <img
