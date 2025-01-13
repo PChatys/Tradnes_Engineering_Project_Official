@@ -92,8 +92,8 @@ const UserOrders = ({ auth }) => {
         fetchOrders();
     }, []);
 
-    const handlePageChange = (event, pageNumber) => {
-        setCurrentPage(pageNumber); // Update the current page state
+    const handlePageChange = (event, value) => {
+        setPagination((prev) => ({ ...prev, current_page: value })); // Update current page
     };
 
     const handleReturnPayment = async (orderId) => {
@@ -260,11 +260,13 @@ const UserOrders = ({ auth }) => {
                     ) : (
                         <p>{error || "Brak zamówień do wyświetlenia."}</p>
                     )}
-                    <PaginationComponent
-                        currentPage={pagination.current_page}
-                        totalPages={pagination.last_page}
-                        handlePageChange={handlePageChange}
-                    />
+                    {pagination.total > 0 && (
+                        <PaginationComponent
+                            currentPage={pagination.current_page}
+                            totalPages={pagination.last_page}
+                            handlePageChange={handlePageChange}
+                        />
+                    )}
                 </div>
             </div>
             <Footer />
