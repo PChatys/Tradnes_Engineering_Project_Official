@@ -177,8 +177,8 @@ export default function MyShopOrders({ auth }) {
         setSortOrder((prevOrder) => (prevOrder === "asc" ? "desc" : "asc"));
     };
 
-    const handlePageChange = (event, pageNumber) => {
-        setCurrentPage(pageNumber); // Update the current page state
+    const handlePageChange = (event, value) => {
+        setPagination((prev) => ({ ...prev, current_page: value })); // Update current page
     };
 
     const handleRowClick = (orderId) => {
@@ -535,11 +535,13 @@ export default function MyShopOrders({ auth }) {
                                 ))}
                             </tbody>
                         </table>
-                        <PaginationComponent
-                            currentPage={pagination.current_page}
-                            totalPages={pagination.last_page}
-                            handlePageChange={handlePageChange}
-                        />
+                        {pagination.total > 0 && (
+                            <PaginationComponent
+                                currentPage={pagination.current_page}
+                                totalPages={pagination.last_page}
+                                handlePageChange={handlePageChange}
+                            />
+                        )}
                     </div>
                 </div>
             </div>
