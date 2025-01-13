@@ -185,35 +185,41 @@ const UserOrders = ({ auth }) => {
                                 >
                                     Status: {order.order_status}
                                 </p>
-                                {order.order_status ===
-                                    "Oczekuje na płatność" && (
+
+                                {["Oczekuje na płatność"].includes(
+                                    order.order_status
+                                ) && (
                                     <button
                                         onClick={() =>
                                             handleReturnPayment(order.order_id)
                                         }
-                                    ></button>
+                                        className="order-card-button"
+                                    >
+                                        Ponów płatność
+                                    </button>
                                 )}
 
-                                {order.order_status === "Zamówienie opłacone" &&
-                                    order.order_status ===
-                                        "Płatność za pobraniem" && (
-                                        <button
-                                            className="order-card-button"
-                                            onClick={() =>
-                                                handleStatusChange(
-                                                    order.order_id,
-                                                    "cancelled"
-                                                )
-                                            }
-                                            disabled={isProcessing}
-                                        >
-                                            {isProcessing ? (
-                                                <LoadingDots />
-                                            ) : (
-                                                "Anuluj Zamówienie"
-                                            )}
-                                        </button>
-                                    )}
+                                {[
+                                    "Zamówienie opłacone",
+                                    "Płatność za pobraniem",
+                                ].includes(order.order_status) && (
+                                    <button
+                                        className="order-card-button"
+                                        onClick={() =>
+                                            handleStatusChange(
+                                                order.order_id,
+                                                "cancelled"
+                                            )
+                                        }
+                                        disabled={isProcessing}
+                                    >
+                                        {isProcessing ? (
+                                            <LoadingDots />
+                                        ) : (
+                                            "Anuluj Zamówienie"
+                                        )}
+                                    </button>
+                                )}
 
                                 <table className="order-products-table">
                                     <tbody>
