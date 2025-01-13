@@ -20,10 +20,9 @@ class DatabaseSeeder extends Seeder
         //    'email' => 'test@example.com',
         //]);
 
-        // Wywołanie seedera ProductsTableSeeder
          $this->call([
             CategoriesTableSeeder::class,
-            //ProductsTableSeeder::class,
+            PackagesTableSeeder::class,
         ]);
     }
 }
