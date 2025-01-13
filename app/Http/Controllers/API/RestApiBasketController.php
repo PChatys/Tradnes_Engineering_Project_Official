@@ -66,7 +66,7 @@ class RestApiBasketController extends Controller
             $user = User::find($id);
             if($user == null)
             {
-                return $responseContent = json_encode(['success' => false, 'message' => 'Użytkownik nie został znaleziony'], JSON_UNESCAPED_UNICODE, 200);
+                return $responseContent = json_encode(['success' => false, 'message' => 'Użytkownik nie został znaleziony'], JSON_UNESCAPED_UNICODE, 404);
             }
             return response()->json(['count' => 0]);
         }
@@ -181,6 +181,7 @@ class RestApiBasketController extends Controller
                     $product = $item->product;
                     return [
                         $product->seller->company->name => [
+                            'seller_id' => $product->seller_id,
                             'quantity' => $item->quantity,
                             'price' => $item->price,
                             'product' => [
@@ -196,8 +197,10 @@ class RestApiBasketController extends Controller
                     ];
                 })
                 ->map(function ($Items, $Seller) {
+                    
                     return [
                         'seller_name_company' => $Seller,
+                        'seller_id' => $Items->first()['seller_id'],
                         'products' => $Items->all(),
                     ];
                 });
