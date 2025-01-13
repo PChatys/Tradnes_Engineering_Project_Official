@@ -200,7 +200,8 @@ const UserOrders = ({ auth }) => {
                                                                     product
                                                                         .product
                                                                         .image
-                                                                        .path
+                                                                        .path ||
+                                                                    "../../images/digital-picture.png"
                                                                 }
                                                                 alt={
                                                                     product

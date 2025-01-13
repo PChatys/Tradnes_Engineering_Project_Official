@@ -223,7 +223,7 @@ export default function MyShopAddProduct({ auth }) {
                 }, 1000);
             } else {
                 setError("Błąd: " + response.data.message);
-                triggerToast("error", "Błąd.");
+                triggerToast("error", response.data.message);
                 setIsSubmitting(false);
             }
         } catch (error) {
