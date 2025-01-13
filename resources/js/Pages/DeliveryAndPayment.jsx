@@ -24,6 +24,8 @@ export default function DeliveryAndPayment({ auth }) {
     const [isProcessing, setIsProcessing] = useState(false);
     const [availableDelivery, setAvailableDelivery] = useState(null);
 
+    const displayed = new Set();
+
     const triggerToast = (type, message) => {
         setToastType(null);
         setToastMessage("");
@@ -70,12 +72,7 @@ export default function DeliveryAndPayment({ auth }) {
 
             const data = await response.data;
 
-            if (data.success) {
-                triggerToast("success", data.message);
-                setAvailableDelivery(data);
-            } else {
-                triggerToast("error", data.message);
-            }
+            setAvailableDelivery(data);
         } catch (error) {
             console.error("Błąd podczas wyboru dostawy:", error);
             triggerToast(
@@ -429,66 +426,127 @@ export default function DeliveryAndPayment({ auth }) {
                                             </ul>
                                             <div className="delivery-options">
                                                 <h2>Dostawa</h2>
-                                                <button
-                                                    className={`delivery-option ${
-                                                        deliveryType === "DHL"
-                                                            ? "selected"
-                                                            : ""
-                                                    }`}
-                                                    value="DHL"
-                                                    type="button"
-                                                    onClick={() =>
-                                                        handleDeliveryType(
-                                                            "DHL"
-                                                        )
+
+                                                {availableDelivery.map(
+                                                    (delivery) => {
+                                                        // Tworzenie unikalnego klucza dla kombinacji seller_id i type_search
+                                                        const uniqueKey = `${delivery.seller_id}-${delivery.type_search}`;
+
+                                                        // Wyświetlaj tylko pierwszy element dla każdej unikalnej kombinacji
+                                                        if (
+                                                            delivery.type_search ===
+                                                                "group" &&
+                                                            !displayed.has(
+                                                                uniqueKey
+                                                            ) &&
+                                                            delivery.seller_id ===
+                                                                sellerGroup.seller_id
+                                                        ) {
+                                                            displayed.add(
+                                                                uniqueKey
+                                                            ); // Oznacz kombinację jako wyświetloną
+                                                            return (
+                                                                <div
+                                                                    key={
+                                                                        uniqueKey
+                                                                    }
+                                                                >
+                                                                    <p>
+                                                                        {
+                                                                            delivery.type_search
+                                                                        }
+                                                                    </p>
+
+                                                                    {delivery
+                                                                        .dhl
+                                                                        .package_id !==
+                                                                        null && (
+                                                                        <button
+                                                                            className={`delivery-option ${
+                                                                                deliveryType ===
+                                                                                "DHL"
+                                                                                    ? "selected"
+                                                                                    : ""
+                                                                            }`}
+                                                                            value="DHL"
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                handleDeliveryType(
+                                                                                    "DHL"
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            <img
+                                                                                src={
+                                                                                    logos.dhl
+                                                                                }
+                                                                                alt="DHL"
+                                                                                className="delivery-logo"
+                                                                            />
+                                                                        </button>
+                                                                    )}
+                                                                    {delivery
+                                                                        .dpd
+                                                                        .package_id !==
+                                                                        null && (
+                                                                        <button
+                                                                            className={`delivery-option ${
+                                                                                deliveryType ===
+                                                                                "DPD"
+                                                                                    ? "selected"
+                                                                                    : ""
+                                                                            }`}
+                                                                            value="DPD"
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                handleDeliveryType(
+                                                                                    "DPD"
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            <img
+                                                                                src={
+                                                                                    logos.dpd
+                                                                                }
+                                                                                alt="DPD"
+                                                                                className="delivery-logo"
+                                                                            />
+                                                                        </button>
+                                                                    )}
+                                                                    {delivery
+                                                                        .fedex
+                                                                        .package_id !==
+                                                                        null && (
+                                                                        <button
+                                                                            className={`delivery-option ${
+                                                                                deliveryType ===
+                                                                                "FedEx"
+                                                                                    ? "selected"
+                                                                                    : ""
+                                                                            }`}
+                                                                            value="FedEx"
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                handleDeliveryType(
+                                                                                    "FedEx"
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            <img
+                                                                                src={
+                                                                                    logos.fedex
+                                                                                }
+                                                                                alt="FedEx"
+                                                                                className="delivery-logo"
+                                                                            />
+                                                                        </button>
+                                                                    )}
+                                                                </div>
+                                                            );
+                                                        }
+                                                        return null; // Pomijaj inne przypadki
                                                     }
-                                                >
-                                                    <img
-                                                        src={logos.dhl}
-                                                        alt="DHL"
-                                                        className="delivery-logo"
-                                                    />
-                                                </button>
-                                                <button
-                                                    className={`delivery-option ${
-                                                        deliveryType === "DPD"
-                                                            ? "selected"
-                                                            : ""
-                                                    }`}
-                                                    value="DPD"
-                                                    type="button"
-                                                    onClick={() =>
-                                                        handleDeliveryType(
-                                                            "DPD"
-                                                        )
-                                                    }
-                                                >
-                                                    <img
-                                                        src={logos.dpd}
-                                                        alt="DPD"
-                                                        className="delivery-logo"
-                                                    />
-                                                </button>
-                                                <button
-                                                    className={`delivery-option ${
-                                                        deliveryType === "FedEx"
-                                                            ? "selected"
-                                                            : ""
-                                                    }`}
-                                                    value="FedEx"
-                                                    type="button"
-                                                    onClick={() =>
-                                                        handleDeliveryType(
-                                                            "FedEx"
-                                                        )
-                                                    }
-                                                >
-                                                    <img
-                                                        src={logos.fedex}
-                                                        alt="FedEx"
-                                                        className="delivery-logo"
-                                                    />
-                                                </button>
+                                                )}
                                             </div>
                                         </div>
                                     ))}

@@ -15,46 +15,46 @@ class PackagesTableSeeder extends Seeder
     {
 
         $packages = [
-            [
-                'company' => 'dhl',
-                'size_category' => 'XS',
-                'length' => 35, 
-                'width' => 26,
-                'height' => 8,
-                'weight' => 1,
-                'price' => 11.50,
-                'package_type' => 'paczka-kraj-aut'
-            ],
-            [
-                'company' => 'dhl',
-                'size_category' => 'S',
-                'length' => 64, 
-                'width' => 38,
-                'height' => 8,
-                'weight' => 25,
-                'price' => 14.50,
-                'package_type' => 'paczka-kraj-aut'
-            ],
-            [
-                'company' => 'dhl',
-                'size_category' => 'M',
-                'length' => 64, 
-                'width' => 38,
-                'height' => 15,
-                'weight' => 25,
-                'price' => 17.50,
-                'package_type' => 'paczka-kraj-aut'
-            ],
-            [
-                'company' => 'dhl',
-                'size_category' => 'L',
-                'length' => 64, 
-                'width' => 38,
-                'height' => 41,
-                'weight' => 25,
-                'price' => 19.00,
-                'package_type' => 'paczka-kraj-aut'
-            ],
+            // [
+            //     'company' => 'dhl',
+            //     'size_category' => 'XS',
+            //     'length' => 35, 
+            //     'width' => 26,
+            //     'height' => 8,
+            //     'weight' => 1,
+            //     'price' => 11.50,
+            //     'package_type' => 'paczka-kraj-aut'
+            // ],
+            // [
+            //     'company' => 'dhl',
+            //     'size_category' => 'S',
+            //     'length' => 64, 
+            //     'width' => 38,
+            //     'height' => 8,
+            //     'weight' => 25,
+            //     'price' => 14.50,
+            //     'package_type' => 'paczka-kraj-aut'
+            // ],
+            // [
+            //     'company' => 'dhl',
+            //     'size_category' => 'M',
+            //     'length' => 64, 
+            //     'width' => 38,
+            //     'height' => 15,
+            //     'weight' => 25,
+            //     'price' => 17.50,
+            //     'package_type' => 'paczka-kraj-aut'
+            // ],
+            // [
+            //     'company' => 'dhl',
+            //     'size_category' => 'L',
+            //     'length' => 64, 
+            //     'width' => 38,
+            //     'height' => 41,
+            //     'weight' => 25,
+            //     'price' => 19.00,
+            //     'package_type' => 'paczka-kraj-aut'
+            // ],
             [
                 'company' => 'dhl',
                 'size_category' => 'XS',
@@ -207,66 +207,66 @@ class PackagesTableSeeder extends Seeder
                 'package_type' => 'paczka-kraj'
             ],
             // ---------------------------------------------
-            [
-                'company' => 'dpd',
-                'size_category' => null,
-                'length' => 59, 
-                'width' => 44,
-                'height' => 50,
-                'weight' => 0.5,
-                'price' => 12.99,
-                'package_type' => 'paczka-kraj-aut'
-            ],
-            [
-                'company' => 'dpd',
-                'size_category' => null,
-                'length' => 59, 
-                'width' => 44,
-                'height' => 50,
-                'weight' => 1,
-                'price' => 13.99,
-                'package_type' => 'paczka-kraj-aut'
-            ],
-            [
-                'company' => 'dpd',
-                'size_category' => null,
-                'length' => 59, 
-                'width' => 44,
-                'height' => 50,
-                'weight' => 3,
-                'price' => 15.99,
-                'package_type' => 'paczka-kraj-aut'
-            ],
-            [
-                'company' => 'dpd',
-                'size_category' => null,
-                'length' => 59, 
-                'width' => 44,
-                'height' => 50,
-                'weight' => 5,
-                'price' => 17.99,
-                'package_type' => 'paczka-kraj-aut'
-            ],
-            [
-                'company' => 'dpd',
-                'size_category' => null,
-                'length' => 59, 
-                'width' => 44,
-                'height' => 50,
-                'weight' => 10,
-                'price' => 21.99,
-                'package_type' => 'paczka-kraj-aut'
-            ],
-            [
-                'company' => 'dpd',
-                'size_category' => null,
-                'length' => 59, 
-                'width' => 44,
-                'height' => 50,
-                'weight' => 20,
-                'price' => 26.99,
-                'package_type' => 'paczka-kraj-aut'
-            ],
+            // [
+            //     'company' => 'dpd',
+            //     'size_category' => null,
+            //     'length' => 59, 
+            //     'width' => 44,
+            //     'height' => 50,
+            //     'weight' => 0.5,
+            //     'price' => 12.99,
+            //     'package_type' => 'paczka-kraj-aut'
+            // ],
+            // [
+            //     'company' => 'dpd',
+            //     'size_category' => null,
+            //     'length' => 59, 
+            //     'width' => 44,
+            //     'height' => 50,
+            //     'weight' => 1,
+            //     'price' => 13.99,
+            //     'package_type' => 'paczka-kraj-aut'
+            // ],
+            // [
+            //     'company' => 'dpd',
+            //     'size_category' => null,
+            //     'length' => 59, 
+            //     'width' => 44,
+            //     'height' => 50,
+            //     'weight' => 3,
+            //     'price' => 15.99,
+            //     'package_type' => 'paczka-kraj-aut'
+            // ],
+            // [
+            //     'company' => 'dpd',
+            //     'size_category' => null,
+            //     'length' => 59, 
+            //     'width' => 44,
+            //     'height' => 50,
+            //     'weight' => 5,
+            //     'price' => 17.99,
+            //     'package_type' => 'paczka-kraj-aut'
+            // ],
+            // [
+            //     'company' => 'dpd',
+            //     'size_category' => null,
+            //     'length' => 59, 
+            //     'width' => 44,
+            //     'height' => 50,
+            //     'weight' => 10,
+            //     'price' => 21.99,
+            //     'package_type' => 'paczka-kraj-aut'
+            // ],
+            // [
+            //     'company' => 'dpd',
+            //     'size_category' => null,
+            //     'length' => 59, 
+            //     'width' => 44,
+            //     'height' => 50,
+            //     'weight' => 20,
+            //     'price' => 26.99,
+            //     'package_type' => 'paczka-kraj-aut'
+            // ],
             [
                 'company' => 'dpd',
                 'size_category' => null,
