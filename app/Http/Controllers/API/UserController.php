@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\RegisterEmployeeRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\UpdateUserDataRequest;
 use App\Http\Requests\UserIDRequest;
+use App\Jobs\SendVerificationEmail;
 use App\Models\User;
 use App\Models\Seller;
 use App\Models\Client;
@@ -13,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Company;
 use App\Models\Image_Company;
+use App\Models\Employee;
 
 class UserController extends Controller
 {
@@ -149,6 +152,57 @@ class UserController extends Controller
         {
             return response()->json(['error' => 'Nie znaleziono uzytkownika'], 404);
         }
+    }
+
+
+
+
+
+
+    public function NewRegisterEmployee(RegisterEmployeeRequest $request)
+    {
+        
+       
+        $data = $request->validated();
+
+
+        $user_new = new User();
+        $user_new->email = $data['email'];
+        $user_new->password = Hash::make($data['password']);
+        $user_new->role = "employee";
+        $user_new->status = 1;
+        $user_new->type = 4;
+        $user_new->save(); // Save user to get the ID
+
+        $employee = new Employee();
+        $employee->user_id = $user_new->id;
+        $employee->name = $data['name'];
+        $employee->surname = $data['surname'];
+        $employee->street = $data['street'];
+        $employee->house_number = $data['house_number'];
+        $employee->apartment_number = $data['apartment_number'] ?? null;
+        $employee->city = $data['city'];
+        $employee->zip_code = $data['zip_code'];
+        $employee->phone_number = $data['phone_number'];
+        $employee->save();
+
+
+        if (!$user_new->save()) {
+            return response()->json(['success' => false, 'message' => 'Nie udało się zapisać użytkownika'], 500);
+        }
+
+        $user = User::find($user_new->id);
+
+        if(!$user) {
+            return response()->json(['success' => false, 'message' => 'Nie znaleziono użytkownika'], 404);
+        }
+
+        SendVerificationEmail::dispatch($user);
+        return response()->json(['success' => true, 'message' => 'Uzytkownik zostal pomyslnie utworzony'], 200);
+
+
+
+
     }
 
     /**

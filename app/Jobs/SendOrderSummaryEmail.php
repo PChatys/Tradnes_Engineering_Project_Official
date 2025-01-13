@@ -42,7 +42,7 @@ class SendOrderSummaryEmail implements ShouldQueue
      */
     public function handle()
     {
-        logger('Wysyłanie e-maila z podsumowaniem zamówienia.');
+        // logger('Wysyłanie e-maila z podsumowaniem zamówienia.');
         try {
             // Pobranie szczegółów zamówienia z bazy danych
             $orderQuery = Detail_Order::where('order_id', $this->orderId)
@@ -74,7 +74,7 @@ class SendOrderSummaryEmail implements ShouldQueue
             $productsBySeller = $order->list_order_items->groupBy(function ($item) {
                 return $item->product->seller->company->name ?? 'Nieznany sprzedawca';
             });
-            logger('Grupowanie produktów według sprzedawcy.', ['productsBySeller' => $productsBySeller]);
+            //logger('Grupowanie produktów według sprzedawcy.', ['productsBySeller' => $productsBySeller]);
             // Pobranie adresu e-mail użytkownika
             $email = $order->user->email;
             Log::info("Próba wysłania e-maila z podsumowaniem zamówienia.", [
@@ -85,10 +85,10 @@ class SendOrderSummaryEmail implements ShouldQueue
             // Wysłanie e-maila z podsumowaniem zamówienia
             Mail::to($email)->send(new OrderSummary($order, $productsBySeller, $order_status , $this->order_save_status));
 
-            Log::info("E-mail z podsumowaniem zamówienia został wysłany.", [
-                'order_id' => $this->orderId,
-                'email' => $email,
-            ]);
+            // Log::info("E-mail z podsumowaniem zamówienia został wysłany.", [
+            //     'order_id' => $this->orderId,
+            //     'email' => $email,
+            // ]);
         } catch (\Exception $e) {
             // Logowanie błędu
             Log::error('Błąd przy wysyłaniu e-maila z podsumowaniem zamówienia.', [
