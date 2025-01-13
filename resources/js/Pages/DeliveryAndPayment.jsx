@@ -278,39 +278,36 @@ export default function DeliveryAndPayment({ auth }) {
         }, 0);
     };
 
-    const handleDeliveryType = (user_id, seller_id, package_id, quantity) => {
-        const existingIndex = deliveryType.findIndex(
-            (entry) =>
-                entry[0] === user_id &&
-                entry[1] === seller_id &&
-                entry[2] === package_id
-        );
+    const handleDeliveryType = (
+        name,
+        product_id,
+        user_id,
+        seller_id,
+        package_id,
+        quantity
+    ) => {
+        setDeliveryType((prev) => {
+            const updated = prev.filter(
+                (entry) =>
+                    !(
+                        entry.seller_id === seller_id &&
+                        entry.name === name &&
+                        entry.product_id === product_id &&
+                        entry.package_id === package_id
+                    )
+            );
 
-        if (existingIndex !== -1) {
-            const updatedDeliveryType = [...deliveryType];
-            updatedDeliveryType[existingIndex] = [
+            updated.push({
+                name,
+                product_id,
                 user_id,
                 seller_id,
                 package_id,
                 quantity,
-            ];
-            setDeliveryType(updatedDeliveryType);
-        } else {
-            setDeliveryType((prev) => [
-                ...prev,
-                [user_id, seller_id, package_id, quantity],
-            ]);
-        }
-        console.log(deliveryType);
-    };
+            });
 
-    const isSelected = (user_id, seller_id, package_id) => {
-        return deliveryType.some(
-            (entry) =>
-                entry[0] === user_id &&
-                entry[1] === seller_id &&
-                entry[2] === package_id
-        );
+            return updated;
+        });
     };
 
     if (loading) {
@@ -485,36 +482,15 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .dhl
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label
-                                                                            className={`delivery-option ${
-                                                                                isSelected(
-                                                                                    auth
-                                                                                        .user
-                                                                                        .id,
-                                                                                    delivery.seller_id,
-                                                                                    delivery
-                                                                                        .dhl
-                                                                                        .package_id
-                                                                                )
-                                                                                    ? "selected"
-                                                                                    : ""
-                                                                            }`}
-                                                                        >
+                                                                        <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
                                                                                 value="DHL"
-                                                                                checked={isSelected(
-                                                                                    auth
-                                                                                        .user
-                                                                                        .id,
-                                                                                    delivery.seller_id,
-                                                                                    delivery
-                                                                                        .dhl
-                                                                                        .package_id
-                                                                                )}
                                                                                 onChange={() =>
                                                                                     handleDeliveryType(
+                                                                                        delivery.name,
+                                                                                        delivery.product_id,
                                                                                         auth
                                                                                             .user
                                                                                             .id,
@@ -541,36 +517,15 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .dpd
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label
-                                                                            className={`delivery-option ${
-                                                                                isSelected(
-                                                                                    auth
-                                                                                        .user
-                                                                                        .id,
-                                                                                    delivery.seller_id,
-                                                                                    delivery
-                                                                                        .dpd
-                                                                                        .package_id
-                                                                                )
-                                                                                    ? "selected"
-                                                                                    : ""
-                                                                            }`}
-                                                                        >
+                                                                        <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
                                                                                 value="DPD"
-                                                                                checked={isSelected(
-                                                                                    auth
-                                                                                        .user
-                                                                                        .id,
-                                                                                    delivery.seller_id,
-                                                                                    delivery
-                                                                                        .dpd
-                                                                                        .package_id
-                                                                                )}
                                                                                 onChange={() =>
                                                                                     handleDeliveryType(
+                                                                                        delivery.name,
+                                                                                        delivery.product_id,
                                                                                         auth
                                                                                             .user
                                                                                             .id,
@@ -597,36 +552,15 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .fedex
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label
-                                                                            className={`delivery-option ${
-                                                                                isSelected(
-                                                                                    auth
-                                                                                        .user
-                                                                                        .id,
-                                                                                    delivery.seller_id,
-                                                                                    delivery
-                                                                                        .fedex
-                                                                                        .package_id
-                                                                                )
-                                                                                    ? "selected"
-                                                                                    : ""
-                                                                            }`}
-                                                                        >
+                                                                        <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
                                                                                 value="FedEx"
-                                                                                checked={isSelected(
-                                                                                    auth
-                                                                                        .user
-                                                                                        .id,
-                                                                                    delivery.seller_id,
-                                                                                    delivery
-                                                                                        .fedex
-                                                                                        .package_id
-                                                                                )}
                                                                                 onChange={() =>
                                                                                     handleDeliveryType(
+                                                                                        delivery.name,
+                                                                                        delivery.product_id,
                                                                                         auth
                                                                                             .user
                                                                                             .id,
@@ -676,36 +610,15 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .dhl
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label
-                                                                            className={`delivery-option ${
-                                                                                isSelected(
-                                                                                    auth
-                                                                                        .user
-                                                                                        .id,
-                                                                                    delivery.seller_id,
-                                                                                    delivery
-                                                                                        .dhl
-                                                                                        .package_id
-                                                                                )
-                                                                                    ? "selected"
-                                                                                    : ""
-                                                                            }`}
-                                                                        >
+                                                                        <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
-                                                                                name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
+                                                                                name={`delivery-${delivery.seller_id}-${delivery.product_id}`} // Unique name for radio group
                                                                                 value="DHL"
-                                                                                checked={isSelected(
-                                                                                    auth
-                                                                                        .user
-                                                                                        .id,
-                                                                                    delivery.seller_id,
-                                                                                    delivery
-                                                                                        .dhl
-                                                                                        .package_id
-                                                                                )}
                                                                                 onChange={() =>
                                                                                     handleDeliveryType(
+                                                                                        delivery.name,
+                                                                                        delivery.product_id,
                                                                                         auth
                                                                                             .user
                                                                                             .id,
@@ -732,36 +645,15 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .dpd
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label
-                                                                            className={`delivery-option ${
-                                                                                isSelected(
-                                                                                    auth
-                                                                                        .user
-                                                                                        .id,
-                                                                                    delivery.seller_id,
-                                                                                    delivery
-                                                                                        .dpd
-                                                                                        .package_id
-                                                                                )
-                                                                                    ? "selected"
-                                                                                    : ""
-                                                                            }`}
-                                                                        >
+                                                                        <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
-                                                                                name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
+                                                                                name={`delivery-${delivery.seller_id}-${delivery.product_id}`} // Unique name for radio group
                                                                                 value="DPD"
-                                                                                checked={isSelected(
-                                                                                    auth
-                                                                                        .user
-                                                                                        .id,
-                                                                                    delivery.seller_id,
-                                                                                    delivery
-                                                                                        .dpd
-                                                                                        .package_id
-                                                                                )}
                                                                                 onChange={() =>
                                                                                     handleDeliveryType(
+                                                                                        delivery.name,
+                                                                                        delivery.product_id,
                                                                                         auth
                                                                                             .user
                                                                                             .id,
@@ -788,36 +680,15 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .fedex
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label
-                                                                            className={`delivery-option ${
-                                                                                isSelected(
-                                                                                    auth
-                                                                                        .user
-                                                                                        .id,
-                                                                                    delivery.seller_id,
-                                                                                    delivery
-                                                                                        .fedex
-                                                                                        .package_id
-                                                                                )
-                                                                                    ? "selected"
-                                                                                    : ""
-                                                                            }`}
-                                                                        >
+                                                                        <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
-                                                                                name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
+                                                                                name={`delivery-${delivery.seller_id}-${delivery.product_id}`} // Unique name for radio group
                                                                                 value="FedEx"
-                                                                                checked={isSelected(
-                                                                                    auth
-                                                                                        .user
-                                                                                        .id,
-                                                                                    delivery.seller_id,
-                                                                                    delivery
-                                                                                        .fedex
-                                                                                        .package_id
-                                                                                )}
                                                                                 onChange={() =>
                                                                                     handleDeliveryType(
+                                                                                        delivery.name,
+                                                                                        delivery.product_id,
                                                                                         auth
                                                                                             .user
                                                                                             .id,
@@ -847,6 +718,14 @@ export default function DeliveryAndPayment({ auth }) {
                                                         return null;
                                                     }
                                                 )}
+
+                                                <pre>
+                                                    {JSON.stringify(
+                                                        deliveryType,
+                                                        null,
+                                                        2
+                                                    )}
+                                                </pre>
                                             </div>
                                         </div>
                                     ))}
