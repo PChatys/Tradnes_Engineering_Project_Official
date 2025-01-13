@@ -249,7 +249,7 @@ export default function PackagesList() {
                             </tr>
                             {selectedPackageId === product.package_id && (
                                 <tr>
-                                    <td colSpan="2">
+                                    <td colSpan="12">
                                         <button
                                             className="del-button"
                                             onClick={() =>

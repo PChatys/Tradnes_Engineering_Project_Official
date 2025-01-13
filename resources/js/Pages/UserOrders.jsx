@@ -33,12 +33,12 @@ const UserOrders = ({ auth }) => {
         }, 100);
     };
 
-    const fetchOrders = async () => {
+    const fetchOrders = async (page = 1) => {
         if (!auth.user?.id) return;
         try {
             setLoading(true);
             const response = await axios.get(
-                `/api/order_details/list/user?user_id=${auth.user.id}`
+                `/api/order_details/list/user?user_id=${auth.user.id}&page=${page}`
             );
 
             if (response.data.success === false) {
@@ -89,8 +89,8 @@ const UserOrders = ({ auth }) => {
     };
 
     useEffect(() => {
-        fetchOrders();
-    }, []);
+        fetchOrders(pagination.current_page);
+    }, [pagination.current_page]);
 
     const handlePageChange = (event, value) => {
         setPagination((prev) => ({ ...prev, current_page: value })); // Update current page
