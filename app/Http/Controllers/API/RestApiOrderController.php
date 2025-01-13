@@ -36,7 +36,7 @@ class RestApiOrderController extends Controller
      * Display a listing of the resource.
      */
 
-     protected $perPage = 2; // Number of records per page
+     protected $perPage = 20; // Number of records per page
 
      // Display all orders with user details
     public function index()
@@ -358,7 +358,6 @@ class RestApiOrderController extends Controller
 
             // Zastąpienie kolekcji w paginacji zmodyfikowanymi danymi
             $paginated_order_items->setCollection($order_items->values());
-
             return response()->json($paginated_order_items);
         } 
         else { return $responseContent = json_encode(['success' => false, 'message' => 'Nie jesteś zalogowany!'], JSON_UNESCAPED_UNICODE, 401); }
