@@ -96,6 +96,29 @@ const UserOrders = ({ auth }) => {
         setCurrentPage(pageNumber); // Update the current page state
     };
 
+    const handleReturnPayment = async (orderId) => {
+        try {
+            const paymentResponse = await axios.get("/payment", {
+                params: { order_id: orderId }, // Przekaz ID zamówienia
+            });
+
+            // Sprawdź czy płatność została zainicjowana
+            if (paymentResponse.data.status === "SUCCESS") {
+                const redirectUrl = paymentResponse.data.redirectUri;
+
+                // 3. Przekieruj użytkownika na stronę płatności
+                window.location.href = redirectUrl;
+            } else {
+                console.error(
+                    "Payment initialization failed:",
+                    paymentResponse.data
+                );
+            }
+        } catch (error) {
+            console.error("Błąd przy ponownym uruchamianiu płatności:", error);
+        }
+    };
+
     const handleStatusChange = async (orderId, status) => {
         setIsProcessing(true);
         try {
@@ -162,8 +185,17 @@ const UserOrders = ({ auth }) => {
                                 >
                                     Status: {order.order_status}
                                 </p>
-                                {order.order_status == "Zamówienie opłacone" &&
-                                    order.order_status ==
+                                {order.order_status ===
+                                    "Oczekuje na płatność" && (
+                                    <button
+                                        onClick={() =>
+                                            handleReturnPayment(order.order_id)
+                                        }
+                                    ></button>
+                                )}
+
+                                {order.order_status === "Zamówienie opłacone" &&
+                                    order.order_status ===
                                         "Płatność za pobraniem" && (
                                         <button
                                             className="order-card-button"

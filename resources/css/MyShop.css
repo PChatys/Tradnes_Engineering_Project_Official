@@ -655,6 +655,10 @@ button[type="submit"]:hover {
     overflow: hidden;
 }
 
+.table-cell.no-wrap {
+    white-space: nowrap;
+}
+
 .table-row:hover {
     background-color: #31363f;
 }
@@ -680,7 +684,7 @@ button[type="submit"]:hover {
 }
 
 .action-buttons-cell {
-    width: 140px;
+    width: fit-content;
     text-align: center;
     overflow: hidden;
     white-space: nowrap;

@@ -312,18 +312,19 @@
     background-color: #ff000034;
 }
 
-.admin-panel .table-container .pruductsList-productRow {
-    height: 60px;
-    overflow: hidden;
+.admin-panel .table-container .productsList-productRow {
+    height: 40px;
 }
 
-.admin-panel .table-container .pruductsList-productRow td {
-    height: 60px;
-}
-
-.admin-panel .table-container .pruductsList-productRow > :nth-child(6) {
-    height: 60px;
+.admin-panel .table-container .productsList-productRow td {
+    height: 40px;
+    max-height: 40px;
+    max-width: 150px;
     overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+    padding-right: 3px;
 }
 
 @media (max-width: 768px) {

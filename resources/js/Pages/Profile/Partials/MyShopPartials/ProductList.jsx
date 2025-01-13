@@ -249,6 +249,8 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
                                     />
                                 )}
                             </th>
+                            <th>Wymiary</th>
+                            <th>Waga</th>
                             <th className="table-header-item">Akcje</th>
                         </tr>
                     </thead>
@@ -279,7 +281,7 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
                                 <td className="table-cell table-cell-link">
                                     {product.name}
                                 </td>
-                                <td className="table-cell">
+                                <td className="table-cell no-wrap">
                                     {product.price} zł
                                 </td>
                                 <td className="table-cell">
@@ -288,6 +290,11 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
                                 <td className="table-cell">
                                     {product.condition}
                                 </td>
+                                <td className="table-cell no-wrap">
+                                    {product.width} x {product.length} x
+                                    {product.height}
+                                </td>
+                                <td className="table-cell">{product.weight}</td>
                                 <td className="table-cell action-buttons-cell">
                                     <button
                                         className="action-button"
