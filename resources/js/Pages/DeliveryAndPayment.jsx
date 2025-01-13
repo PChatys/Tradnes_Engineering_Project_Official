@@ -19,7 +19,7 @@ export default function DeliveryAndPayment({ auth }) {
     const [totalDeliveryPrice, setTotalDeliveryPrice] = useState(0);
     const [totaPrice, setTotalPrice] = useState(0);
     const [deliveryAddress, setDeliveryAddress] = useState(null);
-    const [deliveryType, setDeliveryType] = useState(null);
+    const [deliveryType, setDeliveryType] = useState([]);
     const [paymentType, setPaymentType] = useState(null);
     const [isProcessing, setIsProcessing] = useState(false);
     const [availableDelivery, setAvailableDelivery] = useState(null);
@@ -278,8 +278,38 @@ export default function DeliveryAndPayment({ auth }) {
         }, 0);
     };
 
-    const handleDeliveryType = async (deliveryType) => {
-        setDeliveryType(deliveryType);
+    const handleDeliveryType = (user_id, seller_id, package_id, quantity) => {
+        const existingIndex = deliveryType.findIndex(
+            (entry) =>
+                entry[0] === user_id &&
+                entry[1] === seller_id &&
+                entry[2] === package_id
+        );
+
+        if (existingIndex !== -1) {
+            const updatedDeliveryType = [...deliveryType];
+            updatedDeliveryType[existingIndex] = [
+                user_id,
+                seller_id,
+                package_id,
+                quantity,
+            ];
+            setDeliveryType(updatedDeliveryType);
+        } else {
+            setDeliveryType((prev) => [
+                ...prev,
+                [user_id, seller_id, package_id, quantity],
+            ]);
+        }
+    };
+
+    const isSelected = (user_id, seller_id, package_id) => {
+        return deliveryType.some(
+            (entry) =>
+                entry[0] === user_id &&
+                entry[1] === seller_id &&
+                entry[2] === package_id
+        );
     };
 
     if (loading) {
@@ -429,10 +459,9 @@ export default function DeliveryAndPayment({ auth }) {
 
                                                 {availableDelivery.map(
                                                     (delivery) => {
-                                                        // Tworzenie unikalnego klucza dla kombinacji seller_id i type_search
                                                         const uniqueKey = `${delivery.seller_id}-${delivery.type_search}`;
 
-                                                        // Wyświetlaj tylko pierwszy element dla każdej unikalnej kombinacji
+                                                        // Dla "group" - wyświetlaj tylko raz dla kombinacji seller_id i type_search
                                                         if (
                                                             delivery.type_search ===
                                                                 "group" &&
@@ -444,35 +473,44 @@ export default function DeliveryAndPayment({ auth }) {
                                                         ) {
                                                             displayed.add(
                                                                 uniqueKey
-                                                            ); // Oznacz kombinację jako wyświetloną
+                                                            );
                                                             return (
                                                                 <div
                                                                     key={
                                                                         uniqueKey
                                                                     }
                                                                 >
-                                                                    <p>
-                                                                        {
-                                                                            delivery.type_search
-                                                                        }
-                                                                    </p>
-
                                                                     {delivery
                                                                         .dhl
                                                                         .package_id !==
                                                                         null && (
                                                                         <button
                                                                             className={`delivery-option ${
-                                                                                deliveryType ===
-                                                                                "DHL"
+                                                                                isSelected(
+                                                                                    auth
+                                                                                        .user
+                                                                                        .id,
+                                                                                    delivery.seller_id,
+                                                                                    delivery
+                                                                                        .dhl
+                                                                                        .package_id
+                                                                                )
                                                                                     ? "selected"
                                                                                     : ""
                                                                             }`}
-                                                                            value="DHL"
                                                                             type="button"
                                                                             onClick={() =>
                                                                                 handleDeliveryType(
-                                                                                    "DHL"
+                                                                                    auth
+                                                                                        .user
+                                                                                        .id,
+                                                                                    delivery.seller_id,
+                                                                                    delivery
+                                                                                        .dhl
+                                                                                        .package_id,
+                                                                                    delivery
+                                                                                        .dhl
+                                                                                        .quantity
                                                                                 )
                                                                             }
                                                                         >
@@ -491,8 +529,15 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         null && (
                                                                         <button
                                                                             className={`delivery-option ${
-                                                                                deliveryType ===
-                                                                                "DPD"
+                                                                                isSelected(
+                                                                                    auth
+                                                                                        .user
+                                                                                        .id,
+                                                                                    delivery.seller_id,
+                                                                                    delivery
+                                                                                        .dpd
+                                                                                        .package_id
+                                                                                )
                                                                                     ? "selected"
                                                                                     : ""
                                                                             }`}
@@ -500,7 +545,16 @@ export default function DeliveryAndPayment({ auth }) {
                                                                             type="button"
                                                                             onClick={() =>
                                                                                 handleDeliveryType(
-                                                                                    "DPD"
+                                                                                    auth
+                                                                                        .user
+                                                                                        .id,
+                                                                                    delivery.seller_id,
+                                                                                    delivery
+                                                                                        .dpd
+                                                                                        .package_id,
+                                                                                    delivery
+                                                                                        .dpd
+                                                                                        .quantity
                                                                                 )
                                                                             }
                                                                         >
@@ -519,8 +573,15 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         null && (
                                                                         <button
                                                                             className={`delivery-option ${
-                                                                                deliveryType ===
-                                                                                "FedEx"
+                                                                                isSelected(
+                                                                                    auth
+                                                                                        .user
+                                                                                        .id,
+                                                                                    delivery.seller_id,
+                                                                                    delivery
+                                                                                        .fedex
+                                                                                        .package_id
+                                                                                )
                                                                                     ? "selected"
                                                                                     : ""
                                                                             }`}
@@ -528,7 +589,16 @@ export default function DeliveryAndPayment({ auth }) {
                                                                             type="button"
                                                                             onClick={() =>
                                                                                 handleDeliveryType(
-                                                                                    "FedEx"
+                                                                                    auth
+                                                                                        .user
+                                                                                        .id,
+                                                                                    delivery.seller_id,
+                                                                                    delivery
+                                                                                        .fedex
+                                                                                        .package_id,
+                                                                                    delivery
+                                                                                        .fedex
+                                                                                        .quantity
                                                                                 )
                                                                             }
                                                                         >
@@ -544,7 +614,163 @@ export default function DeliveryAndPayment({ auth }) {
                                                                 </div>
                                                             );
                                                         }
-                                                        return null; // Pomijaj inne przypadki
+
+                                                        // Dla "single_group" i "single" - wyświetlaj każdy produkt osobno
+                                                        if (
+                                                            (delivery.type_search ===
+                                                                "single_group" ||
+                                                                delivery.type_search ===
+                                                                    "single") &&
+                                                            delivery.seller_id ===
+                                                                sellerGroup.seller_id
+                                                        ) {
+                                                            return (
+                                                                <div
+                                                                    key={`${delivery.product_id}-${delivery.seller_id}`}
+                                                                >
+                                                                    <p>
+                                                                        {
+                                                                            delivery.name
+                                                                        }
+                                                                    </p>
+
+                                                                    {delivery
+                                                                        .dhl
+                                                                        .package_id !==
+                                                                        null && (
+                                                                        <button
+                                                                            className={`delivery-option ${
+                                                                                isSelected(
+                                                                                    auth
+                                                                                        .user
+                                                                                        .id,
+                                                                                    delivery.seller_id,
+                                                                                    delivery
+                                                                                        .dhl
+                                                                                        .package_id
+                                                                                )
+                                                                                    ? "selected"
+                                                                                    : ""
+                                                                            }`}
+                                                                            value="DHL"
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                handleDeliveryType(
+                                                                                    auth
+                                                                                        .user
+                                                                                        .id,
+                                                                                    delivery.seller_id,
+                                                                                    delivery
+                                                                                        .dhl
+                                                                                        .package_id,
+                                                                                    delivery
+                                                                                        .dhl
+                                                                                        .quantity
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            <img
+                                                                                src={
+                                                                                    logos.dhl
+                                                                                }
+                                                                                alt="DHL"
+                                                                                className="delivery-logo"
+                                                                            />
+                                                                        </button>
+                                                                    )}
+                                                                    {delivery
+                                                                        .dpd
+                                                                        .package_id !==
+                                                                        null && (
+                                                                        <button
+                                                                            className={`delivery-option ${
+                                                                                isSelected(
+                                                                                    auth
+                                                                                        .user
+                                                                                        .id,
+                                                                                    delivery.seller_id,
+                                                                                    delivery
+                                                                                        .dpd
+                                                                                        .package_id
+                                                                                )
+                                                                                    ? "selected"
+                                                                                    : ""
+                                                                            }`}
+                                                                            value="DPD"
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                handleDeliveryType(
+                                                                                    auth
+                                                                                        .user
+                                                                                        .id,
+                                                                                    delivery.seller_id,
+                                                                                    delivery
+                                                                                        .dpd
+                                                                                        .package_id,
+                                                                                    delivery
+                                                                                        .dpd
+                                                                                        .quantity
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            <img
+                                                                                src={
+                                                                                    logos.dpd
+                                                                                }
+                                                                                alt="DPD"
+                                                                                className="delivery-logo"
+                                                                            />
+                                                                        </button>
+                                                                    )}
+                                                                    {delivery
+                                                                        .fedex
+                                                                        .package_id !==
+                                                                        null && (
+                                                                        <button
+                                                                            className={`delivery-option ${
+                                                                                isSelected(
+                                                                                    auth
+                                                                                        .user
+                                                                                        .id,
+                                                                                    delivery.seller_id,
+                                                                                    delivery
+                                                                                        .fedex
+                                                                                        .package_id
+                                                                                )
+                                                                                    ? "selected"
+                                                                                    : ""
+                                                                            }`}
+                                                                            value="FedEx"
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                handleDeliveryType(
+                                                                                    auth
+                                                                                        .user
+                                                                                        .id,
+                                                                                    delivery.seller_id,
+                                                                                    delivery
+                                                                                        .fedex
+                                                                                        .package_id,
+                                                                                    delivery
+                                                                                        .fedex
+                                                                                        .quantity
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            <img
+                                                                                src={
+                                                                                    logos.fedex
+                                                                                }
+                                                                                alt="FedEx"
+                                                                                className="delivery-logo"
+                                                                            />
+                                                                        </button>
+                                                                    )}
+                                                                </div>
+                                                            );
+                                                        }
+
+                                                        return null;
                                                     }
                                                 )}
                                             </div>
