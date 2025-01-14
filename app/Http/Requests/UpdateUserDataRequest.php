@@ -94,31 +94,51 @@ class UpdateUserDataRequest extends FormRequest
 
     public function messages()
     {
-        return [
-            'id.required' => 'Pole id jest wymagane',
-            'id.integer' => 'Pole id musi być liczbą',
-            'id.exists' => 'Podany id nie istnieje',
-            'name.string' => 'Pole name musi być tekstem',
-            'name.max' => 'Pole name nie może być dłuższe niż :max znaków',
-            'surname.string' => 'Pole surname musi być tekstem',
-            'surname.max' => 'Pole surname nie może być dłuższe niż :max znaków',
-            'street.string' => 'Pole street musi być tekstem',
-            'street.max' => 'Pole street nie może być dłuższe niż :max znaków',
-            'house_number.string' => 'Pole house_number musi być tekstem',
-            'house_number.max' => 'Pole house_number nie może być dłuższe niż :max znaków',
-            'apartment_number.string' => 'Pole apartment_number musi być tekstem',
-            'apartment_number.max' => 'Pole apartment_number nie może być dłuższe niż :max znaków',
-            'city.string' => 'Pole city musi być tekstem',
-            'city.max' => 'Pole city nie może być dłuższe niż :max znaków',
-            'zip_code.string' => 'Pole zip_code musi być tekstem',
-            'zip_code.max' => 'Pole zip_code nie może być dłuższe niż :max znaków',
-            'company_name.string' => 'Pole company_name musi być tekstem',
-            'company_name.max' => 'Pole company_name nie może być dłuższe niż :max znaków',
-            'local_number.string' => 'Pole local_number musi być tekstem',
-            'local_number.max' => 'Pole local_number nie może być dłuższe niż :max znaków',
-            'NIP.string' => 'Pole NIP musi być tekstem',
-            'NIP.max' => 'Pole NIP nie może być dłuższe niż :max znaków',
-            'NIP.unique' => 'Podany NIP jest już zajęty',
+        $user_account_type = $this->input('user_type');
+        $rules= [
+
+            //'email.email' => 'E-mail musi być poprawny.',
+            //'email.unique' => 'E-mail jest już zajęty.',
+            'id.required' => 'Identyfikator użytkownika jest wymagany.',
+            'id.integer' => 'Identyfikator użytkownika musi być liczbą całkowitą.',
+
+
+            'password.required' => 'Hasło jest wymagane.',
+            'password.confirmed' => 'Hasła nie są takie same.',
+            'password.min' => 'Hasło musi mieć co najmniej 8 znaków.',
+
+            'name.required' => 'Imię jest wymagane.',
+            'surname.required' => 'Nazwisko jest wymagane.',
+
         ];
+
+        if ($user_account_type === 'sellers') 
+        {
+            $rules = array_merge($rules, [
+
+            'company_name.required' => 'Nazwa firmy jest wymagana.',
+            
+            'street.required' => 'Ulica jest wymagana.',
+            'street.max' => 'Ulica nie może być dłuższa niż 50 znaków.',
+            'house_number.required' => 'Numer domu jest wymagany.',
+            'house_number.max' => 'Numer domu nie może być dłuższy niż 15 znaków.',
+            
+            'local_number.required' => 'Numer lokalu jest wymagany.',
+            'local_number.max' => 'Numer lokalu nie może być dłuższy niż 15 znaków.',
+            
+            'city.required' => 'Miasto jest wymagane.',
+            'city.max' => 'Miasto nie może być dłuższe niż 50 znaków.',
+            
+            'zip_code.required' => 'Kod pocztowy jest wymagany.',
+            'zip_code.max' => 'Kod pocztowy nie może być dłuższy niż 10 znaków.',
+            
+            'NIP.required' => 'NIP jest wymagany.',
+            'NIP.max' => 'NIP nie może być dłuższy niż 20 znaków.',
+            'NIP.unique' => 'NIP jest już zajęty.',
+            
+            ]);
+        }
+
+        return $rules;
     }
 }
