@@ -192,6 +192,10 @@
     display: none;
 }
 
+.delivery-options label > :nth-child(3) {
+    margin-left: 10px;
+}
+
 @media (max-width: 768px) {
     .delivery-cart {
         border-radius: 0;

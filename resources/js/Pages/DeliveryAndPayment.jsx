@@ -521,9 +521,6 @@ export default function DeliveryAndPayment({ auth }) {
                                                                             />
                                                                             <p>
                                                                                 {
-                                                                                    "  "
-                                                                                }
-                                                                                {
                                                                                     delivery
                                                                                         .dhl
                                                                                         .price
@@ -581,9 +578,6 @@ export default function DeliveryAndPayment({ auth }) {
                                                                             />
                                                                             <p>
                                                                                 {
-                                                                                    "   "
-                                                                                }
-                                                                                {
                                                                                     delivery
                                                                                         .dpd
                                                                                         .price
@@ -640,9 +634,6 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 className="delivery-logo"
                                                                             />
                                                                             <p>
-                                                                                {
-                                                                                    "  "
-                                                                                }
                                                                                 {
                                                                                     delivery
                                                                                         .fedex
@@ -726,9 +717,6 @@ export default function DeliveryAndPayment({ auth }) {
                                                                             />
                                                                             <p>
                                                                                 {
-                                                                                    "  "
-                                                                                }
-                                                                                {
                                                                                     delivery
                                                                                         .dhl
                                                                                         .price
@@ -786,9 +774,6 @@ export default function DeliveryAndPayment({ auth }) {
                                                                             />
                                                                             <p>
                                                                                 {
-                                                                                    "  "
-                                                                                }
-                                                                                {
                                                                                     delivery
                                                                                         .dpd
                                                                                         .price
@@ -845,9 +830,6 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 className="delivery-logo"
                                                                             />
                                                                             <p>
-                                                                                {
-                                                                                    "  "
-                                                                                }
                                                                                 {
                                                                                     delivery
                                                                                         .fedex
