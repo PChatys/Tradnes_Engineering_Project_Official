@@ -130,7 +130,7 @@ class RestApiMessageArchiveController extends Controller
     {
   
         
-    $user = User::with(['client.company', 'seller.company'])->where('id', $user_id)->first();
+    $user = User::with(['client.company', 'seller.company','employee'])->where('id', $user_id)->first();
     
     if (!$user) {  
         return response()->json(['success' => false, 'message' => 'Użytkownik nie został znaleziony.'], 404, [], JSON_UNESCAPED_UNICODE);
@@ -166,6 +166,11 @@ class RestApiMessageArchiveController extends Controller
             $user_archive->NIP = $user->seller->company->NIP ?? null;
             
         }
+        elseif($type == 4)
+        {
+            $user_archive->type_account = 'employee';
+        }
+       
         
         $user_archive->save();  
     } 
@@ -190,6 +195,10 @@ class RestApiMessageArchiveController extends Controller
         
         
         
+    }
+    elseif($type == 'employee' || $type == 4)
+    {
+        $contact = $user->employee;
     }
     else 
     {
@@ -321,6 +330,18 @@ class RestApiMessageArchiveController extends Controller
             
             
         }
+        elseif($type == 'employee' || $type == 4)
+        {
+            $contact_archive_query->where('street', $contact->street)
+                ->where('house_number', $contact->house_number)
+                ->where('city', $contact->city)
+                ->where('zip_code', $contact->zip_code);
+
+            if (!empty($contact->apartment_number)) 
+            {
+                $contact_archive_query->where('apartment_number', $contact->apartment_number);
+            }
+        }
         
 
         if($type != 'client&seller'){ $contact_archive = $contact_archive_query->first(); }
@@ -365,6 +386,16 @@ class RestApiMessageArchiveController extends Controller
                     $contact_archive_user->city = $company->city;
                     $contact_archive_user->zip_code = $company->zip_code;
                     $contact_archive_user->name_company = $company->name ?? null;
+                    $contact_archive_user->save();  
+                }
+
+                elseif($type == 'employee' || $type == 4)
+                {
+                    $contact_archive_user->street = $contact->street;
+                    $contact_archive_user->house_number = $contact->house_number;
+                    $contact_archive_user->apartment_number = $contact->apartment_number ?? null;
+                    $contact_archive_user->city = $contact->city;
+                    $contact_archive_user->zip_code = $contact->zip_code;
                     $contact_archive_user->save();  
                 }
 
