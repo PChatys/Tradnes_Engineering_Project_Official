@@ -30,6 +30,8 @@ export default function UpdateProfileInformation({ auth }) {
                     await fetchClient();
                 } else if (auth.user.type === 2) {
                     await fetchSeller();
+                } else if (auth.user.type === 4) {
+                    await fetchEmployer();
                 }
             } catch (error) {
                 console.error("Error fetching data:", error);
@@ -77,6 +79,24 @@ export default function UpdateProfileInformation({ auth }) {
         }
     };
 
+    const fetchEmployer = async () => {
+        setIsProcessing(true);
+        try {
+            const response = await axios.get(
+                `/api/employee/show_user_id?user_id=${auth.user.id}`
+            );
+            if (response.data.success) {
+                setData(response.data.employee.employee);
+            } else {
+                setData([]);
+            }
+        } catch (error) {
+            console.error("Error fetching employee info:", error);
+        } finally {
+            setIsProcessing(false);
+        }
+    };
+
     const submit = async (e) => {
         e.preventDefault();
 
@@ -95,19 +115,12 @@ export default function UpdateProfileInformation({ auth }) {
             phone_number: data.phone_number,
             company_name: data.company_name,
             NIP: data.NIP,
-            company_name: data.company_name,
             local_number: data.local_number,
         };
 
         try {
             const response = await axios.put(`/api/users/update`, payload);
-            if (response.data.success) {
-                triggerToast("success", response.data);
-
-                setTimeout(() => setRecentlySuccessful(false), 3000);
-            } else {
-                triggerToast("error", response.data);
-            }
+            triggerToast("success", response.data.message);
         } catch (error) {
             console.error("Error updating user:", error);
             triggerToast("error", "Błąd podczas edycji uzytkowwnika");
@@ -168,7 +181,7 @@ export default function UpdateProfileInformation({ auth }) {
                             />
                         </div>
                     </div>
-                    {auth.user.type === 1 ? (
+                    {auth.user.type === 1 || auth.user.type === 4 ? (
                         <div className="flex flex-col gap-6 w-full sm:flex-row">
                             <div className="w-full">
                                 <InputLabel htmlFor="street" value="Ulica" />

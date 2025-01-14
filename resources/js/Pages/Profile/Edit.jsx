@@ -6,10 +6,10 @@ import { Head } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
 
-export default function Edit({ auth, mustVerifyEmail, status }) {
+export default function Edit({ auth }) {
     return (
         <>
-            <Head title="Profile" />
+            <Head title="Profil" />
             <Navbar user={auth.user} />
             <div className="py-12">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
