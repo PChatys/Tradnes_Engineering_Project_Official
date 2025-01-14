@@ -374,7 +374,7 @@ class RestApiOrderController extends Controller
      */
     public function store(OrderRequest $request)
     {
-        dd($request->delivery_types , $request->all());
+        dd($request->delivery_type , $request->all()); 
         $user_session_id = Auth::id();
         if($user_session_id == $request->user_id && Client::where('user_id', $user_session_id)->exists() == true || Employee::where('user_id', $user_session_id)->exists() == true)
         {

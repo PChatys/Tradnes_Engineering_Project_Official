@@ -81,7 +81,7 @@ class OrderRequest extends FormRequest
             'zip_code' => 'required|string|max:10',
             'company_name' => 'nullable|string|max:50',
             'NIP' => 'nullable|string|max:20',
-            'delivery_types' => 'required|array'
+            'delivery_type' => 'required|array'
         ];
         
 
