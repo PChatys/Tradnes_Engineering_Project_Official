@@ -94,50 +94,19 @@ class UpdateUserDataRequest extends FormRequest
 
     public function messages()
     {
-        $user_account_type = $this->input('user_type');
+        $user_id = $this->input('id');
+        $user = User::find($user_id);
+        $user_account_type = $user->type;
+        dd($user_account_type);
         $rules= [
 
-            //'email.email' => 'E-mail musi być poprawny.',
-            //'email.unique' => 'E-mail jest już zajęty.',
             'id.required' => 'Identyfikator użytkownika jest wymagany.',
             'id.integer' => 'Identyfikator użytkownika musi być liczbą całkowitą.',
 
-
-            'password.required' => 'Hasło jest wymagane.',
-            'password.confirmed' => 'Hasła nie są takie same.',
-            'password.min' => 'Hasło musi mieć co najmniej 8 znaków.',
-
-            'name.required' => 'Imię jest wymagane.',
-            'surname.required' => 'Nazwisko jest wymagane.',
-
         ];
 
-        if ($user_account_type === 'sellers') 
-        {
-            $rules = array_merge($rules, [
+       
 
-            'company_name.required' => 'Nazwa firmy jest wymagana.',
-            
-            'street.required' => 'Ulica jest wymagana.',
-            'street.max' => 'Ulica nie może być dłuższa niż 50 znaków.',
-            'house_number.required' => 'Numer domu jest wymagany.',
-            'house_number.max' => 'Numer domu nie może być dłuższy niż 15 znaków.',
-            
-            'local_number.required' => 'Numer lokalu jest wymagany.',
-            'local_number.max' => 'Numer lokalu nie może być dłuższy niż 15 znaków.',
-            
-            'city.required' => 'Miasto jest wymagane.',
-            'city.max' => 'Miasto nie może być dłuższe niż 50 znaków.',
-            
-            'zip_code.required' => 'Kod pocztowy jest wymagany.',
-            'zip_code.max' => 'Kod pocztowy nie może być dłuższy niż 10 znaków.',
-            
-            'NIP.required' => 'NIP jest wymagany.',
-            'NIP.max' => 'NIP nie może być dłuższy niż 20 znaków.',
-            'NIP.unique' => 'NIP jest już zajęty.',
-            
-            ]);
-        }
 
         return $rules;
     }
