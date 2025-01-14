@@ -54,8 +54,6 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        Auth::logout();
-        Log::info("Tworzenie kontrolera RestApiUserArchiveController i wywołanie metody store");
         $deleteUserRequest = new UserArchiveRequest([
             'user_id' => $user->id, // Dopasowanie danych
 
@@ -76,7 +74,7 @@ class ProfileController extends Controller
 
         Log::info("Usunięcie użytkownika z bazy danych");
        
-
+        Auth::logout();
         
 
         //$user->delete();
