@@ -301,11 +301,26 @@ export default function DeliveryAndPayment({ auth }) {
                 seller_id,
                 package_id,
                 quantity,
+                price,
             });
 
             return updated;
         });
     };
+
+    useEffect(() => {
+        const totalPrice = deliveryType.reduce(
+            (sum, entry) => sum + (parseFloat(entry.price) || 0),
+            0
+        );
+        setTotalDeliveryPrice(parseFloat(totalPrice.toFixed(2)));
+    }, [deliveryType]);
+
+    useEffect(() => {
+        const combinedPrice =
+            parseFloat(totalDeliveryPrice) + parseFloat(totalProductsPrice);
+        setTotalPrice(parseFloat(combinedPrice.toFixed(2)));
+    }, [totalDeliveryPrice, totalProductsPrice]);
 
     if (loading) {
         return (
@@ -933,9 +948,7 @@ export default function DeliveryAndPayment({ auth }) {
                         </div>
                         <div className="summary-cart-item">
                             <p>Razem</p>
-                            <p className="total-price">
-                                {totalProductsPrice + totalDeliveryPrice} zł
-                            </p>
+                            <p className="total-price">{totaPrice} zł</p>
                         </div>
                         <button
                             className="buy-and-pay-button"

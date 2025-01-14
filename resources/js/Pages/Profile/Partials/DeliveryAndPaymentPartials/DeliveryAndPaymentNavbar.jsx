@@ -45,7 +45,7 @@ export default function DeliveryAndPaymentNavbar({ user }) {
                                     </button>
                                 </Dropdown.Trigger>
                                 <Dropdown.Content className="dropdown-content">
-                                    {user.email}
+                                    <p>{user.email}</p>
                                     <Dropdown.Link href={route("profile.edit")}>
                                         Profil
                                     </Dropdown.Link>
