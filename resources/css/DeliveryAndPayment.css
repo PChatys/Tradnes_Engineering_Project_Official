@@ -145,6 +145,11 @@
     margin-top: 24px;
 }
 
+.delivery-options > :nth-child(2),
+.delivery-options > :nth-child(3) {
+    margin-top: 10px;
+}
+
 .delivery-options h2 {
     font-size: 17px;
     font-weight: bolder;

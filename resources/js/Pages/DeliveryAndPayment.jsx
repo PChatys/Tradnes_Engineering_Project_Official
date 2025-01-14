@@ -519,6 +519,19 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 alt="DHL"
                                                                                 className="delivery-logo"
                                                                             />
+                                                                            <p>
+                                                                                {
+                                                                                    "  "
+                                                                                }
+                                                                                {
+                                                                                    delivery
+                                                                                        .dhl
+                                                                                        .price
+                                                                                }
+                                                                                {
+                                                                                    " zł"
+                                                                                }
+                                                                            </p>
                                                                         </label>
                                                                     )}
                                                                     {delivery
@@ -566,6 +579,19 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 alt="DPD"
                                                                                 className="delivery-logo"
                                                                             />
+                                                                            <p>
+                                                                                {
+                                                                                    "   "
+                                                                                }
+                                                                                {
+                                                                                    delivery
+                                                                                        .dpd
+                                                                                        .price
+                                                                                }
+                                                                                {
+                                                                                    " zł"
+                                                                                }
+                                                                            </p>
                                                                         </label>
                                                                     )}
                                                                     {delivery
@@ -613,6 +639,19 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 alt="FedEx"
                                                                                 className="delivery-logo"
                                                                             />
+                                                                            <p>
+                                                                                {
+                                                                                    "  "
+                                                                                }
+                                                                                {
+                                                                                    delivery
+                                                                                        .fedex
+                                                                                        .price
+                                                                                }
+                                                                                {
+                                                                                    " zł"
+                                                                                }
+                                                                            </p>
                                                                         </label>
                                                                     )}
                                                                 </div>
@@ -633,6 +672,8 @@ export default function DeliveryAndPayment({ auth }) {
                                                                     key={`${delivery.product_id}-${delivery.seller_id}`}
                                                                 >
                                                                     <p>
+                                                                        Dla
+                                                                        produktu:{" "}
                                                                         {
                                                                             delivery.name
                                                                         }
@@ -683,6 +724,19 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 alt="DHL"
                                                                                 className="delivery-logo"
                                                                             />
+                                                                            <p>
+                                                                                {
+                                                                                    "  "
+                                                                                }
+                                                                                {
+                                                                                    delivery
+                                                                                        .dhl
+                                                                                        .price
+                                                                                }
+                                                                                {
+                                                                                    " zł"
+                                                                                }
+                                                                            </p>
                                                                         </label>
                                                                     )}
                                                                     {delivery
@@ -730,6 +784,19 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 alt="DPD"
                                                                                 className="delivery-logo"
                                                                             />
+                                                                            <p>
+                                                                                {
+                                                                                    "  "
+                                                                                }
+                                                                                {
+                                                                                    delivery
+                                                                                        .dpd
+                                                                                        .price
+                                                                                }
+                                                                                {
+                                                                                    " zł"
+                                                                                }
+                                                                            </p>
                                                                         </label>
                                                                     )}
                                                                     {delivery
@@ -777,6 +844,19 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 alt="FedEx"
                                                                                 className="delivery-logo"
                                                                             />
+                                                                            <p>
+                                                                                {
+                                                                                    "  "
+                                                                                }
+                                                                                {
+                                                                                    delivery
+                                                                                        .fedex
+                                                                                        .price
+                                                                                }
+                                                                                {
+                                                                                    " zł"
+                                                                                }
+                                                                            </p>
                                                                         </label>
                                                                     )}
                                                                 </div>
