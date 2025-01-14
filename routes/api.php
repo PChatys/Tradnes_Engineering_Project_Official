@@ -19,6 +19,7 @@ use App\Http\Controllers\API\RestApiSellerRatingController;
 use App\Http\Controllers\API\RestApiOrderController;
 use App\Http\Controllers\API\RestApiConditionsForAwardingPointsController;
 use App\Http\Controllers\API\RestApiDeliveryController;
+use App\Http\Controllers\API\RestApiEmployeeController;
 use App\Http\Controllers\API\RestApiOrderArchiveController;
 use App\Http\Controllers\API\RestApiShippingAddressListController;
 use App\Http\Controllers\API\RestApiFavoriteController;
@@ -72,7 +73,7 @@ Route::middleware('guest')->group(function () {
 
         //Cliets
         Route::middleware(['web', 'auth.employee'])->get('/clients/list', [ClientsController::class, 'index']); // List clients
-        Route::middleware(['web', 'auth.client'])->get('/clients/show_user_id', [ClientsController::class, 'showClients']); // Show client by user_id
+        Route::get('/clients/show_user_id', [ClientsController::class, 'showClients']); // Show client by user_id
         
         //Sellers [ Security done]
         Route::middleware(['web', 'auth.employee'])->get('/sellers/list', [RestApiSellerController::class, 'index']); // List sellers
@@ -83,6 +84,7 @@ Route::middleware('guest')->group(function () {
 
         //Employee
         Route::post('/employee/register', [UserController::class, 'NewRegisterEmployee']); // Register employee
+        Route::get('/employee/show_user_id', [RestApiEmployeeController::class, 'showEmployee']); // List employee
         
 
 

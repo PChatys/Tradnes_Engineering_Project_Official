@@ -59,7 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail
         //Relation one to many
         public function product_rating()
         {
-            return $this->hasMany(Product_Rating::class, 'user_id' , 'id');
+            return $this->hasMany(Product_Rating::class, 'id' , 'user_id');
         }
         public function client() 
         {

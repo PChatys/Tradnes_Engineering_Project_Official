@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Client;
 use Illuminate\Http\Request;
 use App\Http\Requests\ClientIDRequest;
+use App\Http\Requests\UserIDRequest;
+use App\Models\User;
 
 class ClientsController extends Controller
 {
@@ -24,22 +26,26 @@ class ClientsController extends Controller
     }
 
 
-    public function showClients(ClientIDRequest $request)
+    public function showClients(UserIDRequest $request)
     {
+
+        if(Client::where('user_id', $request->user_id)->exists()==false)
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Klient nie istnieje w bazie danych o podanym user_id!'], JSON_UNESCAPED_UNICODE,404);
+        }
+            
+
         $data = $request->validated();
 
-        $user = Client::with([
-            'company', 
-            'user' => function ($query) 
-            {
-                $query->select('id'); 
-            }
+        $user = User::with([
+            'client.company', 
+            'client'
         
-        ])->where('client_id', $data['client_id'])->first();
+        ])->where('id', $data['user_id'])->first();
 
         if($user === null)
         {
-            return $responseContent = json_encode(['success' => false,'message' => 'Sprzedawca nie istnieje w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+            return $responseContent = json_encode(['success' => false,'message' => 'Klient nie istnieje w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
         }
 
         return response()->json([
