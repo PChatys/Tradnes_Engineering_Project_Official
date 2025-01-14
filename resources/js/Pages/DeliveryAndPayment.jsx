@@ -23,6 +23,7 @@ export default function DeliveryAndPayment({ auth }) {
     const [paymentType, setPaymentType] = useState(null);
     const [isProcessing, setIsProcessing] = useState(false);
     const [availableDelivery, setAvailableDelivery] = useState(null);
+    const [selectedDelivery, setSelectedDelivery] = useState(null);
 
     const displayed = new Set();
 
@@ -289,12 +290,7 @@ export default function DeliveryAndPayment({ auth }) {
         setDeliveryType((prev) => {
             const updated = prev.filter(
                 (entry) =>
-                    !(
-                        entry.seller_id === seller_id &&
-                        entry.name === name &&
-                        entry.product_id === product_id &&
-                        entry.package_id === package_id
-                    )
+                    !(entry.seller_id === seller_id && entry.name === name)
             );
 
             updated.push({
@@ -482,7 +478,19 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .dhl
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label className="delivery-option">
+                                                                        <label
+                                                                            className={`delivery-option ${
+                                                                                selectedDelivery ===
+                                                                                "DHL1"
+                                                                                    ? "selected"
+                                                                                    : ""
+                                                                            }`}
+                                                                            onClick={() => {
+                                                                                setSelectedDelivery(
+                                                                                    "DHL1"
+                                                                                );
+                                                                            }}
+                                                                        >
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
@@ -517,7 +525,19 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .dpd
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label className="delivery-option">
+                                                                        <label
+                                                                            className={`delivery-option ${
+                                                                                selectedDelivery ===
+                                                                                "DPD1"
+                                                                                    ? "selected"
+                                                                                    : ""
+                                                                            }`}
+                                                                            onClick={() => {
+                                                                                setSelectedDelivery(
+                                                                                    "DPD1"
+                                                                                );
+                                                                            }}
+                                                                        >
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
@@ -552,7 +572,19 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .fedex
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label className="delivery-option">
+                                                                        <label
+                                                                            className={`delivery-option ${
+                                                                                selectedDelivery ===
+                                                                                "FEDEX1"
+                                                                                    ? "selected"
+                                                                                    : ""
+                                                                            }`}
+                                                                            onClick={() => {
+                                                                                setSelectedDelivery(
+                                                                                    "FEDEX1"
+                                                                                );
+                                                                            }}
+                                                                        >
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
@@ -610,7 +642,19 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .dhl
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label className="delivery-option">
+                                                                        <label
+                                                                            className={`delivery-option ${
+                                                                                selectedDelivery ===
+                                                                                `DHL2-${delivery.seller_id}-${delivery.product_id}`
+                                                                                    ? "selected"
+                                                                                    : ""
+                                                                            }`}
+                                                                            onClick={() => {
+                                                                                setSelectedDelivery(
+                                                                                    `DHL2-${delivery.seller_id}-${delivery.product_id}`
+                                                                                );
+                                                                            }}
+                                                                        >
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.product_id}`} // Unique name for radio group
@@ -645,7 +689,19 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .dpd
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label className="delivery-option">
+                                                                        <label
+                                                                            className={`delivery-option ${
+                                                                                selectedDelivery ===
+                                                                                `DPD2-${delivery.seller_id}-${delivery.product_id}`
+                                                                                    ? "selected"
+                                                                                    : ""
+                                                                            }`}
+                                                                            onClick={() => {
+                                                                                setSelectedDelivery(
+                                                                                    `DPD2-${delivery.seller_id}-${delivery.product_id}`
+                                                                                );
+                                                                            }}
+                                                                        >
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.product_id}`} // Unique name for radio group
@@ -680,7 +736,19 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .fedex
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label className="delivery-option">
+                                                                        <label
+                                                                            className={`delivery-option ${
+                                                                                selectedDelivery ===
+                                                                                `FEDEX2-${delivery.seller_id}-${delivery.product_id}`
+                                                                                    ? "selected"
+                                                                                    : ""
+                                                                            }`}
+                                                                            onClick={() => {
+                                                                                setSelectedDelivery(
+                                                                                    `FEDEX2-${delivery.seller_id}-${delivery.product_id}`
+                                                                                );
+                                                                            }}
+                                                                        >
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.product_id}`} // Unique name for radio group
@@ -718,14 +786,6 @@ export default function DeliveryAndPayment({ auth }) {
                                                         return null;
                                                     }
                                                 )}
-
-                                                <pre>
-                                                    {JSON.stringify(
-                                                        deliveryType,
-                                                        null,
-                                                        2
-                                                    )}
-                                                </pre>
                                             </div>
                                         </div>
                                     ))}

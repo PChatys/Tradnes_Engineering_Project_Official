@@ -183,6 +183,10 @@
     justify-content: center;
 }
 
+.delivery-options input[type="radio"] {
+    display: none;
+}
+
 @media (max-width: 768px) {
     .delivery-cart {
         border-radius: 0;
