@@ -8,6 +8,10 @@ use App\Models\Seller;
 use App\Models\Company;
 use Illuminate\Http\Request;
 use App\Http\Requests\SellerIDRequest;
+use Illuminate\Support\Facades\Auth;
+use App\Models\User;
+use App\Models\Employee;
+
 
 class RestApiSellerController extends Controller
 {
@@ -83,6 +87,47 @@ class RestApiSellerController extends Controller
         
     }
 
+
+    public function showUserbyUserID(UserIDRequest $request)
+    {
+
+        $user_session_id = Auth::id();
+
+        
+        if($user_session_id == $request->user_id && Seller::where('user_id', $request->user_id)->exists() || Employee::where('user_id', $user_session_id)->exists())
+        {
+                
+            
+            if(Seller::where('user_id', $request->user_id)->exists()==false )
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Sprzedawca nie istnieje w bazie danych o podanym user_id!'], JSON_UNESCAPED_UNICODE,404);
+            }
+                
+            $data = $request->validated();
+
+            $user = User::with([
+                'seller.company', 
+                'seller'
+            
+            ])->where('id', $data['user_id'])->first();
+
+            if($user === null)
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Sprzedawca nie istnieje w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'seller' => $user,
+                'company' => $user->company,
+            ]);
+        }
+        else
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Odmowa dostępu do danych Sprzedawca!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        
+    }
     
    
 

@@ -62,7 +62,7 @@ Route::middleware('guest')->group(function () {
         //Users
         Route::middleware(['web', 'auth.employee' ])->get('/users/list', [UserController::class, 'index']);  // List users
         ////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        Route::middleware(['web', 'auth.all'])->delete('/users/delete/', [RestApiUserArchiveController::class, 'store']); // Delete user  // Delete user and add user to archive_users table
+        Route::delete('/users/delete/', [RestApiUserArchiveController::class, 'store']); // Delete user  // Delete user and add user to archive_users table middleware(['web', 'auth.all'])
         Route::middleware(['web', 'auth.all'])->put('/users/update', [UserController::class, 'update']);// Update user (Univesal update data in clients table and sellers table) || Aktualizacja uzytkownikow w tabeeli archiwum uzytkownikow
         Route::middleware(['web', 'auth.all'])->patch('/users/update/{id}', [UserController::class, 'update']); // Update user
 
@@ -79,7 +79,8 @@ Route::middleware('guest')->group(function () {
         Route::middleware(['web', 'auth.employee'])->get('/sellers/list', [RestApiSellerController::class, 'index']); // List sellers
         ##[ No security]
         Route::get('/sellers/show', [RestApiSellerController::class, 'show']); // Show seller by user_id
-        Route::middleware(['web', 'auth.seller'])->get('/sellers/show_user_id', [RestApiSellerController::class, 'showUser']); // Show user_id by seller_id
+        Route::middleware(['web', 'auth.seller'])->get('/sellers/show_user_id', [RestApiSellerController::class, 'showUser']); // Show seller with user_id
+        Route::middleware(['web', 'auth.employee_and_seller'])->get('/sellers/show_seller_by_user_id', [RestApiSellerController::class, 'showUserbyUserID']); // Show seller by seller_id
 
 
         //Employee
