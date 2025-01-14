@@ -40,7 +40,7 @@ class RestApiUserArchiveController extends Controller
      */
     public function store(UserArchiveRequest $request)
     {
-        $user_session_id = 24;//Auth::id();
+        $user_session_id = Auth::id();
         $name = '';
         $surname = '';
         $email = '';
@@ -51,12 +51,37 @@ class RestApiUserArchiveController extends Controller
             
                 $data = $request->validated();
                 $user_id = $data['user_id'];
-                $user = User::find($user_id)->first();
+                $user = User::where('id' , $user_id)->first();
+                
                 if($user == null)
                 {
                     return response()->json(['success' => false, 'message' => 'Nie znaleziono użytkownika'], 404, [], JSON_UNESCAPED_UNICODE);
                 }
 
+
+               //dd(Detail_Order::where('user_id', $user_id)->whereNotIn('order_status', ['Zamówienie anulowane', 'Zamówienie dostarczone' , 'Płatność anulowana'])->exists());
+                
+                if($user->type==1 && Detail_Order::where('user_id', $user_id)->whereNotIn('order_status', ['Zamówienie anulowane', 'Zamówienie dostarczone' , 'Płatność anulowana'])->exists())
+                {
+                    return response()->json(['success' => false, 'message' => 'Nie można usunąć konta klienta, ponieważ ma on zamówienia!'], 403, [], JSON_UNESCAPED_UNICODE);
+                }
+
+                //dodac jeszcze warunek jak sprzedawca bedzie mogl wyplacac swoje zamowienia
+                elseif($user->type==2 && Order_Seller::where('seller_id',$user->seller_id)->whereNotIn('order_status', ['Zamówienie anulowane', 'Zamówienie dostarczone' , 'Płatność anulowana'])->exists())
+                {
+                    return response()->json(['success' => false,'message' => 'Nie można usunąć konta sprzedawcy, ponieważ ma on zamówienia!'], 403, [], JSON_UNESCAPED_UNICODE);
+                }
+
+                elseif($user->type==3)
+                {
+                    if(Detail_Order::where('user_id', $user_id)->whereNotIn('order_status', ['Zamówienie anulowane', 'Zamówienie dostarczone' , 'Płatność anulowana'])->exists() || Order_Seller::where('seller_id',$user->seller_id)->whereNotIn('order_status', ['Zamówienie anulowane', 'Zamówienie dostarczone' , 'Płatność anulowana'])->exists())
+                    {
+                        return response()->json(['success' => false,'message' => 'Nie można usunąć konta seller&clients, ponieważ ma on zamówienia!'], 403, [], JSON_UNESCAPED_UNICODE);
+                    }
+                }
+
+
+                dd("koniec");
                 if($user->type==1)
                 {
                     $user = User::where('id',$user_id)->with('client')->first();
