@@ -29,7 +29,6 @@ export default function DeliveryAndPayment({ auth }) {
 
     const maxPayment = 15000;
 
-
     const triggerToast = (type, message) => {
         setToastType(null);
         setToastMessage("");
@@ -542,26 +541,15 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 className="delivery-logo"
                                                                             />
                                                                             <p>
-                                                                                {
-                                                                                    delivery
-                                                                                        .dhl
-                                                                                        .quantity+" x "
-                                                                                }
+                                                                                {delivery
+                                                                                    .dhl
+                                                                                    .quantity +
+                                                                                    " x "}
                                                                                 {
                                                                                     delivery
                                                                                         .dhl
                                                                                         .price
                                                                                 }
-                                                                                {(
-                                                                                            delivery
-                                                                                            .dhl
-                                                                                            .price *
-                                                                                            delivery
-                                                                                            .dhl
-                                                                                            .quantity 
-                                                                                        ).toFixed(
-                                                                                            2
-                                                                                        )}
                                                                                 {
                                                                                     " zł"
                                                                                 }
@@ -617,26 +605,16 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 className="delivery-logo"
                                                                             />
                                                                             <p>
-                                                                                {
-                                                                                    delivery
-                                                                                        .dpd
-                                                                                        .quantity+" x "
-                                                                                }
+                                                                                {delivery
+                                                                                    .dpd
+                                                                                    .quantity +
+                                                                                    " x "}
+
                                                                                 {
                                                                                     delivery
                                                                                         .dpd
                                                                                         .price
                                                                                 }
-                                                                                {(
-                                                                                            delivery
-                                                                                            .dpd
-                                                                                            .price *
-                                                                                            delivery
-                                                                                            .dpd
-                                                                                            .quantity 
-                                                                                        ).toFixed(
-                                                                                            2
-                                                                                        )}
                                                                                 {
                                                                                     " zł"
                                                                                 }
@@ -692,26 +670,15 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 className="delivery-logo"
                                                                             />
                                                                             <p>
-                                                                                 {
-                                                                                    delivery
-                                                                                        .fedex
-                                                                                        .quantity+" x "
-                                                                                }
+                                                                                {delivery
+                                                                                    .fedex
+                                                                                    .quantity +
+                                                                                    " x "}
                                                                                 {
                                                                                     delivery
                                                                                         .fedex
                                                                                         .price
                                                                                 }
-                                                                                {(
-                                                                                            delivery
-                                                                                            .fedex
-                                                                                            .price *
-                                                                                            delivery
-                                                                                            .fedex
-                                                                                            .quantity 
-                                                                                        ).toFixed(
-                                                                                            2
-                                                                                        )}
                                                                                 {
                                                                                     " zł"
                                                                                 }
@@ -792,27 +759,16 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 className="delivery-logo"
                                                                             />
                                                                             <p>
+                                                                                {delivery
+                                                                                    .dhl
+                                                                                    .quantity +
+                                                                                    " x "}
 
-                                                                                 {
-                                                                                    delivery
-                                                                                        .dhl
-                                                                                        .quantity+" x "
-                                                                                }
                                                                                 {
                                                                                     delivery
                                                                                         .dhl
                                                                                         .price
                                                                                 }
-                                                                                {(
-                                                                                            delivery
-                                                                                            .dhl
-                                                                                            .price *
-                                                                                            delivery
-                                                                                            .dhl
-                                                                                            .quantity 
-                                                                                        ).toFixed(
-                                                                                            2
-                                                                                        )}
                                                                                 {
                                                                                     " zł"
                                                                                 }
@@ -868,27 +824,16 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 className="delivery-logo"
                                                                             />
                                                                             <p>
- 
-                                                                                 {
-                                                                                    delivery
-                                                                                        .dpd
-                                                                                        .quantity+" x "
-                                                                                }
+                                                                                {delivery
+                                                                                    .dpd
+                                                                                    .quantity +
+                                                                                    " x "}
+
                                                                                 {
                                                                                     delivery
                                                                                         .dpd
                                                                                         .price
                                                                                 }
-                                                                                {(
-                                                                                            delivery
-                                                                                            .dpd
-                                                                                            .price *
-                                                                                            delivery
-                                                                                            .dpd
-                                                                                            .quantity 
-                                                                                        ).toFixed(
-                                                                                            2
-                                                                                        )}
                                                                                 {
                                                                                     " zł"
                                                                                 }
@@ -944,27 +889,16 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 className="delivery-logo"
                                                                             />
                                                                             <p>
+                                                                                {delivery
+                                                                                    .fedex
+                                                                                    .quantity +
+                                                                                    " x "}
 
-                                                                                 {
-                                                                                    delivery
-                                                                                        .fedex
-                                                                                        .quantity+" x "
-                                                                                }
                                                                                 {
                                                                                     delivery
                                                                                         .fedex
                                                                                         .price
                                                                                 }
-                                                                                {(
-                                                                                            delivery
-                                                                                            .fedex
-                                                                                            .price *
-                                                                                            delivery
-                                                                                            .fedex
-                                                                                            .quantity 
-                                                                                        ).toFixed(
-                                                                                            2
-                                                                                        )}
                                                                                 {
                                                                                     " zł"
                                                                                 }
@@ -1032,18 +966,20 @@ export default function DeliveryAndPayment({ auth }) {
                             </button>
 
                             {/* //Cash */}
-                            {totaPrice < maxPayment ? (                            
+                            {totaPrice < maxPayment ? (
                                 <button
                                     className={`payment-option ${
-                                        paymentType === "Gotówka" ? "selected" : ""
+                                        paymentType === "Gotówka"
+                                            ? "selected"
+                                            : ""
                                     }`}
                                     value="cash"
                                     type="button"
                                     onClick={() => setPaymentType("Gotówka")}
-                            >
-                                Płatność za pobraniem
-                            </button>):null}
-
+                                >
+                                    Płatność za pobraniem
+                                </button>
+                            ) : null}
                         </div>
                     </div>
                 </div>

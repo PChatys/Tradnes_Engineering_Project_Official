@@ -5,8 +5,8 @@ import Loading from "@/Components/Loading";
 export default function AddressesList({
     userId,
     onEditAddress,
-    setdeliveryAddress,
-    setAddressCount, // Otrzymuje funkcję z AddressPanel
+    setDeliveryAddress, // Poprawiona nazwa funkcji
+    setAddressCount,
 }) {
     const [loading, setLoading] = useState(true);
     const [addresses, setAddresses] = useState([]);
@@ -23,10 +23,16 @@ export default function AddressesList({
             );
             if (response.data.success) {
                 setAddresses(response.data.data);
-                setAddressCount(response.data.data.length); // Aktualizuje liczbę adresów
+                setAddressCount(response.data.data.length);
+                if (response.data.data.length > 0) {
+                    setSelectedAddressId(
+                        response.data.data[0].shipping_address_id
+                    );
+                    setDeliveryAddress(response.data.data[0]); // Ustaw pierwszy adres jako domyślny
+                }
             } else {
                 setAddresses([]);
-                setAddressCount(0); // Ustaw 0, jeśli brak adresów
+                setAddressCount(0);
             }
             setLoading(false);
         } catch (error) {
@@ -54,7 +60,17 @@ export default function AddressesList({
                             (address) =>
                                 address.shipping_address_id !== addressId
                         );
-                        setAddressCount(updatedAddresses.length); // Aktualizuje liczbę adresów po usunięciu
+                        setAddressCount(updatedAddresses.length);
+                        if (updatedAddresses.length > 0) {
+                            const newDefaultAddress = updatedAddresses[0];
+                            setSelectedAddressId(
+                                newDefaultAddress.shipping_address_id
+                            );
+                            setDeliveryAddress(newDefaultAddress); // Ustaw nowy domyślny adres
+                        } else {
+                            setSelectedAddressId(null);
+                            setDeliveryAddress(null);
+                        }
                         return updatedAddresses;
                     });
                 } else {
@@ -67,8 +83,8 @@ export default function AddressesList({
     };
 
     const handleSelectAddressClick = (address) => {
-        setdeliveryAddress(address); // Ustaw wybrany adres
-        setSelectedAddressId(address.shipping_address_id); // Ustaw wybrany ID adresu
+        setSelectedAddressId(address.shipping_address_id); // Ustaw zaznaczony adres
+        setDeliveryAddress(address); // Aktualizuj adres w RecipientCart
     };
 
     return (

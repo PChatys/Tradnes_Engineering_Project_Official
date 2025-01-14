@@ -9,7 +9,7 @@ import "../../../css/AddressPanel.css";
 export default function AddressPanel({
     closeModal,
     userId,
-    setdeliveryAddress,
+    setDeliveryAddress,
 }) {
     const [showForm, setShowForm] = useState(false);
     const [editingAddress, setEditingAddress] = useState(null);
@@ -59,7 +59,7 @@ export default function AddressPanel({
                     <AddressesList
                         userId={userId}
                         onEditAddress={handleEditAddressClick}
-                        setdeliveryAddress={setdeliveryAddress}
+                        setDeliveryAddress={setDeliveryAddress}
                         setAddressCount={setAddressCount} // Przekazanie funkcji do ustawienia liczby adresów
                     />
                 )}

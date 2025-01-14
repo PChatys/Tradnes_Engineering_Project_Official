@@ -35,18 +35,9 @@ export default function AddAddressForm({ onClose, userId }) {
                 "/api/shipping_address/add",
                 formData
             );
-
-            if (response.data.success) {
-                setSuccessMessage("Adres został dodany!");
-                setErrorMessage("");
-                onClose();
-            } else {
-                setErrorMessage(response.data.message);
-                setSuccessMessage("");
-            }
+            onClose();
         } catch (error) {
-            setErrorMessage("Wystąpił błąd przy dodawaniu adresu.");
-            setSuccessMessage("");
+            onClose();
         }
     };
 
