@@ -72,6 +72,7 @@ Route::middleware('guest')->group(function () {
 
         //Cliets
         Route::middleware(['web', 'auth.employee'])->get('/clients/list', [ClientsController::class, 'index']); // List clients
+        Route::middleware(['web', 'auth.client'])->get('/clients/show_user_id', [ClientsController::class, 'showClients']); // Show client by user_id
         
         //Sellers [ Security done]
         Route::middleware(['web', 'auth.employee'])->get('/sellers/list', [RestApiSellerController::class, 'index']); // List sellers

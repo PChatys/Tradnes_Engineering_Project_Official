@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ClientIDRequest;
 use App\Http\Requests\RegisterEmployeeRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\UpdateUserDataRequest;
@@ -238,6 +239,34 @@ class UserController extends Controller
 
 
 
+    }
+
+
+
+    public function showClients(ClientIDRequest $request)
+    {
+        $data = $request->validated();
+
+        $user = Client::with([
+            'company', 
+            'user' => function ($query) 
+            {
+                $query->select('id'); 
+            }
+        
+        ])->where('client_id', $data['client_id'])->first();
+
+        if($user === null)
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Sprzedawca nie istnieje w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'client' => $user,
+            'company' => $user->company,
+        ]);
+        
     }
 
     /**
