@@ -288,7 +288,16 @@ class RestApiOrderArchiveController extends Controller
             Log::info('Zarchiwizowano produkt o id: '.$items->product->product_id.' w zamówieniu o id: '.$data['order_id'] . 'product_archive_id: '.$ordered_items->product_archive_id);
         }
         
-        if($order->delivery->isNotEmpty()){ $order->delivery->delete(); }
+        // if($order->delivery->isNotEmpty()){
+        //      $order->delivery->delete(); 
+            
+        //     }
+
+        if ($order->delivery->isNotEmpty()) {
+            foreach ($order->delivery as $delivery) {
+                $delivery->delete();
+            }
+        }
         
         $order->delete();
         return $responseContent = json_encode(['success' => true,'message' => 'Zamówienie numer: '.$data['order_id'].' zostało zarchiwizowane!'], JSON_UNESCAPED_UNICODE,200);
@@ -312,7 +321,7 @@ class RestApiOrderArchiveController extends Controller
         $product_archive = Product_Archive::with('image_archive')
         ->where('updated_at', '<=', $product->updated_at->toDateTimeString()) // ->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
 
-        ->whereRaw('LOWER(REPLACE(TRIM(name), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product->name))])
+        //->whereRaw('LOWER(REPLACE(TRIM(name), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product->name))])
         ->whereRaw('price = ?', [trim($product->price)])
         ->whereRaw('LOWER(TRIM(condition)) = ?', [strtolower(trim($product->condition))])
         ->whereRaw('LOWER(TRIM(category_name)) = ?', [strtolower(trim($product->category->name))])
@@ -409,7 +418,7 @@ class RestApiOrderArchiveController extends Controller
             ->where('created_at', '<=', $product->created_at->toDateTimeString())
             ->where('updated_at', '<=', $product->updated_at->toDateTimeString()) 
             
-            ->whereRaw('LOWER(REPLACE(TRIM(name), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->name))])
+            //->whereRaw('LOWER(REPLACE(TRIM(name), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->name))])
             ->whereRaw('LOWER(TRIM(condition)) = ?', [strtolower(trim($product_active->condition))])
             ->whereRaw('LOWER(TRIM(category_name)) = ?', [strtolower(trim($product_active->category->name))])
             ->whereRaw('LOWER(TRIM(company_name)) = ?', [strtolower(trim($product_active->seller->company->name))])
@@ -427,7 +436,7 @@ class RestApiOrderArchiveController extends Controller
             ->where('created_at', '>=', $product->created_at->toDateTimeString())
 
             ->where('updated_at', '<=', $product->updated_at->toDateTimeString()) // ->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
-            ->whereRaw('LOWER(REPLACE(TRIM(name), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->name))])
+            //->whereRaw('LOWER(REPLACE(TRIM(name), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->name))])
             ->whereRaw('LOWER(TRIM(condition)) = ?', [strtolower(trim($product_active->condition))])
             ->whereRaw('LOWER(TRIM(category_name)) = ?', [strtolower(trim($product_active->category->name))])
             ->whereRaw('LOWER(TRIM(company_name)) = ?', [strtolower(trim($product_active->seller->company->name))])

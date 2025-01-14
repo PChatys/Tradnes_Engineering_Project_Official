@@ -64,7 +64,7 @@ class ProfileController extends Controller
 
           
         // Sprawdzamy, czy odpowiedź ma kod 403
-        if ($response->getStatusCode() === 403) {
+        if ($response->getStatusCode() === 403 || $response->getStatusCode() === 404) {
             
             $message = $response->getData()->message ?? 'Wystąpił błąd podczas próby usunięcia konta.';
             
@@ -76,12 +76,11 @@ class ProfileController extends Controller
        
         Auth::logout();
         
-
         //$user->delete();
-
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return Redirect::to('/');
+        //return Redirect::to('/'); // To było oryginalnie
+        return Redirect::to('/')->with('success', 'Konto zostało pomyślnie usunięte.');
     }
 }

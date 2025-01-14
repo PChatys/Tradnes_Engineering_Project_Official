@@ -144,26 +144,26 @@ class RestApiUserArchiveController extends Controller
 
                         $favorite_exists = Favorite::where('client_id', $user->client->client_id)->exists();
                         if ($favorite_exists) {
-                            $delete_favorite = Favorite::where('client_id', $user->client->client_id)->delete();
+                            Favorite::where('client_id', $user->client->client_id)->delete();
                         }
 
                         // 'Prize_Used'
                         $prizes_used_exists = Prize_Used::where('client_id', $user->client->client_id)->exists();
                         if ($prizes_used_exists) {
-                            $delete_prizes_used = Prize_Used::where('client_id', $user->client->client_id)->delete();
+                            Prize_Used::where('client_id', $user->client->client_id)->delete();
                         }
 
                         // 'Point'
                         $points_exists = Point::where('client_id', $user->client->client_id)->exists();
                         if ($points_exists) {
-                            $delete_points = Point::where('client_id', $user->client->client_id)->delete();
+                            Point::where('client_id', $user->client->client_id)->delete();
                         }
 
                         // 'Shipping_Address_List'
                         $shipping_address_exists = Shipping_Address_List::where('user_id', $user_id)->exists();
                         if ($shipping_address_exists) {
                             
-                            $delete_shipping_address = Shipping_Address_List::where('user_id', $user_id)->delete();
+                            Shipping_Address_List::where('user_id', $user_id)->delete();
                         }
                         
                     }
@@ -179,8 +179,8 @@ class RestApiUserArchiveController extends Controller
                             foreach($delete_product as $product)
                             {
                                 
-                                $delete_raiting = Product_Rating::where('product_id',$product->product_id)->delete();
-                                $delete_image = Image_Product::where('product_id',$product->product_id)->delete();
+                                Product_Rating::where('product_id',$product->product_id)->delete();
+                                Image_Product::where('product_id',$product->product_id)->delete();
                                 $product->delete();
                             }
                         }
@@ -188,19 +188,19 @@ class RestApiUserArchiveController extends Controller
                         // 'Seller_Rating'
                         $seller_rating_exists = Seller_Rating::where('seller_id', $user->seller->seller_id)->exists();
                         if ($seller_rating_exists) {
-                            $delete_seller_raiting = Seller_Rating::where('seller_id', $user->seller->seller_id)->delete();
+                           Seller_Rating::where('seller_id', $user->seller->seller_id)->delete();
                         }
 
                         // 'Order_Seller'
                         $order_seller_exists = Order_Seller::where('seller_id', $user->seller->seller_id)->exists();
                         if ($order_seller_exists) {
-                            $delete_order_seller = Order_Seller::where('seller_id', $user->seller->seller_id)->delete();
+                            Order_Seller::where('seller_id', $user->seller->seller_id)->delete();
                         }
 
                         // 'Conditions_For_Awarding_Points'
                         $conditions_for_awarding_points_exists = Conditions_For_Awarding_Points::where('seller_id', $user->seller->seller_id)->exists();
                         if ($conditions_for_awarding_points_exists) {
-                            $delete_conditions_for_awarding_points = Conditions_For_Awarding_Points::where('seller_id', $user->seller->seller_id)->delete();
+                            Conditions_For_Awarding_Points::where('seller_id', $user->seller->seller_id)->delete();
                         }
 
                         // 'Prize'
@@ -209,11 +209,11 @@ class RestApiUserArchiveController extends Controller
                         {
                             foreach($prize_exists as $prize)
                             {
-                                $delete_prizes_used = Prize_Used::where('prize_id',$prize->prize_id)->delete();
+                                Prize_Used::where('prize_id',$prize->prize_id)->delete();
                                 $prize->delete();
                             }
                         
-                            $delete_prize = Prize::where('seller_id', $user->seller->seller_id)->delete();
+                            Prize::where('seller_id', $user->seller->seller_id)->delete();
                         }
                         
                              
@@ -228,7 +228,7 @@ class RestApiUserArchiveController extends Controller
                     $surname = $remember_send_data->employee->surname;
                     $email = $remember_send_data->email;
                     $created_at = $remember_send_data->created_at;
-                    $delete_employee = Employee::where('user_id',$user_id)->delete();
+                    Employee::where('user_id',$user_id)->delete();
                 }
 
                 
