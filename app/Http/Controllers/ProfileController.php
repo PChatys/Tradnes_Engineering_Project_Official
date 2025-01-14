@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\API\RestApiUserArchiveController;
 use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Http\Requests\UserArchiveRequest;
 
 class ProfileController extends Controller
 {
@@ -53,7 +55,15 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        $user->delete();
+        $deleteUserRequest = new UserArchiveRequest([
+            'user_id' => $user->id, // Dopasowanie danych
+
+        ]);
+
+        $delete_user = new RestApiUserArchiveController();
+        $delete_user->store($deleteUserRequest);
+
+        //$user->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
