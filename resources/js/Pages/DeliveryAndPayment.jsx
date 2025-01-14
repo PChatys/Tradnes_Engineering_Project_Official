@@ -23,7 +23,6 @@ export default function DeliveryAndPayment({ auth }) {
     const [paymentType, setPaymentType] = useState(null);
     const [isProcessing, setIsProcessing] = useState(false);
     const [availableDelivery, setAvailableDelivery] = useState(null);
-    const [selectedDelivery, setSelectedDelivery] = useState(null);
 
     const displayed = new Set();
 
@@ -496,23 +495,12 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .dhl
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label
-                                                                            className={`delivery-option ${
-                                                                                selectedDelivery ===
-                                                                                "DHL1"
-                                                                                    ? "selected"
-                                                                                    : ""
-                                                                            }`}
-                                                                            onClick={() => {
-                                                                                setSelectedDelivery(
-                                                                                    "DHL1"
-                                                                                );
-                                                                            }}
-                                                                        >
+                                                                        <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
                                                                                 value="DHL"
+                                                                                required
                                                                                 onChange={() =>
                                                                                     handleDeliveryType(
                                                                                         delivery.name,
@@ -533,50 +521,41 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                     )
                                                                                 }
                                                                             />
-                                                                            <img
-                                                                                src={
-                                                                                    logos.dhl
-                                                                                }
-                                                                                alt="DHL"
-                                                                                className="delivery-logo"
-                                                                            />
-                                                                            <p>
-                                                                                {delivery
-                                                                                    .dhl
-                                                                                    .quantity +
-                                                                                    " x "}
-                                                                                {
-                                                                                    delivery
+                                                                            <div className="custom-radio">
+                                                                                <img
+                                                                                    src={
+                                                                                        logos.dhl
+                                                                                    }
+                                                                                    alt="DHL"
+                                                                                    className="delivery-logo"
+                                                                                />
+                                                                                <p>
+                                                                                    {delivery
                                                                                         .dhl
-                                                                                        .price
-                                                                                }
-                                                                                {
-                                                                                    " zł"
-                                                                                }
-                                                                            </p>
+                                                                                        .quantity +
+                                                                                        " x "}
+                                                                                    {
+                                                                                        delivery
+                                                                                            .dhl
+                                                                                            .price
+                                                                                    }
+                                                                                    {
+                                                                                        " zł"
+                                                                                    }
+                                                                                </p>
+                                                                            </div>
                                                                         </label>
                                                                     )}
                                                                     {delivery
                                                                         .dpd
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label
-                                                                            className={`delivery-option ${
-                                                                                selectedDelivery ===
-                                                                                "DPD1"
-                                                                                    ? "selected"
-                                                                                    : ""
-                                                                            }`}
-                                                                            onClick={() => {
-                                                                                setSelectedDelivery(
-                                                                                    "DPD1"
-                                                                                );
-                                                                            }}
-                                                                        >
+                                                                        <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
                                                                                 value="DPD"
+                                                                                required
                                                                                 onChange={() =>
                                                                                     handleDeliveryType(
                                                                                         delivery.name,
@@ -597,51 +576,42 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                     )
                                                                                 }
                                                                             />
-                                                                            <img
-                                                                                src={
-                                                                                    logos.dpd
-                                                                                }
-                                                                                alt="DPD"
-                                                                                className="delivery-logo"
-                                                                            />
-                                                                            <p>
-                                                                                {delivery
-                                                                                    .dpd
-                                                                                    .quantity +
-                                                                                    " x "}
-
-                                                                                {
-                                                                                    delivery
+                                                                            <div className="custom-radio">
+                                                                                <img
+                                                                                    src={
+                                                                                        logos.dpd
+                                                                                    }
+                                                                                    alt="DPD"
+                                                                                    className="delivery-logo"
+                                                                                />
+                                                                                <p>
+                                                                                    {delivery
                                                                                         .dpd
-                                                                                        .price
-                                                                                }
-                                                                                {
-                                                                                    " zł"
-                                                                                }
-                                                                            </p>
+                                                                                        .quantity +
+                                                                                        " x "}
+
+                                                                                    {
+                                                                                        delivery
+                                                                                            .dpd
+                                                                                            .price
+                                                                                    }
+                                                                                    {
+                                                                                        " zł"
+                                                                                    }
+                                                                                </p>
+                                                                            </div>
                                                                         </label>
                                                                     )}
                                                                     {delivery
                                                                         .fedex
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label
-                                                                            className={`delivery-option ${
-                                                                                selectedDelivery ===
-                                                                                "FEDEX1"
-                                                                                    ? "selected"
-                                                                                    : ""
-                                                                            }`}
-                                                                            onClick={() => {
-                                                                                setSelectedDelivery(
-                                                                                    "FEDEX1"
-                                                                                );
-                                                                            }}
-                                                                        >
+                                                                        <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
                                                                                 value="FedEx"
+                                                                                required
                                                                                 onChange={() =>
                                                                                     handleDeliveryType(
                                                                                         delivery.name,
@@ -662,27 +632,29 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                     )
                                                                                 }
                                                                             />
-                                                                            <img
-                                                                                src={
-                                                                                    logos.fedex
-                                                                                }
-                                                                                alt="FedEx"
-                                                                                className="delivery-logo"
-                                                                            />
-                                                                            <p>
-                                                                                {delivery
-                                                                                    .fedex
-                                                                                    .quantity +
-                                                                                    " x "}
-                                                                                {
-                                                                                    delivery
+                                                                            <div className="custom-radio">
+                                                                                <img
+                                                                                    src={
+                                                                                        logos.fedex
+                                                                                    }
+                                                                                    alt="FedEx"
+                                                                                    className="delivery-logo"
+                                                                                />
+                                                                                <p>
+                                                                                    {delivery
                                                                                         .fedex
-                                                                                        .price
-                                                                                }
-                                                                                {
-                                                                                    " zł"
-                                                                                }
-                                                                            </p>
+                                                                                        .quantity +
+                                                                                        " x "}
+                                                                                    {
+                                                                                        delivery
+                                                                                            .fedex
+                                                                                            .price
+                                                                                    }
+                                                                                    {
+                                                                                        " zł"
+                                                                                    }
+                                                                                </p>
+                                                                            </div>
                                                                         </label>
                                                                     )}
                                                                 </div>
@@ -714,23 +686,12 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         .dhl
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label
-                                                                            className={`delivery-option ${
-                                                                                selectedDelivery ===
-                                                                                `DHL2-${delivery.seller_id}-${delivery.product_id}`
-                                                                                    ? "selected"
-                                                                                    : ""
-                                                                            }`}
-                                                                            onClick={() => {
-                                                                                setSelectedDelivery(
-                                                                                    `DHL2-${delivery.seller_id}-${delivery.product_id}`
-                                                                                );
-                                                                            }}
-                                                                        >
+                                                                        <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.product_id}`} // Unique name for radio group
                                                                                 value="DHL"
+                                                                                required
                                                                                 onChange={() =>
                                                                                     handleDeliveryType(
                                                                                         delivery.name,
@@ -751,51 +712,42 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                     )
                                                                                 }
                                                                             />
-                                                                            <img
-                                                                                src={
-                                                                                    logos.dhl
-                                                                                }
-                                                                                alt="DHL"
-                                                                                className="delivery-logo"
-                                                                            />
-                                                                            <p>
-                                                                                {delivery
-                                                                                    .dhl
-                                                                                    .quantity +
-                                                                                    " x "}
-
-                                                                                {
-                                                                                    delivery
+                                                                            <div className="custom-radio">
+                                                                                <img
+                                                                                    src={
+                                                                                        logos.dhl
+                                                                                    }
+                                                                                    alt="DHL"
+                                                                                    className="delivery-logo"
+                                                                                />
+                                                                                <p>
+                                                                                    {delivery
                                                                                         .dhl
-                                                                                        .price
-                                                                                }
-                                                                                {
-                                                                                    " zł"
-                                                                                }
-                                                                            </p>
+                                                                                        .quantity +
+                                                                                        " x "}
+
+                                                                                    {
+                                                                                        delivery
+                                                                                            .dhl
+                                                                                            .price
+                                                                                    }
+                                                                                    {
+                                                                                        " zł"
+                                                                                    }
+                                                                                </p>
+                                                                            </div>
                                                                         </label>
                                                                     )}
                                                                     {delivery
                                                                         .dpd
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label
-                                                                            className={`delivery-option ${
-                                                                                selectedDelivery ===
-                                                                                `DPD2-${delivery.seller_id}-${delivery.product_id}`
-                                                                                    ? "selected"
-                                                                                    : ""
-                                                                            }`}
-                                                                            onClick={() => {
-                                                                                setSelectedDelivery(
-                                                                                    `DPD2-${delivery.seller_id}-${delivery.product_id}`
-                                                                                );
-                                                                            }}
-                                                                        >
+                                                                        <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.product_id}`} // Unique name for radio group
                                                                                 value="DPD"
+                                                                                required
                                                                                 onChange={() =>
                                                                                     handleDeliveryType(
                                                                                         delivery.name,
@@ -816,51 +768,42 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                     )
                                                                                 }
                                                                             />
-                                                                            <img
-                                                                                src={
-                                                                                    logos.dpd
-                                                                                }
-                                                                                alt="DPD"
-                                                                                className="delivery-logo"
-                                                                            />
-                                                                            <p>
-                                                                                {delivery
-                                                                                    .dpd
-                                                                                    .quantity +
-                                                                                    " x "}
-
-                                                                                {
-                                                                                    delivery
+                                                                            <div className="custom-radio">
+                                                                                <img
+                                                                                    src={
+                                                                                        logos.dpd
+                                                                                    }
+                                                                                    alt="DPD"
+                                                                                    className="delivery-logo"
+                                                                                />
+                                                                                <p>
+                                                                                    {delivery
                                                                                         .dpd
-                                                                                        .price
-                                                                                }
-                                                                                {
-                                                                                    " zł"
-                                                                                }
-                                                                            </p>
+                                                                                        .quantity +
+                                                                                        " x "}
+
+                                                                                    {
+                                                                                        delivery
+                                                                                            .dpd
+                                                                                            .price
+                                                                                    }
+                                                                                    {
+                                                                                        " zł"
+                                                                                    }
+                                                                                </p>
+                                                                            </div>
                                                                         </label>
                                                                     )}
                                                                     {delivery
                                                                         .fedex
                                                                         .package_id !==
                                                                         null && (
-                                                                        <label
-                                                                            className={`delivery-option ${
-                                                                                selectedDelivery ===
-                                                                                `FEDEX2-${delivery.seller_id}-${delivery.product_id}`
-                                                                                    ? "selected"
-                                                                                    : ""
-                                                                            }`}
-                                                                            onClick={() => {
-                                                                                setSelectedDelivery(
-                                                                                    `FEDEX2-${delivery.seller_id}-${delivery.product_id}`
-                                                                                );
-                                                                            }}
-                                                                        >
+                                                                        <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`delivery-${delivery.seller_id}-${delivery.product_id}`} // Unique name for radio group
                                                                                 value="FedEx"
+                                                                                required
                                                                                 onChange={() =>
                                                                                     handleDeliveryType(
                                                                                         delivery.name,
@@ -881,28 +824,30 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                     )
                                                                                 }
                                                                             />
-                                                                            <img
-                                                                                src={
-                                                                                    logos.fedex
-                                                                                }
-                                                                                alt="FedEx"
-                                                                                className="delivery-logo"
-                                                                            />
-                                                                            <p>
-                                                                                {delivery
-                                                                                    .fedex
-                                                                                    .quantity +
-                                                                                    " x "}
-
-                                                                                {
-                                                                                    delivery
+                                                                            <div className="custom-radio">
+                                                                                <img
+                                                                                    src={
+                                                                                        logos.fedex
+                                                                                    }
+                                                                                    alt="FedEx"
+                                                                                    className="delivery-logo"
+                                                                                />
+                                                                                <p>
+                                                                                    {delivery
                                                                                         .fedex
-                                                                                        .price
-                                                                                }
-                                                                                {
-                                                                                    " zł"
-                                                                                }
-                                                                            </p>
+                                                                                        .quantity +
+                                                                                        " x "}
+
+                                                                                    {
+                                                                                        delivery
+                                                                                            .fedex
+                                                                                            .price
+                                                                                    }
+                                                                                    {
+                                                                                        " zł"
+                                                                                    }
+                                                                                </p>
+                                                                            </div>
                                                                         </label>
                                                                     )}
                                                                 </div>

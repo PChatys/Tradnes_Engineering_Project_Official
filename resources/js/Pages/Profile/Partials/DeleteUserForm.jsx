@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import DangerButton from "@/Components/DangerButton";
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
-import Modal from "@/Components/Modal";
+import CustomModal from "@/Components/CustomModal";
 import SecondaryButton from "@/Components/SecondaryButton";
 import TextInput from "@/Components/TextInput";
 import { useForm } from "@inertiajs/react";
@@ -61,7 +61,7 @@ export default function DeleteUserForm({ className = "" }) {
                 Usuń konto
             </DangerButton>
 
-            <Modal show={confirmingUserDeletion} onClose={closeModal}>
+            <CustomModal show={confirmingUserDeletion} onClose={closeModal}>
                 <form onSubmit={deleteUser} className="p-6">
                     <h2 className="text-lg font-medium text-[#eeeeee]">
                         Czy na pewno chcesz usunąć swoje konto?
@@ -89,7 +89,7 @@ export default function DeleteUserForm({ className = "" }) {
                             onChange={(e) =>
                                 setData("password", e.target.value)
                             }
-                            className="mt-1 block w-3/4"
+                            className="mt-1 block w-3/4 text-black"
                             isFocused
                             placeholder="Password"
                         />
@@ -110,7 +110,7 @@ export default function DeleteUserForm({ className = "" }) {
                         </DangerButton>
                     </div>
                 </form>
-            </Modal>
+            </CustomModal>
         </section>
     );
 }
