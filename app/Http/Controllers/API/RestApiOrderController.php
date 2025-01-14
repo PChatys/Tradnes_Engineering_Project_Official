@@ -37,7 +37,7 @@ class RestApiOrderController extends Controller
      * Display a listing of the resource.
      */
 
-     protected $perPage = 20; // Number of records per page
+     protected $perPage = 1; // Number of records per page
 
      // Display all orders with user details
     public function index()
@@ -374,7 +374,6 @@ class RestApiOrderController extends Controller
      */
     public function store(OrderRequest $request)
     {
-        dd($request->delivery_type , $request->all()); 
         $user_session_id = Auth::id();
         if($user_session_id == $request->user_id && Client::where('user_id', $user_session_id)->exists() == true || Employee::where('user_id', $user_session_id)->exists() == true)
         {
@@ -408,6 +407,8 @@ class RestApiOrderController extends Controller
                 $order_number = $this->generateOrderNumber();
                 $payment_number = $this->generatePaymentNumber();
 
+                
+                
                 // Create payment
                 $payment = new Payment();
                 $payment->payment_id = $payment_number;
@@ -439,6 +440,7 @@ class RestApiOrderController extends Controller
                 }
                 
 
+               
                 // Create order
                 $order = new Detail_Order();
                 $order->order_id = $order_number;
@@ -455,10 +457,11 @@ class RestApiOrderController extends Controller
                 $order->NIP = $data['NIP'] ?? "Brak";
                 $order->payment_id = $payment->payment_id;
                 $order->total = $total_price;
-                $order->delivery_type = $data['delivery_type'] ?? "Brak";
+                $order->delivery_type = "Kurier";
                 $order->order_status = 'Oczekuje na płatność';
                 $order->save();
 
+                
                 
                 // Prepare order items and orders for sellers for batch insertion
                 $order_items = [];
@@ -512,7 +515,8 @@ class RestApiOrderController extends Controller
                     'order_id' => $order_number
                 ])); 
 
-                
+                //Delivery 
+                $this->add_package_to_delivery($data['delivery_type'] , $order_number);
                 DB::commit();
 
                 return $responseContent = json_encode(['success' => true, 'message' => 'Zamówienie nr. ' . $order_number . ' zostało złożone!','order_id' => $order_number, ], JSON_UNESCAPED_UNICODE, 200);
@@ -751,6 +755,7 @@ class RestApiOrderController extends Controller
 
                         //Send Email to user
                         SendOrderSummaryEmail::dispatch($data['order_id'], $choose_seller_id , $order->order_status);
+                        
 
                         DB::commit();
 
@@ -786,21 +791,27 @@ class RestApiOrderController extends Controller
     }
 
 
-
     public function add_package_to_delivery($packages, $order_id)
     {
-
-
+        
 
         foreach($packages as $package)
         {
-            $new_packages_delivery = new Delivery();
-
-            $new_packages_delivery = $package['order_id'];
-            $new_packages_delivery = $package['user_id'];
-            $new_packages_delivery = $package['seller_id'];
-            $new_packages_delivery = $package['package_id'];
-            $new_packages_delivery-> save();
+            for($i = 0; $i < $package['quantity']; $i++) {
+                
+                $new_packages_delivery = new Delivery();
+            
+                
+                $new_packages_delivery->order_id = $order_id;
+                $new_packages_delivery->user_id = $package['user_id'];
+                $new_packages_delivery->seller_id = $package['seller_id'];
+                $new_packages_delivery->package_id = $package['package_id'];
+            
+                
+                $new_packages_delivery->save();
+                
+            
+            }
         }
         
         

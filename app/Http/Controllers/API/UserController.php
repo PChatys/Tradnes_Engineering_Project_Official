@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\Company;
 use App\Models\Image_Company;
 use App\Models\Employee;
+use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
@@ -53,78 +54,111 @@ class UserController extends Controller
      */
     public function update(UpdateUserDataRequest $request)
     {
+        $user_session_id = Auth::id();
         $data = $request->validated();
-        // walidation request
-        $user = User::find($data['id']);
 
-        //dd($data);
-    
-        // check if user exist
-        if ($user) 
+        if($user_session_id == $data['id'] && Seller::where('user_id', $user_session_id)->exists() || $user_session_id == $data['id'] && Client::where('user_id', $user_session_id)->exists() || Employee::where('user_id', $user_session_id)->exists())
         {
-            $request->merge(['type' => $user->type]);
-            
-            $data = $request->validated();
-            // update user
-            /*$user->email = $data['email'];
-            if (!empty($data['password'])) {
-                $user->password = Hash::make($data['password']);
-            }
-                */
-            
-    
-            // check type user
-            $user_type = $user->type;
-           
-    
-            if ($user_type == 1) 
-            { // typ client
-                $client = Client::where('user_id', $$data['id'])->first();
-                if ($client) 
-                {
-                    $client->name = $data['name'];
-                    $client->surname = $data['surname'];
-                    $client->street = $data['street'] ?? $client->street;
-                    $client->house_number = $data['house_number'] ?? $client->house_number;
-                    $client->apartment_number = $data['apartment_number'] ?? $client->apartment_number;
-                    $client->city = $data['city'] ?? $client->city;
-                    $client->zip_code = $data['zip_code'] ?? $client->zip_code;
-                    $client->phone_number = $data['phone_number'] ?? $client->phone_number;
-                    //dd($client);
-                    $client->save();
-                }
+        
+            // walidation request
+            $user = User::find($data['id']);
 
-            }
-            elseif ($user_type == 2) 
-            { // Type seller
-                $seller = Seller::where('user_id', $$data['id'])->first();
-                if ($seller) 
-                {
-                    $seller->name = $data['name'];
-                    $seller->surname = $data['surname'];
-                    $seller->phone_number = $data['phone_number'];
-                    $seller->save();
-    
-                    $company = Company::where('company_id', $seller->company_id)->first();
-                    if ($company) 
+            //dd($data);
+        
+            // check if user exist
+            if ($user) 
+            {
+                $request->merge(['type' => $user->type]);
+                
+                $data = $request->validated();
+                // update user
+                /*$user->email = $data['email'];
+                if (!empty($data['password'])) {
+                    $user->password = Hash::make($data['password']);
+                }
+                    */
+                
+        
+                // check type user
+                $user_type = $user->type;
+            
+        
+                if ($user_type == 1 || $user_type == 3 && $data['chose_account_type'] == 1) 
+                { // typ client
+                    $client = Client::where('user_id', $$data['id'])->first();
+                    if ($client) 
                     {
-                        $company->name = $data['company_name'];
-                        $company->street = $data['street'];
-                        $company->house_number = $data['house_number'];
-                        $company->local_number = $data['local_number'];
-                        $company->city = $data['city'];
-                        $company->zip_code = $data['zip_code'];
-                        $company->NIP = $data['NIP'];
-                        $company->save();
+                        $client->name = $data['name'];
+                        $client->surname = $data['surname'];
+                        $client->street = $data['street'] ?? $client->street;
+                        $client->house_number = $data['house_number'] ?? $client->house_number;
+                        $client->apartment_number = $data['apartment_number'] ?? $client->apartment_number;
+                        $client->city = $data['city'] ?? $client->city;
+                        $client->zip_code = $data['zip_code'] ?? $client->zip_code;
+                        $client->phone_number = $data['phone_number'] ?? $client->phone_number;
+                        //dd($client);
+                        $client->save();
+                    }
+
+                }
+                elseif ($user_type == 2 || $user_type == 3 && $data['chose_account_type'] == 2)  
+                { // Type seller
+                    
+                    $seller = Seller::where('user_id', $data['id'])->first();
+                    if ($seller) 
+                    {
+                        
+                        $seller->name = $data['name'] ?? $seller->name;
+                        $seller->surname = $data['surname'] ?? $seller->surname;
+                        $seller->phone_number = $data['phone_number'] ?? $seller->phone_number;
+                        $seller->save();
+        
+                        $company = Company::where('company_id', $seller->company_id)->first();
+                        if ($company) 
+                        {
+                            $company->name = $data['company_name'] ?? $company->name;
+                            $company->street = $data['street'] ?? $company->street;
+                            $company->house_number = $data['house_number'] ?? $company->house_number;
+                            $company->local_number = $data['local_number'] ?? $company->local_number;
+                            $company->city = $data['city'] ?? $company->city;
+                            $company->zip_code = $data['zip_code'] ?? $company->zip_code;
+                            $company->NIP = $data['NIP'] ?? $company->NIP;
+                            $company->save();
+                        }
                     }
                 }
+
+                elseif($user_type == 4)
+                {
+                    $employee = Employee::where('user_id', $data['id'])->first();
+                    if ($employee) 
+                    {
+                        $employee->name = $data['name'] ?? $employee->name;
+                        $employee->surname = $data['surname'] ?? $employee->surname;
+                        $employee->street = $data['street'] ?? $employee->street;
+                        $employee->house_number = $data['house_number'] ?? $employee->house_number;
+                        $employee->apartment_number = $data['apartment_number'] ?? $employee->apartment_number;
+                        $employee->city = $data['city'] ?? $employee->city;
+                        $employee->zip_code = $data['zip_code'] ?? $employee->zip_code;
+                        $employee->phone_number = $data['phone_number'] ?? $employee->phone_number;
+                        $employee->save();
+                    }
+                }
+                else
+                {
+                    return response()->json(['error' => 'Nie znaleziono uzytkownika'], 404);
+                }
+                $user->save();
+                return response()->json(['message' => 'Uzytkownik zostal pomyslnie zaktualizowany'], 200);
+            } 
+            else 
+            {
+                return response()->json(['error' => 'Nie znaleziono uzytkownika'], 404);
             }
-            $user->save();
-            return response()->json(['message' => 'Uzytkownik zostal pomyslnie zaktualizowany'], 200);
-        } 
-        else 
+        }
+        else
         {
-            return response()->json(['error' => 'Nie znaleziono uzytkownika'], 404);
+            return response()->json(['error' => 'Nie masz uprawnien do edycji tego uzytkownika'], 403);
         }
     }
     
