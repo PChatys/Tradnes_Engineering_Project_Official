@@ -51,10 +51,11 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update($id, UpdateUserDataRequest $request)
+    public function update(UpdateUserDataRequest $request)
     {
+        $data = $request->validated();
         // walidation request
-        $user = User::find($id);
+        $user = User::find($data['id']);
 
         //dd($data);
     
@@ -62,7 +63,7 @@ class UserController extends Controller
         if ($user) 
         {
             $request->merge(['type' => $user->type]);
-            dd($request);
+            
             $data = $request->validated();
             // update user
             /*$user->email = $data['email'];
@@ -78,7 +79,7 @@ class UserController extends Controller
     
             if ($user_type == 1) 
             { // typ client
-                $client = Client::where('user_id', $id)->first();
+                $client = Client::where('user_id', $$data['id'])->first();
                 if ($client) 
                 {
                     $client->name = $data['name'];
@@ -96,7 +97,7 @@ class UserController extends Controller
             }
             elseif ($user_type == 2) 
             { // Type seller
-                $seller = Seller::where('user_id', $id)->first();
+                $seller = Seller::where('user_id', $$data['id'])->first();
                 if ($seller) 
                 {
                     $seller->name = $data['name'];

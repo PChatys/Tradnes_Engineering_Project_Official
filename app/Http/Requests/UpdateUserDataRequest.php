@@ -26,66 +26,51 @@ class UpdateUserDataRequest extends FormRequest
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
     public function rules(): array
-    {
-        // Retrieve the user type from the request data
-        
-        $user_id = $this->input('id');
+{
+    // Pobranie id użytkownika z danych wejściowych
+    $user_id = $this->input('id');
 
-    // Jeśli 'id' nie jest przekazane, rzucamy wyjątek
-    if (!$user_id) 
-    {
-        return [ 'id' => 'required|integer'];
-    }
-    else
-    {
-
-    // Wyszukujemy użytkownika po 'id'
-    $user = User::find($user_id);
+    // Jeśli id nie jest przekazane, rzucamy wyjątek
+    if (!$user_id) {
+        return [
+            'id' => 'required|integer|exists:users,id', // Dodajemy walidację, by id było wymagane
+        ];
+    } else {
+        // Wyszukaj użytkownika po id
+        $user = User::find($user_id);
         $user_account_type = $user->type;
-        dd($user_account_type);
+
+        // Inicjalizacja zasad walidacji
         $rules = [
-
-            'id' => 'required|integer',
-            //'email' => 'string|lowercase|email|max:255|unique:users,email',
-            //'password' => ['required', 'confirmed', Rules\Password::defaults()],
-
+            'id' => 'required|integer|exists:users,id',
         ];
 
-        
-        if($user_account_type == 1)
-        {
+        // Dodaj zasady walidacji w zależności od typu użytkownika
+        if ($user_account_type == 1) {
             $rules = array_merge($rules, [
-
-                'name' => 'required|string|max:20',
-                'surname' => 'required|string|max:50',
-                'street' => 'nullable|string|max:50',
-                'house_number' => 'nullable|string|max:15',
-                'apartment_number' => 'nullable|string|max:15',
-                'city' => 'nullable|string|max:50',
-                'zip_code' => 'nullable|string|max:10',
-
+                'name' => 'string|max:20',
+                'surname' => 'string|max:50',
+                'street' => 'string|max:50',
+                'house_number' => 'string|max:15',
+                'apartment_number' => 'string|max:15',
+                'city' => 'string|max:50',
+                'zip_code' => 'string|max:10',
             ]);
-
-        }
-
-        // Add conditional rules based on user type
-        else if ($user_account_type == 2) {
+        } elseif ($user_account_type == 2) {
             $rules = array_merge($rules, [
-
-                'company_name' => 'required|string|max:50',
-                'street' => 'required|string|max:50',
-                'house_number' => 'required|string|max:15',
-                'local_number' => 'required|string|max:15',
-                'city' => 'required|string|max:50',
-                'zip_code' => 'required|string|max:10',
-                'NIP' => 'required|string|max:20|unique:company',
-
+                'company_name' => 'string|max:50',
+                'street' => 'string|max:50',
+                'house_number' => 'string|max:15',
+                'local_number' => 'string|max:15',
+                'city' => 'string|max:50',
+                'zip_code' => 'string|max:10',
+                'NIP' => 'string|max:20|unique:company',
             ]);
         }
-    }
 
         return $rules;
     }
+}
 
     public function failedValidation(Validator $validator)
     {
@@ -109,51 +94,31 @@ class UpdateUserDataRequest extends FormRequest
 
     public function messages()
     {
-        $user_account_type = $this->input('user_type');
-        $rules= [
-
-            //'email.email' => 'E-mail musi być poprawny.',
-            //'email.unique' => 'E-mail jest już zajęty.',
-            'id.required' => 'Identyfikator użytkownika jest wymagany.',
-            'id.integer' => 'Identyfikator użytkownika musi być liczbą całkowitą.',
-
-
-            'password.required' => 'Hasło jest wymagane.',
-            'password.confirmed' => 'Hasła nie są takie same.',
-            'password.min' => 'Hasło musi mieć co najmniej 8 znaków.',
-
-            'name.required' => 'Imię jest wymagane.',
-            'surname.required' => 'Nazwisko jest wymagane.',
-
+        return [
+            'id.required' => 'Pole id jest wymagane',
+            'id.integer' => 'Pole id musi być liczbą',
+            'id.exists' => 'Podany id nie istnieje',
+            'name.string' => 'Pole name musi być tekstem',
+            'name.max' => 'Pole name nie może być dłuższe niż :max znaków',
+            'surname.string' => 'Pole surname musi być tekstem',
+            'surname.max' => 'Pole surname nie może być dłuższe niż :max znaków',
+            'street.string' => 'Pole street musi być tekstem',
+            'street.max' => 'Pole street nie może być dłuższe niż :max znaków',
+            'house_number.string' => 'Pole house_number musi być tekstem',
+            'house_number.max' => 'Pole house_number nie może być dłuższe niż :max znaków',
+            'apartment_number.string' => 'Pole apartment_number musi być tekstem',
+            'apartment_number.max' => 'Pole apartment_number nie może być dłuższe niż :max znaków',
+            'city.string' => 'Pole city musi być tekstem',
+            'city.max' => 'Pole city nie może być dłuższe niż :max znaków',
+            'zip_code.string' => 'Pole zip_code musi być tekstem',
+            'zip_code.max' => 'Pole zip_code nie może być dłuższe niż :max znaków',
+            'company_name.string' => 'Pole company_name musi być tekstem',
+            'company_name.max' => 'Pole company_name nie może być dłuższe niż :max znaków',
+            'local_number.string' => 'Pole local_number musi być tekstem',
+            'local_number.max' => 'Pole local_number nie może być dłuższe niż :max znaków',
+            'NIP.string' => 'Pole NIP musi być tekstem',
+            'NIP.max' => 'Pole NIP nie może być dłuższe niż :max znaków',
+            'NIP.unique' => 'Podany NIP jest już zajęty',
         ];
-
-        if ($user_account_type === 'sellers') 
-        {
-            $rules = array_merge($rules, [
-
-            'company_name.required' => 'Nazwa firmy jest wymagana.',
-            
-            'street.required' => 'Ulica jest wymagana.',
-            'street.max' => 'Ulica nie może być dłuższa niż 50 znaków.',
-            'house_number.required' => 'Numer domu jest wymagany.',
-            'house_number.max' => 'Numer domu nie może być dłuższy niż 15 znaków.',
-            
-            'local_number.required' => 'Numer lokalu jest wymagany.',
-            'local_number.max' => 'Numer lokalu nie może być dłuższy niż 15 znaków.',
-            
-            'city.required' => 'Miasto jest wymagane.',
-            'city.max' => 'Miasto nie może być dłuższe niż 50 znaków.',
-            
-            'zip_code.required' => 'Kod pocztowy jest wymagany.',
-            'zip_code.max' => 'Kod pocztowy nie może być dłuższy niż 10 znaków.',
-            
-            'NIP.required' => 'NIP jest wymagany.',
-            'NIP.max' => 'NIP nie może być dłuższy niż 20 znaków.',
-            'NIP.unique' => 'NIP jest już zajęty.',
-            
-            ]);
-        }
-
-        return $rules;
     }
 }
