@@ -32,6 +32,7 @@ use App\Http\Controllers\API\RestApiBasketController;
 use App\Http\Requests\OrderArchiveRequest;
 use App\Jobs\DeleteAcountEmail;
 use App\Models\Seller_Rating;
+use Illuminate\Support\Facades\Log;
 
 class RestApiUserArchiveController extends Controller
 {
@@ -40,7 +41,8 @@ class RestApiUserArchiveController extends Controller
      */
     public function store(UserArchiveRequest $request)
     {
-        $user_session_id = Auth::id();
+        Log::info("Tworzenie kontrolera RestApiUserArchiveController i wywołanie metody store");
+        $user_session_id = $request->user_id; //Auth::id();
         $name = '';
         $surname = '';
         $email = '';
@@ -49,7 +51,7 @@ class RestApiUserArchiveController extends Controller
         {
         
             
-                $data = $request->validated();
+                $data = $request; // tu był validated();
                 $user_id = $data['user_id'];
                 $user = User::where('id' , $user_id)->first();
                 
@@ -81,7 +83,7 @@ class RestApiUserArchiveController extends Controller
                 }
 
 
-                dd("koniec");
+                
                 if($user->type==1)
                 {
                     $user = User::where('id',$user_id)->with('client')->first();

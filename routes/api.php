@@ -73,18 +73,18 @@ Route::middleware('guest')->group(function () {
 
         //Cliets
         Route::middleware(['web', 'auth.employee'])->get('/clients/list', [ClientsController::class, 'index']); // List clients
-        Route::get('/clients/show_user_id', [ClientsController::class, 'showClients']); // Show client by user_id
+        Route::middleware(['web', 'auth.employee_and_client' ])->get('/clients/show_user_id', [ClientsController::class, 'showClients']); // Show client by user_id
         
         //Sellers [ Security done]
         Route::middleware(['web', 'auth.employee'])->get('/sellers/list', [RestApiSellerController::class, 'index']); // List sellers
         ##[ No security]
         Route::get('/sellers/show', [RestApiSellerController::class, 'show']); // Show seller by user_id
-        Route::get('/sellers/show_user_id', [RestApiSellerController::class, 'showUser']); // Show user_id by seller_id
+        Route::middleware(['web', 'auth.seller'])->get('/sellers/show_user_id', [RestApiSellerController::class, 'showUser']); // Show user_id by seller_id
 
 
         //Employee
-        Route::post('/employee/register', [UserController::class, 'NewRegisterEmployee']); // Register employee
-        Route::get('/employee/show_user_id', [RestApiEmployeeController::class, 'showEmployee']); // List employee
+        Route::middleware(['web', 'auth.employee'])->post('/employee/register', [UserController::class, 'NewRegisterEmployee']); // Register employee
+        Route::middleware(['web', 'auth.employee'])->get('/employee/show_user_id', [RestApiEmployeeController::class, 'showEmployee']); // List employee
         
 
 
