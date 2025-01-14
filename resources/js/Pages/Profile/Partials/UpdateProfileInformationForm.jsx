@@ -65,10 +65,10 @@ export default function UpdateProfileInformation({ auth }) {
         setIsProcessing(true);
         try {
             const response = await axios.get(
-                `/api/sellers/show_user_id?user_id=${auth.user.id}`
+                `/api/sellers/show_seller_by_user_id?user_id=${auth.user.id}`
             );
             if (response.data.success) {
-                setData(response.data.data);
+                setData(response.data.seller.seller);
             } else {
                 setData([]);
             }
@@ -246,36 +246,64 @@ export default function UpdateProfileInformation({ auth }) {
                     <div className="flex flex-col gap-6 w-full sm:flex-row">
                         <div className="w-full">
                             <InputLabel htmlFor="city" value="Miasto" />
-
-                            <TextInput
-                                id="city"
-                                className="mt-1 block w-full"
-                                value={data.city}
-                                onChange={(e) =>
-                                    handleChange("city", e.target.value)
-                                }
-                                required
-                                isFocused
-                                autoComplete="city"
-                            />
+                            {auth.user.type === 2 ? (
+                                <TextInput
+                                    id="city"
+                                    className="mt-1 block w-full"
+                                    value={data.company.city}
+                                    onChange={(e) =>
+                                        handleChange("city", e.target.value)
+                                    }
+                                    required
+                                    isFocused
+                                    autoComplete="city"
+                                />
+                            ) : (
+                                <TextInput
+                                    id="city"
+                                    className="mt-1 block w-full"
+                                    value={data.city}
+                                    onChange={(e) =>
+                                        handleChange("city", e.target.value)
+                                    }
+                                    required
+                                    isFocused
+                                    autoComplete="city"
+                                />
+                            )}
+                            ;
                         </div>
                         <div className="w-full">
                             <InputLabel
                                 htmlFor="zip_code"
                                 value="Kod pocztowy"
                             />
-
-                            <TextInput
-                                id="zip_code"
-                                className="mt-1 block w-full"
-                                value={data.zip_code}
-                                onChange={(e) =>
-                                    handleChange("zip_code", e.target.value)
-                                }
-                                required
-                                isFocused
-                                autoComplete="zip_code"
-                            />
+                            {auth.user.type === 2 ? (
+                                <TextInput
+                                    id="zip_code"
+                                    className="mt-1 block w-full"
+                                    value={data.company.zip_code}
+                                    onChange={(e) =>
+                                        handleChange("zip_code", e.target.value)
+                                    }
+                                    required
+                                    isFocused
+                                    autoComplete="zip_code"
+                                />
+                            ) : (
+                                <TextInput
+                                    id="zip_code"
+                                    className="mt-1 block w-full"
+                                    value={data.zip_code}
+                                    onChange={(e) =>
+                                        handleChange("zip_code", e.target.value)
+                                    }
+                                    required
+                                    isFocused
+                                    autoComplete="zip_code"
+                                />
+                            )}
+                            ;
                         </div>
                         <div className="w-full">
                             <InputLabel
@@ -284,9 +312,9 @@ export default function UpdateProfileInformation({ auth }) {
                             />
 
                             <input
+                                className="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm mt-1 block w-full"
                                 type="number"
                                 id="phone_number"
-                                className="mt-1 block w-full"
                                 value={data.phone_number}
                                 onChange={(e) =>
                                     handleChange("phone_number", e.target.value)
@@ -309,7 +337,7 @@ export default function UpdateProfileInformation({ auth }) {
                                     <TextInput
                                         id="company_name"
                                         className="mt-1 block w-full"
-                                        value={data.company_name}
+                                        value={data.company.name}
                                         onChange={(e) =>
                                             handleChange(
                                                 "company_name",
@@ -327,7 +355,7 @@ export default function UpdateProfileInformation({ auth }) {
                                     <TextInput
                                         id="NIP"
                                         className="mt-1 block w-full"
-                                        value={data.NIP}
+                                        value={data.company.NIP}
                                         onChange={(e) =>
                                             handleChange("NIP", e.target.value)
                                         }
@@ -347,7 +375,7 @@ export default function UpdateProfileInformation({ auth }) {
                                     <TextInput
                                         id="street"
                                         className="mt-1 block w-full"
-                                        value={data.street}
+                                        value={data.company.street}
                                         onChange={(e) =>
                                             handleChange(
                                                 "street",
@@ -365,10 +393,11 @@ export default function UpdateProfileInformation({ auth }) {
                                         value="Numer Budynku"
                                     />
 
-                                    <TextInput
+                                    <input
+                                        type="number"
                                         id="house_number"
-                                        className="mt-1 block w-full"
-                                        value={data.house_number}
+                                        className="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm mt-1 block w-full"
+                                        value={data.company.house_number}
                                         onChange={(e) =>
                                             handleChange(
                                                 "house_number",
@@ -386,10 +415,11 @@ export default function UpdateProfileInformation({ auth }) {
                                         value="Numer Lokalu"
                                     />
 
-                                    <TextInput
+                                    <input
+                                        type="number"
                                         id="local_number"
-                                        className="mt-1 block w-full"
-                                        value={data.local_number}
+                                        className="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm mt-1 block w-full"
+                                        value={data.company.local_number}
                                         onChange={(e) =>
                                             handleChange(
                                                 "local_number",
