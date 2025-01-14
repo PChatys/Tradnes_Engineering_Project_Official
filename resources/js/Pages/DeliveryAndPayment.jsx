@@ -285,7 +285,8 @@ export default function DeliveryAndPayment({ auth }) {
         user_id,
         seller_id,
         package_id,
-        quantity
+        quantity,
+        price
     ) => {
         setDeliveryType((prev) => {
             const updated = prev.filter(
@@ -508,7 +509,10 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                             .package_id,
                                                                                         delivery
                                                                                             .dhl
-                                                                                            .quantity
+                                                                                            .quantity,
+                                                                                        delivery
+                                                                                            .dhl
+                                                                                            .price
                                                                                     )
                                                                                 }
                                                                             />
@@ -565,7 +569,10 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                             .package_id,
                                                                                         delivery
                                                                                             .dpd
-                                                                                            .quantity
+                                                                                            .quantity,
+                                                                                        delivery
+                                                                                            .dpd
+                                                                                            .price
                                                                                     )
                                                                                 }
                                                                             />
@@ -622,7 +629,10 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                             .package_id,
                                                                                         delivery
                                                                                             .fedex
-                                                                                            .quantity
+                                                                                            .quantity,
+                                                                                        delivery
+                                                                                            .fedex
+                                                                                            .price
                                                                                     )
                                                                                 }
                                                                             />
@@ -704,7 +714,10 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                             .package_id,
                                                                                         delivery
                                                                                             .dhl
-                                                                                            .quantity
+                                                                                            .quantity,
+                                                                                        delivery
+                                                                                            .dhl
+                                                                                            .price
                                                                                     )
                                                                                 }
                                                                             />
@@ -761,7 +774,10 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                             .package_id,
                                                                                         delivery
                                                                                             .dpd
-                                                                                            .quantity
+                                                                                            .quantity,
+                                                                                        delivery
+                                                                                            .dpd
+                                                                                            .price
                                                                                     )
                                                                                 }
                                                                             />
@@ -818,7 +834,10 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                             .package_id,
                                                                                         delivery
                                                                                             .fedex
-                                                                                            .quantity
+                                                                                            .quantity,
+                                                                                        delivery
+                                                                                            .fedex
+                                                                                            .price
                                                                                     )
                                                                                 }
                                                                             />
