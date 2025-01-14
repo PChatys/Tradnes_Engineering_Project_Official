@@ -62,7 +62,18 @@ class ProfileController extends Controller
         ]);
 
         $delete_user = new RestApiUserArchiveController();
-        $delete_user->store($deleteUserRequest);
+        $response = $delete_user->store($deleteUserRequest);
+
+          
+        // Sprawdzamy, czy odpowiedź ma kod 403
+        if ($response->getStatusCode() === 403) {
+            
+            $message = $response->getData()->message ?? 'Wystąpił błąd podczas próby usunięcia konta.';
+            
+            
+            return redirect()->back()->with('error', $message);
+        }
+
         Log::info("Usunięcie użytkownika z bazy danych");
        
 
