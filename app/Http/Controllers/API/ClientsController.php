@@ -7,7 +7,9 @@ use App\Models\Client;
 use Illuminate\Http\Request;
 use App\Http\Requests\ClientIDRequest;
 use App\Http\Requests\UserIDRequest;
+use App\Models\Employee;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class ClientsController extends Controller
 {
@@ -29,30 +31,41 @@ class ClientsController extends Controller
     public function showClients(UserIDRequest $request)
     {
 
-        if(Client::where('user_id', $request->user_id)->exists()==false)
-        {
-            return $responseContent = json_encode(['success' => false,'message' => 'Klient nie istnieje w bazie danych o podanym user_id!'], JSON_UNESCAPED_UNICODE,404);
-        }
-            
+        $user_session_id = Auth::id();
 
-        $data = $request->validated();
-
-        $user = User::with([
-            'client.company', 
-            'client'
         
-        ])->where('id', $data['user_id'])->first();
-
-        if($user === null)
+        if($user_session_id == $request->user_id && Client::where('user_id', $request->user_id)->exists() || Employee::where('user_id', $user_session_id)->exists())
         {
-            return $responseContent = json_encode(['success' => false,'message' => 'Klient nie istnieje w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
-        }
+                
+            
+            if(Client::where('user_id', $request->user_id)->exists()==false )
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Klient nie istnieje w bazie danych o podanym user_id!'], JSON_UNESCAPED_UNICODE,404);
+            }
+                
+            $data = $request->validated();
 
-        return response()->json([
-            'success' => true,
-            'client' => $user,
-            'company' => $user->company,
-        ]);
+            $user = User::with([
+                'client.company', 
+                'client'
+            
+            ])->where('id', $data['user_id'])->first();
+
+            if($user === null)
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Klient nie istnieje w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'client' => $user,
+                'company' => $user->company,
+            ]);
+        }
+        else
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Odmowa dostępu do danych klienta!'], JSON_UNESCAPED_UNICODE,404);
+        }
         
     }
 

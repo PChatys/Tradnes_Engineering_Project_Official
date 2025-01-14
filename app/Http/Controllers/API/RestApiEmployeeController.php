@@ -4,8 +4,11 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EmployeeIDRequest;
+use App\Http\Requests\UserIDRequest;
 use App\Models\Employee;
 use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class RestApiEmployeeController extends Controller
 {
@@ -17,28 +20,41 @@ class RestApiEmployeeController extends Controller
         //
     }
 
-    public function showEmployee(EmployeeIDRequest $request)
+    public function showEmployee(UserIDRequest $request)
     {
         $data = $request->validated();
+        $user_session_id = Auth::id();
 
-        $user = Employee::with([
-            'user' => function ($query) 
-            {
-                $query->select('id'); 
-            }
-        
-        ])->where('employee_id', $data['employee_id'])->first();
-
-        if($user === null)
+       
+        if($user_session_id == $request->user_id && Employee::where('user_id', $request->user_id)->exists() )
         {
-            return $responseContent = json_encode(['success' => false,'message' => 'Pracownik nie istnieje w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
-        }
-
-        return response()->json([
-            'success' => true,
-            'employee' => $user,
-        ]);
+            
         
+            if(Employee::where('user_id', $request->user_id)->exists()==false)
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Pracownik nie istnieje w bazie danych o podanym employee_id!'], JSON_UNESCAPED_UNICODE,404);
+            }
+
+            $user = User::with([
+                'employee',
+            
+            ])->where('id', $data['user_id'])->first();
+
+            if($user === null)
+            {
+                return $responseContent = json_encode(['success' => false,'message' => 'Pracownik nie istnieje w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'employee' => $user,
+            ]);
+        }
+        else 
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Odmowa dostępu do danych pracownika!'], JSON_UNESCAPED_UNICODE,404);
+            
+        }
     }
 
     /**
