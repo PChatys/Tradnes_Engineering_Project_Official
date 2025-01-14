@@ -60,7 +60,7 @@ export default function AddAddressForm({ onClose, userId }) {
             {/* Name and Surname in one row */}
             <div className="form-row">
                 <div className="form-group">
-                    <label htmlFor="name">Imię:</label>
+                    <label htmlFor="name">Imię*:</label>
                     <input
                         type="text"
                         id="name"
@@ -71,7 +71,7 @@ export default function AddAddressForm({ onClose, userId }) {
                     />
                 </div>
                 <div className="form-group">
-                    <label htmlFor="surname">Nazwisko:</label>
+                    <label htmlFor="surname">Nazwisko*:</label>
                     <input
                         type="text"
                         id="surname"
@@ -86,7 +86,7 @@ export default function AddAddressForm({ onClose, userId }) {
             {/* Phone number field below Name and Surname */}
             <div className="form-row">
                 <div className="form-group">
-                    <label htmlFor="phone_number">Numer telefonu:</label>
+                    <label htmlFor="phone_number">Numer telefonu*:</label>
                     <input
                         type="text"
                         id="phone_number"
@@ -101,7 +101,7 @@ export default function AddAddressForm({ onClose, userId }) {
             {/* Street, House Number, and Apartment Number in one row */}
             <div className="form-row">
                 <div className="form-group">
-                    <label htmlFor="street">Ulica:</label>
+                    <label htmlFor="street">Ulica*:</label>
                     <input
                         type="text"
                         id="street"
@@ -112,7 +112,7 @@ export default function AddAddressForm({ onClose, userId }) {
                     />
                 </div>
                 <div className="form-group">
-                    <label htmlFor="house_number">Numer domu:</label>
+                    <label htmlFor="house_number">Numer domu*:</label>
                     <input
                         type="text"
                         id="house_number"
@@ -137,7 +137,7 @@ export default function AddAddressForm({ onClose, userId }) {
             {/* Zip Code and City in one row */}
             <div className="form-row">
                 <div className="form-group">
-                    <label htmlFor="zip_code">Kod pocztowy:</label>
+                    <label htmlFor="zip_code">Kod pocztowy*:</label>
                     <input
                         type="text"
                         id="zip_code"
@@ -148,7 +148,7 @@ export default function AddAddressForm({ onClose, userId }) {
                     />
                 </div>
                 <div className="form-group">
-                    <label htmlFor="city">Miasto:</label>
+                    <label htmlFor="city">Miasto*:</label>
                     <input
                         type="text"
                         id="city"
@@ -183,6 +183,8 @@ export default function AddAddressForm({ onClose, userId }) {
                     />
                 </div>
             </div>
+
+            <p>* - pola wymagane</p>
 
             <div className="form-actions">
                 <button type="submit">Zapisz</button>

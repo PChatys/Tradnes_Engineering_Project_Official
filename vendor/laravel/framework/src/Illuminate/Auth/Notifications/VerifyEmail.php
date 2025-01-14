@@ -64,7 +64,7 @@ class VerifyEmail extends Notification
         return (new MailMessage)
             ->subject(Lang::get('Potwierdź Adres E-mail'))
             ->line(Lang::get('Kliknij w przycisk aby dokonać poprawnej weryfikacji konta'))
-            ->action(Lang::get('Weryfkuj adres'), $url)
+            ->action(Lang::get('Weryfikuj adres'), $url)
             ->line(Lang::get('Jeśli nie utworzyłeś konta, zignoruj tę wiadomość.'));
     }
 

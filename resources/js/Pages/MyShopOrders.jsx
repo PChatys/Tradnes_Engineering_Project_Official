@@ -494,17 +494,17 @@ export default function MyShopOrders({ auth }) {
                                                                                         }
                                                                                     </td>
                                                                                     <td>
-                                                                                        {
-                                                                                            product.price
-                                                                                        }
-                                                                                    </td>
-                                                                                    <td>
-                                                                                        {(
-                                                                                            product.quantity *
-                                                                                            product.price
+                                                                                         {(
+                                                                                            product.price /
+                                                                                            product.quantity
                                                                                         ).toFixed(
                                                                                             2
                                                                                         )}
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        
+                                                                                            {product.price}
+                                                                                        
                                                                                     </td>
                                                                                 </tr>
                                                                             )
