@@ -53,7 +53,7 @@ class RestApiUserArchiveController extends Controller
             
                 $data = $request; // tu był validated();
                 $user_id = $data['user_id'];
-                $user = User::where('id' , $user_id)->first();
+                $user = User::where('id' , $user_id)->with('seller','client','employee')->first();
                 
                 if($user == null)
                 {
@@ -142,28 +142,28 @@ class RestApiUserArchiveController extends Controller
 
                         
 
-                        $favorite_exists = Favorite::where('client_id', $user->client_id)->exists();
+                        $favorite_exists = Favorite::where('client_id', $user->client->client_id)->exists();
                         if ($favorite_exists) {
-                            $delete_favorite = Favorite::where('client_id', $user->client_id)->delete();
+                            $delete_favorite = Favorite::where('client_id', $user->client->client_id)->delete();
                         }
 
                         // 'Prize_Used'
-                        $prizes_used_exists = Prize_Used::where('client_id', $user->client_id)->exists();
+                        $prizes_used_exists = Prize_Used::where('client_id', $user->client->client_id)->exists();
                         if ($prizes_used_exists) {
-                            $delete_prizes_used = Prize_Used::where('client_id', $user->client_id)->delete();
+                            $delete_prizes_used = Prize_Used::where('client_id', $user->client->client_id)->delete();
                         }
 
                         // 'Point'
-                        $points_exists = Point::where('client_id', $user->client_id)->exists();
+                        $points_exists = Point::where('client_id', $user->client->client_id)->exists();
                         if ($points_exists) {
-                            $delete_points = Point::where('client_id', $user->client_id)->delete();
+                            $delete_points = Point::where('client_id', $user->client->client_id)->delete();
                         }
 
                         // 'Shipping_Address_List'
-                        $shipping_address_exists = Shipping_Address_List::where('user_id', $user->id)->exists();
+                        $shipping_address_exists = Shipping_Address_List::where('user_id', $user_id)->exists();
                         if ($shipping_address_exists) {
                             
-                            $delete_shipping_address = Shipping_Address_List::where('user_id', $user->id)->delete();
+                            $delete_shipping_address = Shipping_Address_List::where('user_id', $user_id)->delete();
                         }
                         
                     }
@@ -173,7 +173,7 @@ class RestApiUserArchiveController extends Controller
 
                         //Delete product and raiting and image  product
 
-                        $delete_product = Product::where('seller_id',$user->seller_id)->get();
+                        $delete_product = Product::where('seller_id',$user->seller->seller_id)->get();
                         if($delete_product->count() > 0)
                         {
                             foreach($delete_product as $product)
@@ -186,25 +186,25 @@ class RestApiUserArchiveController extends Controller
                         }
                         
                         // 'Seller_Rating'
-                        $seller_rating_exists = Seller_Rating::where('seller_id', $user->seller_id)->exists();
+                        $seller_rating_exists = Seller_Rating::where('seller_id', $user->seller->seller_id)->exists();
                         if ($seller_rating_exists) {
-                            $delete_seller_raiting = Seller_Rating::where('seller_id', $user->seller_id)->delete();
+                            $delete_seller_raiting = Seller_Rating::where('seller_id', $user->seller->seller_id)->delete();
                         }
 
                         // 'Order_Seller'
-                        $order_seller_exists = Order_Seller::where('seller_id', $user->seller_id)->exists();
+                        $order_seller_exists = Order_Seller::where('seller_id', $user->seller->seller_id)->exists();
                         if ($order_seller_exists) {
-                            $delete_order_seller = Order_Seller::where('seller_id', $user->seller_id)->delete();
+                            $delete_order_seller = Order_Seller::where('seller_id', $user->seller->seller_id)->delete();
                         }
 
                         // 'Conditions_For_Awarding_Points'
-                        $conditions_for_awarding_points_exists = Conditions_For_Awarding_Points::where('seller_id', $user->seller_id)->exists();
+                        $conditions_for_awarding_points_exists = Conditions_For_Awarding_Points::where('seller_id', $user->seller->seller_id)->exists();
                         if ($conditions_for_awarding_points_exists) {
-                            $delete_conditions_for_awarding_points = Conditions_For_Awarding_Points::where('seller_id', $user->seller_id)->delete();
+                            $delete_conditions_for_awarding_points = Conditions_For_Awarding_Points::where('seller_id', $user->seller->seller_id)->delete();
                         }
 
                         // 'Prize'
-                        $prize_exists = Prize::where('seller_id', $user->seller_id)->exists();
+                        $prize_exists = Prize::where('seller_id', $user->seller->seller_id)->exists();
                         if ($prize_exists) 
                         {
                             foreach($prize_exists as $prize)
@@ -213,7 +213,7 @@ class RestApiUserArchiveController extends Controller
                                 $prize->delete();
                             }
                         
-                            $delete_prize = Prize::where('seller_id', $user->seller_id)->delete();
+                            $delete_prize = Prize::where('seller_id', $user->seller->seller_id)->delete();
                         }
                         
                              
