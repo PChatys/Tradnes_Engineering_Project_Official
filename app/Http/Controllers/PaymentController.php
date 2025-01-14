@@ -41,7 +41,7 @@ class PaymentController extends Controller
         $paymentData = [
             ############################################################################################################################################################
                                                 #Pamiętaj o zmianie notifyUrl na adres swojej aplikacji, np. route('payment.notify') jezli to hosting lokalny to np. ngrok
-            'notifyUrl' => 'https://c279-89-64-22-126.ngrok-free.app/payment/notify', // route('payment.notify'), // URL do obsługi powiadomień o statusie płatności ####
+            'notifyUrl' => route('payment.notify'), //'https://c279-89-64-22-126.ngrok-free.app/payment/notify', // route('payment.notify'), // URL do obsługi powiadomień o statusie płatności ####
             ############################################################################################################################################################
             'continueUrl' => route('payment.success', ['orderId' => $order->order_id]), // URL do przekierowania po płatności
             'customerIp' => $request->ip(),
