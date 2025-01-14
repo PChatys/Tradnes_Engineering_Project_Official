@@ -879,6 +879,20 @@ export default function DeliveryAndPayment({ auth }) {
                                                             );
                                                         }
 
+                                                        if (
+                                                            delivery.type_search ===
+                                                                "none" &&
+                                                            delivery.seller_id ===
+                                                                sellerGroup.seller_id
+                                                        ) {
+                                                            return (
+                                                                <p>
+                                                                    Brak opcji
+                                                                    dostawy
+                                                                </p>
+                                                            );
+                                                        }
+
                                                         return null;
                                                     }
                                                 )}
