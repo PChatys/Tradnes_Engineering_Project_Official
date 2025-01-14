@@ -27,6 +27,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Middleware\CheckAuthWithoutRedirect;
 use Illuminate\Auth\Events\Registered;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\API\RestApiStatisticsController;
 
 ###################################################################
 //######################Security###################################
@@ -50,6 +51,12 @@ Route::middleware('guest')->group(function () {
 
 //Route::prefix('api')->group(function () {1
     Route::middleware('api')->group(function () {
+
+
+        //Statistics
+        Route::middleware(['web', 'auth.employee_and_seller'])->get('/statistics/orders/', [RestApiStatisticsController::class, 'getOrderStatistics']);
+        Route::middleware(['web', 'auth.employee_and_seller'])->get('/statistics/revenue/', [RestApiStatisticsController::class, 'getRevenueStatistics']);
+
 
         //Users
         Route::middleware(['web', 'auth.employee' ])->get('/users/list', [UserController::class, 'index']);  // List users
