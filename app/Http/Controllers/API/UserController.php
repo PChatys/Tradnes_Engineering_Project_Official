@@ -86,7 +86,7 @@ class UserController extends Controller
         
                 if ($user_type == 1 || $user_type == 3 && $data['chose_account_type'] == 1) 
                 { // typ client
-                    $client = Client::where('user_id', $$data['id'])->first();
+                    $client = Client::where('user_id', $data['id'])->first();
                     if ($client) 
                     {
                         $client->name = $data['name'];

@@ -933,7 +933,7 @@ export default function DeliveryAndPayment({ auth }) {
                         <h1>Podsumowanie</h1>
                         <div className="summary-cart-item">
                             <p>Wartość produktów </p>
-                            <p>{totalProductsPrice} zł</p>
+                            <p>{totalProductsPrice.toFixed(2)} zł</p>
                         </div>
                         <div className="summary-cart-item border-bottom">
                             <p>Dostawa</p>

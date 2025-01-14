@@ -1,115 +1,407 @@
-import InputError from "@/Components/InputError";
+import React, { useState, useEffect } from "react";
 import InputLabel from "@/Components/InputLabel";
 import PrimaryButton from "@/Components/PrimaryButton";
 import TextInput from "@/Components/TextInput";
-import { Link, useForm, usePage } from "@inertiajs/react";
-import { Transition } from "@headlessui/react";
+import Toast from "@/Components/Toast";
+import Loading from "@/Components/Loading";
 
-export default function UpdateProfileInformation({
-    mustVerifyEmail,
-    status,
-    className = "",
-}) {
-    const user = usePage().props.auth.user;
+export default function UpdateProfileInformation({ auth }) {
+    const [data, setData] = useState([]);
+    const [isProcessing, setIsProcessing] = useState(true);
+    const [loading, setLoading] = useState(true);
+    const [toastType, setToastType] = useState(null);
+    const [toastMessage, setToastMessage] = useState("");
 
-    const { data, setData, patch, errors, processing, recentlySuccessful } =
-        useForm({
-            name: user.name,
-            email: user.email,
-        });
+    const triggerToast = (type, message) => {
+        setToastType(null);
+        setToastMessage("");
 
-    const submit = (e) => {
+        setTimeout(() => {
+            setToastType(type);
+            setToastMessage(message);
+        }, 100);
+    };
+
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            try {
+                if (auth.user.type === 1) {
+                    await fetchClient();
+                } else if (auth.user.type === 2) {
+                    await fetchSeller();
+                }
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, [auth.user.type]);
+
+    const fetchClient = async () => {
+        setIsProcessing(true);
+        try {
+            const response = await axios.get(
+                `/api/clients/show_user_id?user_id=${auth.user.id}`
+            );
+            if (response.data.success) {
+                setData(response.data.client.client);
+            } else {
+                setData([]);
+            }
+        } catch (error) {
+            console.error("Error fetching client info:", error);
+        } finally {
+            setIsProcessing(false);
+        }
+    };
+
+    const fetchSeller = async () => {
+        setIsProcessing(true);
+        try {
+            const response = await axios.get(
+                `/api/sellers/show_user_id?user_id=${auth.user.id}`
+            );
+            if (response.data.success) {
+                setData(response.data.data);
+            } else {
+                setData([]);
+            }
+        } catch (error) {
+            console.error("Error fetching seller info:", error);
+        } finally {
+            setIsProcessing(false);
+        }
+    };
+
+    const submit = async (e) => {
         e.preventDefault();
 
-        patch(route("profile.update"));
+        setIsProcessing(true);
+
+        const payload = {
+            id: auth.user.id,
+            chose_account_type: auth.user.type,
+            name: data.name,
+            surname: data.surname,
+            street: data.street,
+            house_number: data.house_number,
+            apartment_number: data.apartment_number,
+            city: data.city,
+            zip_code: data.zip_code,
+            phone_number: data.phone_number,
+            company_name: data.company_name,
+            NIP: data.NIP,
+            company_name: data.company_name,
+            local_number: data.local_number,
+        };
+
+        try {
+            const response = await axios.put(`/api/users/update`, payload);
+            if (response.data.success) {
+                triggerToast("success", response.data);
+
+                setTimeout(() => setRecentlySuccessful(false), 3000);
+            } else {
+                triggerToast("error", response.data);
+            }
+        } catch (error) {
+            console.error("Error updating user:", error);
+            triggerToast("error", "Błąd podczas edycji uzytkowwnika");
+        } finally {
+            setIsProcessing(false);
+        }
+    };
+
+    const handleChange = (field, value) => {
+        setData((prevData) => ({
+            ...prevData,
+            [field]: value,
+        }));
     };
 
     return (
-        <section className={className}>
+        <section>
             <header>
                 <h2 className="text-lg font-medium text-[#eeeeee]">
                     Informacja o Profilu
                 </h2>
 
                 <p className="mt-1 text-sm text-[#eeeeee]">
-                    Zaktualizuj informacje o profilu konta i adres e-mail.
+                    Zaktualizuj informacje o profilu konta.
                 </p>
             </header>
+            {loading == false ? (
+                <form onSubmit={submit} className="mt-6 space-y-6">
+                    <div className="flex flex-col gap-6 w-full sm:flex-row">
+                        <div className="w-full">
+                            <InputLabel htmlFor="name" value="Imię" />
 
-            <form onSubmit={submit} className="mt-6 space-y-6">
-                <div>
-                    <InputLabel htmlFor="name" value="Imię" />
+                            <TextInput
+                                id="name"
+                                className="mt-1 block w-full"
+                                value={data.name}
+                                onChange={(e) =>
+                                    handleChange("name", e.target.value)
+                                }
+                                required
+                                isFocused
+                                autoComplete="name"
+                            />
+                        </div>
+                        <div className="w-full">
+                            <InputLabel htmlFor="surname" value="Nazwisko" />
 
-                    <TextInput
-                        id="name"
-                        className="mt-1 block w-full"
-                        value={data.name}
-                        onChange={(e) => setData("name", e.target.value)}
-                        required
-                        isFocused
-                        autoComplete="name"
-                    />
-
-                    <InputError className="mt-2" message={errors.name} />
-                </div>
-
-                <div>
-                    <InputLabel htmlFor="email" value="Email" />
-
-                    <TextInput
-                        id="email"
-                        type="email"
-                        className="mt-1 block w-full"
-                        value={data.email}
-                        onChange={(e) => setData("email", e.target.value)}
-                        required
-                        autoComplete="username"
-                    />
-
-                    <InputError className="mt-2" message={errors.email} />
-                </div>
-
-                {mustVerifyEmail && user.email_verified_at === null && (
-                    <div>
-                        <p className="text-sm mt-2 text-[#eeeeee]">
-                            Your email address is unverified. Twój adres e-mail
-                            nie został jeszcze zweryfikowany.
-                            <Link
-                                href={route("verification.send")}
-                                method="post"
-                                as="button"
-                                className="underline text-sm text-[#eeeeee] rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                                Click here to re-send the verification email.
-                                Kliknij tutaj, aby wysłać ponownie e-mail
-                                weryfikacyjny.
-                            </Link>
-                        </p>
-
-                        {status === "verification-link-sent" && (
-                            <div className="mt-2 font-medium text-sm text-green-600">
-                                A new verification link has been sent to your
-                                email address. Nowy link weryfikacyjny został
-                                wysłany na Twój adres e-mail.
-                            </div>
-                        )}
+                            <TextInput
+                                id="surname"
+                                className="mt-1 block w-full"
+                                value={data.surname}
+                                onChange={(e) =>
+                                    handleChange("surname", e.target.value)
+                                }
+                                required
+                                isFocused
+                                autoComplete="surname"
+                            />
+                        </div>
                     </div>
-                )}
+                    {auth.user.type === 1 ? (
+                        <div className="flex flex-col gap-6 w-full sm:flex-row">
+                            <div className="w-full">
+                                <InputLabel htmlFor="street" value="Ulica" />
 
-                <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Zapisz</PrimaryButton>
+                                <TextInput
+                                    id="street"
+                                    className="mt-1 block w-full"
+                                    value={data.street}
+                                    onChange={(e) =>
+                                        handleChange("street", e.target.value)
+                                    }
+                                    required
+                                    isFocused
+                                    autoComplete="street"
+                                />
+                            </div>
+                            <div className="w-full">
+                                <InputLabel
+                                    htmlFor="house_number"
+                                    value="Numer domu"
+                                />
 
-                    <Transition
-                        show={recentlySuccessful}
-                        enter="transition ease-in-out"
-                        enterFrom="opacity-0"
-                        leave="transition ease-in-out"
-                        leaveTo="opacity-0"
-                    >
-                        <p className="text-sm text-[#eeeeee]">Zapisane.</p>
-                    </Transition>
-                </div>
-            </form>
+                                <TextInput
+                                    id="house_number"
+                                    className="mt-1 block w-full"
+                                    value={data.house_number}
+                                    onChange={(e) =>
+                                        handleChange(
+                                            "house_number",
+                                            e.target.value
+                                        )
+                                    }
+                                    required
+                                    isFocused
+                                    autoComplete="house_number"
+                                />
+                            </div>
+                            <div className="w-full">
+                                <InputLabel
+                                    htmlFor="apartment_number"
+                                    value="Numer mieszkania"
+                                />
+
+                                <TextInput
+                                    id="apartment_number"
+                                    className="mt-1 block w-full"
+                                    value={data.apartment_number}
+                                    onChange={(e) =>
+                                        handleChange(
+                                            "apartment_number",
+                                            e.target.value
+                                        )
+                                    }
+                                    required
+                                    isFocused
+                                    autoComplete="apartment_number"
+                                />
+                            </div>
+                        </div>
+                    ) : null}
+                    ;
+                    <div className="flex flex-col gap-6 w-full sm:flex-row">
+                        <div className="w-full">
+                            <InputLabel htmlFor="city" value="Miasto" />
+
+                            <TextInput
+                                id="city"
+                                className="mt-1 block w-full"
+                                value={data.city}
+                                onChange={(e) =>
+                                    handleChange("city", e.target.value)
+                                }
+                                required
+                                isFocused
+                                autoComplete="city"
+                            />
+                        </div>
+                        <div className="w-full">
+                            <InputLabel
+                                htmlFor="zip_code"
+                                value="Kod pocztowy"
+                            />
+
+                            <TextInput
+                                id="zip_code"
+                                className="mt-1 block w-full"
+                                value={data.zip_code}
+                                onChange={(e) =>
+                                    handleChange("zip_code", e.target.value)
+                                }
+                                required
+                                isFocused
+                                autoComplete="zip_code"
+                            />
+                        </div>
+                        <div className="w-full">
+                            <InputLabel
+                                htmlFor="phone_number"
+                                value="Telefon"
+                            />
+
+                            <input
+                                type="number"
+                                id="phone_number"
+                                className="mt-1 block w-full"
+                                value={data.phone_number}
+                                onChange={(e) =>
+                                    handleChange("phone_number", e.target.value)
+                                }
+                                required
+                                isFocused
+                                autoComplete="phone_number"
+                            />
+                        </div>
+                    </div>
+                    {auth.user.type === 2 ? (
+                        <>
+                            <div className="flex flex-col gap-6 w-full sm:flex-row">
+                                <div className="w-full">
+                                    <InputLabel
+                                        htmlFor="company_name"
+                                        value="Nazwa firmy"
+                                    />
+
+                                    <TextInput
+                                        id="company_name"
+                                        className="mt-1 block w-full"
+                                        value={data.company_name}
+                                        onChange={(e) =>
+                                            handleChange(
+                                                "company_name",
+                                                e.target.value
+                                            )
+                                        }
+                                        required
+                                        isFocused
+                                        autoComplete="company_name"
+                                    />
+                                </div>
+                                <div className="w-full">
+                                    <InputLabel htmlFor="NIP" value="NIP" />
+
+                                    <TextInput
+                                        id="NIP"
+                                        className="mt-1 block w-full"
+                                        value={data.NIP}
+                                        onChange={(e) =>
+                                            handleChange("NIP", e.target.value)
+                                        }
+                                        required
+                                        isFocused
+                                        autoComplete="NIP"
+                                    />
+                                </div>
+                            </div>
+                            <div className="flex flex-col gap-6 w-full sm:flex-row">
+                                <div className="w-full">
+                                    <InputLabel
+                                        htmlFor="street"
+                                        value="Ulica"
+                                    />
+
+                                    <TextInput
+                                        id="street"
+                                        className="mt-1 block w-full"
+                                        value={data.street}
+                                        onChange={(e) =>
+                                            handleChange(
+                                                "street",
+                                                e.target.value
+                                            )
+                                        }
+                                        required
+                                        isFocused
+                                        autoComplete="street"
+                                    />
+                                </div>
+                                <div className="w-full">
+                                    <InputLabel
+                                        htmlFor="house_number"
+                                        value="Numer Budynku"
+                                    />
+
+                                    <TextInput
+                                        id="house_number"
+                                        className="mt-1 block w-full"
+                                        value={data.house_number}
+                                        onChange={(e) =>
+                                            handleChange(
+                                                "house_number",
+                                                e.target.value
+                                            )
+                                        }
+                                        required
+                                        isFocused
+                                        autoComplete="house_number"
+                                    />
+                                </div>
+                                <div className="w-full">
+                                    <InputLabel
+                                        htmlFor="local_number"
+                                        value="Numer Lokalu"
+                                    />
+
+                                    <TextInput
+                                        id="local_number"
+                                        className="mt-1 block w-full"
+                                        value={data.local_number}
+                                        onChange={(e) =>
+                                            handleChange(
+                                                "local_number",
+                                                e.target.value
+                                            )
+                                        }
+                                        required
+                                        isFocused
+                                        autoComplete="local_number"
+                                    />
+                                </div>
+                            </div>
+                        </>
+                    ) : null}
+                    ;
+                    <div className="flex items-center gap-4">
+                        <PrimaryButton disabled={isProcessing}>
+                            Zapisz
+                        </PrimaryButton>
+                    </div>
+                </form>
+            ) : (
+                <Loading />
+            )}
+            <Toast type={toastType} message={toastMessage} />
         </section>
     );
 }
