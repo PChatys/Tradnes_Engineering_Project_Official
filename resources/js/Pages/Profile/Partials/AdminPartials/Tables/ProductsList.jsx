@@ -147,7 +147,7 @@ export default function ProductsList() {
     return (
         <>
             <h2>Lista produktów</h2>
-            <table>
+            <table className="mainTable">
                 <thead>
                     <tr>
                         <th></th>

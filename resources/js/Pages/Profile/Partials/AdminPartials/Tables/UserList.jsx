@@ -190,7 +190,7 @@ export default function UserList() {
     return (
         <>
             <h2>Lista Użytkowników</h2>
-            <table>
+            <table className="mainTable">
                 <thead>
                     <tr>
                         <th>ID</th>

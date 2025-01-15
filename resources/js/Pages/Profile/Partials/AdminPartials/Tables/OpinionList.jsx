@@ -145,7 +145,7 @@ export default function OpinionList() {
     return (
         <>
             <h2>Lista Opini</h2>
-            <table>
+            <table className="mainTable">
                 <thead>
                     <tr>
                         <th>Id oceny</th>

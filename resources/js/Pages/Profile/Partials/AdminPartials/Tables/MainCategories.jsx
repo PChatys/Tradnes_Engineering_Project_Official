@@ -81,7 +81,7 @@ export default function MainCategories() {
     return (
         <>
             <h2>Lista głównych kategorii</h2>
-            <table>
+            <table className="mainTable">
                 <thead>
                     <tr>
                         <th>Id kategorii</th>

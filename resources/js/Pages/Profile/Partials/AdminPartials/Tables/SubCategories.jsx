@@ -157,7 +157,7 @@ export default function SubCategories() {
     return (
         <>
             <h2>Lista sub kategorii</h2>
-            <table>
+            <table className="mainTable">
                 <thead>
                     <tr>
                         <th onClick={() => toggleDropdown("mainCategory")}>

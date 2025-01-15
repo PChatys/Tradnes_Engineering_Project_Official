@@ -532,16 +532,35 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 <p>
                                                                                     {delivery
                                                                                         .dhl
-                                                                                        .quantity +
-                                                                                        " x "}
-                                                                                    {
+                                                                                        .quantity >
+                                                                                    1 ? (
+                                                                                        <>
+                                                                                            {delivery
+                                                                                                .dhl
+                                                                                                .quantity +
+                                                                                                " x "}
+                                                                                            {delivery
+                                                                                                .dhl
+                                                                                                .price +
+                                                                                                " zł = "}
+                                                                                            {(
+                                                                                                delivery
+                                                                                                    .dhl
+                                                                                                    .quantity *
+                                                                                                delivery
+                                                                                                    .dhl
+                                                                                                    .price
+                                                                                            ).toFixed(
+                                                                                                2
+                                                                                            ) +
+                                                                                                " zł"}
+                                                                                        </>
+                                                                                    ) : (
                                                                                         delivery
                                                                                             .dhl
-                                                                                            .price
-                                                                                    }
-                                                                                    {
+                                                                                            .price +
                                                                                         " zł"
-                                                                                    }
+                                                                                    )}
                                                                                 </p>
                                                                             </div>
                                                                         </label>
@@ -587,17 +606,35 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 <p>
                                                                                     {delivery
                                                                                         .dpd
-                                                                                        .quantity +
-                                                                                        " x "}
-
-                                                                                    {
+                                                                                        .quantity >
+                                                                                    1 ? (
+                                                                                        <>
+                                                                                            {delivery
+                                                                                                .dpd
+                                                                                                .quantity +
+                                                                                                " x "}
+                                                                                            {delivery
+                                                                                                .dpd
+                                                                                                .price +
+                                                                                                " zł = "}
+                                                                                            {(
+                                                                                                delivery
+                                                                                                    .dpd
+                                                                                                    .quantity *
+                                                                                                delivery
+                                                                                                    .dpd
+                                                                                                    .price
+                                                                                            ).toFixed(
+                                                                                                2
+                                                                                            ) +
+                                                                                                " zł"}
+                                                                                        </>
+                                                                                    ) : (
                                                                                         delivery
                                                                                             .dpd
-                                                                                            .price
-                                                                                    }
-                                                                                    {
+                                                                                            .price +
                                                                                         " zł"
-                                                                                    }
+                                                                                    )}
                                                                                 </p>
                                                                             </div>
                                                                         </label>
@@ -643,16 +680,35 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 <p>
                                                                                     {delivery
                                                                                         .fedex
-                                                                                        .quantity +
-                                                                                        " x "}
-                                                                                    {
+                                                                                        .quantity >
+                                                                                    1 ? (
+                                                                                        <>
+                                                                                            {delivery
+                                                                                                .fedex
+                                                                                                .quantity +
+                                                                                                " x "}
+                                                                                            {delivery
+                                                                                                .fedex
+                                                                                                .price +
+                                                                                                " zł = "}
+                                                                                            {(
+                                                                                                delivery
+                                                                                                    .fedex
+                                                                                                    .quantity *
+                                                                                                delivery
+                                                                                                    .fedex
+                                                                                                    .price
+                                                                                            ).toFixed(
+                                                                                                2
+                                                                                            ) +
+                                                                                                " zł"}
+                                                                                        </>
+                                                                                    ) : (
                                                                                         delivery
                                                                                             .fedex
-                                                                                            .price
-                                                                                    }
-                                                                                    {
+                                                                                            .price +
                                                                                         " zł"
-                                                                                    }
+                                                                                    )}
                                                                                 </p>
                                                                             </div>
                                                                         </label>
@@ -723,17 +779,35 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 <p>
                                                                                     {delivery
                                                                                         .dhl
-                                                                                        .quantity +
-                                                                                        " x "}
-
-                                                                                    {
+                                                                                        .quantity >
+                                                                                    1 ? (
+                                                                                        <>
+                                                                                            {delivery
+                                                                                                .dhl
+                                                                                                .quantity +
+                                                                                                " x "}
+                                                                                            {delivery
+                                                                                                .dhl
+                                                                                                .price +
+                                                                                                " zł = "}
+                                                                                            {(
+                                                                                                delivery
+                                                                                                    .dhl
+                                                                                                    .quantity *
+                                                                                                delivery
+                                                                                                    .dhl
+                                                                                                    .price
+                                                                                            ).toFixed(
+                                                                                                2
+                                                                                            ) +
+                                                                                                " zł"}
+                                                                                        </>
+                                                                                    ) : (
                                                                                         delivery
                                                                                             .dhl
-                                                                                            .price
-                                                                                    }
-                                                                                    {
+                                                                                            .price +
                                                                                         " zł"
-                                                                                    }
+                                                                                    )}
                                                                                 </p>
                                                                             </div>
                                                                         </label>
@@ -779,17 +853,35 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 <p>
                                                                                     {delivery
                                                                                         .dpd
-                                                                                        .quantity +
-                                                                                        " x "}
-
-                                                                                    {
+                                                                                        .quantity >
+                                                                                    1 ? (
+                                                                                        <>
+                                                                                            {delivery
+                                                                                                .dpd
+                                                                                                .quantity +
+                                                                                                " x "}
+                                                                                            {delivery
+                                                                                                .dpd
+                                                                                                .price +
+                                                                                                " zł = "}
+                                                                                            {(
+                                                                                                delivery
+                                                                                                    .dpd
+                                                                                                    .quantity *
+                                                                                                delivery
+                                                                                                    .dpd
+                                                                                                    .price
+                                                                                            ).toFixed(
+                                                                                                2
+                                                                                            ) +
+                                                                                                " zł"}
+                                                                                        </>
+                                                                                    ) : (
                                                                                         delivery
                                                                                             .dpd
-                                                                                            .price
-                                                                                    }
-                                                                                    {
+                                                                                            .price +
                                                                                         " zł"
-                                                                                    }
+                                                                                    )}
                                                                                 </p>
                                                                             </div>
                                                                         </label>
@@ -835,17 +927,35 @@ export default function DeliveryAndPayment({ auth }) {
                                                                                 <p>
                                                                                     {delivery
                                                                                         .fedex
-                                                                                        .quantity +
-                                                                                        " x "}
-
-                                                                                    {
+                                                                                        .quantity >
+                                                                                    1 ? (
+                                                                                        <>
+                                                                                            {delivery
+                                                                                                .fedex
+                                                                                                .quantity +
+                                                                                                " x "}
+                                                                                            {delivery
+                                                                                                .fedex
+                                                                                                .price +
+                                                                                                " zł = "}
+                                                                                            {(
+                                                                                                delivery
+                                                                                                    .fedex
+                                                                                                    .quantity *
+                                                                                                delivery
+                                                                                                    .fedex
+                                                                                                    .price
+                                                                                            ).toFixed(
+                                                                                                2
+                                                                                            ) +
+                                                                                                " zł"}
+                                                                                        </>
+                                                                                    ) : (
                                                                                         delivery
                                                                                             .fedex
-                                                                                            .price
-                                                                                    }
-                                                                                    {
+                                                                                            .price +
                                                                                         " zł"
-                                                                                    }
+                                                                                    )}
                                                                                 </p>
                                                                             </div>
                                                                         </label>
@@ -876,6 +986,7 @@ export default function DeliveryAndPayment({ auth }) {
                                     ))}
                                 </div>
                             )}
+                            <p>* - liczba paczek</p>
                         </div>
                     </div>
                     <div className="payment-cart">

@@ -110,7 +110,7 @@ export default function ArchiveOrdersList() {
     return (
         <>
             <h2>Lista archiwalnych zamówień</h2>
-            <table>
+            <table className="mainTable">
                 <thead>
                     <tr>
                         <th>Id zamówienia archiwalnego</th>
@@ -120,7 +120,7 @@ export default function ArchiveOrdersList() {
                         <th>Cena całkowita</th>
                         <th>Status</th>
                         <th onClick={() => handleSort("archive_date")}>
-                        Data archiwizacji
+                            Data archiwizacji
                             {sortConfig.key === "archive_date" &&
                                 (sortConfig.direction === "asc" ? " ↑" : " ↓")}
                         </th>
@@ -129,12 +129,16 @@ export default function ArchiveOrdersList() {
                 <tbody>
                     {sortedOrders.map((order) => (
                         <React.Fragment key={order.order_archive_id}>
-                            <tr onClick={() => handleRowClick(order.order_archive_id)}
+                            <tr
+                                onClick={() =>
+                                    handleRowClick(order.order_archive_id)
+                                }
                                 className={`user-row ${
                                     selectedOrderId === order.order_archive_id
                                         ? "expanded one"
                                         : ""
-                                } `}>
+                                } `}
+                            >
                                 <td>{order.order_archive_id}</td>
                                 <td>{order.order_id}</td>
                                 <td>{order.address_id}</td>
@@ -148,11 +152,12 @@ export default function ArchiveOrdersList() {
                                     <td colSpan="7">
                                         <button
                                             className="del-button"
-                                            onClick={() => deleteOrder(order.order_id)}
+                                            onClick={() =>
+                                                deleteOrder(order.order_id)
+                                            }
                                         >
                                             Usuń
                                         </button>
-                                        
                                     </td>
                                 </tr>
                             )}

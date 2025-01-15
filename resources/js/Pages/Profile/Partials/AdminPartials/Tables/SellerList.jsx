@@ -194,7 +194,7 @@ export default function SellerList() {
     return (
         <>
             <h2>Lista Sprzedawców</h2>
-            <table>
+            <table className="mainTable">
                 <thead>
                     <tr>
                         <th>Id sprze.</th>

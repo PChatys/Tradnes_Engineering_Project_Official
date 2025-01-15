@@ -87,7 +87,7 @@ export default function OrdersList() {
     return (
         <>
             <h2>Lista zamówień</h2>
-            <table>
+            <table className="mainTable">
                 <thead>
                     <tr>
                         <th>Id zamówienia</th>

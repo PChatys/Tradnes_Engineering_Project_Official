@@ -88,7 +88,7 @@ export default function GroupCategories() {
     return (
         <>
             <h2>Lista grup kategorii</h2>
-            <table>
+            <table className="mainTable">
                 <thead>
                     <tr>
                         <th>Id głównej kategorii</th>

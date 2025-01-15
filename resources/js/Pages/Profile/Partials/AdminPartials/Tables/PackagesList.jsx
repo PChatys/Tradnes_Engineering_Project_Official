@@ -4,6 +4,7 @@ import Loading from "@/Components/Loading";
 import PaginationComponent from "@/Components/PaginationComponent";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilter } from "@fortawesome/free-solid-svg-icons";
+import Toast from "@/Components/Toast";
 
 export default function PackagesList() {
     const [products, setProducts] = useState([]);
@@ -20,6 +21,30 @@ export default function PackagesList() {
     const [loading, setLoading] = useState(true);
     const [dropdownVisible, setDropdownVisible] = useState(null);
     const [selectedPackageId, setSelectedPackageId] = useState(null);
+    const [toastType, setToastType] = useState(null);
+    const [toastMessage, setToastMessage] = useState("");
+
+    const [formData, setFormData] = useState({
+        company: "",
+        height: "",
+        length: "",
+        package_type: "",
+        price: "",
+        size_category: "",
+        volume: "",
+        weight: "",
+        width: "",
+    });
+
+    const triggerToast = (type, message) => {
+        setToastType(null);
+        setToastMessage("");
+
+        setTimeout(() => {
+            setToastType(type);
+            setToastMessage(message);
+        }, 100);
+    };
 
     useEffect(() => {
         const fetchPackages = async (page = 1) => {
@@ -126,12 +151,176 @@ export default function PackagesList() {
         }
     };
 
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prevData) => ({
+            ...prevData,
+            [name]: value,
+        }));
+    };
+
+    const handleSubmit = async () => {
+        try {
+            const updatedFormData = {
+                ...formData,
+                volume: formData.width * formData.length * formData.height,
+            };
+
+            const response = await axios.post(
+                "/api/package/store",
+                updatedFormData
+            );
+
+            if (response.success === true) {
+                triggerToast("success", response.message);
+            } else {
+                triggerToast("error", response.message);
+            }
+
+            setFormData({
+                company: "",
+                height: "",
+                length: "",
+                package_type: "",
+                price: "",
+                size_category: "",
+                volume: "",
+                weight: "",
+                width: "",
+            });
+        } catch (error) {
+            console.error("Error during adding package:", error);
+        }
+    };
+
     if (loading) return <Loading />;
 
     return (
         <>
             <h2>Lista paczek</h2>
-            <table>
+            <form className="admin-add-form">
+                <table>
+                    <tr>
+                        <td>
+                            <select
+                                id="company"
+                                name="company"
+                                value={formData.company}
+                                onChange={handleChange}
+                                required
+                            >
+                                <option value="" disabled>
+                                    Wybierz firmę
+                                </option>
+                                <option value="dhl">DHL</option>
+                                <option value="dpd">DPD</option>
+                                <option value="fedex">FedEx</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select
+                                id="package_type"
+                                name="package_type"
+                                value={formData.package_type}
+                                onChange={handleChange}
+                                required
+                            >
+                                <option value="" disabled>
+                                    Wybierz typ paczki
+                                </option>
+                                <option value="paczka-kraj">
+                                    paczka krajowa
+                                </option>
+                            </select>
+                        </td>
+                        <td>
+                            <select
+                                id="size_category"
+                                name="size_category"
+                                value={formData.size_category}
+                                onChange={handleChange}
+                                required
+                            >
+                                <option value="" disabled>
+                                    Wybierz kat. wielkości
+                                </option>
+                                <option value="S">S</option>
+                                <option value="M">M</option>
+                                <option value="L">L</option>
+                                <option value="XS">XS</option>
+                                <option value="XL">XL</option>
+                                <option value="XXL">XXL</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input
+                                type="number"
+                                id="price"
+                                name="price"
+                                value={formData.price}
+                                onChange={handleChange}
+                                required
+                                placeholder="cena"
+                            />
+                        </td>
+                        <td>
+                            <input
+                                type="number"
+                                id="width"
+                                name="width"
+                                value={formData.width}
+                                onChange={handleChange}
+                                required
+                                placeholder="szerokość"
+                            />
+                        </td>
+                        <td>
+                            <input
+                                type="number"
+                                id="length"
+                                name="length"
+                                value={formData.length}
+                                onChange={handleChange}
+                                required
+                                placeholder="długość"
+                            />
+                        </td>
+                        <td>
+                            <input
+                                type="number"
+                                id="height"
+                                name="height"
+                                value={formData.height}
+                                onChange={handleChange}
+                                required
+                                placeholder="wysokość"
+                            />
+                        </td>
+                        <td>
+                            <input
+                                type="number"
+                                id="weight"
+                                name="weight"
+                                value={formData.weight}
+                                onChange={handleChange}
+                                required
+                                placeholder="waga"
+                            />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <button
+                                onClick={handleSubmit}
+                                className="edit-button"
+                            >
+                                Dodaj
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+            <table className="mainTable">
                 <thead>
                     <tr>
                         <th>Id paczki</th>
@@ -277,6 +466,7 @@ export default function PackagesList() {
                     handlePageChange={handlePageChange}
                 />
             )}
+            <Toast type={toastType} message={toastMessage} />
         </>
     );
 }

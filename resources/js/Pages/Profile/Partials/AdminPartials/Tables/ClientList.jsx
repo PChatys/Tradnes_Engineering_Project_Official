@@ -159,7 +159,7 @@ export default function ClientList() {
     return (
         <>
             <h2>Lista Klientów</h2>
-            <table>
+            <table className="mainTable">
                 <thead>
                     <tr>
                         <th>Id klienta</th>
