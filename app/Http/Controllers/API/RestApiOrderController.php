@@ -348,24 +348,7 @@ class RestApiOrderController extends Controller
                 }
 
                 return [
-                    $item->order_id => [
-                        'order_id' => $item->order_id,
-                        'seller_id' => $product->seller_id,
-                        'order_status' => $order_status,
-                        'create_at' => $item->detail_order->created_at,
-                        'company_name' => $product->seller->company->name ?? null,
-                        'quantity' => $item->quantity,
-                        'price' => $item->price,
-                        'product' => [
-                            'product_id' => $product->product_id,
-                            'price' => $product->price,
-                            'name' => $product->name,
-                            'image' => [
-                                'path' => $product->image_product->first()->path ?? null,
-                                'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
-                            ],
-                        ],
-                        'deliveries' => $item->detail_order->delivery->map(function ($delivery) {
+                    'deliveries' => $item->detail_order->delivery->map(function ($delivery) {
                         return [
                             'delivery_id' => $delivery->delivery_id,
                             'delivery_order_id' => $delivery->order_id,
@@ -406,6 +389,24 @@ class RestApiOrderController extends Controller
                         ];
                     })
                     ->values(),
+                    $item->order_id => [
+                        'order_id' => $item->order_id,
+                        'seller_id' => $product->seller_id,
+                        'order_status' => $order_status,
+                        'create_at' => $item->detail_order->created_at,
+                        'company_name' => $product->seller->company->name ?? null,
+                        'quantity' => $item->quantity,
+                        'price' => $item->price,
+                        'product' => [
+                            'product_id' => $product->product_id,
+                            'price' => $product->price,
+                            'name' => $product->name,
+                            'image' => [
+                                'path' => $product->image_product->first()->path ?? null,
+                                'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
+                            ],
+                        ],
+                        
                     ],
                 ];
             })->flatMap(function ($Items, $OrderId) {
