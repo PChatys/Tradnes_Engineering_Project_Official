@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import { Link, Head } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
@@ -6,9 +7,13 @@ import RecentlyViewed from "@/Components/RecentlyViewed";
 import RandomGroupCategoryProducts from "@/Components/RandomGroupCategoryProducts";
 import LoadFavoritesToSessionStorage from "@/Components/LoadFavoritesToSessionStorage";
 import ImageBanner from "@/Components/ImageBanner";
+import Toast from "@/Components/Toast";
 import "../../css/Index.css";
 
-export default function Index({ auth }) {
+export default function Index({ auth, flash }) {
+    const [toastType, setToastType] = useState(null);
+    const [toastMessage, setToastMessage] = useState("");
+
     const handleCategoryChange = (categoryType, categoryId, categoryName) => {
         if (categoryId && categoryName) {
             sessionStorage.setItem(
@@ -20,8 +25,20 @@ export default function Index({ auth }) {
             window.location.href = `/produkty`;
         }
     };
+
+    const triggerToast = (type, message) => {
+        setToastType(null);
+        setToastMessage("");
+
+        setTimeout(() => {
+            setToastType(type);
+            setToastMessage(message);
+        }, 100);
+    };
     return (
         <>
+            {flash?.success && triggerToast("success", flash.success)}
+            {flash?.error && triggerToast("error", flash.error)}
             {auth.user && auth.user.type !== 4 && auth.user.type !== 2 && (
                 <LoadFavoritesToSessionStorage userId={auth.user.id} />
             )}
@@ -37,6 +54,7 @@ export default function Index({ auth }) {
                 <RandomGroupCategoryProducts auth={auth} />
             </div>
             <Footer />
+            <Toast type={toastType} message={toastMessage} />
         </>
     );
 }

@@ -5,6 +5,7 @@ import Footer from "@/Components/Footer";
 import UserList from "./Profile/Partials/AdminPartials/Tables/UserList";
 import SellerList from "./Profile/Partials/AdminPartials/Tables/SellerList";
 import ClientList from "./Profile/Partials/AdminPartials/Tables/ClientList";
+import EmployeeList from "./Profile/Partials/AdminPartials/Tables/EmployeeList";
 import OpinionList from "./Profile/Partials/AdminPartials/Tables/OpinionList";
 import SellerOpinionList from "./Profile/Partials/AdminPartials/Tables/SellerOpinionList";
 import MainCategories from "./Profile/Partials/AdminPartials/Tables/MainCategories";
@@ -28,6 +29,8 @@ export default function AdminPanel({ auth }) {
                 return <SellerList />;
             case "clients":
                 return <ClientList />;
+            case "employee":
+                return <EmployeeList />;
             case "opinions":
                 return <OpinionList />;
             case "sellerOpinions":
@@ -67,6 +70,24 @@ export default function AdminPanel({ auth }) {
                                 Użytkownicy
                             </button>
                             <ul>
+                                <li>
+                                    <button
+                                        onClick={() =>
+                                            setSelectedList("employee")
+                                        }
+                                        className={
+                                            selectedList === "employee"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={faArrowTurnUp}
+                                            className="fa-rotate-90"
+                                        />{" "}
+                                        Pracownicy
+                                    </button>
+                                </li>
                                 <li>
                                     <button
                                         onClick={() =>

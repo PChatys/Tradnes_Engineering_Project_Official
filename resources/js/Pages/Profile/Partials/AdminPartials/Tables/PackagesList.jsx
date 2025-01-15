@@ -171,10 +171,10 @@ export default function PackagesList() {
                 updatedFormData
             );
 
-            if (response.success === true) {
-                triggerToast("success", response.message);
+            if (response.data.success === true) {
+                triggerToast("success", response.data.message);
             } else {
-                triggerToast("error", response.message);
+                triggerToast("error", response.data.message);
             }
 
             setFormData({
@@ -198,7 +198,7 @@ export default function PackagesList() {
     return (
         <>
             <h2>Lista paczek</h2>
-            <form className="admin-add-form">
+            <div className="admin-add-form">
                 <table>
                     <tr>
                         <td>
@@ -319,7 +319,7 @@ export default function PackagesList() {
                         </td>
                     </tr>
                 </table>
-            </form>
+            </div>
             <table className="mainTable">
                 <thead>
                     <tr>
@@ -449,9 +449,9 @@ export default function PackagesList() {
                                         >
                                             Usuń
                                         </button>
-                                        <button className="edit-button">
+                                        {/* <button className="edit-button">
                                             Edytuj
-                                        </button>
+                                        </button> */}
                                     </td>
                                 </tr>
                             )}

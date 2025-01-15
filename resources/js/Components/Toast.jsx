@@ -4,6 +4,7 @@ import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import "../../css/ToastStyles.css";
 
 const Toast = ({ type, message, duration = 4000 }) => {
+    if (!message) return null;
     const [isVisible, setIsVisible] = useState(false);
 
     // Function to show the toast

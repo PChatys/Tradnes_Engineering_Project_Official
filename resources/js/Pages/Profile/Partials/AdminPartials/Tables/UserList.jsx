@@ -130,6 +130,7 @@ export default function UserList() {
             await axios.delete("api/users/delete/", {
                 data: { user_id: userId },
             });
+            alert("Użytkownik usunięty");
             setUsers(users.filter((user) => user.id !== userId)); // Remove user from list after successful deletion
         } catch (error) {
             console.error("Error deleting user:", error);

@@ -27,6 +27,7 @@ export default function ProductsList() {
         useState(false);
     const [categoryNameInputVisible, setCategoryNameInputVisible] =
         useState(false);
+    const [selectedProductId, setSelectedProductId] = useState(null);
 
     useEffect(() => {
         const fetchProducts = async (page = 1) => {
@@ -140,6 +141,31 @@ export default function ProductsList() {
 
     const handleCategoryNameHeaderClick = () => {
         setCategoryNameInputVisible(!categoryNameInputVisible);
+    };
+
+    const handleRowClick = (productId) => {
+        setSelectedProductId(
+            selectedProductId === productId ? null : productId
+        ); // Toggle visibility of options
+    };
+
+    const deleteProduct = async (productId) => {
+        const confirmDelete = window.confirm(
+            "Czy na pewno chcesz usunąć produkt?"
+        );
+        if (!confirmDelete) {
+            return; // If user cancels, stop the deletion process
+        }
+
+        try {
+            await axios.delete(`/api/products/delete/${productId}`);
+            alert("Produkt usunięty");
+            setProducts(
+                products.filter((product) => product.product_id !== productId)
+            ); // Remove user from list after successful deletion
+        } catch (error) {
+            console.error("Error deleting product:", error);
+        }
     };
 
     if (loading) return <Loading />;
@@ -292,7 +318,16 @@ export default function ProductsList() {
                 <tbody>
                     {sortedProducts.map((product) => (
                         <React.Fragment key={product.product_id}>
-                            <tr className="productsList-productRow">
+                            <tr
+                                onClick={() =>
+                                    handleRowClick(product.product_id)
+                                }
+                                className={`productsList-productRow user-row ${
+                                    selectedProductId === product.product_id
+                                        ? "expanded one"
+                                        : ""
+                                } `}
+                            >
                                 <td>
                                     <div className="productsList-image-container">
                                         <img
@@ -327,6 +362,22 @@ export default function ProductsList() {
                                     ).toLocaleString()}
                                 </td>
                             </tr>
+                            {selectedProductId === product.product_id && (
+                                <tr>
+                                    <td colSpan="11">
+                                        <button
+                                            className="del-button"
+                                            onClick={() =>
+                                                deleteProduct(
+                                                    product.product_id
+                                                )
+                                            }
+                                        >
+                                            Usuń
+                                        </button>
+                                    </td>
+                                </tr>
+                            )}
                         </React.Fragment>
                     ))}
                 </tbody>

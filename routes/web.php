@@ -11,6 +11,10 @@ Route::get('/', function () {
     return Inertia::render('Index', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
+        'flash' => [
+            'success' => session('success'),
+            'error' => session('error'),
+        ],
     ]);
 });
 
