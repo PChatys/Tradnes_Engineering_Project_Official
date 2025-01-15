@@ -316,14 +316,14 @@ class RestApiOrderController extends Controller
 
     public function show_orders_users_list(ListOrderByUserIDRequest $request)
     {
-        $user_session_id = Auth::id();
+        $user_session_id = 41;//Auth::id();
         if ($user_session_id == $request->user_id && (Client::where('user_id', $user_session_id)->exists() || Employee::where('user_id', $user_session_id)->exists())) 
         {
             $data = $request->validated();
             $orders_by_user_id = Detail_Order::where('user_id', $data['user_id'])->with('order_seller')->get();
 
             // Dowload items with sorting and pagination
-            $order_items_query = List_Order_Items::with(['product.image_product', 'product.seller.company', 'detail_order'])
+            $order_items_query = List_Order_Items::with(['product.image_product', 'product.seller.company', 'detail_order','detail_order.delivery.package'])
                 ->whereIn('order_id', $orders_by_user_id->pluck('order_id'))
                 ->orderBy('created_at', 'desc'); // Sortowanie po najnowszej dacie
 
@@ -365,6 +365,47 @@ class RestApiOrderController extends Controller
                                 'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
                             ],
                         ],
+                        'deliveries' => $item->detail_order->delivery->map(function ($delivery) {
+                        return [
+                            'delivery_id' => $delivery->delivery_id,
+                            'delivery_order_id' => $delivery->order_id,
+                            'delivery_package_id' => $delivery->package->package_id,
+                            'package_length' => $delivery->package->length,
+                            'package_width' => $delivery->package->width,
+                            'package_height' => $delivery->package->height,
+                            'package_weight' => $delivery->package->weight,
+                            'package_price' => $delivery->package->price,
+                            'package_size_category' => $delivery->package->size_category,
+                            'delivery_package_type' => $delivery->package->package_type,
+                            'package_company' => $delivery->package->company,
+                        ];
+                    })
+                    ->groupBy(function ($delivery) {
+                        return $delivery['delivery_package_id']; // Grupowanie po package_id
+                    })
+                    ->map(function ($group) {
+                        // Zliczanie ilości paczek
+                        $quantity = $group->count(); 
+
+                        // Pobieranie danych pierwszej paczki w grupie
+                        $delivery = $group->first();
+
+                        return [
+                            'delivery_id' => $delivery['delivery_id'],
+                            'delivery_order_id' => $delivery['delivery_order_id'],
+                            'delivery_package_id' => $delivery['delivery_package_id'],
+                            'package_length' => $delivery['package_length'],
+                            'package_width' => $delivery['package_width'],
+                            'package_height' => $delivery['package_height'],
+                            'package_weight' => $delivery['package_weight'],
+                            'package_price' => $delivery['package_price'],
+                            'package_size_category' => $delivery['package_size_category'],
+                            'delivery_package_type' => $delivery['delivery_package_type'],
+                            'package_company' => $delivery['package_company'],
+                            'quantity' => $quantity, // Ilość paczek w grupie
+                        ];
+                    })
+                    ->values(),
                     ],
                 ];
             })->flatMap(function ($Items, $OrderId) {

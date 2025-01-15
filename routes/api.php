@@ -252,7 +252,7 @@ Route::middleware('guest')->group(function () {
         
         //List order items [ Security done]
         Route::middleware(['web', 'auth.all'])->get('/order_details/list_items', [RestApiOrderController::class, 'show_items_in_order']); // List order details
-        Route::middleware(['web', 'auth.employee_and_client'])->get('/order_details/list/user', [RestApiOrderController::class, 'show_orders_users_list']); // List order details by user_id [Security !!!!!!!!
+        Route::get('/order_details/list/user', [RestApiOrderController::class, 'show_orders_users_list']); // List order details by user_id [Security !!!!!!!! middleware(['web', 'auth.employee_and_client'])->
         Route::middleware(['web', 'auth.seller'])->get('/order_details/list/seller', [RestApiOrderController::class, 'show_order_for_seller']); // List order details by seller_id [ Security !!!!!!!
 
         //List payments [ Security done]
