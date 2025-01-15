@@ -178,9 +178,41 @@ class RestApiOrderController extends Controller
             })
             ->get(['order_id', 'product_id', 'quantity', 'price'])
             ->groupBy('order_id') // Group by order_id
-            ->map(function ($items, $orderId) {
-                return [
-                    'order_id' => $orderId,
+            ->map(function ($items, $orderId) use ($data) {
+                // Download all deliveries for the order
+                $deliveries = Delivery::where('order_id', $orderId)
+                    ->where('seller_id', $data['seller_id'])
+                    ->with('package') 
+                    ->get()
+                    ->unique('delivery_id'); 
+                    return [
+                        'order_id' => $orderId,
+                        'deliveries' => $deliveries
+                            ->groupBy('package_id') 
+                            ->map(function ($group) {
+                                
+                                $quantity = $group->count(); 
+            
+                               
+                                $delivery = $group->first();
+            
+                                return [
+                                    'delivery_seller_id' => $delivery->seller_id,
+                                    'delivery_id' => $delivery->delivery_id,
+                                    'delivery_order_id' => $delivery->order_id,
+                                    'delivery_package_id' => $delivery->package->package_id,
+                                    'package_length' => $delivery->package->length,
+                                    'package_width' => $delivery->package->width,
+                                    'package_height' => $delivery->package->height,
+                                    'package_weight' => $delivery->package->weight,
+                                    'package_price' => $delivery->package->price,
+                                    'package_size_category' => $delivery->package->size_category,
+                                    'delivery_package_type' => $delivery->package->package_type,
+                                    'package_company' => $delivery->package->company,
+                                    'quantity' => $quantity, 
+                                ];
+                            })
+                            ->values(), // Delete empty deliveries
                     'products' => $items->map(function ($item) {
                         $product = $item->product;
                         return [
