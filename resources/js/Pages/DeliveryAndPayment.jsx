@@ -104,9 +104,20 @@ export default function DeliveryAndPayment({ auth }) {
     }, [userId]);
 
     const handleBuyAndPayClick = async () => {
-        if (!deliveryType) {
-            triggerToast("warning", "Wybierz metodę dostawy.");
-            return;
+        
+        const allDeliveryTypes = availableDelivery.map((delivery) => `${delivery.seller_id}-${delivery.type_search}`);
+
+        
+        const allDeliveriesSelected = allDeliveryTypes.every((uniqueKey) => {
+            const radioButton = document.querySelector(
+                `input[name="delivery-${uniqueKey}"]:checked`
+            );
+            return radioButton !== null;
+        });
+
+        if (!allDeliveriesSelected) {
+            triggerToast("warning", "Wszystkie metody dostawy muszą być wybrane.");
+            return; 
         }
         if (!paymentType) {
             triggerToast("warning", "Wybierz metodę płatności.");
