@@ -311,7 +311,7 @@ export default function DeliveryAndPayment({ auth }) {
 
     useEffect(() => {
         const totalPrice = deliveryType.reduce(
-            (sum, entry) => sum + (parseFloat(entry.price) || 0),
+            (sum, entry) => sum + (parseFloat(entry.price) * entry.quantity || 0),
             0
         );
         setTotalDeliveryPrice(parseFloat(totalPrice.toFixed(2)));

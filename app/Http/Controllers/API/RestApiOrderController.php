@@ -520,7 +520,7 @@ class RestApiOrderController extends Controller
                 $order->company_name = $data['company_name'] ?? "Brak";
                 $order->NIP = $data['NIP'] ?? "Brak";
                 $order->payment_id = $payment->payment_id;
-                $order->total = $total_price;
+                $order->total = round($total_price, 2);
                 $order->delivery_type = "Kurier";
                 $order->order_status = 'Oczekuje na płatność';
                 $order->save();
