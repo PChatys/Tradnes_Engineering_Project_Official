@@ -17,7 +17,13 @@ class RestApiEmployeeController extends Controller
      */
     public function index()
     {
-        //
+
+        $employees = Employee::with('user')->paginate(20);
+        if($employees->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak pracowników w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
+        }
+        else{  return response()->json($employees); }
     }
 
     public function showEmployee(UserIDRequest $request)

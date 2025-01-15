@@ -85,7 +85,8 @@ Route::middleware('guest')->group(function () {
 
         //Employee
         Route::middleware(['web', 'auth.employee'])->post('/employee/register', [UserController::class, 'NewRegisterEmployee']); // Register employee
-        Route::middleware(['web', 'auth.employee'])->get('/employee/show_user_id', [RestApiEmployeeController::class, 'showEmployee']); // List employee
+        Route::middleware(['web', 'auth.employee'])->get('/employee/show_user_id', [RestApiEmployeeController::class, 'showEmployee']); // Show employee by user_id
+        Route::middleware(['web', 'auth.employee'])->get('/employee/list', [RestApiEmployeeController::class, 'index']); // List employees
         
 
 
