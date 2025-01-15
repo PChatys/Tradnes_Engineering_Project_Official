@@ -197,6 +197,7 @@ class RestApiOrderController extends Controller
                                 $delivery = $group->first();
             
                                 return [
+                                    'delivery'=>[
                                     'delivery_seller_id' => $delivery->seller_id,
                                     'delivery_id' => $delivery->delivery_id,
                                     'delivery_order_id' => $delivery->order_id,
@@ -210,6 +211,7 @@ class RestApiOrderController extends Controller
                                     'delivery_package_type' => $delivery->package->package_type,
                                     'package_company' => $delivery->package->company,
                                     'quantity' => $quantity, 
+                                    ],
                                 ];
                             })
                             ->values(), // Delete empty deliveries
