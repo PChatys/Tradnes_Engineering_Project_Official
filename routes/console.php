@@ -14,6 +14,8 @@ use App\Models\User;
 use App\Jobs\SendVerificationEmail;
 use App\Jobs\DeleteAcountEmail;
 use Illuminate\Container\Attributes\Log;
+use App\Models\Basket;
+use App\Models\Content_Basket;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -37,7 +39,7 @@ Artisan::command('schedule:delete-old-orders', function () {
         logger('Zamówienia do usunięcia: ' . $orders->count());
         // Uruchomienie zadania w kolejce
         ChangeSizeQuantityUpJob::dispatch($order->order_id);
-        SendOrderSummaryEmail::dispatch($order->order_id , null , $order->order_status);
+        SendOrderSummaryEmail::dispatch($order->order_id , null , "Zamówienie anulowane");
     }
 
     $this->info('Zadanie wykonane: usunięto zamówienia starsze niż 1 dzień.');
@@ -197,3 +199,26 @@ Artisan::command('schedule:update-pending-orders', function () {
 
     $this->info('Zadanie wykonane: zmieniono status zamówień starszych niż 5 minut na "Oczekuje na potwierdzenie".');
 })->describe('Zmienia status zamówień starszych niż 5 minut na "Oczekuje na potwierdzenie".');
+
+
+Artisan::command('basket:delete-expired', function () {
+    // Pobranie koszyków, których data zakończenia (end_date) minęła
+    $expired_baskets = Basket::where('end_date_basket', '<', now('Europe/Warsaw'))->get();
+
+    foreach ($expired_baskets as $basket) {
+        // Logowanie informacji o usuwanym koszyku
+        logger('Usuwanie koszyka ID: ' . $basket->basket_id . ', sesja: ' . $basket->session_id);
+
+        // Pobranie zawartości koszyka
+        $content_basket = Content_Basket::where('basket_id', $basket->basket_id)->get();
+        $content_basket_id = $content_basket->pluck('id')->filter();
+
+        // Usunięcie zawartości koszyka
+        Content_Basket::whereIn('id', $content_basket_id)->delete();
+
+        // Usunięcie koszyka
+        $basket->delete();
+    }
+
+    $this->info('Zadanie wykonane: usunięto koszyki z przeterminowaną datą zakończenia.');
+})->describe('Usuwa koszyki z przeterminowaną datą zakończenia i ich zawartość.');

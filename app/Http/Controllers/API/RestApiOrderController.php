@@ -316,14 +316,14 @@ class RestApiOrderController extends Controller
 
     public function show_orders_users_list(ListOrderByUserIDRequest $request)
     {
-        $user_session_id = 41;//Auth::id();
+        $user_session_id = Auth::id();
         if ($user_session_id == $request->user_id && (Client::where('user_id', $user_session_id)->exists() || Employee::where('user_id', $user_session_id)->exists())) 
         {
             $data = $request->validated();
             $orders_by_user_id = Detail_Order::where('user_id', $data['user_id'])->with('order_seller')->get();
 
             // Dowload items with sorting and pagination
-            $order_items_query = List_Order_Items::with(['product.image_product', 'product.seller.company', 'detail_order','detail_order.delivery.package'])
+            $order_items_query = List_Order_Items::with(['product.image_product', 'product.seller.company', 'detail_order'])
                 ->whereIn('order_id', $orders_by_user_id->pluck('order_id'))
                 ->orderBy('created_at', 'desc'); // Sortowanie po najnowszej dacie
 
@@ -347,48 +347,11 @@ class RestApiOrderController extends Controller
                         ->status_order ?? $order_status;
                 }
 
+                $delivery = Delivery::where('order_id', $item->order_id)
+                ->where('seller_id', $item->product->seller_id)->with('package')->get();
+
+
                 return [
-                    'deliveries' => $item->detail_order->delivery->map(function ($delivery) {
-                        return [
-                            'delivery_id' => $delivery->delivery_id,
-                            'delivery_order_id' => $delivery->order_id,
-                            'delivery_package_id' => $delivery->package->package_id,
-                            'package_length' => $delivery->package->length,
-                            'package_width' => $delivery->package->width,
-                            'package_height' => $delivery->package->height,
-                            'package_weight' => $delivery->package->weight,
-                            'package_price' => $delivery->package->price,
-                            'package_size_category' => $delivery->package->size_category,
-                            'delivery_package_type' => $delivery->package->package_type,
-                            'package_company' => $delivery->package->company,
-                        ];
-                    })
-                    ->groupBy(function ($delivery) {
-                        return $delivery['delivery_package_id']; // Grupowanie po package_id
-                    })
-                    ->map(function ($group) {
-                        // Zliczanie ilości paczek
-                        $quantity = $group->count(); 
-
-                        // Pobieranie danych pierwszej paczki w grupie
-                        $delivery = $group->first();
-
-                        return [
-                            'delivery_id' => $delivery['delivery_id'],
-                            'delivery_order_id' => $delivery['delivery_order_id'],
-                            'delivery_package_id' => $delivery['delivery_package_id'],
-                            'package_length' => $delivery['package_length'],
-                            'package_width' => $delivery['package_width'],
-                            'package_height' => $delivery['package_height'],
-                            'package_weight' => $delivery['package_weight'],
-                            'package_price' => $delivery['package_price'],
-                            'package_size_category' => $delivery['package_size_category'],
-                            'delivery_package_type' => $delivery['delivery_package_type'],
-                            'package_company' => $delivery['package_company'],
-                            'quantity' => $quantity, // Ilość paczek w grupie
-                        ];
-                    })
-                    ->values(),
                     $item->order_id => [
                         'order_id' => $item->order_id,
                         'seller_id' => $product->seller_id,
@@ -406,24 +369,51 @@ class RestApiOrderController extends Controller
                                 'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
                             ],
                         ],
-                        
                     ],
                 ];
-            })->flatMap(function ($Items, $OrderId) {
-                return collect($Items)->groupBy('seller_id')->map(function ($itemsBySeller, $SellerId) use ($OrderId) {
-                    $firstItem = $itemsBySeller->first(); // First product for a seller
+            })->flatMap(function ($items, $orderId) {
+                return collect($items)->groupBy('seller_id')->map(function ($itemsBySeller, $sellerId) use ($orderId) {
+                    $firstItem = $itemsBySeller->first(); // Pierwszy produkt dla sprzedawcy
                     $companyName = $firstItem['company_name'] ?? null;
-
                     $orderStatus = $firstItem['order_status'];
                     $createAt = $firstItem['create_at'];
-
+            
+                    // Generowanie sekcji `deliveries` w `flatMap`
+                    $deliveries = Delivery::where('order_id', $orderId)
+                        ->where('seller_id', $sellerId)
+                        ->with('package')
+                        ->get()
+                        ->groupBy('package_id')
+                        ->map(function ($group) {
+                            $quantity = $group->count();
+                            $delivery = $group->first();
+            
+                            return [
+                                'delivery_id' => $delivery['delivery_id'] ?? null,
+                                'seller_id' => $delivery['seller_id'] ?? null,
+                                'delivery_order_id' => $delivery['order_id'] ?? null,
+                                'delivery_package_id' => $delivery->package->package_id ?? null,
+                                'package_length' => $delivery->package->length ?? 0,
+                                'package_width' => $delivery->package->width ?? 0,
+                                'package_height' => $delivery->package->height ?? 0,
+                                'package_weight' => $delivery->package->weight ?? 0,
+                                'package_price' => $delivery->package->price ?? 0.0,
+                                'package_size_category' => $delivery->package->size_category ?? 'unknown',
+                                'delivery_package_type' => $delivery->package->package_type ?? 'unknown',
+                                'package_company' => $delivery->package->company ?? 'unknown',
+                                'quantity' => $quantity,
+                            ];
+                        })
+                        ->values();
+            
                     return [
-                        'order_id' => $OrderId,
-                        'seller_id' => $SellerId,
+                        'order_id' => $orderId,
+                        'seller_id' => $sellerId,
                         'order_status' => $orderStatus,
                         'create_at' => $createAt,
                         'company_name' => $companyName,
-                        'products' => $itemsBySeller->all(), // All products for a seller
+                        'deliveries' => $deliveries, // Dodawanie `deliveries` w `flatMap`
+                        'products' => $itemsBySeller->all(), // Wszystkie produkty dla sprzedawcy
                     ];
                 })->values();
             });
@@ -693,7 +683,7 @@ class RestApiOrderController extends Controller
 
 
                     //Send Email to user
-                    SendOrderSummaryEmail::dispatch($data['order_id']  ,null , $order->order_status);
+                    SendOrderSummaryEmail::dispatch($data['order_id']  ,null , 'Zamówienie anulowane');
 
                     return $responseContent = json_encode(['success' => true, 'message' => 'Zamówienie zostało anulowane!'], JSON_UNESCAPED_UNICODE, 200);
                 }

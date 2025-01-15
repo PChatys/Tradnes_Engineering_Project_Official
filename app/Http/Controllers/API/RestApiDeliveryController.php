@@ -100,7 +100,7 @@ class RestApiDeliveryController extends Controller
                 foreach ($productGroup as $product) {
                     $quantity_product = Content_Basket::where('product_id', $product->product_id)
                     ->where('basket_id', $Basket->pluck('basket_id'))->first()->quantity;
-
+                    
                     $singleWeight = $product->weight * $quantity_product;
                     $singleVolume = $product->width * $product->height * $product->length * $quantity_product;
 
@@ -108,6 +108,19 @@ class RestApiDeliveryController extends Controller
                         ->where('volume', '>=', $singleVolume)
                         ->orderBy('weight', 'asc')->get();
 
+                        $quantity_product_return = 0;
+                    if($search_package->isEmpty())
+                    {
+                        
+                       $search_package= $this->count_product_in_one_package($product->weight, $product->length, $product->height, $product->width, $quantity_product );
+                       $quantity_product_return = $search_package['quantity'];
+                         $search_package = $search_package['search_package'];
+                         
+                        
+                    
+    
+                    }
+                    
                         if ($search_package->isEmpty()) {
                             // Jeśli nie znaleziono, dziel produkty na pojedyncze
                            
@@ -153,7 +166,7 @@ class RestApiDeliveryController extends Controller
                             $package_test[] = [
                                 'product_id' => $product->product_id,
                                 'name' => $product->name,
-                                'quantity' => ceil($this->count_product($search_package[0]->weight, $search_package[0]->volume, $product->weight, $product->width * $product->height * $product->length)/$quantity_product),
+                                'quantity' =>$quantity_product_return, //ceil($this->count_product($search_package[0]->weight, $search_package[0]->volume, $product->weight, $product->width * $product->height * $product->length)/$quantity_product),
                                 'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
                                 'seller_id' => $sellerId,
                                 'basket_id' => $Basket->pluck('basket_id'),
@@ -482,17 +495,56 @@ class RestApiDeliveryController extends Controller
         return $count;
     }
 
-/**
- * Dzieli produkty na mniejsze paczki, jeśli całkowita waga lub wymiary są za duże
- */
+    public function count_product_in_one_package($weight, $length , $height , $width , $quantity)
+    {
+        
+        $search_package = [];
+        
+        //Sprawdz ile produktów tego samego typu zmiesci sie do paczki 
+        $quantity_packages = 0;
+        for($i = 0 ; $i < $quantity ; $i++)
+        {
+            $totalWeight = $weight * $i;
+            $totalVolume = ($width * $height * $length) * $i;
 
+            $search_package = Package::where('weight', '>=', $totalWeight)
+                        ->where('volume', '>=', $totalVolume)
+                        ->orderBy('weight', 'asc')->get();
+            if($search_package->isEmpty())
+            {
 
-   
+               $quantity_packages= $i-1;
+                break;
+            }
+            else{ $archive_package = $search_package; }
 
-    /**
-     * Dzieli produkty na mniejsze paczki, jeśli całkowita waga lub wymiary są za duże
-     */
-    
+        }
+        
+        if($i == 0)
+        {
+             $search_package= [
+                'search_package' => null,
+                'quantity' => 0,
+            ];
+              
+            return $search_package;
+        }
+        else
+        {
+            $quantity_per_package = floor($quantity / $quantity_packages);    // All products in one package
+            $remaining_products = $quantity % $quantity_packages;   //products that do not fit in the full package
+
+            if($remaining_products > 0){ $quantity_per_package += 1; }
+
+            $search_package= [
+                'search_package' => $archive_package,
+                'quantity' => $quantity_per_package,
+            ];
+                
+            return $search_package;
+        }
+
+    }
 
     /**
      * Generowanie permutacji dla wymiarów
