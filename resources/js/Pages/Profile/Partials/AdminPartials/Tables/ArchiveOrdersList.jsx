@@ -17,6 +17,7 @@ export default function ArchiveOrdersList() {
         email: "",
     });
     const [loading, setLoading] = useState(true);
+    const [selectedOrderId, setSelectedOrderId] = useState(null);
     const [emailInputVisible, setEmailInputVisible] = useState(false);
 
     useEffect(() => {
@@ -82,6 +83,28 @@ export default function ArchiveOrdersList() {
         setEmailInputVisible(!emailInputVisible);
     };
 
+    const handleRowClick = (orderId) => {
+        setSelectedOrderId(selectedOrderId === orderId ? null : orderId); // Toggle visibility of options
+    };
+
+    const deleteOrder = async (orderId) => {
+        const confirmDelete = window.confirm(
+            "Czy na pewno chcesz usunąć archiwalne zamówienie?"
+        );
+        if (!confirmDelete) {
+            return; // If user cancels, stop the deletion process
+        }
+
+        try {
+            await axios.delete("api/archive_orders/delete", {
+                data: { order_id: orderId },
+            });
+            setOrders(orders.filter((order) => order.order_id !== orderId)); // Remove user from list after successful deletion
+        } catch (error) {
+            console.error("Error deleting archive order:", error);
+        }
+    };
+
     if (loading) return <Loading />;
 
     return (
@@ -90,21 +113,49 @@ export default function ArchiveOrdersList() {
             <table>
                 <thead>
                     <tr>
-                        <th>address_id</th>
-                        <th>name</th>
-                        <th>surname</th>
-                        <th>phone_number</th>
+                        <th>Id zamówienia archiwalnego</th>
+                        <th>Id zamówienia</th>
+                        <th>Id adresu</th>
+                        <th>Id płatności</th>
+                        <th>Cena całkowita</th>
+                        <th>Status</th>
+                        <th onClick={() => handleSort("archive_date")}>
+                        Data archiwizacji
+                            {sortConfig.key === "archive_date" &&
+                                (sortConfig.direction === "asc" ? " ↑" : " ↓")}
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
                     {sortedOrders.map((order) => (
-                        <React.Fragment key={order.address_id}>
-                            <tr>
+                        <React.Fragment key={order.order_archive_id}>
+                            <tr onClick={() => handleRowClick(order.order_archive_id)}
+                                className={`user-row ${
+                                    selectedOrderId === order.order_archive_id
+                                        ? "expanded one"
+                                        : ""
+                                } `}>
+                                <td>{order.order_archive_id}</td>
+                                <td>{order.order_id}</td>
                                 <td>{order.address_id}</td>
-                                <td>{order.name}</td>
-                                <td>{order.surname}</td>
-                                <td>{order.phone_number}</td>
+                                <td>{order.payment_id}</td>
+                                <td>{order.total}</td>
+                                <td>{order.status}</td>
+                                <td>{order.archive_date}</td>
                             </tr>
+                            {selectedOrderId === order.order_archive_id && (
+                                <tr>
+                                    <td colSpan="7">
+                                        <button
+                                            className="del-button"
+                                            onClick={() => deleteOrder(order.order_id)}
+                                        >
+                                            Usuń
+                                        </button>
+                                        
+                                    </td>
+                                </tr>
+                            )}
                         </React.Fragment>
                     ))}
                 </tbody>
