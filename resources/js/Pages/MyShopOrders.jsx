@@ -20,6 +20,7 @@ export default function MyShopOrders({ auth }) {
     const [orders, setOrders] = useState([]);
     const [expandedOrderId, setExpandedOrderId] = useState(null);
     const [orderDetails, setOrderDetails] = useState({});
+    const [orderPackages, setOrderPackages] = useState({});
     const [sortOrder, setSortOrder] = useState("desc");
     const [toastType, setToastType] = useState(null);
     const [toastMessage, setToastMessage] = useState("");
@@ -118,9 +119,17 @@ export default function MyShopOrders({ auth }) {
                     ...prevDetails,
                     [orderId]: data[orderId]?.products,
                 }));
+                setOrderPackages((prevDetails) => ({
+                    ...prevDetails,
+                    [orderId]: data[orderId]?.deliveries,
+                }));
             } else {
                 console.warn("Brak produktów dla zamówienia:", orderId);
                 setOrderDetails((prevDetails) => ({
+                    ...prevDetails,
+                    [orderId]: [],
+                }));
+                setOrderPackages((prevDetails) => ({
                     ...prevDetails,
                     [orderId]: [],
                 }));
@@ -131,6 +140,10 @@ export default function MyShopOrders({ auth }) {
                 error
             );
             setOrderDetails((prevDetails) => ({
+                ...prevDetails,
+                [orderId]: [],
+            }));
+            setOrderPackages((prevDetails) => ({
                 ...prevDetails,
                 [orderId]: [],
             }));
@@ -410,6 +423,96 @@ export default function MyShopOrders({ auth }) {
                                                         </ul>
 
                                                         <p className="orderedProducts">
+                                                            Paczki zamówienia:
+                                                        </p>
+                                                        <table className="orderedProductsTable">
+                                                            {orderPackages[
+                                                                order
+                                                                    .delivery_order_id
+                                                            ] ? (
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>
+                                                                            Przewożnik
+                                                                        </th>
+                                                                        <th>
+                                                                            Ilość
+                                                                        </th>
+                                                                        <th>
+                                                                            Cena
+                                                                        </th>
+                                                                        <th>
+                                                                            Wymiary
+                                                                        </th>
+                                                                    </tr>
+                                                                </thead>
+                                                            ) : null}
+
+                                                            <tbody>
+                                                                {orderPackages[
+                                                                    order
+                                                                        .delivery_order_id
+                                                                ] ? (
+                                                                    orderPackages[
+                                                                        order
+                                                                            .delivery_order_id
+                                                                    ].length >
+                                                                    0 ? (
+                                                                        orderPackages[
+                                                                            order
+                                                                                .delivery_order_id
+                                                                        ].map(
+                                                                            (
+                                                                                delivery
+                                                                            ) => (
+                                                                                <tr
+                                                                                    key={
+                                                                                        delivery.delivery_id
+                                                                                    }
+                                                                                >
+                                                                                    <td>
+                                                                                        {
+                                                                                            delivery.package_company
+                                                                                        }
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {
+                                                                                            delivery.quantity
+                                                                                        }
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {
+                                                                                            delivery.package_price
+                                                                                        }
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {
+                                                                                            delivery.package_price
+                                                                                        }
+                                                                                    </td>
+                                                                                </tr>
+                                                                            )
+                                                                        )
+                                                                    ) : (
+                                                                        <tr>
+                                                                            <td colSpan="4">
+                                                                                Brak
+                                                                                przesyłek
+                                                                            </td>
+                                                                        </tr>
+                                                                    )
+                                                                ) : (
+                                                                    <tr>
+                                                                        <td colSpan="4">
+                                                                            Ładowanie
+                                                                            przesyłek...
+                                                                        </td>
+                                                                    </tr>
+                                                                )}
+                                                            </tbody>
+                                                        </table>
+
+                                                        <p className="orderedProducts">
                                                             Produkty zamówienia:
                                                         </p>
                                                         <table className="orderedProductsTable">
@@ -494,7 +597,7 @@ export default function MyShopOrders({ auth }) {
                                                                                         }
                                                                                     </td>
                                                                                     <td>
-                                                                                         {(
+                                                                                        {(
                                                                                             product.price /
                                                                                             product.quantity
                                                                                         ).toFixed(
@@ -502,9 +605,9 @@ export default function MyShopOrders({ auth }) {
                                                                                         )}
                                                                                     </td>
                                                                                     <td>
-                                                                                        
-                                                                                            {product.price}
-                                                                                        
+                                                                                        {
+                                                                                            product.price
+                                                                                        }
                                                                                     </td>
                                                                                 </tr>
                                                                             )
