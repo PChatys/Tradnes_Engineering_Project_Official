@@ -59,6 +59,12 @@ const MyShopNavigation = () => {
                     <Link href={route("shop.orders")} className="myShop-link">
                         Zamówienia
                     </Link>
+                    <Link
+                        href={route("shop.statistics")}
+                        className="myShop-link"
+                    >
+                        Statystyki
+                    </Link>
                 </div>
             </div>
         </div>

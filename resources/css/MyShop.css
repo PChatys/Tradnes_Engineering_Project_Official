@@ -745,6 +745,11 @@ button[type="submit"]:hover {
         width: 20px;
         height: 20px;
     }
+    .chart-container {
+        margin-bottom: 15px;
+        padding: 5px;
+        border-radius: 0;
+    }
 }
 
 /* -------------------- MyShopOpinions -------------------- */
@@ -1007,5 +1012,108 @@ button[type="submit"]:hover {
 
     .myshop-orders-list .orders-table td {
         font-size: 10px;
+    }
+}
+
+/* -------------------- MyShopStatistics -------------------- */
+
+.myshop-right-container > :nth-child(1) {
+    border-radius: 8px;
+    background-color: #222831;
+    margin-bottom: 30px;
+    padding: 20px;
+}
+
+.chart-container {
+    margin-bottom: 30px;
+    padding: 20px;
+    border-radius: 8px;
+    background-color: #222831;
+}
+
+.chart-container h3 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.myshop-right-container .menu-container {
+    display: flex;
+    justify-content: left;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.myshop-right-container .menu-button {
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+    background-color: #f1f1f1;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.myshop-right-container .menu-button.active {
+    background-color: #007bff;
+    color: #fff;
+    border-color: #0056b3;
+}
+
+.myshop-right-container .menu-button:hover {
+    background-color: #e0e0e0;
+    border-color: #ccc;
+}
+
+/* Stylizacja panelu checkboxów */
+.myshop-right-container .checkbox-container {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 5px;
+}
+
+.myshop-right-container .checkbox-container label {
+    font-size: 16px;
+    font-weight: 500;
+    color: #eeeeee;
+    cursor: pointer;
+}
+
+.myshop-right-container .checkbox-container input[type="radio"] {
+    margin-right: 8px;
+}
+
+/* Stylizacja wykresu */
+.myshop-right-container .myshop-right-container {
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Animacje dla przełączania menu */
+.myshop-right-container .menu-button,
+.myshop-right-container .checkbox-container label {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.myshop-right-container .menu-button:hover,
+.myshop-right-container .checkbox-container label:hover {
+    color: #0056b3;
+}
+
+@media (max-width: 768px) {
+    .myshop-right-container .chart-container {
+        margin-bottom: 15px;
+        padding: 5px;
+        border-radius: 0;
+    }
+    .myshop-right-container > :nth-child(1) {
+        border-radius: 0;
+
+        margin-bottom: 15px;
+        padding: 5px;
     }
 }

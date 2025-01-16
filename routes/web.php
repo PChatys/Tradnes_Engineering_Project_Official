@@ -110,6 +110,13 @@ Route::get('/sklep/zamowienia', function () {
     return Inertia::render('MyShopOrders');
 })->middleware(['auth', 'verified'])->name('shop.orders');
 
+Route::get('/sklep/statystyki', function () {    
+    if (auth()->check() && auth()->user()->type === 1) {
+        return Inertia::render('NotFound');
+    }
+    return Inertia::render('MyShopStatistics');
+})->middleware(['auth', 'verified'])->name('shop.statistics');
+
 Route::get('/sklep/dodaj-produkt', function () {    
     if (auth()->check() && auth()->user()->type === 1) {
         return Inertia::render('NotFound');

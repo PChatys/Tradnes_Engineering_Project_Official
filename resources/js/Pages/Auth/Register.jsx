@@ -44,8 +44,15 @@ export default function Register() {
 
     const handleNumberZipCodeChange = (e) => {
         let value = e.target.value.replace(/[^0-9-]/g, "");
-        if (value.length > 10) {
-            value = value.slice(0, 10);
+        if (value.length > 6) {
+            value = value.slice(0, 6);
+        }
+        if (value.length > 2 && value[2] !== "-") {
+            value = value.slice(0, 2) + "-" + value.slice(2);
+        }
+        if ((value.match(/-/g) || []).length > 1) {
+            value = value.replace(/-/g, "").slice(0, 5);
+            value = value.slice(0, 2) + "-" + value.slice(2);
         }
         setData("zip_code", value);
     };
