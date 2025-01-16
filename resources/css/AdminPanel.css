@@ -290,6 +290,10 @@
     object-fit: contain;
 }
 
+.admin-panel .user-row.expanded {
+    background-color: #1c2128;
+}
+
 .admin-panel .user-row.expanded.one td {
     border: none;
 }
@@ -301,6 +305,10 @@
 .admin-panel .user-row.expanded:hover,
 .admin-panel .user-row.expanded.one:hover {
     background-color: transparent;
+}
+
+.admin-panel .user-row.expanded .orderedProductsTable {
+    margin-bottom: 15px;
 }
 
 .user-row.blocked {

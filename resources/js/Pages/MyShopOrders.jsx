@@ -114,14 +114,21 @@ export default function MyShopOrders({ auth }) {
 
             const data = response.data;
 
-            if (data[orderId] && Array.isArray(data[orderId]?.products)) {
+            if (data[orderId]) {
+                const products = Array.isArray(data[orderId]?.products)
+                    ? data[orderId]?.products
+                    : [];
+                const deliveries = Array.isArray(data[orderId]?.deliveries)
+                    ? data[orderId]?.deliveries
+                    : [];
+
                 setOrderDetails((prevDetails) => ({
                     ...prevDetails,
-                    [orderId]: data[orderId]?.products,
+                    [orderId]: products,
                 }));
-                setOrderPackages((prevDetails) => ({
-                    ...prevDetails,
-                    [orderId]: data[orderId]?.deliveries,
+                setOrderPackages((prevPackages) => ({
+                    ...prevPackages,
+                    [orderId]: deliveries,
                 }));
             } else {
                 console.warn("Brak produktów dla zamówienia:", orderId);
@@ -149,6 +156,11 @@ export default function MyShopOrders({ auth }) {
             }));
         }
     };
+
+    useEffect(() => {
+        console.log("Aktualne szczegóły zamówień:", orderDetails);
+        console.log("Aktualne szczegóły paczek:", orderPackages);
+    }, [orderDetails, orderPackages]);
 
     const handleStatusChange = async (orderId, status) => {
         const statusMapping = {
@@ -427,8 +439,7 @@ export default function MyShopOrders({ auth }) {
                                                         </p>
                                                         <table className="orderedProductsTable">
                                                             {orderPackages[
-                                                                order
-                                                                    .delivery_order_id
+                                                                order.order_id
                                                             ] ? (
                                                                 <thead>
                                                                     <tr>
@@ -451,16 +462,16 @@ export default function MyShopOrders({ auth }) {
                                                             <tbody>
                                                                 {orderPackages[
                                                                     order
-                                                                        .delivery_order_id
+                                                                        .order_id
                                                                 ] ? (
                                                                     orderPackages[
                                                                         order
-                                                                            .delivery_order_id
+                                                                            .order_id
                                                                     ].length >
                                                                     0 ? (
                                                                         orderPackages[
                                                                             order
-                                                                                .delivery_order_id
+                                                                                .order_id
                                                                         ].map(
                                                                             (
                                                                                 delivery
@@ -486,9 +497,11 @@ export default function MyShopOrders({ auth }) {
                                                                                         }
                                                                                     </td>
                                                                                     <td>
-                                                                                        {
-                                                                                            delivery.package_price
-                                                                                        }
+                                                                                        {delivery.package_width +
+                                                                                            "x" +
+                                                                                            delivery.package_length +
+                                                                                            "x" +
+                                                                                            delivery.package_height}
                                                                                     </td>
                                                                                 </tr>
                                                                             )
