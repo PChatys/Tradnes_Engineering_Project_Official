@@ -2,16 +2,16 @@ import React, { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 
-const SearchComponent = () => {
+const SearchComponent = ({ term, location }) => {
     const [searchTerm, setSearchTerm] = useState(() => {
-        return sessionStorage.getItem("searchTerm") || "";
+        return sessionStorage.getItem(term) || "";
     });
 
     useEffect(() => {
         if (searchTerm === "") {
-            sessionStorage.removeItem("searchTerm");
+            sessionStorage.removeItem(term);
         } else {
-            sessionStorage.setItem("searchTerm", searchTerm);
+            sessionStorage.setItem(term, searchTerm);
         }
     }, [searchTerm]);
 
@@ -19,7 +19,7 @@ const SearchComponent = () => {
         if (event.key === "Enter") {
             if (searchTerm !== "") {
                 sessionStorage.removeItem("selectedCategory");
-                window.location.href = `/produkty`;
+                window.location.href = location;
             } else {
                 clearSearch();
             }
@@ -28,7 +28,7 @@ const SearchComponent = () => {
 
     const clearSearch = () => {
         setSearchTerm("");
-        sessionStorage.removeItem("searchTerm");
+        sessionStorage.removeItem(term);
     };
 
     return (

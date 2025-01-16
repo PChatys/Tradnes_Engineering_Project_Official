@@ -135,12 +135,18 @@ export default function Navbar({ user }) {
                 </div>
                 {!user ? (
                     <div className="search-container">
-                        <SearchComponent />
+                        <SearchComponent
+                            term="searchTerm"
+                            location="/produkty"
+                        />
                     </div>
                 ) : (
                     user.type !== 2 && (
                         <div className="search-container">
-                            <SearchComponent />
+                            <SearchComponent
+                                term="searchTerm"
+                                location="/produkty"
+                            />
                         </div>
                     )
                 )}

@@ -11,10 +11,16 @@ import TopPaginationComponent from "@/Components/TopPaginationComponent";
 import SortingOptions from "@/Components/SortingOptions";
 import Loading from "@/Components/Loading";
 import ProductCard from "@/Components/ProductCard";
+import SearchComponent from "@/Components/SearchComponent";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faList, faGrip } from "@fortawesome/free-solid-svg-icons";
 
-export default function SellerShop({ sellerId, sellerName }) {
+export default function SellerShop({
+    sellerId,
+    sellerName,
+    categoryId,
+    categoryName,
+}) {
     const { auth } = usePage().props;
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -35,10 +41,17 @@ export default function SellerShop({ sellerId, sellerName }) {
 
     // Retrieve sellerId from sessionStorage if not passed in as a prop
     const sellerIdFromStorage = sellerId || sessionStorage.getItem("sellerId");
+    const [searchTerm, setSearchTerm] = useState(() => {
+        return sessionStorage.getItem("sellerSearchTerm") || "";
+    });
 
     const fetchProducts = async (page = 1, sort = "default") => {
         setLoading(true);
         try {
+            const searchParam = searchTerm
+                ? `&search_phrase=${encodeURIComponent(searchTerm)}`
+                : "";
+
             // Initialize categoryParam based on selected categories
             const categoryParam = selectedSubCategory
                 ? `&category_id=${selectedSubCategory.category_id}`
@@ -48,8 +61,10 @@ export default function SellerShop({ sellerId, sellerName }) {
                 ? `&main_category_id=${selectedMainCategory.main_category_id}`
                 : "";
 
+            const finalParam = `${searchParam}${categoryParam}`;
+
             const response = await axios.get(
-                `/api/product/filter/seller?seller_id=${sellerIdFromStorage}&page=${page}${categoryParam}&filter_type=${sort}`
+                `/api/product/filter/seller?seller_id=${sellerIdFromStorage}&page=${page}${finalParam}&filter_type=${sort}`
             );
 
             const productData = response.data.product.original;
@@ -133,6 +148,7 @@ export default function SellerShop({ sellerId, sellerName }) {
     };
 
     const handleMainCategoryClick = (mainCategory) => {
+        setSearchTerm(null);
         setSelectedMainCategory(mainCategory); // Set the selected main category
         setSelectedGroupCategory(null); // Reset group category
         setSelectedSubCategory(null); // Reset sub category
@@ -141,6 +157,7 @@ export default function SellerShop({ sellerId, sellerName }) {
     };
 
     const handleGroupCategoryClick = (groupCategory) => {
+        setSearchTerm(null);
         setSelectedMainCategory(null);
         setSelectedGroupCategory(groupCategory); // Set the selected group category
         setSelectedSubCategory(null); // Reset sub category
@@ -149,6 +166,7 @@ export default function SellerShop({ sellerId, sellerName }) {
     };
 
     const handleSubCategoryClick = (subCategory) => {
+        setSearchTerm(null);
         setSelectedMainCategory(null);
         setSelectedGroupCategory(null);
         setSelectedSubCategory(subCategory); // Set the selected subcategory
@@ -156,6 +174,7 @@ export default function SellerShop({ sellerId, sellerName }) {
     };
 
     const handleCategoryChange = (categoryType, categoryId, categoryName) => {
+        setSearchTerm(null);
         if (categoryId && categoryName) {
             sessionStorage.setItem(
                 "selectedCategory",
@@ -203,6 +222,8 @@ export default function SellerShop({ sellerId, sellerName }) {
         );
     }
 
+    const url = `/uzytkownik/${sellerIdFromStorage}/${sellerName}`;
+
     return (
         <>
             <Navbar user={auth.user} />
@@ -211,58 +232,74 @@ export default function SellerShop({ sellerId, sellerName }) {
                 sellerId={sellerIdFromStorage}
                 sellerName={sellerName}
             />
-            <div className="seller-shop-container">
-                <div className="side-panel-container">
-                    <div className="seller-filters">
-                        <p>Kategorie</p>
-                        {loading && <Loading />}
-                        {mainCategories.map((mainCategory) => (
-                            <div
-                                key={mainCategory.main_category_id}
-                                className="main-category"
-                                onClick={() =>
-                                    handleMainCategoryClick(mainCategory)
-                                }
-                            >
-                                <h3>{mainCategory.name}</h3>
-                            </div>
-                        ))}
+            <div className="seller-search-container">
+                <SearchComponent term="sellerSearchTerm" location={url} />
+            </div>
+            <div className={`seller-shop-container ${searchTerm ? "row" : ""}`}>
+                {!searchTerm ? (
+                    <div className="side-panel-container">
+                        <div className="seller-filters">
+                            <p>Kategorie</p>
+                            {loading && <Loading />}
+                            {mainCategories.map((mainCategory) => (
+                                <div
+                                    key={mainCategory.main_category_id}
+                                    className="main-category"
+                                    onClick={() =>
+                                        handleMainCategoryClick(mainCategory)
+                                    }
+                                >
+                                    <h3>{mainCategory.name}</h3>
+                                </div>
+                            ))}
 
-                        {groupCategories.length > 0 && (
-                            <div>
-                                {groupCategories.map((groupCategory) => (
-                                    <div
-                                        key={groupCategory.group_category_id}
-                                        className="group-category"
-                                        onClick={() =>
-                                            handleGroupCategoryClick(
-                                                groupCategory
-                                            )
-                                        }
-                                    >
-                                        <h3>{groupCategory.name}</h3>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
+                            {groupCategories.length > 0 && (
+                                <div>
+                                    {groupCategories.map((groupCategory) => (
+                                        <div
+                                            key={
+                                                groupCategory.group_category_id
+                                            }
+                                            className="group-category"
+                                            onClick={() =>
+                                                handleGroupCategoryClick(
+                                                    groupCategory
+                                                )
+                                            }
+                                        >
+                                            <h3>{groupCategory.name}</h3>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
 
-                        {subCategories.length > 0 && (
-                            <div>
-                                {subCategories.map((subCategory) => (
-                                    <div
-                                        key={subCategory.category_id}
-                                        className="sub-category"
-                                        onClick={() =>
-                                            handleSubCategoryClick(subCategory)
-                                        }
-                                    >
-                                        <h3>{subCategory.name}</h3>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
+                            {subCategories.length > 0 && (
+                                <div>
+                                    {subCategories.map((subCategory) => (
+                                        <div
+                                            key={subCategory.category_id}
+                                            className="sub-category"
+                                            onClick={() =>
+                                                handleSubCategoryClick(
+                                                    subCategory
+                                                )
+                                            }
+                                        >
+                                            <h3>{subCategory.name}</h3>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </div>
-                </div>
+                ) : (
+                    <div className="searchTerm-container">
+                        <p className="searchTerm-name">
+                            <span>Wyniki wyszukiwawnia dla: </span>
+                            {searchTerm} <span> ({pagination.total})</span>
+                        </p>
+                    </div>
+                )}
 
                 <div className="products-page">
                     <div className="products-page-top">

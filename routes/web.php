@@ -158,18 +158,6 @@ Route::get('/uzytkownik/{sellerId}/{sellerName}/opinie', function ($sellerId, $s
     return Inertia::render('SellerOpinions', ['sellerId' => $sellerId, 'sellerName' => $sellerName]);
 })->name('seller.opinions');
 
-Route::get('/uzytkownik/{sellerId}/{sellerName}/{categoryId}/{categoryName}', function ($sellerId, $sellerName, $categoryId, $categoryName) {
-    if (auth()->check() && auth()->user()->type === 2) {
-        return Inertia::render('NotFound');
-    }
-    return Inertia::render('SellerShop', [
-        'sellerId' => $sellerId,
-        'sellerName' => $sellerName,
-        'categoryId' => $categoryId,
-        'categoryName' => $categoryName
-    ]);
-})->name('seller.category');
-
 // ---------------------------- Admin ---------------------------- //
 Route::get('/Admin', function () {    
     if (auth()->check() && auth()->user()->type !== 4) {

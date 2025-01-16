@@ -349,20 +349,6 @@ const ProductDetail = ({ auth }) => {
                                     sellerName={sellerCompanyName}
                                 />
                             </div>
-                            <button className="category-products-button">
-                                <Link
-                                    href={route("seller.category", {
-                                        sellerId: product.seller.seller_id,
-                                        sellerName: sellerCompanyName,
-                                        categoryId:
-                                            product.category.category_id,
-                                        categoryName: product.category.name,
-                                    })}
-                                >
-                                    Inne przedmioty sprzedającego z kategorii{" "}
-                                    {product.category.name}
-                                </Link>
-                            </button>
                             <button className="all-products-button">
                                 <Link
                                     href={route("seller.shop", {

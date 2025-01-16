@@ -211,7 +211,7 @@
 
 /* ---------------------- SearchComponent ---------------------- */
 
-.search-input {
+.navbar .search-input {
     width: 100%;
     padding: 10px;
     border: 1px solid #eeeeee80;
@@ -221,12 +221,12 @@
     outline: none;
 }
 
-.search-input:focus {
+.navbar .search-input:focus {
     outline: none;
     border-color: #cccccc;
 }
 
-.clear-search {
+.navbar .clear-search {
     position: absolute;
     right: 20px;
     top: 50%;
