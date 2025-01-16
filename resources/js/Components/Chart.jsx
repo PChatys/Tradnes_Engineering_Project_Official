@@ -22,6 +22,52 @@ ChartJS.register(
 );
 
 const Chart = ({ data, label, isOrderChart }) => {
+    const fillMissingDays = (data) => {
+        const today = new Date();
+        const startDate = new Date(today);
+        startDate.setDate(today.getDate() - 6); // Ostatnie 7 dni
+
+        const result = [];
+        for (
+            let date = startDate;
+            date <= today;
+            date.setDate(date.getDate() + 1)
+        ) {
+            const formattedDate = date.toISOString().split("T")[0]; // Format YYYY-MM-DD
+            const existingData = data.find(
+                (item) => item.day === formattedDate
+            );
+            result.push(
+                existingData || {
+                    day: formattedDate,
+                    daily_orders: 0,
+                    daily_revenue: 0,
+                }
+            );
+        }
+        return result;
+    };
+
+    const filledData = isOrderChart
+        ? fillMissingDays(data).map((item) => ({
+              ...item,
+              value:
+                  parseInt(item.daily_orders) ||
+                  parseInt(item.weekly_orders) ||
+                  parseInt(item.monthly_orders) ||
+                  parseInt(item.yearly_orders) ||
+                  0, // Ustawienie brakujących wartości na 0
+          }))
+        : fillMissingDays(data).map((item) => ({
+              ...item,
+              value:
+                  parseFloat(item.daily_revenue) ||
+                  parseFloat(item.weekly_revenue) ||
+                  parseFloat(item.monthly_revenue) ||
+                  parseFloat(item.yearly_revenue) ||
+                  0, // Ustawienie brakujących wartości na 0
+          }));
+
     const chartData = {
         labels: data.map(
             (item) => item.day || item.week || item.month || item.year
@@ -29,18 +75,7 @@ const Chart = ({ data, label, isOrderChart }) => {
         datasets: [
             {
                 label: label,
-                data: data.map((item) => {
-                    // Parsowanie wartości na liczby całkowite tylko dla zamówień
-                    return isOrderChart
-                        ? parseInt(item.daily_orders) ||
-                              parseInt(item.weekly_orders) ||
-                              parseInt(item.monthly_orders) ||
-                              parseInt(item.yearly_orders)
-                        : parseFloat(item.daily_revenue) ||
-                              parseFloat(item.weekly_revenue) ||
-                              parseFloat(item.monthly_revenue) ||
-                              parseFloat(item.yearly_revenue);
-                }),
+                data: filledData.map((item) => item.value),
                 backgroundColor: "rgba(75, 192, 192, 0.2)",
                 borderColor: "rgba(255, 179, 0, 0.529)", // Kolor linii
                 pointBackgroundColor: "#eeeeee", // Kolor punktów

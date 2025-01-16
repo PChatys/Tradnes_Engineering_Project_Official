@@ -49,6 +49,32 @@ export default function MyShopStatistics({ auth }) {
         fetchSellerInfo();
     }, [auth.user.id]);
 
+    const fillMissingDays = (data) => {
+        const today = new Date();
+        const startDate = new Date(today);
+        startDate.setDate(today.getDate() - 6); // Ostatnie 7 dni
+
+        const result = [];
+        for (
+            let date = startDate;
+            date <= today;
+            date.setDate(date.getDate() + 1)
+        ) {
+            const formattedDate = date.toISOString().split("T")[0]; // Format YYYY-MM-DD
+            const existingData = data.find(
+                (item) => item.day === formattedDate
+            );
+            result.push(
+                existingData || {
+                    day: formattedDate,
+                    daily_orders: 0,
+                    daily_revenue: 0,
+                }
+            );
+        }
+        return result;
+    };
+
     useEffect(() => {
         const fetchStatistics = async () => {
             setLoading(true);
@@ -59,8 +85,15 @@ export default function MyShopStatistics({ auth }) {
                 const response2 = await axios.get(
                     `/api/statistics/revenue?user_id=${auth.user.id}&seller_id=${sellerId}`
                 );
-                setStatistics(response1.data);
-                setRevenue(response2.data);
+                setStatistics({
+                    ...response1.data,
+                    daily: fillMissingDays(response1.data.daily), // Wypełnij brakujące dni
+                });
+
+                setRevenue({
+                    ...response2.data,
+                    daily: fillMissingDays(response2.data.daily), // Wypełnij brakujące dni
+                });
             } catch (error) {
                 console.error("Error fetching statiscics:", error);
                 setError(

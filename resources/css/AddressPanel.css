@@ -194,3 +194,8 @@
 .form-actions button[type="button"]:hover {
     background-color: #76abae;
 }
+
+.error-message {
+    color: red;
+    font-size: 0.9rem;
+}

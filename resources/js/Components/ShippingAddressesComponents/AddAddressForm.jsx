@@ -16,19 +16,65 @@ export default function AddAddressForm({ onClose, userId }) {
         NIP: "",
     });
 
-    const [errorMessage, setErrorMessage] = useState("");
-    const [successMessage, setSuccessMessage] = useState("");
+    const [errors, setErrors] = useState({});
 
     const handleChange = (e) => {
         const { name, value } = e.target;
+
+        // Dynamic validation during input
+        validateField(name, value);
+
         setFormData((prevData) => ({
             ...prevData,
             [name]: value,
         }));
     };
 
+    const validateField = (name, value) => {
+        let error = "";
+
+        switch (name) {
+            case "NIP":
+                if (value && !/^\d{10}$/.test(value)) {
+                    error = "NIP musi składać się z 10 cyfr.";
+                }
+                break;
+            case "zip_code":
+                if (value && !/^\d{2}-\d{3}$/.test(value)) {
+                    error = "Kod pocztowy musi być w formacie 00-000.";
+                }
+                break;
+            case "phone_number":
+                if (value && !/^\d{9}$/.test(value)) {
+                    error = "Numer telefonu musi składać się z 9 cyfr.";
+                }
+                break;
+            default:
+                break;
+        }
+
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [name]: error,
+        }));
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        // Perform full validation before submitting
+        const validationErrors = {};
+        Object.keys(formData).forEach((field) => {
+            validateField(field, formData[field]);
+            if (errors[field]) {
+                validationErrors[field] = errors[field];
+            }
+        });
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
 
         try {
             const response = await axios.post(
@@ -37,17 +83,13 @@ export default function AddAddressForm({ onClose, userId }) {
             );
             onClose();
         } catch (error) {
+            console.warn("Błąd podczas dodawania adresu:", error);
             onClose();
         }
     };
 
     return (
         <form onSubmit={handleSubmit} className="address-form">
-            {errorMessage && <p className="error-message">{errorMessage}</p>}
-            {successMessage && (
-                <p className="success-message">{successMessage}</p>
-            )}
-
             {/* Name and Surname in one row */}
             <div className="form-row">
                 <div className="form-group">
@@ -74,7 +116,7 @@ export default function AddAddressForm({ onClose, userId }) {
                 </div>
             </div>
 
-            {/* Phone number field below Name and Surname */}
+            {/* Phone number field */}
             <div className="form-row">
                 <div className="form-group">
                     <label htmlFor="phone_number">Numer telefonu*:</label>
@@ -86,10 +128,13 @@ export default function AddAddressForm({ onClose, userId }) {
                         onChange={handleChange}
                         required
                     />
+                    {errors.phone_number && (
+                        <p className="error-message">{errors.phone_number}</p>
+                    )}
                 </div>
             </div>
 
-            {/* Street, House Number, and Apartment Number in one row */}
+            {/* Street, House Number, and Apartment Number */}
             <div className="form-row">
                 <div className="form-group">
                     <label htmlFor="street">Ulica*:</label>
@@ -125,7 +170,7 @@ export default function AddAddressForm({ onClose, userId }) {
                 </div>
             </div>
 
-            {/* Zip Code and City in one row */}
+            {/* Zip Code and City */}
             <div className="form-row">
                 <div className="form-group">
                     <label htmlFor="zip_code">Kod pocztowy*:</label>
@@ -137,6 +182,9 @@ export default function AddAddressForm({ onClose, userId }) {
                         onChange={handleChange}
                         required
                     />
+                    {errors.zip_code && (
+                        <p className="error-message">{errors.zip_code}</p>
+                    )}
                 </div>
                 <div className="form-group">
                     <label htmlFor="city">Miasto*:</label>
@@ -151,7 +199,7 @@ export default function AddAddressForm({ onClose, userId }) {
                 </div>
             </div>
 
-            {/* Company Name and NIP in one row */}
+            {/* Company Name and NIP */}
             <div className="form-row">
                 <div className="form-group">
                     <label htmlFor="company_name">Nazwa firmy:</label>
@@ -172,6 +220,9 @@ export default function AddAddressForm({ onClose, userId }) {
                         value={formData.NIP}
                         onChange={handleChange}
                     />
+                    {errors.NIP && (
+                        <p className="error-message">{errors.NIP}</p>
+                    )}
                 </div>
             </div>
 
