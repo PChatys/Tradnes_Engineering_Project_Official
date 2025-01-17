@@ -18,6 +18,8 @@ export default function OrdersList() {
     });
     const [loading, setLoading] = useState(true);
     const [emailInputVisible, setEmailInputVisible] = useState(false);
+    const [selectedOrderId, setSelectedOrderId] = useState(null);
+    const [orderDetails, setOrderDetails] = useState({});
 
     useEffect(() => {
         const fetchOrders = async (page = 1) => {
@@ -41,6 +43,37 @@ export default function OrdersList() {
         };
         fetchOrders(pagination.current_page);
     }, [pagination.current_page]);
+
+    const fetchOrderDetails = async (orderId) => {
+        try {
+            const response = await axios.get(
+                `/api/order_details/list_items?order_id=${orderId}`
+            );
+            const data = response.data;
+
+            if (Array.isArray(data) && data.length > 0) {
+                setOrderDetails((prevDetails) => ({
+                    ...prevDetails,
+                    [orderId]: data,
+                }));
+            } else {
+                console.warn("Brak danych w odpowiedzi API.");
+                setOrderDetails((prevDetails) => ({
+                    ...prevDetails,
+                    [orderId]: [],
+                }));
+            }
+        } catch (error) {
+            console.error(
+                `Błąd podczas pobierania szczegółów zamówienia ${orderId}:`,
+                error
+            );
+            setOrderDetails((prevDetails) => ({
+                ...prevDetails,
+                [orderId]: [],
+            }));
+        }
+    };
 
     const handlePageChange = (event, value) => {
         setPagination((prev) => ({ ...prev, current_page: value })); // Update current page
@@ -80,6 +113,14 @@ export default function OrdersList() {
 
     const handleEmailHeaderClick = () => {
         setEmailInputVisible(!emailInputVisible);
+    };
+
+    const handleRowClick = (orderId) => {
+        setSelectedOrderId(selectedOrderId === orderId ? null : orderId); // Toggle visibility of options
+        if (!orderDetails[orderId]) {
+            fetchOrderDetails(orderId);
+        }
+        console.log(orderDetails);
     };
 
     if (loading) return <Loading />;
@@ -139,7 +180,14 @@ export default function OrdersList() {
                 <tbody>
                     {sortedOrders.map((order) => (
                         <React.Fragment key={order.order_id}>
-                            <tr>
+                            <tr
+                                onClick={() => handleRowClick(order.order_id)}
+                                className={`user-row ${
+                                    selectedOrderId === order.order_id
+                                        ? "expanded one"
+                                        : ""
+                                } `}
+                            >
                                 <td>{order.order_id}</td>
                                 <td>{order.user_id}</td>
                                 <td>{order.user.email}</td>
@@ -158,6 +206,123 @@ export default function OrdersList() {
                                     ).toLocaleString()}
                                 </td>
                             </tr>
+                            {selectedOrderId === order.order_id && (
+                                <>
+                                    <tr className="user-row expanded">
+                                        <td colSpan="9">
+                                            <p className="orderedProducts">
+                                                Produkty zamówienia:
+                                            </p>
+                                            {orderDetails[order.order_id]
+                                                ?.length > 0 ? (
+                                                orderDetails[
+                                                    order.order_id
+                                                ].map((seller, sellerIndex) => (
+                                                    <div
+                                                        key={sellerIndex}
+                                                        className="seller-section"
+                                                    >
+                                                        <p>
+                                                            Sprzedawca ID:{" "}
+                                                            {seller.seller_id}
+                                                        </p>
+                                                        <table className="orderedProductsTable">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th></th>
+                                                                    <th>
+                                                                        Nazwa
+                                                                        produktu
+                                                                    </th>
+                                                                    <th>
+                                                                        Ilość
+                                                                    </th>
+                                                                    <th>
+                                                                        Cena za
+                                                                        sztukę
+                                                                        (PLN)
+                                                                    </th>
+                                                                    <th>
+                                                                        Łączna
+                                                                        cena
+                                                                        (PLN)
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {seller.products.map(
+                                                                    (
+                                                                        product,
+                                                                        index
+                                                                    ) => (
+                                                                        <tr
+                                                                            key={
+                                                                                index
+                                                                            }
+                                                                        >
+                                                                            <td>
+                                                                                <div className="productsList-image-container">
+                                                                                    <img
+                                                                                        src={
+                                                                                            product
+                                                                                                .product
+                                                                                                .image
+                                                                                                .path ||
+                                                                                            "../../images/digital-picture.png"
+                                                                                        }
+                                                                                        alt={
+                                                                                            product
+                                                                                                .product
+                                                                                                .name ||
+                                                                                            "Product image"
+                                                                                        }
+                                                                                        className="product-image"
+                                                                                    />
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                {
+                                                                                    product
+                                                                                        .product
+                                                                                        .name
+                                                                                }
+                                                                            </td>
+                                                                            <td>
+                                                                                {
+                                                                                    product.quantity
+                                                                                }
+                                                                            </td>
+                                                                            <td>
+                                                                                {(
+                                                                                    parseFloat(
+                                                                                        product.price
+                                                                                    ) /
+                                                                                    product.quantity
+                                                                                ).toFixed(
+                                                                                    2
+                                                                                )}
+                                                                            </td>
+                                                                            <td>
+                                                                                {parseFloat(
+                                                                                    product.price
+                                                                                ).toFixed(
+                                                                                    2
+                                                                                )}
+                                                                            </td>
+                                                                        </tr>
+                                                                    )
+                                                                )}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                ))
+                                            ) : (
+                                                <p>Brak produktów</p>
+                                            )}
+                                        </td>
+                                    </tr>
+                                </>
+                            )}
                         </React.Fragment>
                     ))}
                 </tbody>
