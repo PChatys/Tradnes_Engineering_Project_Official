@@ -25,7 +25,7 @@ const Chart = ({ data, label, isOrderChart }) => {
     const fillMissingDays = (data) => {
         const today = new Date();
         const startDate = new Date(today);
-        startDate.setDate(today.getDate() - 6); // Ostatnie 7 dni
+        startDate.setDate(today.getDate() - 6);
 
         const result = [];
         for (
@@ -33,7 +33,7 @@ const Chart = ({ data, label, isOrderChart }) => {
             date <= today;
             date.setDate(date.getDate() + 1)
         ) {
-            const formattedDate = date.toISOString().split("T")[0]; // Format YYYY-MM-DD
+            const formattedDate = date.toISOString().split("T")[0];
             const existingData = data.find(
                 (item) => item.day === formattedDate
             );
@@ -48,38 +48,50 @@ const Chart = ({ data, label, isOrderChart }) => {
         return result;
     };
 
-    const filledData = isOrderChart
-        ? fillMissingDays(data).map((item) => ({
-              ...item,
-              value:
-                  parseInt(item.daily_orders) ||
-                  parseInt(item.weekly_orders) ||
-                  parseInt(item.monthly_orders) ||
-                  parseInt(item.yearly_orders) ||
-                  0, // Ustawienie brakujących wartości na 0
-          }))
-        : fillMissingDays(data).map((item) => ({
-              ...item,
-              value:
-                  parseFloat(item.daily_revenue) ||
-                  parseFloat(item.weekly_revenue) ||
-                  parseFloat(item.monthly_revenue) ||
-                  parseFloat(item.yearly_revenue) ||
-                  0, // Ustawienie brakujących wartości na 0
-          }));
+    const processData = (data) => {
+        return data.map((item) => {
+            const value = isOrderChart
+                ? parseInt(
+                      item.daily_orders ||
+                          item.weekly_orders ||
+                          item.monthly_orders ||
+                          item.yearly_orders ||
+                          0
+                  )
+                : parseFloat(
+                      item.daily_revenue ||
+                          item.weekly_revenue ||
+                          item.monthly_revenue ||
+                          item.yearly_revenue ||
+                          0
+                  );
+
+            const label = item.day || item.week || item.month || item.year;
+
+            return { label, value };
+        });
+    };
+
+    const filledData =
+        data.length && data[0].day
+            ? fillMissingDays(data).map((item) => ({
+                  label: item.day,
+                  value: isOrderChart
+                      ? parseInt(item.daily_orders) || 0
+                      : parseFloat(item.daily_revenue) || 0,
+              }))
+            : processData(data);
 
     const chartData = {
-        labels: data.map(
-            (item) => item.day || item.week || item.month || item.year
-        ), // Labels based on the data provided (day, week, month, or year)
+        labels: filledData.map((item) => item.label),
         datasets: [
             {
                 label: label,
                 data: filledData.map((item) => item.value),
                 backgroundColor: "rgba(75, 192, 192, 0.2)",
-                borderColor: "rgba(255, 179, 0, 0.529)", // Kolor linii
-                pointBackgroundColor: "#eeeeee", // Kolor punktów
-                pointBorderColor: "#eeeeee", // Kolor obramowania punktów
+                borderColor: "rgba(255, 179, 0, 0.529)",
+                pointBackgroundColor: "#eeeeee",
+                pointBorderColor: "#eeeeee",
                 fill: false,
             },
         ],
@@ -90,10 +102,10 @@ const Chart = ({ data, label, isOrderChart }) => {
         scales: {
             x: {
                 ticks: {
-                    color: "#eeeeee", // Kolor tekstu osi X
+                    color: "#eeeeee",
                 },
                 grid: {
-                    color: "rgba(255, 255, 255, 0.2)", // Kolor siatki na osi X
+                    color: "rgba(255, 255, 255, 0.2)",
                 },
             },
             y: {
@@ -114,7 +126,7 @@ const Chart = ({ data, label, isOrderChart }) => {
         plugins: {
             legend: {
                 labels: {
-                    color: "#eeeeee", // Kolor tekstu w legendzie
+                    color: "#eeeeee",
                     font: {
                         size: 16,
                     },
@@ -125,7 +137,6 @@ const Chart = ({ data, label, isOrderChart }) => {
 
     return (
         <div className="chart-container">
-            {/* <h3>{title}</h3> */}
             <Line data={chartData} options={chartOptions} />
         </div>
     );
