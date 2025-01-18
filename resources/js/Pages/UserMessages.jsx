@@ -7,6 +7,7 @@ import ProductsNav from "@/Components/ProductsNav";
 import Footer from "@/Components/Footer";
 import Loading from "@/Components/Loading";
 import MessageItem from "@/Components/MessageItem";
+import MyShopNavbar from "@/Components/MyShopNavbar";
 import "../../css/UserMessages.css";
 
 const UserMessages = ({ auth }) => {
@@ -180,6 +181,7 @@ const UserMessages = ({ auth }) => {
             <>
                 <Navbar user={auth.user} />
                 <ProductsNav onCategoryChange={handleCategoryChange} />
+                <MyShopNavbar type="messages" />
                 <div className="user-messages-container">
                     <h1>Wiadomości</h1>
                     <div className="user-messages">
@@ -201,6 +203,7 @@ const UserMessages = ({ auth }) => {
             <>
                 <Navbar user={auth.user} />
                 <ProductsNav onCategoryChange={handleCategoryChange} />
+                <MyShopNavbar type="messages" />
                 <p>{error}</p>
                 <Footer />
             </>
@@ -210,6 +213,7 @@ const UserMessages = ({ auth }) => {
     return (
         <>
             <Navbar user={auth.user} />
+
             {!auth.user ? (
                 <ProductsNav onCategoryChange={handleCategoryChange} />
             ) : (
@@ -217,7 +221,7 @@ const UserMessages = ({ auth }) => {
                     <ProductsNav onCategoryChange={handleCategoryChange} />
                 )
             )}
-
+            <MyShopNavbar type="messages" />
             <div className="user-messages-container">
                 <h1>Wiadomości</h1>
                 <div className="user-messages">

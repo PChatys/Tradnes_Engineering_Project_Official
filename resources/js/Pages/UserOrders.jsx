@@ -8,6 +8,7 @@ import Loading from "@/Components/Loading";
 import LoadingDots from "@/Components/LoadingDots";
 import LoadFavoritesToSessionStorage from "@/Components/LoadFavoritesToSessionStorage";
 import Toast from "@/Components/Toast";
+import MyShopNavbar from "@/Components/MyShopNavbar";
 import "../../css/UserOrders.css";
 
 const UserOrders = ({ auth }) => {
@@ -156,6 +157,7 @@ const UserOrders = ({ auth }) => {
             <LoadFavoritesToSessionStorage userId={auth.user.id} />
             <Navbar user={auth.user} />
             <ProductsNav onCategoryChange={handleCategoryChange} />
+            <MyShopNavbar type="myOrders" />
             <div className="user-orders-container">
                 <h1>Moje zamówienia</h1>
                 <div className="user-orders">

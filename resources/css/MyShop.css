@@ -132,6 +132,36 @@
     }
 }
 
+/* -------------------------------- MyShopNavbar -------------------------------- */
+.myShop-navbar-container {
+    max-width: 1200px;
+    margin: 15px auto 0;
+    display: flex;
+    width: 100%;
+    position: relative;
+    gap: 15px;
+    padding-left: 10px;
+}
+
+.myShop-navbar-container a {
+    text-decoration: none;
+    color: #eeeeee;
+}
+
+.myShop-navbar-container a.selected {
+    font-weight: bold;
+    color: #eeeeee90;
+}
+
+@media (max-width: 768px) {
+    .myShop-navbar-container {
+        margin: 10px auto 0;
+        gap: 10px;
+    }
+    .myShop-navbar-container a {
+        font-size: 12px;
+    }
+}
 /* -------------------------------- myshop-container -------------------------------- */
 .myshop-container {
     display: flex;

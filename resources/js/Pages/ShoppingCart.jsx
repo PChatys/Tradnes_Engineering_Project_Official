@@ -7,6 +7,7 @@ import ProductsNav from "@/Components/ProductsNav";
 import axios from "axios";
 import "../../css/ShoppingCart.css"; // Import the CSS file
 import Loading from "@/Components/Loading";
+import MyShopNavbar from "@/Components/MyShopNavbar";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 
@@ -164,6 +165,7 @@ export default function ShoppingCart({ auth }) {
         <>
             <Navbar user={auth.user} />
             <ProductsNav onCategoryChange={handleCategoryChange} />
+            <MyShopNavbar type="cart" />
             <div className="shopping-cart-container">
                 {cart.length === 0 ? (
                     <div className="empty-cart">
