@@ -97,7 +97,6 @@ export default function Products({ auth }) {
 
             const finalParam = `${searchParam}${categoryParam}`;
 
-            // Fetch products based on selected categories
             const response = await fetch(
                 `/api/products/filter?page=${page}${finalParam}&filter_type=${sort}`
             );
@@ -116,7 +115,7 @@ export default function Products({ auth }) {
             });
         } catch (error) {
             setError("Błąd podczas pobierania produktów.");
-            console.error("Error fetching products:", error); // Log the error details
+            console.error("Error fetching products:", error);
             setProducts([]);
         } finally {
             setError("");

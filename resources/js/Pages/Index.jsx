@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Link, Head } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
 import ProductsNav from "@/Components/ProductsNav";

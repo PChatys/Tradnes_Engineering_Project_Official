@@ -117,7 +117,6 @@ const ProductsList = ({ sellerId, refreshProducts }) => {
 
         try {
             await axios.delete(`/api/products/delete/${productId}`);
-            // After deletion, fetch the products again to refresh the list
             setProducts((prevProducts) =>
                 prevProducts.filter(
                     (product) => product.product_id !== productId
