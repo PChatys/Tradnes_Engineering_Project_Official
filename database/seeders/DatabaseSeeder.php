@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
         //]);
 
          $this->call([
-            //CategoriesTableSeeder::class,
+            CategoriesTableSeeder::class,
             PackagesTableSeeder::class,
         ]);
     }
