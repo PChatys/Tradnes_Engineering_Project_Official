@@ -1,3 +1,4 @@
+import React from "react";
 import ApplicationLogo from "@/Components/ApplicationLogo";
 import { Link } from "@inertiajs/react";
 import "../../css/app.css";

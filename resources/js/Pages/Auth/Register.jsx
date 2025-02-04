@@ -1,3 +1,4 @@
+import React from "react";
 import { useEffect, useState } from "react";
 import GuestLayout from "@/Layouts/GuestLayout";
 import InputError from "@/Components/InputError";
@@ -531,12 +532,12 @@ export default function Register() {
                     obowiązkowe.
                 </p>
                 <div className="flex items-center justify-end mt-4">
-                    <Link
+                    {/* <Link
                         href={route("login")}
                         className="underline text-sm text-[#eeeeee] hover:text-[#eeeeee]-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
                         Jesteś zalogowany?
-                    </Link>
+                    </Link> */}
 
                     <PrimaryButton className="ms-4" disabled={processing}>
                         Zarejestruj
