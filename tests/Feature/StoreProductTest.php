@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 class StoreProductTest extends TestCase
 {
+    protected $user, $seller;
     use RefreshDatabase;
 
     public function setUp(): void
