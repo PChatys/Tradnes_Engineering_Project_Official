@@ -398,6 +398,7 @@ class RestApiProductController extends Controller
 
                     // Save the image file to the server
                     Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
+                    
                 }
                 
                 $length = count($table_image_name);
