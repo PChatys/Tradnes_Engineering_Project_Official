@@ -10,15 +10,22 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
+use Illuminate\Support\Facades\Artisan;
 
 class StoreProductTest extends TestCase
 {
     use RefreshDatabase;
 
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Artisan::call('db:seed');
+    }
+
     public function test_store_product_successfully()
     {
-        Artisan::call('db:seed');
+        
         // Tworzymy użytkownika i przypisanego sprzedawcę
         $user = User::factory()->create();
         $company = Company::create([
