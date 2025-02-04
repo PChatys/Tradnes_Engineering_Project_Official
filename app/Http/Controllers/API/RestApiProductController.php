@@ -110,16 +110,10 @@ class RestApiProductController extends Controller
 
             foreach($group_catgeory as $cat)
             {
-                foreach($cat->category as $c)
-                {
-                    $category_id[] = $c->category_id;
-                }
+                foreach($cat->category as $c){ $category_id[] = $c->category_id; }
             }
 
-            foreach ($category_id as $cat_id)
-            {
-                $products = $products->orWhere('category_id', $cat_id);
-            }
+            foreach ($category_id as $cat_id){ $products = $products->orWhere('category_id', $cat_id); }
         }
 
 
@@ -129,24 +123,16 @@ class RestApiProductController extends Controller
            //dd($category->toArray());
 
            //Download all categories_id
-           //$category_id = [];
             foreach($categories as $cat)
             {
                 foreach($cat->group_category as $group)
                 {
-                    foreach($group->category as $c)
-                    {
-                        $category_id[] = $c->category_id;
-                        //echo $c->category_id . "  ,  ";
-                    }
+                    foreach($group->category as $c) { $category_id[] = $c->category_id; }
                 }
             }
 
             foreach ($category_id as $cat_id)
-            {
-                //$products = $products->orWhere('category_id', $cat_id);
-                $products = $products->whereIn('category_id', $category_id);
-            }
+            { $products = $products->whereIn('category_id', $category_id); }
         }
 
         // Process filter type if provided 
@@ -159,14 +145,12 @@ class RestApiProductController extends Controller
                     $products = $products->orderBy('price', 'desc')->orderBy('name', 'asc');
                     break;
                 case 'rating_asc':
-                    $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
-                                        ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
+                    $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
                                         ->groupBy('products.product_id')
                                         ->orderBy('avg_rating', 'asc')->orderBy('name', 'asc');
                     break;
                 case 'rating_desc':
-                    $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
-                                        ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
+                    $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
                                         ->groupBy('products.product_id')
                                         ->orderBy('avg_rating', 'desc')->orderBy('name', 'asc');
                     break;
@@ -177,19 +161,14 @@ class RestApiProductController extends Controller
                     $products = $products->orderBy('name', 'desc');
                     break;
                 default:
-                    
                     break;
             }
         }
 
-        if (isset($data['seller_id']) && $data['seller_id'] != null) {
-            $products = $products->where('seller_id', $data['seller_id']);
-        }
+        if (isset($data['seller_id']) && $data['seller_id'] != null) { $products = $products->where('seller_id', $data['seller_id']); }
 
 
         //Search phrase 
-
-
         if (isset($data['search_phrase']) && !empty($data['search_phrase'])) {
             $searchPhrase = strtolower($data['search_phrase']); 
         
