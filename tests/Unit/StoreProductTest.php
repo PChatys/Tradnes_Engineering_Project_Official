@@ -16,6 +16,9 @@ class StoreProductTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected $user;
+    protected $seller;
+
     public function setUp(): void
     {
         parent::setUp();

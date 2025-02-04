@@ -21,7 +21,7 @@ return new class extends Migration
             
             //Relationships
             $table->foreign('order_id')->references('order_id')->on('details_order')->onDelete('cascade');
-            $table->foreig('package_id')->references('package_id')->on('packages')->onDelete('cascade');
+            $table->foreign('package_id')->references('package_id')->on('packages')->onDelete('cascade');
             
         });
     }
