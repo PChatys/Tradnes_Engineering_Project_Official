@@ -11,10 +11,11 @@ use App\Models\Product;
 use App\Models\Image_Product;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Company;
 
 class StoreProductTest extends TestCase
 {
-    protected $user, $seller;
+    protected $user, $seller, $company;
     use RefreshDatabase;
 
     public function setUp(): void
@@ -26,7 +27,24 @@ class StoreProductTest extends TestCase
 
         // Create a test user and seller
         $this->user = User::factory()->create();
-        $this->seller = Seller::factory()->create(['user_id' => $this->user->id]);
+        $this->company = Company::create([
+            'name' => 'Test Company',
+            'street' => 'Test Street',
+            'house_number' => '1',
+            'local_number' => '1',
+            'city' => 'Test City',
+            'zip_code' => '12-345',
+            'NIP' => '1234567890',
+        ]);
+        $this->seller = Seller::create([
+            'user_id' => $this->user->id,
+            'company_id' => 1,
+            'name' => 'Test Seller',
+            'surname' => 'Test Surname',
+            'phone_number' => '123456789',
+        ]);
+
+
     }
 
     public function test_store_product_successfully()
