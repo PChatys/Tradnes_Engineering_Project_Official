@@ -38,7 +38,7 @@ class StoreProductTest extends TestCase
         ]);
         $this->seller = Seller::create([
             'user_id' => $this->user->id,
-            'company_id' => 1,
+            'company_id' => $this->company->company_id,
             'name' => 'Test Seller',
             'surname' => 'Test Surname',
             'phone_number' => '123456789',
