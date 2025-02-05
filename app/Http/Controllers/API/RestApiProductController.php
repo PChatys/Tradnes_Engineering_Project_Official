@@ -506,7 +506,8 @@ class RestApiProductController extends Controller
                  //Update the product with the validated data
                 if($seller_session_id != $product->seller_id)
                  {
-                     return $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
+                     return response()->json(['success' => false, 'message' => 'Brak dostępu do zasobu!'], 403);  
+                     //$responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
                  }
                 
                 $product->seller_id = $data['seller_id'] ?? $product->seller_id;
@@ -530,7 +531,7 @@ class RestApiProductController extends Controller
             else 
             {
                 DB::rollBack();
-                return  $responseContent = json_encode(['success' => false,'message' => 'Nie znaleziono produktu'], JSON_UNESCAPED_UNICODE,404);
+                return  response()->json(['success' => false,'message' => 'Nie znaleziono produktu'],404);
             }
         } catch (\Exception $e) {
             
