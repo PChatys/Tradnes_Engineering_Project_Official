@@ -129,6 +129,8 @@ class StoreProductTest extends TestCase
         // Wykonujemy zapytanie
         $response = $this->postJson('/api/products/add', $data);
 
+        dd($response->json());
+
         // Sprawdzamy, czy odpowiedź ma status 400 i odpowiedni komunikat
         $response->assertStatus(400);
         $response->assertJson([
