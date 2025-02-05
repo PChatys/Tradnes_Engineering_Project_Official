@@ -121,7 +121,7 @@ class UpdateProductTest extends TestCase
         // Loggin user
         Auth::login($this->user);
 
-        // Dane do aktualizacji
+        // Data to update
         $updateData = [
             'seller_id' => $this->seller->seller_id,
             'name' => 'Zaktualizowany produkt',
@@ -136,19 +136,17 @@ class UpdateProductTest extends TestCase
             'height' => 15.0,
 
         ];
-
-            // Autoryzacja i wysłanie żądania
+            // Execute request
             $response = $this->putJson('/api/products/update/' . $this->product->product_id , $updateData);
 
-            
-            // Sprawdzenie odpowiedzi
+            // Check if response has status 200
             $response->assertStatus(200)
                      ->assertJson([
                          'success' => true,
                          'message' => 'Produkt został zaktualizowany',
                      ]);
     
-            // Sprawdzenie czy dane w bazie zostały zaktualizowane
+            // Check if the data in the database has been updated
             $this->assertDatabaseHas('products', [
                 'product_id' => $this->product->product_id,
                 'name' => 'Zaktualizowany produkt',
