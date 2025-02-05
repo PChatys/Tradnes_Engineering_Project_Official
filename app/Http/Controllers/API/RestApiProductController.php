@@ -788,9 +788,14 @@ class RestApiProductController extends Controller
 
         DB::beginTransaction(); 
         try {
-            $product = Product::find($id);
-
-            if ($product) 
+            $product = Product::where('product_id', $id)->first();
+            
+            if (!$product)
+            {
+                DB::rollBack();
+                return  response()->json(['success' => false,'message' => 'Produkt nie istnieje'],404); 
+            }
+            else 
             {
                 if($product->seller_id == Seller::where('user_id', $user_session_id)->first()->seller_id || Employee::where('user_id', $user_session_id)->exists())
                 {
@@ -831,18 +836,14 @@ class RestApiProductController extends Controller
                 else
                 {
                     DB::rollBack();
-                    return  $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
+                    return  response()->json(['success' => false,'message' => 'Brak dostepu do zasobu!'],403);
                 }
             } 
-            else 
-            {
-                DB::rollBack();
-                return  $responseContent = json_encode(['success' => false,'message' => 'Produkt nie istnieje'], JSON_UNESCAPED_UNICODE,404);
-            }
+            
         } catch (\Exception $e) {
             Log::error($e->getMessage());
             DB::rollBack();
-            return  $responseContent = json_encode(['success' => false,'message' => 'Błąd podczas usuwania produktu'], JSON_UNESCAPED_UNICODE,500);
+            return  response()->json(['success' => false,'message' => 'Błąd podczas usuwania produktu'],500);
         }
     }
 

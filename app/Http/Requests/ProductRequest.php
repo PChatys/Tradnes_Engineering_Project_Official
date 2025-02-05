@@ -35,8 +35,8 @@ class ProductRequest extends FormRequest
             'seller_id' => 'required|integer|exists:sellers,seller_id',
             'name' => 'required|string|max:255',
             'description' => 'required|string|max:10000',
-            'price' => 'required|numeric',
-            'quantity' => 'required|integer',
+            'price' => 'required|numeric|min:0',
+            'quantity' => 'required|integer|min:0',
             'condition' => 'required|string',
 
             'length' => 'required|numeric',
@@ -90,9 +90,11 @@ class ProductRequest extends FormRequest
 
             'price.required' => 'Cena produktu jest wymagana',
             'price.numeric' => 'Cena produktu musi być liczbą',
+            'price.min' => 'Cena produktu musi być większa lub równa 0',
 
             'quantity.required' => 'Ilość produktu jest wymagana',
             'quantity.integer' => 'Ilość produktu musi być liczbą całkowitą',
+            'quantity.min' => 'Ilość produktu musi być większa lub równa 0',
 
             'condition.required' => 'Stan produktu jest wymagany',
 
