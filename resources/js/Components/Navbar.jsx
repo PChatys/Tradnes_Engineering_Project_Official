@@ -257,7 +257,7 @@ export default function Navbar({ user }) {
 
             {/* Mobile view search input */}
             <div className="mobile-search-container">
-                <SearchComponent />
+                <SearchComponent term="searchTerm" location="/produkty" />
             </div>
         </nav>
     );

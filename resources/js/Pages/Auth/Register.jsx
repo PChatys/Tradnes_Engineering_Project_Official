@@ -144,6 +144,7 @@ export default function Register() {
                     <TextInput
                         id="name"
                         name="name"
+                        maxLength={20}
                         value={data.name}
                         className="mt-1 block w-full"
                         autoComplete="name"
@@ -165,6 +166,7 @@ export default function Register() {
                     <TextInput
                         id="surname"
                         name="surname"
+                        maxLength={50}
                         value={data.surname}
                         className="mt-1 block w-full"
                         autoComplete="surname"
@@ -237,6 +239,7 @@ export default function Register() {
                         <TextInput
                             id="phone_number"
                             name="phone_number"
+                            maxLength={9}
                             value={data.phone_number}
                             className="block w-full h-10"
                             autoComplete="phone_number"
@@ -382,6 +385,7 @@ export default function Register() {
                             <TextInput
                                 id="company_name"
                                 name="company_name"
+                                maxLength={50}
                                 value={data.company_name}
                                 className="mt-1 block w-full"
                                 autoComplete="company_name"
@@ -409,6 +413,7 @@ export default function Register() {
                             <TextInput
                                 id="street"
                                 name="street"
+                                maxLength={50}
                                 value={data.street}
                                 className="mt-1 block w-full"
                                 autoComplete="street"
@@ -440,6 +445,7 @@ export default function Register() {
                                     <TextInput
                                         id="house_number"
                                         name="house_number"
+                                        maxLength={15}
                                         value={data.house_number}
                                         className="block w-full h-10"
                                         autoComplete="house_number"
@@ -460,6 +466,7 @@ export default function Register() {
                                     <TextInput
                                         id="local_number"
                                         name="local_number"
+                                        maxLength={15}
                                         value={data.local_number}
                                         className="block w-full h-10"
                                         autoComplete="local_number"
@@ -491,6 +498,7 @@ export default function Register() {
                                     <TextInput
                                         id="city"
                                         name="city"
+                                        maxLength={50}
                                         value={data.city}
                                         className="block w-full h-10"
                                         autoComplete="city"
