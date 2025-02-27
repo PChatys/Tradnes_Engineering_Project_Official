@@ -31,7 +31,7 @@ class DestroyProductTest extends TestCase
         parent::setUp();
         Artisan::call('db:seed');
 
-         //Create new User
+        //Create new User
         $this->user = User::factory()->create();
 
         //Create new Company
@@ -101,8 +101,6 @@ class DestroyProductTest extends TestCase
             $this->assertTrue(Storage::disk('public')->exists($this->path_defult . $image['image_proper_name']));
         }
 
-        
-
         // Save images to database
         foreach($this->image_paths as $image_path){
              Image_Product::create([
@@ -167,10 +165,6 @@ class DestroyProductTest extends TestCase
         // Loggin user
         Auth::login($user_2);
 
-
-
-        // Dodac uzytkownika nowego sprzedawce
-
         // Deleting product
         $response = $this->deleteJson('/api/products/delete/' . $this->product->product_id);
         $response->assertStatus(403);
@@ -178,7 +172,6 @@ class DestroyProductTest extends TestCase
             'success' => false,
             'message' => 'Brak dostepu do zasobu!'
         ]);
-
     }
 
     public function test_destroy_product_not_found()
