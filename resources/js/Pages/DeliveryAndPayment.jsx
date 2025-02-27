@@ -119,6 +119,8 @@ export default function DeliveryAndPayment({ auth }) {
             triggerToast("warning", "Wszystkie metody dostawy muszą być wybrane.");
             return; 
         }
+
+        
         if (!paymentType) {
             triggerToast("warning", "Wybierz metodę płatności.");
             return;

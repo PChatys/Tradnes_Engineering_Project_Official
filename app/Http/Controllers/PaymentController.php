@@ -48,7 +48,7 @@ class PaymentController extends Controller
             'merchantPosId' => config('payu.pos_id'),
             'description' => 'Zakup zamówienia #' . $order->order_id,
             'currencyCode' => 'PLN',
-            'totalAmount' => $order->total * 100, // Kwota w groszach
+            'totalAmount' => round($order->total, 2) * 100, // Kwota w groszach 
             'buyer' => [
                 'email' => $order->user->email, 
                 'firstName' => $order->name,
