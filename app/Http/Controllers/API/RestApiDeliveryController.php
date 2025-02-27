@@ -89,12 +89,13 @@ class RestApiDeliveryController extends Controller
                 $totalVolume += ($product->width * $product->height * $product->length) * $quantity_product;
                
             }
+            
 
             // Szukaj paczek dla całkowitej wagi i objętości
             $search_package = Package::where('weight', '>=', $totalWeight)
                 ->where('volume', '>=', $totalVolume)
                 ->orderBy('weight', 'asc')->get();
-
+            
             if ($search_package->isEmpty()) {
                 // Jeśli nie znaleziono, dziel produkty na pojedyncze 
                 foreach ($productGroup as $product) {
@@ -111,17 +112,17 @@ class RestApiDeliveryController extends Controller
                         $quantity_product_return = 0;
                     if($search_package->isEmpty())
                     {
-                        
+                       
                        $search_package= $this->count_product_in_one_package($product->weight, $product->length, $product->height, $product->width, $quantity_product );
                        $quantity_product_return = $search_package['quantity'];
-                         $search_package = $search_package['search_package'];
+                        $search_package = $search_package['search_package'];
                          
                         
                     
     
                     }
                     
-                        if ($search_package->isEmpty()) {
+                        if ($search_package == null) {// $search_package->isEmpty(
                             // Jeśli nie znaleziono, dziel produkty na pojedyncze
                            
             
@@ -502,7 +503,7 @@ class RestApiDeliveryController extends Controller
         
         //Sprawdz ile produktów tego samego typu zmiesci sie do paczki 
         $quantity_packages = 0;
-        for($i = 0 ; $i < $quantity ; $i++)
+        for($i = 1 ; $i < $quantity ; $i++)
         {
             $totalWeight = $weight * $i;
             $totalVolume = ($width * $height * $length) * $i;
@@ -520,8 +521,9 @@ class RestApiDeliveryController extends Controller
 
         }
         
-        if($i == 0)
+        if($quantity_packages == 0)
         {
+           
              $search_package= [
                 'search_package' => null,
                 'quantity' => 0,
@@ -531,6 +533,7 @@ class RestApiDeliveryController extends Controller
         }
         else
         {
+
             $quantity_per_package = floor($quantity / $quantity_packages);    // All products in one package
             $remaining_products = $quantity % $quantity_packages;   //products that do not fit in the full package
 
