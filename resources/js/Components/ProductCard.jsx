@@ -297,7 +297,7 @@ const ProductCard = ({ product, auth }) => {
                                         style={{ cursor: "pointer" }}
                                     >
                                         <p>{averageRating}</p>
-                                        <p>{renderStars(averageRating)}</p>
+                                        {renderStars(averageRating)}
                                         <p>({ratingCount} ocen)</p>
                                     </div>
                                 </div>
@@ -347,7 +347,7 @@ const ProductCard = ({ product, auth }) => {
                                 style={{ cursor: "pointer" }}
                             >
                                 <p>{averageRating}</p>
-                                <p>{renderStars(averageRating)}</p>
+                                {renderStars(averageRating)}
                                 <p>({ratingCount} ocen)</p>
                             </div>
                         </div>
