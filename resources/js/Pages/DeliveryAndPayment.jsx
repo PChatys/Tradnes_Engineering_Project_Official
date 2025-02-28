@@ -75,6 +75,10 @@ export default function DeliveryAndPayment({ auth }) {
             const data = await response.data;
 
             setAvailableDelivery(data);
+
+            if (data.length > 0 && data[0].type_search === "none") {
+                triggerToast("error", "Brak opcji dostawy!");
+            }
         } catch (error) {
             console.error("Błąd podczas wyboru dostawy:", error);
             triggerToast(
@@ -104,10 +108,9 @@ export default function DeliveryAndPayment({ auth }) {
     }, [userId]);
 
     const handleBuyAndPayClick = async () => {
-        
-        const allDeliveryTypes = availableDelivery.map((delivery) => `${delivery.seller_id}-${delivery.type_search}`);
-
-        
+        const allDeliveryTypes = availableDelivery.map(
+            (delivery) => `${delivery.seller_id}-${delivery.type_search}`
+        );
         const allDeliveriesSelected = allDeliveryTypes.every((uniqueKey) => {
             const radioButton = document.querySelector(
                 `input[name="delivery-${uniqueKey}"]:checked`
@@ -116,11 +119,13 @@ export default function DeliveryAndPayment({ auth }) {
         });
 
         if (!allDeliveriesSelected) {
-            triggerToast("warning", "Wszystkie metody dostawy muszą być wybrane.");
-            return; 
+            triggerToast(
+                "warning",
+                "Wszystkie metody dostawy muszą być wybrane."
+            );
+            return;
         }
 
-        
         if (!paymentType) {
             triggerToast("warning", "Wybierz metodę płatności.");
             return;
@@ -324,7 +329,8 @@ export default function DeliveryAndPayment({ auth }) {
 
     useEffect(() => {
         const totalPrice = deliveryType.reduce(
-            (sum, entry) => sum + (parseFloat(entry.price) * entry.quantity || 0),
+            (sum, entry) =>
+                sum + (parseFloat(entry.price) * entry.quantity || 0),
             0
         );
         setTotalDeliveryPrice(parseFloat(totalPrice.toFixed(2)));
@@ -758,7 +764,7 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
-                                                                                name={`delivery-${delivery.seller_id}-${delivery.product_id}`} // Unique name for radio group
+                                                                                name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
                                                                                 value="DHL"
                                                                                 required
                                                                                 onChange={() =>
@@ -832,7 +838,7 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
-                                                                                name={`delivery-${delivery.seller_id}-${delivery.product_id}`} // Unique name for radio group
+                                                                                name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
                                                                                 value="DPD"
                                                                                 required
                                                                                 onChange={() =>
@@ -906,7 +912,7 @@ export default function DeliveryAndPayment({ auth }) {
                                                                         <label className="delivery-option">
                                                                             <input
                                                                                 type="radio"
-                                                                                name={`delivery-${delivery.seller_id}-${delivery.product_id}`} // Unique name for radio group
+                                                                                name={`delivery-${delivery.seller_id}-${delivery.type_search}`} // Unique name for radio group
                                                                                 value="FedEx"
                                                                                 required
                                                                                 onChange={() =>

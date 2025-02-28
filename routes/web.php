@@ -57,7 +57,7 @@ Route::get('/moje-konto/zamowienia', function () {
 
 // ---------------------------- Products list---------------------------- //
 Route::get('/produkty', function () {    
-    if (auth()->check()) {
+    if (auth()->check() && auth()->user()->type === 2) {
         return Inertia::render('NotFound');
     }
     return Inertia::render('Products');
