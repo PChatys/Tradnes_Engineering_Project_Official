@@ -270,7 +270,7 @@ export default function MyShopEditProduct({ productId, auth }) {
                     setError("");
                     triggerToast("success", "Produkt zaktualizowany");
                 } else {
-                    console.log("Upload response:", response2.data);
+                    // console.log("Upload response:", response2.data);
                     setError(
                         "Błąd przy przesyłaniu zdjęć: " + response2.data.message
                     );

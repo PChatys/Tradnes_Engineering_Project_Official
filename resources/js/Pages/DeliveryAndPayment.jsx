@@ -159,9 +159,9 @@ export default function DeliveryAndPayment({ auth }) {
 
             // Sprawdź czy zamówienie zostało utworzone
             if (orderResponse.data.success) {
-                console.log(orderResponse.data.message); // Wyświetl komunikat o sukcesie
+                // console.log(orderResponse.data.message); // Wyświetl komunikat o sukcesie
                 const orderId = orderResponse.data.order_id;
-                console.log("Order ID: ", orderId); // Sprawdź order_id w konsoli
+                // console.log("Order ID: ", orderId); // Sprawdź order_id w konsoli
 
                 if (paymentType !== "Gotówka") {
                     // 2. Utwórz płatność kartą lub BLIK
@@ -219,10 +219,10 @@ export default function DeliveryAndPayment({ auth }) {
                         );
 
                         if (ChangeStatusCash.data.status === "SUCCESS") {
-                            console.log(
-                                "Status płatności za pobraniem zaktualizowany: " +
-                                    ChangeStatusCash.data.orderId
-                            );
+                            // console.log(
+                            //     "Status płatności za pobraniem zaktualizowany: " +
+                            //         ChangeStatusCash.data.orderId
+                            // );
 
                             // Wywołaj kontroler, który zajmie się przekierowaniem
                             try {
@@ -231,10 +231,10 @@ export default function DeliveryAndPayment({ auth }) {
                                 );
                                 window.location.href = `/order/confirm_order?orderId=${orderId}`;
 
-                                console.log(
-                                    "Przekierowano na stronę zamówienia:",
-                                    redirectResponse
-                                );
+                                // console.log(
+                                //     "Przekierowano na stronę zamówienia:",
+                                //     redirectResponse
+                                // );
                             } catch (redirectError) {
                                 console.error(
                                     "Błąd podczas wywoływania przekierowania w /get-session:",
