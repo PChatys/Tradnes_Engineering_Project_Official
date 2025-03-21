@@ -79,7 +79,6 @@ class RestApiProductRatingController extends Controller
             $rating_product->rating = $data['rating'];
             $rating_product->content = $data['content']?? null;
             $rating_product->save();
-            //return response()->json(['success' => true, 'message' => 'Opinia zostala wysawiona pomyślie'], 200);
             return  $responseContent = json_encode(['success' => true,'message' => 'Opinia zostala wysawiona pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
         }
         else

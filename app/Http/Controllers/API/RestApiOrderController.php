@@ -238,82 +238,7 @@ class RestApiOrderController extends Controller
 
 
     // Display orders for the user by user_id
-    /*
-    public function show_orders_users_list(ListOrderByUserIDRequest $request)
-    {
-        $user_session_id = Auth::id();
-        if($user_session_id == $request->user_id && Client::where('user_id', $user_session_id)->exists() == true || Employee::where('user_id', $user_session_id)->exists() == true)
-        {
-            
-            
-            $data = $request->validated();
-            $orders_by_user_id = Detail_Order::where('user_id', $data['user_id'])->with('order_seller')->get();
-
-            $order_items = List_Order_Items::with(['product.image_product' , 'product.seller.company' , 'detail_order'])
-                ->whereIn('order_id', $orders_by_user_id->pluck('order_id'))
-                ->get(['order_id', 'product_id', 'quantity', 'price'])
-                ->mapToGroups(function ($item) {
-                    $product = $item->product;
-
-
-                    //Defult order status
-                    $order_status = $item->detail_order->order_status;
-
-                    // Check if the order status is 'In the process of partial implementation' or 'In the process of implementation'
-                    if (in_array($order_status, ['W trakcie częściowej realizacji', 'W trakcie realizacji' , 'W trakcie częściowej wysyłki' , 'Zamówienie wysłane', 'Zamówienie częściowo dostarczone'])) {
-                        // Get the order status from the detail_order for specific seller_id and order_id
-                       
-                        $order_status = Order_Seller::where('order_id' , $item->order_id)->where('seller_id', $item->product->seller_id)->first()->status_order ?? $order_status;
-                        
-                       
-                    }
-
-                    return [
-                        $item->order_id => [
-                            'order_id' => $item->order_id,
-                            'seller_id' => $product->seller_id,
-                            'order_status' =>  $order_status,//$item->detail_order->order_status,
-                            'create_at' => $item->detail_order->created_at,
-                            'company_name' => $product->seller->company->name ?? null,
-                            'quantity' => $item->quantity,
-                            'price' => $item->price,
-                            'product' => [
-                                'price' => $product->price,
-                                'name' => $product->name,
-                                'image' => [
-                                    'path' => $product->image_product->first()->path ?? null,
-                                    'image_proper_name' => $product->image_product->first()->image_proper_name ?? null,
-                                ],
-                            ],
-                        ]
-                    ];
-                })
-                ->flatMap(function ($Items, $OrderId) {
-                    return collect($Items)->groupBy('seller_id')->map(function ($itemsBySeller, $SellerId) use ($OrderId) {
-                        $firstItem = $itemsBySeller->first(); // Pobranie pierwszego produktu od danego sprzedawcy
-                        $companyName = $firstItem['company_name'] ?? null; 
-                        $orderStatus = $firstItem['order_status']; // Pobranie statusu zamówienia z pierwszego produktu
-                        $createAt = $firstItem['create_at']; // Pobranie daty utworzenia z pierwszego produktu
-                        
-                        return [
-                            'order_id' => $OrderId,
-                            'seller_id' => $SellerId,
-                            'order_status' => $orderStatus,
-                            'create_at' => $createAt,
-                            'company_name' => $companyName,
-                            'products' => $itemsBySeller->all() // Wszystkie produkty dla danego sprzedawcy
-                        ];
-                    })->values();
-                });
-            if ($order_items->isEmpty()) { return $responseContent = json_encode(['success' => false,'message' => 'Brak produktów w zamówieniu!'], JSON_UNESCAPED_UNICODE,404);}
-                //dd($order_items);
-            
-            return response()->json($order_items->values());
-        }
-        else{   return $responseContent = json_encode(['success' => false, 'message' => 'Nie jesteś zalogowany!'], JSON_UNESCAPED_UNICODE, 401); } 
-    }
-*/
-
+ 
     public function show_orders_users_list(ListOrderByUserIDRequest $request)
     {
         $user_session_id = Auth::id();
@@ -373,12 +298,12 @@ class RestApiOrderController extends Controller
                 ];
             })->flatMap(function ($items, $orderId) {
                 return collect($items)->groupBy('seller_id')->map(function ($itemsBySeller, $sellerId) use ($orderId) {
-                    $firstItem = $itemsBySeller->first(); // Pierwszy produkt dla sprzedawcy
+                    $firstItem = $itemsBySeller->first(); // First product for the seller
                     $companyName = $firstItem['company_name'] ?? null;
                     $orderStatus = $firstItem['order_status'];
                     $createAt = $firstItem['create_at'];
             
-                    // Generowanie sekcji `deliveries` w `flatMap`
+                    // Gereate section `deliveries` in `flatMap`
                     $deliveries = Delivery::where('order_id', $orderId)
                         ->where('seller_id', $sellerId)
                         ->with('package')
@@ -412,8 +337,8 @@ class RestApiOrderController extends Controller
                         'order_status' => $orderStatus,
                         'create_at' => $createAt,
                         'company_name' => $companyName,
-                        'deliveries' => $deliveries, // Dodawanie `deliveries` w `flatMap`
-                        'products' => $itemsBySeller->all(), // Wszystkie produkty dla sprzedawcy
+                        'deliveries' => $deliveries, // Add `deliveries` in `flatMap`
+                        'products' => $itemsBySeller->all(), // All products for the seller
                     ];
                 })->values();
             });
@@ -421,7 +346,7 @@ class RestApiOrderController extends Controller
             if ($order_items->isEmpty()) { return $responseContent = json_encode(['success' => false,'message' => 'Brak produktów w zamówieniu!'], JSON_UNESCAPED_UNICODE,404);}
                     
 
-            // Zastąpienie kolekcji w paginacji zmodyfikowanymi danymi
+            // Replace the collection in pagination with modified data
             $paginated_order_items->setCollection($order_items->values());
             return response()->json($paginated_order_items);
         } 
@@ -482,13 +407,11 @@ class RestApiOrderController extends Controller
 
                 
                 //When the user does not have a address, the address from the order is saved in the user's profile
-
                 
                 $user = User::with('client')->where('id', $data['user_id'])->first();
                 
                 if($user->client->street == null || $user->client->house_number == null || $user->client->city == null || $user->client->zip_code == null)
                 {
-                    
                     $user->client->street = $data['street'];
                     $user->client->house_number = $data['house_number'];
                     $user->client->city = $data['city'];
@@ -498,9 +421,7 @@ class RestApiOrderController extends Controller
                     {
                         $user->client->apartment_number = $data['apartment_number'];
                     }
-
                     $user->client->save();
-
                 }
                 
 
@@ -549,11 +470,7 @@ class RestApiOrderController extends Controller
                         $list_order_items->price = $this->total_price($product->product_id, $product->quantity);
                         $total_price_seller += $list_order_items->price;
                         $list_order_items->save();
-
-
-                        
-                        
-                        
+   
                     }
 
                     // Create order for seller
@@ -710,17 +627,14 @@ class RestApiOrderController extends Controller
                             return $responseContent = json_encode(['success' => false, 'message' => 'Nie można ponownie zmienić statusu zamówienia, ponieważ jest już w trakcie realizacji!'], JSON_UNESCAPED_UNICODE, 400);
                         }
                     
-                        // // Aktualizacja statusu zamówienia
-                        // $order->order_status = 'W trakcie częściowej realizacji';
-                        // $order->save();
-                    
-                        // Pobranie order_seller
+                       
+                        // Download order_seller
                         $order_seller = $order->order_seller;
                         $total_sellers = count($order_seller);
                         $count_sellers = 0;
                         $choose_seller_id = Seller::where('user_id', $user_session_id)->value('seller_id');
 
-                        // Aktualizacja danych sprzedawcy
+                        // Update seller data
                         foreach ($order_seller as $seller) 
                         {
                             if($choose_seller_id == $seller->seller_id)
@@ -737,7 +651,7 @@ class RestApiOrderController extends Controller
                            
                         }
 
-                        // Aktualizacja statusu zamówienia
+                        // Update order status
                         if ($count_sellers == $total_sellers) {
                             $order->order_status = 'W trakcie realizacji';
                             $order->save();
@@ -747,7 +661,7 @@ class RestApiOrderController extends Controller
                             $order->order_status = 'W trakcie częściowej realizacji';
                             $order->save();
                         }
-                        // Wywołanie zadania z przekazaniem seller_id
+                        // Wywołanie zadania z przekazaniem seller_id // 
                         SendOrderSummaryEmail::dispatch($data['order_id'], $choose_seller_id , $order->order_status);
                     
                         DB::commit();
@@ -756,7 +670,6 @@ class RestApiOrderController extends Controller
                     } catch (\Exception $e) {
                         DB::rollBack();
                     
-                        // Obsługa błędu
                         return $responseContent = json_encode(['success' => false, 'message' => 'Wystąpił błąd podczas przetwarzania zamówienia!', 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE, 500);
                     }
                 }
@@ -782,14 +695,13 @@ class RestApiOrderController extends Controller
                         {
                             return $responseContent = json_encode(['success' => false, 'message' => 'Nie można ponownie zmienić statusu zamówienia, ponieważ jest już wysłane!'], JSON_UNESCAPED_UNICODE, 400);
                         }
-                        ######################endregion
-                        // Pobranie order_seller
+                        // Download order_seller
                         $order_seller = $order->order_seller;
                         $total_sellers = count($order_seller);
                         $count_sellers = 0;
                         $choose_seller_id = Seller::where('user_id', $user_session_id)->value('seller_id');
 
-                        // Aktualizacja danych sprzedawcy
+                        // Update seller data
                         foreach ($order_seller as $seller) 
                         {
                             if($choose_seller_id == $seller->seller_id)
@@ -806,7 +718,7 @@ class RestApiOrderController extends Controller
                         
                         }
 
-                        // Aktualizacja statusu zamówienia
+                        // Update order status
                         if ($count_sellers == $total_sellers) {
                             $order->order_status = 'Zamówienie wysłane';
                             $order->save();
@@ -827,7 +739,6 @@ class RestApiOrderController extends Controller
                     } catch (\Exception $e) {
                         DB::rollBack();
                     
-                        // Obsługa błędu
                         return $responseContent = json_encode(['success' => false, 'message' => 'Wystąpił błąd podczas przetwarzania zamówienia!', 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE, 500);
                     }             
                 }
@@ -870,11 +781,7 @@ class RestApiOrderController extends Controller
                 $new_packages_delivery->user_id = $package['user_id'];
                 $new_packages_delivery->seller_id = $package['seller_id'];
                 $new_packages_delivery->package_id = $package['package_id'];
-            
-                
                 $new_packages_delivery->save();
-                
-            
             }
         }
         

@@ -346,20 +346,16 @@ class RestApiMessageController extends Controller
             $attachment_id = $attachment->pluck('attachment_id')->filter();
             Attachment::whereIn('attachment_id', $attachment_id)->delete();
 
-           
             $message->delete();
             $chat = Chat::find($chat_id);
             if ($chat) {
                 $chat->delete();
             }
-
-           
             DB::commit();
             return $responseContent = json_encode(['success' => true, 'message' => 'Chat został usunięty!'], JSON_UNESCAPED_UNICODE, 200);
         } 
         else 
-        {
-            
+        { 
             DB::rollBack();
             return $responseContent = json_encode(['success' => false, 'message' => 'Chat nie istnieje!'], JSON_UNESCAPED_UNICODE, 404);
         }

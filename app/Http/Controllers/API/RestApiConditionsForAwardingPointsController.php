@@ -91,10 +91,7 @@ class RestApiConditionsForAwardingPointsController extends Controller
             $conditions_for_awarding_points->save();
             return $responseContent = json_encode(['success' => true,'message' => 'Warunki przyznawania punktów zostały zaktualizowane pomyślnie!'], JSON_UNESCAPED_UNICODE,200);    
         }
-        else
-        {
-            return $responseContent = json_encode(['success' => false,'message' => 'Warunki przyznawania punktów nie istnieją!'], JSON_UNESCAPED_UNICODE,404);    
-        }
+        else{ return $responseContent = json_encode(['success' => false,'message' => 'Warunki przyznawania punktów nie istnieją!'], JSON_UNESCAPED_UNICODE,404); }
     }
 
     /**
@@ -114,10 +111,7 @@ class RestApiConditionsForAwardingPointsController extends Controller
             $conditions_for_awarding_points->delete();
             return $responseContent = json_encode(['success' => true,'message' => 'Warunki przyznawania punktów zostały usunięte pomyślnie!'], JSON_UNESCAPED_UNICODE,200);    
         }
-        else
-        {
-            return $responseContent = json_encode(['success' => false,'message' => 'Warunki przyznawania punktów nie istnieją!'], JSON_UNESCAPED_UNICODE,404);    
-        }
+        else{ return $responseContent = json_encode(['success' => false,'message' => 'Warunki przyznawania punktów nie istnieją!'], JSON_UNESCAPED_UNICODE,404); }
     }
 
     public function show_by_seller($id)

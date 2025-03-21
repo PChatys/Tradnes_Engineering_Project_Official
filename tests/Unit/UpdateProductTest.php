@@ -120,7 +120,6 @@ class UpdateProductTest extends TestCase
     {
         // Loggin user
         Auth::login($this->user);
-
         // Data to update
         $updateData = [
             'seller_id' => $this->seller->seller_id,
@@ -134,18 +133,16 @@ class UpdateProductTest extends TestCase
             'length' => 18.0,
             'width' => 11.0,
             'height' => 15.0,
-
         ];
             // Execute request
-            $response = $this->putJson('/api/products/update/' . $this->product->product_id , $updateData);
-
+            $response = $this->putJson('/api/products/update/' . 
+            $this->product->product_id , $updateData);
             // Check if response has status 200
             $response->assertStatus(200)
                      ->assertJson([
                          'success' => true,
                          'message' => 'Produkt został zaktualizowany',
                      ]);
-    
             // Check if the data in the database has been updated
             $this->assertDatabaseHas('products', [
                 'product_id' => $this->product->product_id,
@@ -159,8 +156,7 @@ class UpdateProductTest extends TestCase
                 'length' => 18.0,
                 'width' => 11.0,
                 'height' => 15.0,
-            ]);
-        
+            ]);    
     }
     #[Test]
     public function seller_cannot_update_product_if_not_owner()

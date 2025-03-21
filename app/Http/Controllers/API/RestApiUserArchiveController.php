@@ -50,7 +50,6 @@ class RestApiUserArchiveController extends Controller
         if($user_session_id == $request->user_id && Client::where('user_id',$user_session_id)->exists()  || Seller::where('user_id',$user_session_id)->exists() && $user_session_id== $request->user_id || Employee::where('user_id',$user_session_id)->exists())
         {
         
-            
                 $data = $request; // tu był validated();
                 $user_id = $data['user_id'];
                 $user = User::where('id' , $user_id)->with('seller','client','employee')->first();
@@ -81,8 +80,6 @@ class RestApiUserArchiveController extends Controller
                         return response()->json(['success' => false,'message' => 'Nie można usunąć konta seller&clients, ponieważ ma on zamówienia!'], 403, [], JSON_UNESCAPED_UNICODE);
                     }
                 }
-
-
                 
                 if($user->type==1)
                 {
@@ -132,9 +129,7 @@ class RestApiUserArchiveController extends Controller
 
                         }
                     }
-
-                   
-                    
+                
                     if($user->type == 1 || $user->type == 3)
                     {
                         $destroy_basket = new RestApiBasketController();
@@ -214,10 +209,7 @@ class RestApiUserArchiveController extends Controller
                             }
                         
                             Prize::where('seller_id', $user->seller->seller_id)->delete();
-                        }
-                        
-                             
-                        
+                        }  
                     }
                     
                 }
@@ -230,9 +222,6 @@ class RestApiUserArchiveController extends Controller
                     $created_at = $remember_send_data->created_at;
                     Employee::where('user_id',$user_id)->delete();
                 }
-
-                
-
                 if ($user != null) {
                     // Delete client
                     
@@ -240,13 +229,11 @@ class RestApiUserArchiveController extends Controller
                     $client = Client::where('user_id', $user_id)->first();
                     if ($client) { 
                         
-                    $remember_send_data = User::where('id',$user_id)->with('client')->first();
-                    $name = $remember_send_data->client->name;
-                    $surname = $remember_send_data->client->surname;
-                    $email = $remember_send_data->email;
-                    $created_at = $remember_send_data->created_at;
-
-
+                        $remember_send_data = User::where('id',$user_id)->with('client')->first();
+                        $name = $remember_send_data->client->name;
+                        $surname = $remember_send_data->client->surname;
+                        $email = $remember_send_data->email;
+                        $created_at = $remember_send_data->created_at;
                         $company_id = $client->company_id;
                         $company = Company::find($company_id);
                         if ($company) { 
@@ -266,13 +253,11 @@ class RestApiUserArchiveController extends Controller
                         $surname = $remember_send_data->seller->surname;
                         $email = $remember_send_data->email;
                         $created_at = $remember_send_data->created_at;
-
                         $company_id = $seller->company_id;
                         $company = Company::find($company_id);
                         if ($company) { 
                             $company->delete(); 
                         }
-
 
                         $image_company = Image_Company::where('company_id', $company_id)->first();
                         if ($image_company) {

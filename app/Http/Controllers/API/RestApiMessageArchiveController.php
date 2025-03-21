@@ -21,11 +21,7 @@ use Illuminate\Support\Facades\DB;
 
 
 class RestApiMessageArchiveController extends Controller
-{
-
-
-
-    
+{ 
     protected $company;
     protected $contact;
     protected $user;
@@ -49,8 +45,7 @@ class RestApiMessageArchiveController extends Controller
         {
             return $responseContent = json_encode(['success' => false, 'message' => 'Brak wiadomości w archiwum!'], JSON_UNESCAPED_UNICODE, 404);
         }
-        else{   return response()->json($messages_archive);   }
-        
+        else{   return response()->json($messages_archive);   } 
     }
 
     /**
@@ -62,21 +57,13 @@ class RestApiMessageArchiveController extends Controller
         $chat = Chat::where('chat_id', $data['chat_id'])->first();
         if($chat != null)
         {
-
             // Archive users
             $users_chat = Message::where('chat_id', $data['chat_id'])->first();
             $sender_id = $users_chat->sender_id;
             $this->archive_users($sender_id);
             $reciver_id = $users_chat->reciver_id;
             $this->archive_users($reciver_id);
-           
-            
-
             //Archives attachments
-
-
-
-        
             $messages = Message::where('chat_id', $data['chat_id'])->get();
             $messages_id = $messages->pluck('message_id')->filter();
 
@@ -118,8 +105,6 @@ class RestApiMessageArchiveController extends Controller
             $chat->delete();
             return $responseContent = json_encode(['success' => true, 'message' => 'Chat został zarchiwizowany'], JSON_UNESCAPED_UNICODE, 200);
 
-
-            
         }
         
        
@@ -139,8 +124,6 @@ class RestApiMessageArchiveController extends Controller
     // Check if user is already archived
     $user_archive_exist = User_Archive::where('user_id', $user_id)->first();
 
-    
-    
     if (!$user_archive_exist) {
         $user_archive = new User_Archive();
         $user_archive->user_id = $user->id;
@@ -212,14 +195,12 @@ class RestApiMessageArchiveController extends Controller
         $contact_archive_query_client = null;
         $contact_archive_query_seller = null;
 
-
         if($type != 'client&seller' )
         {
             $contact_archive_query = Contact_Archive::where('user_id', $user_id)
                 ->where('name_surname', $contact->name . ' ' . $contact->surname)
                 ->where('phone_number', $contact->phone_number);
                 
-
         }
         elseif($type == 'client&seller' || $type == 3)
         {
@@ -229,15 +210,11 @@ class RestApiMessageArchiveController extends Controller
             $contact_archive_query_seller = Contact_Archive::where('user_id', $user_id)->where('name_surname', $contact_seller->name . ' ' . $contact_seller->surname)
             ->where('phone_number', $contact_seller->phone_number);
 
-
-
         }
-
         // Check if account is hybrid seller&client
         $account_hybrid_seller_clients = '';
         $contact_archive = null;
 
-        
         if ($type == 'client' || $type == 1) 
         {
             
@@ -304,13 +281,10 @@ class RestApiMessageArchiveController extends Controller
                     $contact_archive_query_seller->where('name_company', $company->name);
                 }
 
-               
-
                 if (!empty($contact_seller->local_number)) 
                 {
                     $contact_archive_query_seller->where('apartment_number', $contact_seller->local_number);
                 }
-
 
             if($contact_archive_query_client->first() == null && $contact_archive_query_seller->first()!= null)
             {
@@ -327,8 +301,7 @@ class RestApiMessageArchiveController extends Controller
                 
                 $account_hybrid_seller_clients = 'client&seller';
             }
-            
-            
+                    
         }
         elseif($type == 'employee' || $type == 4)
         {
@@ -342,14 +315,10 @@ class RestApiMessageArchiveController extends Controller
                 $contact_archive_query->where('apartment_number', $contact->apartment_number);
             }
         }
-        
-
         if($type != 'client&seller'){ $contact_archive = $contact_archive_query->first(); }
 
 //===================================================================================================
 
-
-        
         // If contact does not exist in archive, save it
         if (!$contact_archive || $account_hybrid_seller_clients != '')
         {
@@ -431,15 +400,9 @@ class RestApiMessageArchiveController extends Controller
                     $archiveContact($user_id, $contact_client, $company);
                     $archiveContact($user_id, $contact_seller, $company);
                 }
-            }
-
-            
-
-            
+            }   
         }
-
-        
-  
+    
 }
 
     /**

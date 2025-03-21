@@ -16,7 +16,7 @@ class RestApiRegisteredUserController extends Controller
 {
     public function NewRegister(RegisterRequest $request)
     {
-        $defult_image = 'default.jpg'; // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1 do poprawy 
+        $defult_image = 'default.jpg';
 
         // Validate and get the validated data 
         $data = $request->validated();

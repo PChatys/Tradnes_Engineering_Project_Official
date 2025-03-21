@@ -29,18 +29,13 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
 {
-    // Autentykacja użytkownika
+    // Authenticate the user
     $request->authenticate();
 
-    // Pobranie aktualnie zalogowanego użytkownika
     $user = Auth::user();
 
-    // Sprawdzenie, czy użytkownik jest zablokowany
     if ($user->is_blocked) {
-        // Wylogowanie użytkownika
         Auth::logout();
-
-        // Zwrócenie komunikatu o błędzie
         return redirect()->route('login')->withErrors([
             'email' => 'Twoje konto zostało zablokowane. Skontaktuj się z administratorem.'
         ]);

@@ -22,8 +22,8 @@ class PaymentController extends Controller
     public function createPayment(Request $request)
     {
 
-        //dd($request->all());
-         // Download existing order based on ID
+        
+        // Download existing order based on ID
         $order = Detail_Order::with('user', 'payment')->where('order_id', $request->order_id)->first();
 
         if (!$order) {
@@ -37,7 +37,7 @@ class PaymentController extends Controller
         $order->payment->save();
 
         
-        // Przygotowanie danych do płatności
+        // Prepare payment data
         $paymentData = [
             ############################################################################################################################################################
                                                 #Pamiętaj o zmianie notifyUrl na adres swojej aplikacji, np. route('payment.notify') jezli to hosting lokalny to np. ngrok
@@ -48,7 +48,7 @@ class PaymentController extends Controller
             'merchantPosId' => config('payu.pos_id'),
             'description' => 'Zakup zamówienia #' . $order->order_id,
             'currencyCode' => 'PLN',
-            'totalAmount' => round($order->total, 2) * 100, // Kwota w groszach 
+            'totalAmount' => round($order->total, 2) * 100, // Payment amount in grosz
             'buyer' => [
                 'email' => $order->user->email, 
                 'firstName' => $order->name,
@@ -63,7 +63,7 @@ class PaymentController extends Controller
             ],
         ];
         
-        // Dodanie sekcji payMethods, jeśli warunek jest spełniony
+        // Add payMethods section if the condition is met
         if ($request->input('type') === 'PBL' && $request->input('value') === 'blik') {
             $paymentData['payMethods'] = [
                 "payMethod" => [
@@ -115,7 +115,6 @@ class PaymentController extends Controller
     }
 
     //logger("PayU Notify: orderId = {$orderId}, status = {$status}");
-
      // Validate notification data
     if (!$orderId || !$status) {
         logger('Błąd: Brak wymaganych danych w powiadomieniu PayU.');
@@ -164,22 +163,12 @@ class PaymentController extends Controller
                 $seller->status_order = 'Zamówienie opłacone';
                 $seller->save();
             }
-
-            
-             // Wywołanie metody z RestApiProductController
-                // $restApiProductController = new RestApiProductController();
-                // $response = $restApiProductController->change_size_quantity_down(new OrderIDRequest([
-                //     'order_id' => $orderId
-                // ])); 
-           
-
             break;
     
-
         case 'CANCELED':
             $order->payment->status = 'Płatność anulowana';
-            $order->payment->save();  // Zapisz zmiany w tabeli payment
-            $transactionStatus = 'canceled';  // Ustawienie statusu transakcji na 'canceled'
+            $order->payment->save();  // Save changes in the payment table
+            $transactionStatus = 'canceled';  // Set transaction status to 'canceled'
 
             foreach ($order_seller as $seller) {
                 $seller->status_order = 'Płatność anulowana';
@@ -192,8 +181,8 @@ class PaymentController extends Controller
         case 'PENDING':
             $order->order_status = 'Oczekuje na płatność';
             $order->payment->status = 'Oczekuje na płatność';
-            $order->payment->save();  // Zapisz zmiany w tabeli payment
-            $transactionStatus = 'pending';  // Ustawienie statusu transakcji na 'pending'S
+            $order->payment->save();  
+            $transactionStatus = 'pending'; // Set transaction status to 'pending'
             break;
     
 
@@ -201,8 +190,8 @@ class PaymentController extends Controller
             $order->order_status = 'Oczekuje na potwierdzenie';
             $order->payment->status = 'Oczekuje na potwierdzenie';
             $order->payment->external_payment_id = $externalPaymentId;
-            $order->payment->save();  // Zapisz zmiany w tabeli payment
-            $transactionStatus = 'waiting_for_confirmation';  // Ustawienie statusu transakcji na 'waiting_for_confirmation'
+            $order->payment->save();  
+            $transactionStatus = 'waiting_for_confirmation';  // Set transaction status to 'waiting_for_confirmation' 
 
             foreach ($order_seller as $seller) {
                 $seller->status_order = 'Oczekuje na potwierdzenie';
@@ -214,7 +203,7 @@ class PaymentController extends Controller
 
         default:
             $order->order_status = 'Nieznany błąd płatności';
-            $transactionStatus = 'error';  // Ustawienie statusu transakcji na 'error' w przypadku błędu
+            $transactionStatus = 'error';  // Set transaction status to 'error' 
             foreach ($order_seller as $seller) {
                 $seller->status_order = 'Nieznany błąd płatności';
                 $seller->save();
@@ -222,12 +211,11 @@ class PaymentController extends Controller
             break;
     }
     
-    // Zapisz zmiany w tabeli zamówienia
     $order->save();
 
     logger("Zamówienie ID {$orderId} zaktualizowane: status = {$transactionStatus}.");
 
-    // Przekierowanie na continueUrl z odpowiednimi parametrami
+    // Przekierowanie na continueUrl z odpowiednimi parametrami 
     $continueUrl = route('payment.success', [
         'orderId' => $orderId,
         'status' => $transactionStatus,
@@ -243,15 +231,15 @@ class PaymentController extends Controller
 
 
 
-    //dd("Płatność zakończona sukcesem! ID zamówienia: $orderId");
+    
     public function success(Request $request)
     {
         $orderId = $request->query('orderId');
 
-        // Zapisz orderId do sesji
+        // Save orderId to session
         session(['orderId' => $orderId]);
 
-        // Przekierowanie na stronę z potwierdzeniem płatności
+        // Redirect to payment confirmation page
         return redirect()->route('payment.status');
     }
         
@@ -259,10 +247,10 @@ class PaymentController extends Controller
     public function download_status_payment(Request $request)
     {
         
-        // Pobierz zamówienie z relacją 'payment'
+        // Download order with 'payment' relation
         $payment = Detail_Order::with('payment')->where('order_id', $request->orderId)->first();
 
-        // Sprawdź, czy zamówienie istnieje
+        // Check if the order exists
         if (is_null($payment)) {
             return $responseContent = json_encode(['success' => false,'message' => 'Zamówienie nie zostało znalezione!'], JSON_UNESCAPED_UNICODE,404);
         }
@@ -272,17 +260,17 @@ class PaymentController extends Controller
         {
 
             logger("Dispatching SendOrderSummaryEmail for order ID: {$request->orderId}");
-            SendOrderSummaryEmail::dispatch($request->orderId, null , $payment->order_status); // Wysłanie maila z potwierdzeniem zamówienia
+            SendOrderSummaryEmail::dispatch($request->orderId, null , $payment->order_status); // Send email with order confirmation
 
         }
 
-        // Zwrot odpowiedzi z danymi zamówienia
+        // Return response with order data
         return response()->json([
             'order_id' => $payment->order_id,
-            'payment_status' => $payment->payment->status ?? 'Brak statusu płatności', // Bezpieczna nawigacja
-            'payment_id' => $payment->payment->payment_id ?? 'Brak ID płatności', // Bezpieczna nawigacja
+            'payment_status' => $payment->payment->status ?? 'Brak statusu płatności', // Safe navigation
+            'payment_id' => $payment->payment->payment_id ?? 'Brak ID płatności', 
             'total'=> $payment->total,
-            'payment_type' => $payment->payment->payment_type ?? 'Brak typu płatności', // Bezpieczna nawigacja
+            'payment_type' => $payment->payment->payment_type ?? 'Brak typu płatności', 
             'uptade_at' => $payment->updated_at,
         ]);
     }
@@ -294,41 +282,41 @@ class PaymentController extends Controller
 
        
         $data = $request->validated();
-        DB::beginTransaction(); // Rozpoczęcie transakcji
+        DB::beginTransaction(); // Begin transaction
 
         try {
             
-            // Pobierz płatność oraz związanych sprzedawców
+            // Download payment and related sellers
             $order = Detail_Order::where('order_id', $data['order_id'])->with('payment')->first();
  
             $order_seller = Order_Seller::where('order_id', $data['order_id'])->get();
             
-            // Zaktualizuj status płatności
+            // Update payment status
             $order->payment->status = 'Płatność za pobraniem';
             $order->payment->payment_type = "Gotówka";
            
             $order->payment->save();
             
     
-            // Zaktualizuj status sprzedawców
+            // Update seller status
             foreach($order_seller as $seller) {
                 $seller->status_order = 'Płatność za pobraniem';
                 $seller->save();
             }
     
-            // Zaktualizuj status zamówienia
+            // Update order status
             $order->order_status = 'Płatność za pobraniem';
             $order->save();
     
-            DB::commit(); // Zatwierdzenie transakcji
+            DB::commit(); 
 
-            session()->forget('orderId'); // Usuń stare orderId z sesji
-            session(['orderId' => $data['order_id']]); // Ustaw nowe orderId w sesji
-            session()->save(); // Zapisz sesję  
+            session()->forget('orderId'); // Remove old orderId from session
+            session(['orderId' => $data['order_id']]); // Set new orderId in session
+            session()->save(); // Save session
 
             if ($request->flags_email == true){ SendOrderSummaryEmail::dispatch($data['order_id'] , null , $order->order_status); 
             logger("Wysałano email za pobraniem dla zamówienia ID: {$data['order_id']}");
-            } // Wysłanie maila z potwierdzeniem zamówienia 
+            }  
 
             $responseContent = json_encode([
                 'status' => 'SUCCESS',
@@ -339,24 +327,22 @@ class PaymentController extends Controller
 
 
         } catch (\Exception $e) {
-            DB::rollBack(); // Wycofanie transakcji w przypadku błędu
+            DB::rollBack(); 
             return $responseContent = json_encode([
                 'success' => false,
                 'message' => 'Wystąpił błąd podczas zmiany statusu płatności.',
                 'error' => $e->getMessage(),
             ], JSON_UNESCAPED_UNICODE,404);
         }
-
-
     }
 
 
     public function getSessionData(Request $request)
     {
-        // Pobierz orderId z sesji
+        // Get orderId from session
         $orderId = $request->query('orderId');
         session(['orderId' => $orderId]);
-        // Przekaż orderId do widoku
+        // Pass orderId to the view
         return Inertia::location(route('order.confirm_order'));
     }
 
@@ -366,7 +352,7 @@ class PaymentController extends Controller
         $data = $request->validated();
        
         
-        // Pobranie szczegółów zamówienia z bazy danych
+        // Download order details from the database
         $order = Detail_Order::where('order_id', $data['order_id'])->with('list_order_items.product.main_image', 'user.client')->first();
         
             if (!$order) {
@@ -375,8 +361,7 @@ class PaymentController extends Controller
                    'message' => 'Zamówienie nie zostało znalezione.',
                ], 404);
             }
-            
-
+        
         return response()->json([
             'order' => $order,
         ]);

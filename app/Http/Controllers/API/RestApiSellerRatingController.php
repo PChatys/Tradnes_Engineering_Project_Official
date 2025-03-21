@@ -121,9 +121,6 @@ public function show_rating_by_seller_id(SellerIDRatingRequest $request)
         $data = $request->validated();
         $rating_seller = Seller_Rating::find($id);
 
-        
-
-
        if($rating_seller!= null)
        {
             if( $rating_seller->user_id != $user_id_session)

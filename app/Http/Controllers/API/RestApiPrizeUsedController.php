@@ -49,7 +49,6 @@ class RestApiPrizeUsedController extends Controller
                 $prize = Prize::find($data['prize_id']);
                 $points = Point::where('client_id', $data['client_id'])->where('seller_id', $prize->seller_id)->first();
                 
-
                 if ($points) {
                     if ($points->points >= $prize->min_points) {
                         // Subtract points from client
@@ -116,9 +115,6 @@ class RestApiPrizeUsedController extends Controller
             $prizes_used->delete();
             return $responseContent = json_encode(['success' => true,'message' => 'Nagroda została usunięta pomyślnie!'], JSON_UNESCAPED_UNICODE,200);    
         }
-        else
-        {
-            return $responseContent = json_encode(['success' => false,'message' => 'Nagroda nie istnieje!'], JSON_UNESCAPED_UNICODE,404);    
-        }
+        else{ return $responseContent = json_encode(['success' => false,'message' => 'Nagroda nie istnieje!'], JSON_UNESCAPED_UNICODE,404); }
     }
 }

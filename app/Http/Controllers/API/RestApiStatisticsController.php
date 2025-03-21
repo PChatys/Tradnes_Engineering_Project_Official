@@ -16,8 +16,6 @@ class RestApiStatisticsController extends Controller
         $data = $request->validated();
     
          $sellerId = $data['seller_id'] ?? null;
-        
-        
 
         // Query for the number of orders (daily statistics)
         $query = DB::table('orders_seller')
