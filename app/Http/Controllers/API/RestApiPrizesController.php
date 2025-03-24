@@ -110,33 +110,21 @@ class RestApiPrizesController extends Controller
     {
         $user_session_id = Auth::id();
         $prizes = Prize::find($id);
-
         if ($prizes != null) 
         {
-
             if($user_session_id== $prizes->seller_id || Employee::where('user_id', $user_session_id)->exists())
             {
-             
                 $prize_used = Prize_Used::where('prize_id', $id)->get();
-
                 if ($prize_used->isNotEmpty()) 
                 {
                     $prize_used->each(function($prize) { $prize->delete(); });
                 }
-
-            
                 $prizes->delete();
                 return $responseContent = json_encode(['success' => true,'message' => 'Nagroda została usunięta pomyślnie!'], JSON_UNESCAPED_UNICODE,200);
             }
-            else
-            {
-                return $responseContent = json_encode(['success' => false,'message' => 'Brak uprawnień do usunięcia nagrody!'], JSON_UNESCAPED_UNICODE,403);
-            }
+            else{ return $responseContent = json_encode(['success' => false,'message' => 'Brak uprawnień do usunięcia nagrody!'], JSON_UNESCAPED_UNICODE,403); }
         }
-        else
-        {
-            return $responseContent = json_encode(['success' => true,'message' => 'Nagroda nie została znaleziona'], JSON_UNESCAPED_UNICODE,404);
-        }
+        else{ return $responseContent = json_encode(['success' => true,'message' => 'Nagroda nie została znaleziona'], JSON_UNESCAPED_UNICODE,404); }
     }
 
     public function show_by_seller($id)

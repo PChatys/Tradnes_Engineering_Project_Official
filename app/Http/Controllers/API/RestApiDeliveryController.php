@@ -112,70 +112,58 @@ class RestApiDeliveryController extends Controller
                         $quantity_product_return = 0;
                     if($search_package->isEmpty())
                     {
-                       
-                       $search_package= $this->count_product_in_one_package($product->weight, $product->length, $product->height, $product->width, $quantity_product );
-                       $quantity_product_return = $search_package['quantity'];
-                        $search_package = $search_package['search_package'];
-                         
-                        
-                    
-    
+                        $search_package= $this->count_product_in_one_package($product->weight, $product->length, $product->height, $product->width, $quantity_product );
+                        $quantity_product_return = $search_package['quantity'];
+                        $search_package = $search_package['search_package'];    
                     }
                     
-                        if ($search_package == null) {// $search_package->isEmpty(
-                            // Jeśli nie znaleziono, dziel produkty na pojedyncze
-                           
-            
-                                $singleWeight = $product->weight;
-                                $singleVolume = $product->width * $product->height * $product->length;
-            
-                                $search_package = Package::where('weight', '>=', $singleWeight)
-                                    ->where('volume', '>=', $singleVolume)
-                                    ->orderBy('weight', 'asc')->get();
-                                    if ($search_package->isEmpty()) {
-                                        $package_test[] = [
-                                            'product_id' => $product->product_id,
-                                            'name' => $product->name,
-                                            'quantity' => $quantity_product,
-                                            'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
-                                            'seller_id' => $sellerId,
-                                            'basket_id' => $Basket->pluck('basket_id'),
-                                            'type_search' => 'none',
-                                        ];
-                                    
-                                    
-                                    }
-                                    else
-                                    {
-
-                                    
-                                // Dodawaj do $package_test, nawet jeśli paczka nie została znaleziona
-                                $package_test[] = [
-                                    'product_id' => $product->product_id,
-                                    'name' => $product->name,
-                                    'quantity' => $quantity_product,
-                                    'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
-                                    'seller_id' => $sellerId,
-                                    'basket_id' => $Basket->pluck('basket_id'),
-                                    'type_search' => 'single',
-                                ];
-                            }
-                            
-                        }
-                        else{
-                            // Dodawaj do $package_test, nawet jeśli paczka nie została znaleziona
-                            $package_test[] = [
-                                'product_id' => $product->product_id,
-                                'name' => $product->name,
-                                'quantity' =>$quantity_product_return, //ceil($this->count_product($search_package[0]->weight, $search_package[0]->volume, $product->weight, $product->width * $product->height * $product->length)/$quantity_product),
-                                'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
-                                'seller_id' => $sellerId,
-                                'basket_id' => $Basket->pluck('basket_id'),
-                                'type_search' => 'single_group',
-                            ];
-                        }
+                    if ($search_package == null) {// $search_package->isEmpty(
+                        // If the package was not found, divide the products into singles
+                            $singleWeight = $product->weight;
+                            $singleVolume = $product->width * $product->height * $product->length;
+                            $search_package = Package::where('weight', '>=', $singleWeight)
+                                ->where('volume', '>=', $singleVolume)
+                                ->orderBy('weight', 'asc')->get();
+                                if ($search_package->isEmpty()) {
+                                    $package_test[] = [
+                                        'product_id' => $product->product_id,
+                                        'name' => $product->name,
+                                        'quantity' => $quantity_product,
+                                        'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
+                                        'seller_id' => $sellerId,
+                                        'basket_id' => $Basket->pluck('basket_id'),
+                                        'type_search' => 'none',
+                                    ];  
+                                }
+                                else
+                                {
+                                    // Add to $package_test even if the package was not found
+                                    $package_test[] = [
+                                        'product_id' => $product->product_id,
+                                        'name' => $product->name,
+                                        'quantity' => $quantity_product,
+                                        'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
+                                        'seller_id' => $sellerId,
+                                        'basket_id' => $Basket->pluck('basket_id'),
+                                        'type_search' => 'single',
+                                    ];
+                                }
+                    }
+                    else{
+                        // Add to $package_test even if the package was not found
+                        $package_test[] = [
+                            'product_id' => $product->product_id,
+                            'name' => $product->name,
+                            'quantity' =>$quantity_product_return, 
+                            'package_id' => $search_package->isEmpty() ? null : $search_package[0]->package_id,
+                            'seller_id' => $sellerId,
+                            'basket_id' => $Basket->pluck('basket_id'),
+                            'type_search' => 'single_group',
+                        ];
+                    }
                 }
-            } else {
+            } 
+            else {
                 // Jeśli paczka została znaleziona dla całej grupy
                 foreach ($productGroup as $product) {
                     $quantity_product = Content_Basket::where('product_id', $product->product_id)
@@ -193,30 +181,15 @@ class RestApiDeliveryController extends Controller
                 }
             }
         }
-
-        
         $delivers= null;
-        // Wyświetl całość
+        // Check if the package fits in the products
         $package = $this->check_mesurement($package_test);
         if($package)
-        {
-        $delivers = $this->search_delivers($package);
-        }
-
-        
+        { $delivers = $this->search_delivers($package); }
         if($delivers)
-        {
-            
-            return response()->json($delivers);
-        }
-        else
-        {
-            return response()->json(['message' => 'Nie znaleziono paczek dla zamówienia'], 404);
-        }
+        { return response()->json($delivers); }
+        else{ return response()->json(['message' => 'Nie znaleziono paczek dla zamówienia'], 404); }
     }
-
-
-
 
     public function search_delivers($package)
     {
@@ -226,10 +199,9 @@ class RestApiDeliveryController extends Controller
         {
             $Box = Package::where('package_id', $pack['package_id'])->first();
             
-            // Sprawdzamy, czy paczka istnieje
+            // Check if the package exists
             if (!$Box) {
-                // Jeśli paczka nie istnieje, kontynuujemy do następnej paczki
-
+            // If the package does not exist, we continue to the next package
                 $DELIVERS_BOX[] = [
                     'product_id' => $pack['product_id'],
                     'name' => $pack['name'],
@@ -326,55 +298,49 @@ class RestApiDeliveryController extends Controller
                     ]
                 ];
 
-
-
             }
             else{
-            // Dodajemy dane do tablicy, zabezpieczając przed null
-            $DELIVERS_BOX[] = [
-                'product_id' => $pack['product_id'],
-                'name' => $pack['name'],
-                'quantity' => $pack['quantity'],
-                'seller_id' => $pack['seller_id'],
-                'type_search' => $pack['type_search'],
-                'dhl' => 
-                [
-                    'company' => 'dhl', 
-                    'package_id' => $dhl ? $dhl->package_id : null,
-                    'price' => $dhl ? $dhl->price : null,
+                // Add data to the array, securing against null
+                $DELIVERS_BOX[] = [
+                    'product_id' => $pack['product_id'],
+                    'name' => $pack['name'],
                     'quantity' => $pack['quantity'],
-                    'size_category' => $dhl ? $dhl->size_category : null,
-                ],
-                'dpd' => 
-                [
-                    'company' => 'dpd', 
-                    'package_id' => $DPD ? $DPD->package_id : null,
-                    'price' => $DPD ? $DPD->price : null,
-                    'quantity' => $pack['quantity'],
-                    'size_category' => $DPD ? $DPD->size_category : null,
-                ],
-                'fedex' => 
-                [
-                    'company' => 'fedex', 
-                    'package_id' => $Fedex ? $Fedex->package_id : null,
-                    'price' => $Fedex ? $Fedex->price : null,
-                    'quantity' => $pack['quantity'],
-                    'size_category' => $Fedex ? $Fedex->size_category : null,
-                ]
-            ];
+                    'seller_id' => $pack['seller_id'],
+                    'type_search' => $pack['type_search'],
+                    'dhl' => 
+                    [
+                        'company' => 'dhl', 
+                        'package_id' => $dhl ? $dhl->package_id : null,
+                        'price' => $dhl ? $dhl->price : null,
+                        'quantity' => $pack['quantity'],
+                        'size_category' => $dhl ? $dhl->size_category : null,
+                    ],
+                    'dpd' => 
+                    [
+                        'company' => 'dpd', 
+                        'package_id' => $DPD ? $DPD->package_id : null,
+                        'price' => $DPD ? $DPD->price : null,
+                        'quantity' => $pack['quantity'],
+                        'size_category' => $DPD ? $DPD->size_category : null,
+                    ],
+                    'fedex' => 
+                    [
+                        'company' => 'fedex', 
+                        'package_id' => $Fedex ? $Fedex->package_id : null,
+                        'price' => $Fedex ? $Fedex->price : null,
+                        'quantity' => $pack['quantity'],
+                        'size_category' => $Fedex ? $Fedex->size_category : null,
+                    ]
+                ];
+            }
         }
-        }
-
         return $DELIVERS_BOX;
-       
-
-
     }
 
 
     public function check_mesurement($package_test)
 {
-    $packages = []; // Tablica przechowująca wszystkie paczki do zwrócenia
+    $packages = [];  // Table to store all packages to return
 
     foreach ($package_test as $package) 
     {
@@ -384,7 +350,7 @@ class RestApiDeliveryController extends Controller
 
             if ($package_check) 
             {
-                // Wymiary paczki w bazie danych
+                // Measurements of the package in the database
                 $packageDimensions = [
                     $package_check->height,
                     $package_check->width,
@@ -392,14 +358,14 @@ class RestApiDeliveryController extends Controller
                 ];
 
                 $product = Product::where('product_id', $package['product_id'])->first();
-                // Wymiary do sprawdzenia
+                // Dimensions to check
                 $dimensionsToCheck = [
                     $product->height,
                     $product->width,
                     $product->length,
                 ];
 
-                // Generowanie permutacji wymiarów
+                // Generate dimension permutations
                 $isFit = false;
                 foreach ($this->permutations($dimensionsToCheck) as $permutation) {
                     if ($packageDimensions[0] >= $permutation[0] &&
@@ -411,17 +377,17 @@ class RestApiDeliveryController extends Controller
                 }
 
                 if ($isFit) {
-                    // Dodaj paczkę do tablicy, jeśli pasuje
+                // Add package to the table if it fits
                     $packages[] = [
                         'product_id' => $product->product_id,
                         'name' => $product->name,
-                        'quantity' => $package['quantity'], // Zakładając, że quantity jest w $package
+                        'quantity' => $package['quantity'], // Assuming that quantity is in $package
                         'package_id' => $package['package_id'],
                         'seller_id' => $package['seller_id'],
                         'type_search' => 'single',
                     ];
                 } else {
-                    // Szukamy paczki na podstawie wagi i wymiarów
+                    // Search for a package based on weight and dimensions
                     $quantity = Content_Basket::where('product_id', $product->product_id)->where('basket_id', $package['basket_id'])->first()->quantity;
                     $totalWeight = $product->weight * $quantity;
                     $search_package = Package::where('weight', '>=', $totalWeight)
@@ -429,9 +395,9 @@ class RestApiDeliveryController extends Controller
                         ->where('height', '>=', $product->height)
                         ->where('length', '>=', $product->length)
                         ->orderBy('weight', 'asc')
-                        ->first(); // Pobieramy tylko pierwszą paczkę
+                        ->first(); // Get only the first package
 
-                    // Dodajemy paczkę, jeśli została znaleziona
+                    // Add package if found
                     $packages[] = [
                         'product_id' => $product->product_id,
                         'name' => $product->name,
@@ -442,26 +408,20 @@ class RestApiDeliveryController extends Controller
                     ];
                 }
             }
-            else
-            {
-                
-                $packages[] = $package;
-            }
+            else{ $packages[] = $package; }
         } 
         else {
-            // Dodaj paczkę, jeśli nie ma typu 'single'
+            // Add a package if it is not of type 'single'
             $packages[] = $package;
         }
     }
-
    return $packages;
 }
 
 
     function permutations($array) {
         $results = [];
-    
-        // Funkcja rekurencyjna do generowania permutacji
+        // Recursive function to generate permutations
         $helper = function ($items, $current) use (&$results, &$helper) {
             if (empty($items)) {
                 $results[] = $current;
@@ -475,7 +435,6 @@ class RestApiDeliveryController extends Controller
                 }
             }
         };
-    
         $helper($array, []);
         return $results;
     }
@@ -498,10 +457,8 @@ class RestApiDeliveryController extends Controller
 
     public function count_product_in_one_package($weight, $length , $height , $width , $quantity)
     {
-        
         $search_package = [];
-        
-        //Sprawdz ile produktów tego samego typu zmiesci sie do paczki 
+        // Check how many products of the same type will fit into the package
         $quantity_packages = 0;
         for($i = 1 ; $i < $quantity ; $i++)
         {
@@ -518,7 +475,6 @@ class RestApiDeliveryController extends Controller
                 break;
             }
             else{ $archive_package = $search_package; }
-
         }
         
         if($quantity_packages == 0)
@@ -533,17 +489,14 @@ class RestApiDeliveryController extends Controller
         }
         else
         {
-
             $quantity_per_package = floor($quantity / $quantity_packages);    // All products in one package
             $remaining_products = $quantity % $quantity_packages;   //products that do not fit in the full package
 
             if($remaining_products > 0){ $quantity_per_package += 1; }
-
             $search_package= [
                 'search_package' => $archive_package,
                 'quantity' => $quantity_per_package,
             ];
-                
             return $search_package;
         }
 
@@ -552,32 +505,6 @@ class RestApiDeliveryController extends Controller
     /**
      * Generowanie permutacji dla wymiarów
      */
-    // private function getPermutations($dimensions)
-    // {
-    //     $permutations = [];
-    //     $dimensionsKeys = array_keys($dimensions);
-
-    //     // Generowanie permutacji dla 3 wymiarów (6 kombinacji)
-    //     foreach ($dimensionsKeys as $k1 => $v1) {
-    //         foreach ($dimensionsKeys as $k2 => $v2) {
-    //             foreach ($dimensionsKeys as $k3 => $v3) {
-    //                 if ($k1 !== $k2 && $k2 !== $k3 && $k1 !== $k3) {
-    //                     $permutations[] = [
-    //                         'length' => $dimensions[$v1],
-    //                         'width' => $dimensions[$v2],
-    //                         'height' => $dimensions[$v3],
-    //                     ];
-    //                 }
-    //             }
-    //         }
-    //     }
-
-    //     return $permutations;
-    // }
-
-
-
-
 
     /**
      * Display the specified resource.

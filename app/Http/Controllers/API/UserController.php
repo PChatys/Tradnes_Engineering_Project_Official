@@ -28,8 +28,6 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-  
-        // Przykład: Zwrócenie listy użytkowników
         $users = User::paginate($this->perPage);
         return response()->json($users);
     }
@@ -60,29 +58,17 @@ class UserController extends Controller
 
         if($user_session_id == $data['id'] && Seller::where('user_id', $user_session_id)->exists() || $user_session_id == $data['id'] && Client::where('user_id', $user_session_id)->exists() || Employee::where('user_id', $user_session_id)->exists())
         {
-        
             // walidation request
             $user = User::find($data['id']);
-
-            //dd($data);
-        
             // check if user exist
             if ($user) 
             {
                 $request->merge(['type' => $user->type]);
                 
                 $data = $request->validated();
-                // update user
-                /*$user->email = $data['email'];
-                if (!empty($data['password'])) {
-                    $user->password = Hash::make($data['password']);
-                }
-                    */
-                
-        
+
                 // check type user
                 $user_type = $user->type;
-            
         
                 if ($user_type == 1 || $user_type == 3 && $data['chose_account_type'] == 1) 
                 { // typ client
@@ -97,7 +83,6 @@ class UserController extends Controller
                         $client->city = $data['city'] ?? $client->city;
                         $client->zip_code = $data['zip_code'] ?? $client->zip_code;
                         $client->phone_number = $data['phone_number'] ?? $client->phone_number;
-                        //dd($client);
                         $client->save();
                     }
 
@@ -108,7 +93,6 @@ class UserController extends Controller
                     $seller = Seller::where('user_id', $data['id'])->first();
                     if ($seller) 
                     {
-                        
                         $seller->name = $data['name'] ?? $seller->name;
                         $seller->surname = $data['surname'] ?? $seller->surname;
                         $seller->phone_number = $data['phone_number'] ?? $seller->phone_number;
@@ -145,26 +129,15 @@ class UserController extends Controller
                         $employee->save();
                     }
                 }
-                else
-                {
-                    return response()->json(['error' => 'Nie znaleziono uzytkownika'], 404);
-                }
+                else{ return response()->json(['error' => 'Nie znaleziono uzytkownika'], 404); }
                 $user->save();
                 return response()->json(['message' => 'Uzytkownik zostal pomyslnie zaktualizowany'], 200);
             } 
-            else 
-            {
-                return response()->json(['error' => 'Nie znaleziono uzytkownika'], 404);
-            }
+            else{ return response()->json(['error' => 'Nie znaleziono uzytkownika'], 404); }
         }
-        else
-        {
-            return response()->json(['error' => 'Nie masz uprawnien do edycji tego uzytkownika'], 403);
-        }
+        else{ return response()->json(['error' => 'Nie masz uprawnien do edycji tego uzytkownika'], 403); }
     }
     
-
-
     public function update_is_blocked(UserIDRequest $request)
     {
         $data = $request->validated();
@@ -197,11 +170,7 @@ class UserController extends Controller
 
     public function NewRegisterEmployee(RegisterEmployeeRequest $request)
     {
-        
-       
         $data = $request->validated();
-
-
         $user_new = new User();
         $user_new->email = $data['email'];
         $user_new->password = Hash::make($data['password']);
@@ -235,10 +204,6 @@ class UserController extends Controller
 
         SendVerificationEmail::dispatch($user);
         return response()->json(['success' => true, 'message' => 'Uzytkownik zostal pomyslnie utworzony'], 200);
-
-
-
-
     }
 
 

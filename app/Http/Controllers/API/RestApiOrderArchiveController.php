@@ -231,8 +231,6 @@ class RestApiOrderArchiveController extends Controller
         
         $address = $search_address->first();
 
-
-
         //Create a new address in the archive if it does not exist
         if(!$address)
         {
@@ -249,8 +247,6 @@ class RestApiOrderArchiveController extends Controller
             $address->save();
             
         }
-
-
 
         //Create a new order in the archive
         if(Order_Archive::where('order_id',$data['order_id'])->first())
@@ -288,11 +284,6 @@ class RestApiOrderArchiveController extends Controller
             Log::info('Zarchiwizowano produkt o id: '.$items->product->product_id.' w zamówieniu o id: '.$data['order_id'] . 'product_archive_id: '.$ordered_items->product_archive_id);
         }
         
-        // if($order->delivery->isNotEmpty()){
-        //      $order->delivery->delete(); 
-            
-        //     }
-
         if ($order->delivery->isNotEmpty()) {
             foreach ($order->delivery as $delivery) {
                 $delivery->delete();
@@ -309,7 +300,6 @@ class RestApiOrderArchiveController extends Controller
     {
 
         // Archive user
-                
         $archive_user_Controller = new RestApiMessageArchiveController();
         $archive_user_Controller->archive_users(Seller::find(Product::find($product_id)->seller_id)->user_id);
 
@@ -317,7 +307,6 @@ class RestApiOrderArchiveController extends Controller
         $product_image_find =$product->image_product;
         //$product_image_find = Image_Product::where('product_id',$product_id)->get();
         
-
         $product_archive = Product_Archive::with('image_archive')
         ->where('updated_at', '<=', $product->updated_at->toDateTimeString()) // ->whereRaw('LOWER(REPLACE(TRIM(description), \' \', \'\')) = ?', [strtolower(preg_replace('/\s+/', '', $product_active->description))])
 
@@ -481,14 +470,12 @@ class RestApiOrderArchiveController extends Controller
                 // Check if the number of images in the archive is the same as the number of images in the product
                 if (count($archive_image_names) == count($product_image_names)) 
                 {
-                    
-                    
                     // Check if the images in the archive are the same as the images in the product
                     foreach ($archive_image_names as $archive_image_name) 
                     {
                         if (!in_array($archive_image_name, $product_image_names)) 
                         {
-                            //dd("różne zdjęcia");
+                            
                             $find = false;
                             break; 
                         } 

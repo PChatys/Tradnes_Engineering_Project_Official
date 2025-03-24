@@ -84,20 +84,10 @@ class RestApiPointController extends Controller
                     $query->select('company_id','name');
                 }, 
                 ])->where('client_id', $data['client_id'])->paginate($this->perPage);
-            if($points)
-            {
-                return response()->json($points);
-            }
-            else
-            {
-                return $responseContent = json_encode(['success' => false,'message' => 'Brak punktów w bazie danych dla danego użytkownika!'], JSON_UNESCAPED_UNICODE,404);
-            }   
+            if($points){ return response()->json($points); }
+            else{ return $responseContent = json_encode(['success' => false,'message' => 'Brak punktów w bazie danych dla danego użytkownika!'], JSON_UNESCAPED_UNICODE,404); }   
         }
-        else
-        {
-            return $responseContent = json_encode(['success' => false,'message' => 'Brak uprawnień do wyświetlenia punktów!'], JSON_UNESCAPED_UNICODE,403);
-        }
-        
+        else{ return $responseContent = json_encode(['success' => false,'message' => 'Brak uprawnień do wyświetlenia punktów!'], JSON_UNESCAPED_UNICODE,403); }
     }
 
     public function show_point_for_user_shop(PointSellerAndClientRequest $request)
@@ -110,19 +100,10 @@ class RestApiPointController extends Controller
             $data = $request->validated();
 
             $points = Point::where('client_id', $data['client_id'])->where('seller_id', $data['seller_id'])->first();
-            if($points)
-            {
-                return response()->json($points);
-            }
-            else
-            {
-                return $responseContent = json_encode(['success' => false,'message' => 'Brak punktów w bazie danych dla danego użytkownika!'], JSON_UNESCAPED_UNICODE,404);
-            } 
+            if($points){ return response()->json($points); }
+            else{ return $responseContent = json_encode(['success' => false,'message' => 'Brak punktów w bazie danych dla danego użytkownika!'], JSON_UNESCAPED_UNICODE,404); } 
         }
-        else
-        {
-            return $responseContent = json_encode(['success' => false,'message' => 'Brak uprawnień do wyświetlenia punktów!'], JSON_UNESCAPED_UNICODE,403);
-        }
+        else{ return $responseContent = json_encode(['success' => false,'message' => 'Brak uprawnień do wyświetlenia punktów!'], JSON_UNESCAPED_UNICODE,403); }
     }
 
 

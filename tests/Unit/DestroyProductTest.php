@@ -30,10 +30,8 @@ class DestroyProductTest extends TestCase
     {
         parent::setUp();
         Artisan::call('db:seed');
-
         //Create new User
         $this->user = User::factory()->create();
-
         //Create new Company
         $this->company = Company::create([
             'name' => 'Test Company',
@@ -44,7 +42,6 @@ class DestroyProductTest extends TestCase
             'zip_code' => '12-345',
             'NIP' => '1234567890',
         ]);
-
         $this->seller = Seller::create([
             'user_id' => $this->user->id,
             'company_id' => $this->company->company_id,
@@ -66,7 +63,6 @@ class DestroyProductTest extends TestCase
             'description' => 'Product description',
             'category_id' => 1,
         ]);
-
         // Use Storage fake
         Storage::fake('public');
 
@@ -85,22 +81,19 @@ class DestroyProductTest extends TestCase
             // Generate image name
             $image_name = 'test_image' . ($key + 1) . '.webp';
             $image_path = $this->path_defult . $image_name;
-
             // Save image to disk
             Storage::disk('public')->put($image_path, $encoded_file);
-
             $this->image_paths[] = [
                 'image_proper_name' => 'test_image' . ($key + 1).'.webp',
                 'path' => $image_path,
                 'image_name' => $file->getClientOriginalName(),
             ];
         }
-
         // Check if the image was saved to disk
         foreach ($this->image_paths as $image) {
-            $this->assertTrue(Storage::disk('public')->exists($this->path_defult . $image['image_proper_name']));
+            $this->assertTrue(Storage::disk('public')
+            ->exists($this->path_defult . $image['image_proper_name']));
         }
-
         // Save images to database
         foreach($this->image_paths as $image_path){
              Image_Product::create([
@@ -109,10 +102,7 @@ class DestroyProductTest extends TestCase
                 'path' => $image_path['path'],
                 'image_proper_name' => $image_path['image_proper_name'],
             ]);
-
-        }
-        
-
+        }  
     }
 
     public function test_destroy_product_successfully()
@@ -142,7 +132,6 @@ class DestroyProductTest extends TestCase
     public function test_destroy_product_without_access()
     {
         $user_2 = User::factory()->create();
-
         //Create new Company
         $company_2 = Company::create([
             'name' => 'Test Company_2',
@@ -153,7 +142,6 @@ class DestroyProductTest extends TestCase
             'zip_code' => '12-3225',
             'NIP' => '1200231223',
         ]);
-
         $seller_2 = Seller::create([
             'user_id' => $user_2->id,
             'company_id' => $company_2->company_id,
@@ -161,12 +149,12 @@ class DestroyProductTest extends TestCase
             'surname' => 'Test Surname',
             'phone_number' => '123456789',
         ]);
-
         // Loggin user
         Auth::login($user_2);
-
         // Deleting product
-        $response = $this->deleteJson('/api/products/delete/' . $this->product->product_id);
+        $response = $this->deleteJson('/api/products/delete/' . 
+        $this->product->product_id);
+
         $response->assertStatus(403);
         $response->assertJson([
             'success' => false,
@@ -192,20 +180,20 @@ class DestroyProductTest extends TestCase
     {
         // Loggin user
         Auth::login($this->user);
+        // Simulating an error in the transaction
+        DB::shouldReceive('beginTransaction')->once();
+        DB::shouldReceive('rollBack')->once();
+        Log::shouldReceive('error')->once();
 
-         // Symulowanie błędu w transakcji
-         DB::shouldReceive('beginTransaction')->once();
-         DB::shouldReceive('rollBack')->once();
-         Log::shouldReceive('error')->once();
+        // Attempt to delete product
+        $response = $this->deleteJson('/api/products/delete/' . 
+        $this->product->product_id);
 
-          // Próba usunięcia produktu
-          $response = $this->deleteJson('/api/products/delete/' . $this->product->product_id);
         $response->assertStatus(500);
         $response->assertJson([
             'success' => false,
             'message' => 'Błąd podczas usuwania produktu'
         ]);
-
     }
 
 

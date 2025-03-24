@@ -35,34 +35,6 @@ class RestApiProductController extends Controller
     /**
      * Display a listing of the resource.
      */
-    /*
-    public function index()
-    {
-        // Fetch all products with their related category and image products
-
-        $products = Product::with([
-            
-            'category'=> function ($query) {
-                $query->select('category_id', 'name');  // Select only the necessary columns
-            }, 
-            'image_product'=> function ($query) {
-                $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name');  // Select only the necessary columns
-            },
-            'product_rating'=> function ($query) {
-                $query->select('rating_id', 'product_id', 'rating');  // Select only the necessary columns
-            }
-            
-            ])->paginate($this->perPage);
-        if($products->isEmpty())
-        {
-            return $responseContent = json_encode(['success' => false, 'message' => 'Brak produktów w bazie danych!'], JSON_UNESCAPED_UNICODE, 404);
-        }
-        else{   return response()->json($products);   }
-        
-    }
-        */
-        
-
     
     public function index()
     {
@@ -94,33 +66,29 @@ class RestApiProductController extends Controller
 
     public function products_filter(FilterProductRequest $request)
     {
-        //dd($request->validated());
-        $data = $request->validated();
-                    
-        $products = Product::query();  // Standardowy query builder
+        $data = $request->validated();          
+        $products = Product::query();  
 
         // Add filters by category if provided
         if (isset($data['category_id']) && $data['category_id'] != null) {
             $products = $products->where('category_id', $data['category_id']);
         }
-        if(isset($data['group_category_id']) && $data['group_category_id'] != null)
-        {
-            $group_catgeory = Group_Category::where('group_category_id', $data['group_category_id'])->with('category')->get();
+
+        if(isset($data['group_category_id']) && $data['group_category_id'] != null){
+            $group_catgeory = Group_Category::where('group_category_id', $data['group_category_id'])
+            ->with('category')->get();
             $category_id = [];
 
-            foreach($group_catgeory as $cat)
-            {
-                foreach($cat->category as $c){ $category_id[] = $c->category_id; }
-            }
+            foreach($group_catgeory as $cat){
+                foreach($cat->category as $c){ $category_id[] = $c->category_id; } }
 
-            foreach ($category_id as $cat_id){ $products = $products->orWhere('category_id', $cat_id); }
+            foreach ($category_id as $cat_id){
+                 $products = $products->orWhere('category_id', $cat_id); }
         }
 
-
-        if(isset($data['main_category_id']) && $data['main_category_id'] != null)
-        {
-           $categories =  Main_Category::where('main_category_id', $data['main_category_id'])->with('group_category', 'group_category.category')->get();
-           //dd($category->toArray());
+        if(isset($data['main_category_id']) && $data['main_category_id'] != null){
+           $categories =  Main_Category::where('main_category_id', $data['main_category_id'])
+           ->with('group_category', 'group_category.category')->get();
 
            //Download all categories_id
             foreach($categories as $cat)
@@ -145,12 +113,16 @@ class RestApiProductController extends Controller
                     $products = $products->orderBy('price', 'desc')->orderBy('name', 'asc');
                     break;
                 case 'rating_asc':
-                    $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
+                    $products = $products
+                    ->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
+                    ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
                                         ->groupBy('products.product_id')
                                         ->orderBy('avg_rating', 'asc')->orderBy('name', 'asc');
                     break;
                 case 'rating_desc':
-                    $products = $products->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
+                    $products = $products
+                    ->leftJoin('products_rating', 'products.product_id', '=', 'products_rating.product_id')
+                    ->select('products.*', DB::raw('COALESCE(AVG(products_rating.rating), 0) as avg_rating'))
                                         ->groupBy('products.product_id')
                                         ->orderBy('avg_rating', 'desc')->orderBy('name', 'asc');
                     break;
@@ -166,7 +138,6 @@ class RestApiProductController extends Controller
         }
 
         if (isset($data['seller_id']) && $data['seller_id'] != null) { $products = $products->where('seller_id', $data['seller_id']); }
-
 
         //Search phrase 
         if (isset($data['search_phrase']) && !empty($data['search_phrase'])) {
@@ -185,7 +156,6 @@ class RestApiProductController extends Controller
                         $cat->group_category->flatMap(fn($group) => $group->category)
                     );
                 }
-        
                 // Matching group category names
                 foreach ($cat->group_category as $group) {
                     if (str_contains(strtolower($group->name), $searchPhrase)) {
@@ -199,10 +169,8 @@ class RestApiProductController extends Controller
                         }
                     }
                 }
-        
                 return $matchedCategories->pluck('category_id');
             })->unique();
-        
             // Filtering products based on the phrase and categories
             $products = $products->where(function ($query) use ($searchPhrase, $category_ids) {
                 $query->whereIn('category_id', $category_ids)
@@ -210,26 +178,26 @@ class RestApiProductController extends Controller
                       ->orWhereRaw('LOWER(description) LIKE ?', ['%' . $searchPhrase . '%']);
             });
         }
-
         $products = $products->with([
             'category' => function ($query) {
                 $query->select('category_id', 'name');  // Select only the necessary columns
             }, 
             'image_product' => function ($query) {
-                $query->select('image_product_id', 'product_id', 'image_name', 'path', 'image_proper_name'); // Select only the necessary column
+                $query->select('image_product_id', 'product_id', 'image_name', 'path',
+                 'image_proper_name'); 
             },
             'product_rating' => function ($query) {
-                    $query->select('product_id', DB::raw('AVG(rating) as average_rating'), DB::RAW('COUNT(rating) as count_rating'))  // Calculate the average rating
-                        ->groupBy('product_id');  // Group by product ID
+                    $query->select('product_id', DB::raw('AVG(rating) as average_rating'), 
+                    DB::RAW('COUNT(rating) as count_rating'))  // Calculate the average rating
+                    ->groupBy('product_id');  // Group by product ID
                 }
         ])->paginate($this->perPage);
-
         // Return a response if no products are found
         if ($products->total() === 0) {
-            return response()->json(['success' => false, 'message' => 'Brak produktów w bazie danych!'], 200, [], JSON_UNESCAPED_UNICODE);
-        } else {
-            return response()->json($products);
-        }
+            return response()->json([
+                'success' => false, 'message' => 'Brak produktów w bazie danych!'], 
+                200, [], JSON_UNESCAPED_UNICODE);
+        } else { return response()->json($products); }
     }
     
     public function filter_product_seller_id(FilterProductRequest $request)
@@ -265,23 +233,14 @@ class RestApiProductController extends Controller
     {
         //Download cookies 'viewed_products'
         $cookies = $request->cookie('viewed_products');
-
-
         //Search product_id in cookies if exist
         $product_id_use = [];
-
         $product_id = [];
-
         //Search product_id in cookies if exist
         $product_exist = [];
-
-        
-
         //Conver to table
-
         if($cookies != null)
         {
-            
             $product = explode(',', $cookies);
             $product_id_use = preg_replace('/[^a-zA-Z 0-9]+/', '', $product);
         
@@ -362,25 +321,21 @@ class RestApiProductController extends Controller
                 // Check if the image file was uploaded
                 $files = $request->file('image_file');
                 
-                if (!$files) 
-                {
+                if (!$files){
                     return response()->json(['success' => false, 'message' => 'Plik nie został przesłany'], 400);
                 }
                 // Check if the default path exists, if not, create it
-                if (!Storage::disk('public')->exists($this->path_defult)) 
-                {
+                if (!Storage::disk('public')->exists($this->path_defult)) {
                     Storage::disk('public')->makeDirectory($this->path_defult);
                 }
 
                 // Check if the image file is valid
                 foreach($files as $file)
                 {
-
                     $size = $file->getSize();
-
-                    if($size >1500000)
-                    {
-                        return $responseContent = json_encode(['success' => false,'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE,500);
+                    if($size >1500000){
+                        return $responseContent = json_encode(['success' => false,'message' => 'Plik jest za duży'], 
+                        JSON_UNESCAPED_UNICODE,500);
                     }
                     
                     // Create a new product using the validated data
@@ -395,14 +350,10 @@ class RestApiProductController extends Controller
                     $image = $manager->read($file);
                     $encoded_file =$image->toWebp(90);
                     
-
                     // Save the image file to the server
                     Storage::disk('public')->put($this->path_defult . $generateProperName, $encoded_file);
-                    
                 }
-                
                 $length = count($table_image_name);
-            
                 ///////////////////////////////////////////////////////////////////////////
 
                 $product = Product::create([
@@ -421,7 +372,6 @@ class RestApiProductController extends Controller
                 // Create a new image associated with the product
                 for( $i=0; $i <$length; $i++)
                 {
-                
                     Image_Product::create([
                         'product_id' => $product->product_id,
                         'image_name' => $imagesNames[$i],
@@ -431,16 +381,18 @@ class RestApiProductController extends Controller
                 
                 }
                 DB::commit();
-                return  $responseContent = json_encode(['success' => true,'message' => 'Produkt utworzony pomyślnie'], JSON_UNESCAPED_UNICODE,200);
+                return  $responseContent = json_encode(['success' => true,'message' => 'Produkt utworzony pomyślnie'], 
+                JSON_UNESCAPED_UNICODE,200);
             } catch (\Exception $e) {
                 
                 DB::rollBack();
-                return  $responseContent = json_encode(['success' => false,'message' => 'Błąd podczas tworzenia produktu'], JSON_UNESCAPED_UNICODE,500);
+                return  $responseContent = json_encode(['success' => false,'message' => 'Błąd podczas tworzenia produktu'], 
+                JSON_UNESCAPED_UNICODE,500);
             }
         }
-        else
-        {
-            return  $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
+        else{
+            return  $responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], 
+            JSON_UNESCAPED_UNICODE,403);
         }
     }
 
@@ -489,25 +441,17 @@ class RestApiProductController extends Controller
      */
     public function update($id, UpdateProductRequest $request)
     {     
-         $user_session_id = Auth::id();
-         $seller_session_id = Seller::where('user_id', $user_session_id)->first()->seller_id;
-        
-        
+        $user_session_id = Auth::id();
+        $seller_session_id = Seller::where('user_id', $user_session_id)->first()->seller_id;
         $data = $request->validated();
-       
         DB::beginTransaction();  
         try {
-
             $product = Product::with('image_product')->find($id);
-
-            if ($product) 
-            {
+            if ($product) {
                 $data = $request->validated();
                  //Update the product with the validated data
-                if($seller_session_id != $product->seller_id)
-                 {
+                if($seller_session_id != $product->seller_id){
                      return response()->json(['success' => false, 'message' => 'Brak dostępu do zasobu!'], 403);  
-                     //$responseContent = json_encode(['success' => false,'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE,403);
                  }
                 
                 $product->seller_id = $data['seller_id'] ?? $product->seller_id;
@@ -517,113 +461,80 @@ class RestApiProductController extends Controller
                 $product->condition = $data['condition'] ?? $product->condition;
                 $product->description = $data['description'] ?? $product->description;
                 $product->category_id = $data['category_id'] ?? $product->category_id;
-                
                 $product->length = $data['length'] ?? $product->length;
                 $product->width = $data['width'] ?? $product->width;
                 $product->height = $data['height'] ?? $product->height;
                 $product->weight = $data['weight'] ?? $product->weight;
-
                 $product->save();
-
                 DB::commit();
-                return  $responseContent = json_encode(['success' => true,'message' => 'Produkt został zaktualizowany'], JSON_UNESCAPED_UNICODE,200);   
+                return  $responseContent = json_encode(['success' => true,'message' => 'Produkt został zaktualizowany'], 
+                JSON_UNESCAPED_UNICODE,200);   
             } 
-            else 
-            {
+            else {
                 DB::rollBack();
                 return  response()->json(['success' => false,'message' => 'Nie znaleziono produktu'],404);
             }
         } catch (\Exception $e) {
-            
             DB::rollBack();
-            return  $responseContent = json_encode(['success' => false,'message' => 'Błąd podczas aktualizacji produktu'], JSON_UNESCAPED_UNICODE,500);
+            return  $responseContent = json_encode(['success' => false,'message' => 'Błąd podczas aktualizacji produktu'], 
+            JSON_UNESCAPED_UNICODE,500);
         }
     }
 
     public function update_photo($id , UpdateProductPhotoRequest $request)
     {
-        
         $data = $request->validated();
-
         $user_session_id = Auth::id();
         $seller_session_id = Seller::where('user_id', $user_session_id)->first()->seller_id;
-        if ($seller_session_id != $data['seller_id']) 
-        {
-            return $responseContent = json_encode(['success' => false, 'message' => 'Brak dostępu do zasobu!'], JSON_UNESCAPED_UNICODE, 403);
+        if ($seller_session_id != $data['seller_id']) {
+            return $responseContent = json_encode(['success' => false, 'message' => 'Brak dostępu do zasobu!'], 
+            JSON_UNESCAPED_UNICODE, 403);
         }
-       
-
-
         // New file
         $fileNames = []; // name upload file 
         $imagesNamesNew = isset($data['image_name_new']) ? $data['image_name_new'] : []; // sequence of images names
         $files = $request->file('image_file'); // file upload
-
-
         // File names and paths on the server
-        $table_path = isset($data['image_path']) && is_array($data['image_path']) ? $data['image_path'] : []; // paths of images in the sequence
-
-        // Zamień "undefined" na null
+        $table_path = isset($data['image_path']) && is_array($data['image_path']) ? $data['image_path'] : []; 
         $table_path = array_map(function ($value) { return $value === "undefined" ? null : $value; }, $table_path);
-
         
         // Check if the image file was uploaded
         if ($files) {
-            
-            foreach ($files as $file) 
-            {
-                $fileNames[] = $file->getClientOriginalName(); 
-            }
+            foreach ($files as $file) { $fileNames[] = $file->getClientOriginalName(); }
         }
-       
+
         // Check if the image name was provided 
-        if (isset($data['image_name'])) 
-        {
+        if (isset($data['image_name'])) {
             $imagesNames = $data['image_name']; 
         
             if (is_string($imagesNames)) {
                 $imagesNames = trim($imagesNames); 
-               
                 $imageNames = explode(',', $imagesNames); 
-            } else {
-               
-                $imageNames = $imagesNames; 
-            }
+            } else { $imageNames = $imagesNames;  }
         } 
         else { $imageNames = []; }
-
-
-    
         // Check if the default path exists, if not, create it
-        if (!Storage::disk('public')->exists($this->path_defult)) 
-        {
+        if (!Storage::disk('public')->exists($this->path_defult)) {
              Storage::disk('public')->makeDirectory($this->path_defult);
         }
-
-
-        
         //delete old images
         if (count($imagesNamesNew) < count($imageNames)) { //|| count($imagesNamesNew)== 0
-
             echo "Usuwam stare zdjecia";
             $this->deleteOldImages($id, $imageNames, $imagesNamesNew);
-            
         } 
         
         if (!is_null($files) && is_array($files)) {
             foreach ($imagesNamesNew as $image) {
              // Check if the image exists in the $fileNames array
-        
+
                 if (in_array($image, $fileNames)) {
                      // iF exist add new image
                     $search_file = array_search($image, $fileNames);
                     $file = $files[$search_file]; 
                     $this->addNewImage($fileNames, $file, $id,);
                 }
-
             }
         }
-
         // Update Sequuence images 
         $this->change_sequence_images($imagesNamesNew , $table_path , $fileNames, $id);
     }
@@ -632,23 +543,18 @@ class RestApiProductController extends Controller
 
     function change_sequence_images($imagesNamesNew , $table_path , $fileNames, $id)
     {
-        
         $product_images = Image_Product::where('product_id', $id)->orderBy('image_product_id', 'asc')->get();
         $sequention_name = [];
         $sequention_path = [];
         $sequention_proper_name = [];
 
-        for($i = 0 ; $i < count($imagesNamesNew);$i++)
-        {
-            if(count($product_images)-1 >=$i)
-            {
+        for($i = 0 ; $i < count($imagesNamesNew);$i++){
+            if(count($product_images)-1 >=$i){
                 //echo $i;
                 // trzeba dodac warunek aby nie przegladął kiedy nie ma obrazów w bazie i kończył działanie
-                if($product_images->isNotEmpty() && count($imagesNamesNew)!=0)
-                {
+                if($product_images->isNotEmpty() && count($imagesNamesNew)!=0){
                     // Diffrent image
-                    if($product_images[$i]->image_proper_name != $imagesNamesNew[$i] )
-                    {
+                    if($product_images[$i]->image_proper_name != $imagesNamesNew[$i] ){
                         
                         $search_new_image = $product_images->where('image_proper_name', $imagesNamesNew[$i])->first();
                         if($search_new_image == null )
@@ -662,26 +568,17 @@ class RestApiProductController extends Controller
                             $sequention_proper_name[$i] = $search_new_image->image_proper_name;
                         }
                     }
-                    else
-                    {
+                    else{
                         $sequention_name[$i] = $product_images[$i]->image_name;
                         $sequention_path[$i] = $product_images[$i]->path;
                         $sequention_proper_name[$i] = $product_images[$i]->image_proper_name;
                     }
                 }
-               
             }
         }
-
-        
-        //dd(print_r($sequention_path));
-        for($i = 0 ; $i < count($imagesNamesNew);$i++)
-        {
-            //print_r($sequention_proper_name);
-            if($product_images->isNotEmpty() && count($imagesNamesNew)!=0)
-            {
-                if($product_images[$i]->image_proper_name != $imagesNamesNew[$i])
-                {
+        for($i = 0 ; $i < count($imagesNamesNew);$i++){
+            if($product_images->isNotEmpty() && count($imagesNamesNew)!=0){
+                if($product_images[$i]->image_proper_name != $imagesNamesNew[$i]){
                     echo "Zmieniam stare zdjecie na nowe?";
                     $product_images[$i]->update([
                         'image_proper_name' => $sequention_proper_name[$i],
@@ -691,28 +588,24 @@ class RestApiProductController extends Controller
                 }
             }
         }
-
-
     }
 
     function addNewImage($fileNames, $file, $id)
     {
-        if(count($fileNames)!=0)
-        {
+        if(count($fileNames)!=0){
             $size = $file->getSize();
 
-            if($size > 1500000)
-            {
-                return json_encode(['success' => false, 'message' => 'Plik jest za duży'], JSON_UNESCAPED_UNICODE, 500);
+            if($size > 1500000){
+                return json_encode(['success' => false, 'message' => 'Plik jest za duży'], 
+                JSON_UNESCAPED_UNICODE, 500);
             }
             
             // Create a new product using the validated data
             $generateProperName = $this->generateProperName() . '.webp';
             $path = asset('storage/' . $this->path_defult . $generateProperName);
-
             $table_image_name[] = $generateProperName;
             $table_path[] = $path;
-
+        
             // Coverting the image to WebP format
             $manager = ImageManager::gd();
             $image = $manager->read($file);
@@ -727,8 +620,6 @@ class RestApiProductController extends Controller
                 'path' => $path,
                 'image_proper_name' => $generateProperName, 
             ]);
-
-           // dd("dodano zdjecie" , $generateProperName, $file->getClientOriginalName());
         }
         $table_image_name = [];
         $table_path = [];
@@ -737,40 +628,30 @@ class RestApiProductController extends Controller
 
     function deleteOldImages($productId, $imageNames, $imagesNamesNew)
     {
-        
         // Find the images to delete
         $imagesToDelete = array_diff($imageNames, $imagesNamesNew);
-        $product_images = Image_Product::where('product_id', $productId)->orderBy('image_product_id', 'asc')->get();
+        $product_images = Image_Product::where('product_id', $productId)
+        ->orderBy('image_product_id', 'asc')->get();
         
         // Delete the old images
-        if($imagesToDelete!=null)
-        {
+        if($imagesToDelete!=null){
             foreach ($imagesToDelete as $imageToDelete) {
-
                 $image = $product_images->where('image_proper_name', $imageToDelete)->first();
-                
-                if ($image) 
-                {
+                if ($image) {
                     // Delete the image from the database
                     $image->delete();
-                    
                     $product_images = $product_images->reject(function ($prodImage) use ($image) {
                         return $prodImage->image_product_id === $image->image_product_id;
                     });
                     
-                    //echo "Usunięto [".$image->image_product_id."] stare zdjecie: ". $image->image_proper_name;
-
                     // Delete the image from the server
                     $path = $this->path_defult . $image->image_proper_name;
-                    
-
+            
                     // Delete the file from the Laravel file system
-                    if (Storage::disk('public')->delete($path)) 
-                    {
+                    if (Storage::disk('public')->delete($path)) {
                         // Delete the file from the local system
                         $fullPath = public_path('storage/product_img/' . $image->image_proper_name);
-                        if (file_exists($fullPath)) 
-                        {
+                        if (file_exists($fullPath)) {
                             unlink($fullPath); // Delete the file from the server
                         }
                     }
@@ -784,22 +665,17 @@ class RestApiProductController extends Controller
      */
     public function destroy($id)
     {
-
         $user_session_id = Auth::id();
-
         DB::beginTransaction(); 
         try {
             $product = Product::where('product_id', $id)->first();
-            
-            if (!$product)
-            {
+            if (!$product){
                 DB::rollBack();
                 return  response()->json(['success' => false,'message' => 'Produkt nie istnieje'],404); 
             }
-            else 
-            {
-                if($product->seller_id == Seller::where('user_id', $user_session_id)->first()->seller_id || Employee::where('user_id', $user_session_id)->exists())
-                {
+            else {
+                if($product->seller_id == Seller::where('user_id', $user_session_id)->first()->seller_id || 
+                Employee::where('user_id', $user_session_id)->exists()){
                     
                     $image_produkt = Image_Product::where('product_id', $product->product_id)->get();
                     $product_rating = Product_Rating::where('product_id', $product->product_id)->get();
@@ -809,22 +685,17 @@ class RestApiProductController extends Controller
 
                             $path = $this->path_defult . $image->image_proper_name;
 
-                            if (Storage::disk('public')->delete($path)) 
-                            {
+                            if (Storage::disk('public')->delete($path)) {
                                 // Delete the file from the local system
                                 $fullPath = public_path('storage/product_img/' . $image->image_proper_name);
-                                if (file_exists($fullPath)) 
-                                {
+                                if (file_exists($fullPath)) {
                                     unlink($fullPath); // Delete the file from the server
                                 }
                             }
-
                             $image->delete();
                         });
                     }
-        
-                    if ($product_rating->isNotEmpty()) 
-                    {
+                    if ($product_rating->isNotEmpty()) {
                         $product_rating->each(function($rating) {
                             $rating->delete();
                         });
@@ -832,15 +703,15 @@ class RestApiProductController extends Controller
                     
                     $product->delete();
                     DB::commit();
-                    return  $responseContent = json_encode(['success' => true,'message' => 'Produkt został pomyślnie usunięty'], JSON_UNESCAPED_UNICODE,200);
+                    return  $responseContent = json_encode(['success' => true,
+                    'message' => 'Produkt został pomyślnie usunięty'], 
+                    JSON_UNESCAPED_UNICODE,200);
                 }
-                else
-                {
+                else{
                     DB::rollBack();
                     return  response()->json(['success' => false,'message' => 'Brak dostepu do zasobu!'],403);
                 }
             } 
-            
         } catch (\Exception $e) {
             Log::error($e->getMessage());
             DB::rollBack();

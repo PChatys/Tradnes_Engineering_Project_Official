@@ -67,8 +67,6 @@ class RegisteredUserController extends Controller
             'type' => $user_account_type == 'clients' ? 1 : 2,
         ]);
 
-
-
         if($user_account_type == 'clients'){
             //Create client with user_id
             Client::create([
@@ -121,8 +119,6 @@ class RegisteredUserController extends Controller
         }
         else{   return redirect()->back()->with('error', 'Nieprawidłowy rodzaj konta użytkownika'); }
     
-    
-        //dd($request->all());  // important to check if the data is being passed correctly
         event(new Registered($user));
 
         Auth::login($user);
@@ -157,7 +153,6 @@ class RegisteredUserController extends Controller
         
             if ($check_account_type->type == 1) {
 
-            
                 if ($check_account_type->client->company != null) {
                 
                     
@@ -169,11 +164,8 @@ class RegisteredUserController extends Controller
                         'phone_number' => $check_account_type->client->phone_number,
                     ]);
                     $responseMessage = 'Twoje konto zostało rozszerzone o konto sprzedającego.';
-                } else {
-                
-
-                    
-                    
+                } 
+                else {
                     $company = Company::create([
                         'name' => $request->company_name,
                         'street' => $request->street,
@@ -203,8 +195,6 @@ class RegisteredUserController extends Controller
 
         
             if ($check_account_type->type == 2) {
-
-                
                 $client = Client::create([
                     'user_id' => $request->user_id,
                     'name' => $check_account_type->seller->name,
@@ -218,8 +208,6 @@ class RegisteredUserController extends Controller
                     'company_id' => $check_account_type->seller->company->company_id,
                 ]);
                 
-
-            
                 $shipping_addresses_list = Shipping_Address_List::create([
                     'user_id' => $request->user_id,
                     'name' => $check_account_type->seller->name,
@@ -243,25 +231,15 @@ class RegisteredUserController extends Controller
                 return response()->json(['error' => 'Konto użytkownika zostało już rozszerzone.'], 400);
             }
 
-        
-            DB::commit();
-
-            
+            DB::commit();            
             return response()->json(['message' => $responseMessage], 200);
-
         } catch (\Exception $e) {
         
             DB::rollBack();
-
-        
             return response()->json(['error' => 'Coś poszło nie tak! Spróbuj ponownie.', 'exception' => $e->getMessage()], 500);
-
         }
     }
-    else
-    {
-         return  $responseContent = json_encode(['success' => true,'message' => 'Nie masz uprawnień do dodania konta użytkownika'], JSON_UNESCAPED_UNICODE,404);
-    }
+    else{ return  $responseContent = json_encode(['success' => true,'message' => 'Nie masz uprawnień do dodania konta użytkownika'], JSON_UNESCAPED_UNICODE,404); }
 }
 
 

@@ -41,9 +41,7 @@ class ProfileController extends Controller
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
         }
-
         $request->user()->save();
-
         return Redirect::route('profile.edit');
     }
 
@@ -55,19 +53,16 @@ class ProfileController extends Controller
         $request->validate([
             'password' => ['required', 'current_password'],
         ]);
-
         $user = $request->user();
 
         $deleteUserRequest = new UserArchiveRequest([
-            'user_id' => $user->id, // Dopasowanie danych
+            'user_id' => $user->id, 
 
         ]);
 
         $delete_user = new RestApiUserArchiveController();
         $response = $delete_user->store($deleteUserRequest);
 
-          
-        // Sprawdzamy, czy odpowiedź ma kod 403
         if ($response->getStatusCode() === 403 || $response->getStatusCode() === 404) {
             
             $message = $response->getData()->message ?? 'Wystąpił błąd podczas próby usunięcia konta.';
@@ -80,11 +75,8 @@ class ProfileController extends Controller
        
         Auth::logout();
         
-        //$user->delete();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
-        //return Redirect::to('/'); // To było oryginalnie
         return Redirect::to('/')->with('success', 'Konto zostało pomyślnie usunięte.');
     }
 }

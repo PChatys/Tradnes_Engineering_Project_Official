@@ -46,21 +46,14 @@ class RestApiEmployeeController extends Controller
             
             ])->where('id', $data['user_id'])->first();
 
-            if($user === null)
-            {
-                return $responseContent = json_encode(['success' => false,'message' => 'Pracownik nie istnieje w bazie danych!'], JSON_UNESCAPED_UNICODE,404);
-            }
+            if($user === null){ return $responseContent = json_encode(['success' => false,'message' => 'Pracownik nie istnieje w bazie danych!'], JSON_UNESCAPED_UNICODE,404); }
 
             return response()->json([
                 'success' => true,
                 'employee' => $user,
             ]);
         }
-        else 
-        {
-            return $responseContent = json_encode(['success' => false,'message' => 'Odmowa dostępu do danych pracownika!'], JSON_UNESCAPED_UNICODE,404);
-            
-        }
+        else { return $responseContent = json_encode(['success' => false,'message' => 'Odmowa dostępu do danych pracownika!'], JSON_UNESCAPED_UNICODE,404); }
     }
 
     /**
