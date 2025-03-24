@@ -16,7 +16,7 @@ class Group_Category extends Model
     protected $primaryKey = 'group_category_id'; 
      
      
-    protected $fillable = ['name'];  
+    protected $fillable = ['name','main_category_id'];  
      
      
     use HasFactory;

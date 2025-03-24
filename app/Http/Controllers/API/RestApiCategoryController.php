@@ -49,7 +49,11 @@ class RestApiCategoryController extends Controller
     {
         $data = $request->validated();
 
-        $group_categories = Group_Category::where('main_category_id',$data['main_category_id'])->select('group_category_id','name')->get();
+        $group_categories = Group_Category::with([
+            'main_category'=> function($query){
+                $query->select('main_category_id','name');
+            },
+            ])->where('main_category_id',$data['main_category_id'])->select('group_category_id','name', 'main_category_id')->get();
 
         if($group_categories->isEmpty())
         {
@@ -64,7 +68,14 @@ class RestApiCategoryController extends Controller
     public function get_category(GroupCategoryIDRequest $request)
     {
         $data = $request->validated();
-        $categories = Categorie::where('group_category_id',$data['group_category_id'])->select('category_id','name')->get();
+        $categories = Categorie::with([
+            'group_category' => function($query){
+                $query->select('group_category_id','name','main_category_id');
+            },
+            'group_category.main_category'=> function($query){
+                $query->select('main_category_id','name');
+            },
+        ])->where('group_category_id',$data['group_category_id'])->select('category_id','name','group_category_id')->get();
         if($categories->isEmpty())
         {
             return $responseContent = json_encode(['success' => false,'message' => 'Brak kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,200); // 404
