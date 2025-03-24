@@ -33,6 +33,8 @@ export default function Products({ auth }) {
         return sessionStorage.getItem("searchTerm") || "";
     });
 
+    const [breadcrumbs, setBreadcrumbs] = useState([]);
+
     useEffect(() => {
         const savedCategory = sessionStorage.getItem("selectedCategory");
 
@@ -60,6 +62,7 @@ export default function Products({ auth }) {
                 `/api/categories/list/group_category?main_category_id=${mainCategoryId}`
             );
             setGroupCategories(response.data || []);
+            setBreadcrumbs([]);
         } catch (error) {
             console.error("Error fetching group categories:", error);
             setGroupCategories([]);
@@ -73,6 +76,21 @@ export default function Products({ auth }) {
                 `/api/categories/list/category?group_category_id=${groupCategoryId}`
             );
             setSubCategories(response.data || []);
+
+            setBreadcrumbs([]);
+            setBreadcrumbs([
+                {
+                    name: response.data[0].group_category.main_category.name,
+                    id: response.data[0].group_category.main_category
+                        .main_category_id,
+                    type: "main",
+                },
+                {
+                    name: response.data[0].group_category.name,
+                    id: response.data[0].group_category.group_category_id,
+                    type: "group",
+                },
+            ]);
         } catch (error) {
             console.error("Error fetching subcategories:", error);
             setSubCategories([]);
@@ -210,11 +228,51 @@ export default function Products({ auth }) {
         <>
             <Navbar user={auth.user} />
             <ProductsNav onCategoryChange={handleCategoryChange} />
+
             <div
                 className={`products-page-container ${searchTerm ? "row" : ""}`}
             >
                 {!searchTerm ? (
                     <div className="side-panel-container">
+                        <div className="breadcrumbs">
+                            {selectedGroupCategory
+                                ? breadcrumbs
+                                      .slice(0, 1)
+                                      .map((crumb, index) => (
+                                          <span key={crumb.id}>
+                                              <a
+                                                  href="#"
+                                                  onClick={() =>
+                                                      handleCategoryChange(
+                                                          crumb.type,
+                                                          crumb.id,
+                                                          crumb.name
+                                                      )
+                                                  }
+                                              >
+                                                  {crumb.name}
+                                              </a>
+                                          </span>
+                                      ))
+                                : breadcrumbs.map((crumb, index) => (
+                                      <span key={crumb.id}>
+                                          <a
+                                              href="#"
+                                              onClick={() =>
+                                                  handleCategoryChange(
+                                                      crumb.type,
+                                                      crumb.id,
+                                                      crumb.name
+                                                  )
+                                              }
+                                          >
+                                              {crumb.name}
+                                          </a>
+                                          {index < breadcrumbs.length - 1 &&
+                                              " > "}
+                                      </span>
+                                  ))}
+                        </div>
                         <p>
                             {selectedSubCategory
                                 ? selectedSubCategory.categoryName
@@ -245,9 +303,7 @@ export default function Products({ auth }) {
                                     </ul>
                                 )}
                             {selectedGroupCategory &&
-                                subCategories.length > 0 &&
-                                (console.log(subCategories),
-                                (
+                                subCategories.length > 0 && (
                                     <ul>
                                         {subCategories.map((sub) => (
                                             <li
@@ -264,7 +320,7 @@ export default function Products({ auth }) {
                                             </li>
                                         ))}
                                     </ul>
-                                ))}
+                                )}
                         </div>
                     </div>
                 ) : (
