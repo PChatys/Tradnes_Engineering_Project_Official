@@ -83,6 +83,36 @@ class RestApiCategoryController extends Controller
         else{  return response()->json($categories); }
     }
 
+    public function get_sub_category(Request $request)
+    {
+        if($request['category_id'] == null)
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak kategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,200); // 404
+        }
+        $data = $request->validate(
+            [
+                'category_id' => 'required|integer|exists:categories,category_id',
+            ]
+        );
+
+        
+
+        $sub_categories = Categorie::with([
+            'group_category' => function($query){
+                $query->select('group_category_id','name','main_category_id');
+            },
+            'group_category.main_category'=> function($query){
+                $query->select('main_category_id','name');
+            },
+        ])->where('category_id',$data['category_id'])->select('category_id','name','group_category_id')->get();
+
+        if($sub_categories->isEmpty())
+        {
+            return $responseContent = json_encode(['success' => false,'message' => 'Brak podkategorii w bazie danych!'], JSON_UNESCAPED_UNICODE,200); // 404
+        }
+        else{  return response()->json($sub_categories); }
+    }
+
     /**
      * Store a newly created resource in storage.
      */

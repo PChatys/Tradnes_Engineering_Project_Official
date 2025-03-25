@@ -132,6 +132,7 @@ Route::middleware('guest')->group(function () {
         Route::get('/categories/list', [RestApiCategoryController::class, 'index']);  // List categories
         Route::get('/categories/list/group_category', [RestApiCategoryController::class, 'get_group_category']);  // List group categories form main category
         Route::get('/categories/list/category', [RestApiCategoryController::class, 'get_category']);  // List categories from group category
+        Route::get('/categories/list/sub_category', [RestApiCategoryController::class, 'get_sub_category']);  // List sub categories from category
 
 
         Route::middleware(['web', 'auth.employee'])->post('/categories/add_main', [RestApiCategoryController::class, 'store_main_category']);  // Add main category
@@ -151,7 +152,7 @@ Route::middleware('guest')->group(function () {
         Route::middleware(['web', 'auth.employee'])->patch('/categories/update', [RestApiCategoryController::class, 'update']); // Update category
 
 
-        Route::get('/categories/all_categories_in_seller', [RestApiCategoryController::class, 'all_categories_in_seller']); // Show main category by id
+        Route::get('/categories/all_categories_in_seller', [RestApiCategoryController::class, 'get_sub_category']); // Show main category by id
 
 
 
