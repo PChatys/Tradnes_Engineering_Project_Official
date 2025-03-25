@@ -131,6 +131,27 @@ export default function Products({ auth }) {
                 last_page: data.last_page,
                 total: data.total,
             });
+
+            if (selectedSubCategory && selectedSubCategory.categoryId) {
+                const response2 = await axios.get(
+                    `/api/categories/list/sub_category?category_id=${selectedSubCategory.categoryId}`
+                );
+
+                setBreadcrumbs([
+                    {
+                        name: response2.data[0].group_category.main_category
+                            .name,
+                        id: response2.data[0].group_category.main_category
+                            .main_category_id,
+                        type: "main",
+                    },
+                    {
+                        name: response2.data[0].group_category.name,
+                        id: response2.data[0].group_category.group_category_id,
+                        type: "group",
+                    },
+                ]);
+            }
         } catch (error) {
             setError("Błąd podczas pobierania produktów.");
             console.error("Error fetching products:", error);
@@ -156,7 +177,11 @@ export default function Products({ auth }) {
         setPagination((prev) => ({ ...prev, current_page: value })); // Update current page
     };
 
-    const handleCategoryChange = (categoryType, categoryId, categoryName) => {
+    const handleCategoryChange = async (
+        categoryType,
+        categoryId,
+        categoryName
+    ) => {
         sessionStorage.setItem(
             "selectedCategory",
             JSON.stringify({ categoryType, categoryId, categoryName })
