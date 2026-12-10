@@ -238,6 +238,7 @@ Poniżej zestawiono wszystkie endpointy zdefiniowane w pliku tras aplikacji (wra
 
 Relacyjna baza danych w **PostgreSQL** zapewnia integralność danych (klucze główne i obce, restrykcje relacji, transakcje ACID, walidację) oraz wydajny dostęp do danych m.in. dzięki paginacji w zapytaniach API. Schemat ERD podzielono na **7 sekcji**:
 
+<img width="3056" height="2464" alt="Inżynierka MarketPlace - ENG" src="https://github.com/user-attachments/assets/f834d7cc-fdd2-4e94-9303-d2860a812204" />
 
 
 - **Sekcja użytkowników**
