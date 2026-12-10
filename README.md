@@ -2,6 +2,7 @@
 
 **TradeNest** to platforma e-commerce typu *marketplace* stworzona w technologiach **PHP (Laravel)**, **JavaScript (React)** oraz **PostgreSQL** w ramach pracy dyplomowej inżynierskiej. System łączy role kupującego, sprzedawcy i administratora oraz obejmuje m.in. katalog i wyszukiwarkę ofert, koszyk sesyjny, obsługę zamówień i dostaw, program lojalnościowy, wiadomości z załącznikami, archiwizację danych i płatności online przez **PayU** oraz **BLIK**.
 
+
 ## 📸 Zrzuty ekranu
 
 ### Strona główna
@@ -9,27 +10,34 @@
 
 ### Przepływ zakupowy (Kupujący)
 
-| Koszyk i wybór płatności (PayU / BLIK) | Karta produktu |
-| :---: | :---: |
-| <img src="https://github.com/user-attachments/assets/28eae720-c618-4d6e-afeb-29f5c51e4ae3" alt="Koszyk i wybór płatności" width="100%" /> | <img src="https://github.com/user-attachments/assets/1130dabd-f37d-42a1-a460-18c95a2a14e6" alt="Karta produktu" width="100%" /> |
+#### Koszyk i wybór płatności (PayU / BLIK)
+<img src="https://github.com/user-attachments/assets/28eae720-c618-4d6e-afeb-29f5c51e4ae3" alt="Koszyk i wybór płatności" width="100%" />
 
-| Bramka płatności PayU | Potwierdzenie płatności |
-| :---: | :---: |
-| <img src="https://github.com/user-attachments/assets/b23424e2-8d52-44b6-b6aa-09971f35d8c6" alt="Bramka płatności PayU" width="100%" /> | <img src="https://github.com/user-attachments/assets/1d6af159-f103-4010-b2cf-d3c8b0c1ff56" alt="Potwierdzenie płatności" width="100%" /> |
+#### Karta produktu
+<img src="https://github.com/user-attachments/assets/1130dabd-f37d-42a1-a460-18c95a2a14e6" alt="Karta produktu" width="100%" />
 
-| Historia zamówień |
-| :---: |
-| <img src="https://github.com/user-attachments/assets/50d91b31-78a4-44a9-81fd-2fa7c0d79ba1" alt="Historia zamówień" width="75%" /> |
+#### Bramka płatności PayU
+<img src="https://github.com/user-attachments/assets/b23424e2-8d52-44b6-b6aa-09971f35d8c6" alt="Bramka płatności PayU" width="100%" />
+
+#### Potwierdzenie płatności
+<img src="https://github.com/user-attachments/assets/1d6af159-f103-4010-b2cf-d3c8b0c1ff56" alt="Potwierdzenie płatności" width="100%" />
+
+#### Historia zamówień
+<img src="https://github.com/user-attachments/assets/50d91b31-78a4-44a9-81fd-2fa7c0d79ba1" alt="Historia zamówień" width="100%" />
 
 ### Panele zarządzania (Sprzedawca i Administrator)
 
-| Panel sprzedawcy (oferty) | Statystyki sprzedawcy |
-| :---: | :---: |
-| <img src="https://github.com/user-attachments/assets/b5452d61-1a8a-4733-b41b-5f83b18d3cd0" alt="Panel sprzedawcy - oferty" width="100%" /> | <img src="https://github.com/user-attachments/assets/f4e32f28-e85c-4d59-8e57-5f77bdf0eed6" alt="Statystyki sprzedawcy" width="100%" /> |
+#### Panel sprzedawcy (oferty)
+<img src="https://github.com/user-attachments/assets/b5452d61-1a8a-4733-b41b-5f83b18d3cd0" alt="Panel sprzedawcy - oferty" width="100%" />
 
-| Obsługa zamówień (Sprzedawca) | Panel administratora |
-| :---: | :---: |
-| <img src="https://github.com/user-attachments/assets/d10bb258-49bc-47e2-b015-2ba4aad75263" alt="Obsługa zamówień sprzedawcy" width="100%" /> | <img src="https://github.com/user-attachments/assets/6f386565-2030-4ae5-95a2-e2c825bebc7c" alt="Panel administratora" width="100%" /> |
+#### Statystyki sprzedawcy
+<img src="https://github.com/user-attachments/assets/f4e32f28-e85c-4d59-8e57-5f77bdf0eed6" alt="Statystyki sprzedawcy" width="100%" />
+
+#### Obsługa zamówień (Sprzedawca)
+<img src="https://github.com/user-attachments/assets/d10bb258-49bc-47e2-b015-2ba4aad75263" alt="Obsługa zamówień sprzedawcy" width="100%" />
+
+#### Panel administratora
+<img src="https://github.com/user-attachments/assets/6f386565-2030-4ae5-95a2-e2c825bebc7c" alt="Panel administratora" width="100%" />
 
 ## 👨‍💻 Zakres odpowiedzialności
 
