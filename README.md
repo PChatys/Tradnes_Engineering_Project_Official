@@ -4,20 +4,32 @@
 
 ## 📸 Zrzuty ekranu
 
-| Strona główna | Koszyk i wybór płatności (PayU / BLIK) | Panel sprzedawcy (oferty) |
-| :---: | :---: | :---: |
-| <img width="1084" height="852" alt="b1dd1b61-bcbe-44c3-9f03-847b683ec1cf" src="https://github.com/user-attachments/assets/86c7687e-4466-45fe-924f-75d633247bf5" /> | <img width="1066" height="745" alt="ffcfe8a3-6e52-4206-99c3-bb9425fc7545" src="https://github.com/user-attachments/assets/28eae720-c618-4d6e-afeb-29f5c51e4ae3" /> | <img width="1428" height="750" alt="b385236c-cd5c-49c3-927f-aaff050fd792" src="https://github.com/user-attachments/assets/b5452d61-1a8a-4733-b41b-5f83b18d3cd0" /> |
+### Strona główna
+<img src="https://github.com/user-attachments/assets/86c7687e-4466-45fe-924f-75d633247bf5" alt="Strona główna" width="100%" />
 
 ### Przepływ zakupowy (Kupujący)
-| Karta produktu | Bramka płatności PayU | Potwierdzenie płatności | Historia zamówień |
-| :---: | :---: | :---: | :---: |
-| <img width="1070" height="818" alt="69263c6b-2982-4e99-9be1-88fc9cb197f1" src="https://github.com/user-attachments/assets/1130dabd-f37d-42a1-a460-18c95a2a14e6" /> | <img width="1180" height="648" alt="6a65ed5f-e617-4fc3-8462-275fc507ec23" src="https://github.com/user-attachments/assets/b23424e2-8d52-44b6-b6aa-09971f35d8c6" /> | <img width="1068" height="369" alt="aa7bfda4-42d1-4f77-929c-60cf91345f08" src="https://github.com/user-attachments/assets/1d6af159-f103-4010-b2cf-d3c8b0c1ff56" /> | <img width="1069" height="631" alt="0388af9e-9b41-43af-98b2-faf2f42c8389" src="https://github.com/user-attachments/assets/50d91b31-78a4-44a9-81fd-2fa7c0d79ba1" /> |
+
+| Koszyk i wybór płatności (PayU / BLIK) | Karta produktu |
+| :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/28eae720-c618-4d6e-afeb-29f5c51e4ae3" alt="Koszyk i wybór płatności" width="100%" /> | <img src="https://github.com/user-attachments/assets/1130dabd-f37d-42a1-a460-18c95a2a14e6" alt="Karta produktu" width="100%" /> |
+
+| Bramka płatności PayU | Potwierdzenie płatności |
+| :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/b23424e2-8d52-44b6-b6aa-09971f35d8c6" alt="Bramka płatności PayU" width="100%" /> | <img src="https://github.com/user-attachments/assets/1d6af159-f103-4010-b2cf-d3c8b0c1ff56" alt="Potwierdzenie płatności" width="100%" /> |
+
+| Historia zamówień |
+| :---: |
+| <img src="https://github.com/user-attachments/assets/50d91b31-78a4-44a9-81fd-2fa7c0d79ba1" alt="Historia zamówień" width="75%" /> |
 
 ### Panele zarządzania (Sprzedawca i Administrator)
-| Statystyki sprzedawcy | Obsługa zamówień (Sprzedawca) | Panel administratora |
-| :---: | :---: | :---: |
-| <img width="1419" height="762" alt="33c7b6ea-40d7-4692-b069-19d084228e15" src="https://github.com/user-attachments/assets/f4e32f28-e85c-4d59-8e57-5f77bdf0eed6" /> | <img width="1417" height="806" alt="105f7f79-90eb-48a8-bb3c-c1153d89dc2d" src="https://github.com/user-attachments/assets/d10bb258-49bc-47e2-b015-2ba4aad75263" /> | <img width="1829" height="590" alt="4c2feacb-2723-48dd-a1c8-8d275d2bfa73" src="https://github.com/user-attachments/assets/6f386565-2030-4ae5-95a2-e2c825bebc7c" /> |
----
+
+| Panel sprzedawcy (oferty) | Statystyki sprzedawcy |
+| :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/b5452d61-1a8a-4733-b41b-5f83b18d3cd0" alt="Panel sprzedawcy - oferty" width="100%" /> | <img src="https://github.com/user-attachments/assets/f4e32f28-e85c-4d59-8e57-5f77bdf0eed6" alt="Statystyki sprzedawcy" width="100%" /> |
+
+| Obsługa zamówień (Sprzedawca) | Panel administratora |
+| :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/d10bb258-49bc-47e2-b015-2ba4aad75263" alt="Obsługa zamówień sprzedawcy" width="100%" /> | <img src="https://github.com/user-attachments/assets/6f386565-2030-4ae5-95a2-e2c825bebc7c" alt="Panel administratora" width="100%" /> |
 
 ## 👨‍💻 Zakres odpowiedzialności
 
