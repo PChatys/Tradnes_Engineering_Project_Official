@@ -1,4 +1,4 @@
-<img width="2941" height="2347" alt="Inżynierka MarketPlace - ENG" src="https://github.com/user-attachments/assets/0a6e89cd-9120-44c3-84fb-50e59c2287a6" /># 🛒 TradeNest Platforma E-commerce
+# 🛒 TradeNest Platforma E-commerce
 
 **TradeNest** to platforma e-commerce typu *marketplace* stworzona w technologiach **PHP (Laravel)**, **JavaScript (React)** oraz **PostgreSQL** w ramach pracy dyplomowej inżynierskiej. System łączy role kupującego, sprzedawcy i administratora oraz obejmuje m.in. katalog i wyszukiwarkę ofert, koszyk sesyjny, obsługę zamówień i dostaw, program lojalnościowy, wiadomości z załącznikami, archiwizację danych i płatności online przez **PayU** oraz **BLIK**.
 
