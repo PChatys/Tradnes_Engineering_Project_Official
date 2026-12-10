@@ -38,9 +38,12 @@
 #### Administrator Panel
 <img src="https://github.com/user-attachments/assets/6f386565-2030-4ae5-95a2-e2c825bebc7c" alt="Administrator Panel" width="100%" />
 
+---
+
 ## 👨‍💻 Scope of Responsibilities
 
 ### Patryk Chatys - Lead Author
+
 As the lead author of the application, I was responsible for system architecture, server-side operation, and the end-to-end transactional flow:
 
 - **Backend Architecture and Implementation (PHP / Laravel):** Designing the platform's business logic based on the MVC pattern and RESTful API architecture
@@ -50,6 +53,7 @@ As the lead author of the application, I was responsible for system architecture
 - **Integration Testing and API Verification:** Developing test scenarios in **PHPUnit** (including product creation, editing, deletion, file validation, and permission checks) and testing requests using Postman and Ngrok tunneling
 
 ### Kacper Biegański - Co-author
+
 - **UI Layer and Frontend Components:** Designing the user interface (UI/UX), view layouts (including home page, product view, seller panel, order details, buyer panel, and administrator panel), and React.js frontend components integrated with the API
 - **Frontend Testing:** Preparing and running unit tests for React components
 
@@ -58,6 +62,7 @@ As the lead author of the application, I was responsible for system architecture
 ## ✨ Features
 
 ### 🛍️ Buyer and General Features
+
 - **Registration and Login:** Account creation with email verification, password hashing (`bcrypt`), session management, and blocking access for suspended accounts.
 - **Search, Filtering, and Sorting:** Filtering by categories (`category_id`, `group_category_id`, `main_category_id`), keyword search (`search_phrase`) across names, descriptions, and categories, sorting (`price_asc`, `price_desc`, `rating_asc`, `rating_desc`, `name_asc`, `name_desc`), and pagination.
 - **Cart and Orders:** Session-based shopping cart (`UUID`), adding/updating items, selecting shipping address and carrier (including DPD, FedEx, DHL, InPost), viewing order history, and canceling orders.
@@ -65,11 +70,13 @@ As the lead author of the application, I was responsible for system architecture
 - **Favorites, Reviews, and Messages:** Adding products to favorites, rating (1-5) and reviewing products and sellers, and messaging with attachments.
 
 ### 🏪 Seller
+
 - **Product Management (CRUD):** Adding products with image conversion to `.webp`, editing product fields, updating/removing/reordering images, and deleting products along with reviews and files on the server.
 - **Order Management:** Viewing orders and updating their statuses (such as *In progress*, *In delivery*).
 - **Loyalty Program:** Defining point-awarding rules based on order value and reward tiers in the form of discounts.
 
 ### 🛡️ Administrator and Archiving
+
 - **Administration:** Managing users (clients, sellers, employees), blocking accounts, deleting reviews, managing categories, adding/editing/deleting shipping options, and managing orders.
 - **Archiving:** Storing and deleting archived data for users, contacts, products, images, orders, and messages.
 
@@ -80,16 +87,18 @@ As the lead author of the application, I was responsible for system architecture
 Below is a list of all endpoints defined in the application routes file (along with assigned controllers, methods, and role middleware: `auth.all`, `auth.client`, `auth.seller`, `auth.employee`, `auth.employee_and_client`, `auth.employee_and_seller`, as well as payment routes from `PaymentController`).
 
 ### Registration and Statistics
+
 - `POST /register/new` (`RestApiRegisteredUserController@NewRegister`, `guest`) - register a new user
 - `GET /statistics/orders/` (`RestApiStatisticsController@getOrderStatistics`, `web`, `auth.employee_and_seller`) - order statistics
 - `GET /statistics/revenue/` (`RestApiStatisticsController@getRevenueStatistics`, `web`, `auth.employee_and_seller`) - revenue statistics
 
 ### Users, Clients, Sellers, and Employees
+
 - `GET /users/list` (`UserController@index`, `web`, `auth.employee`) - list users
 - `DELETE /users/delete/` (`RestApiUserArchiveController@store`, `web`, `auth.all`) - delete user and move to archive
 - `PUT /users/update` (`UserController@update`, `web`, `auth.all`) - update user data (clients, sellers, and archive)
 - `PATCH /users/update/{id}` (`UserController@update`, `web`, `auth.all`) - partially update user data by ID
-- `PUT /users/update_is_blocked ` (`UserController@update_is_blocked`, `web`, `auth.employee`) - update user account lock status (`is_blocked`)
+- `PUT /users/update_is_blocked` (`UserController@update_is_blocked`, `web`, `auth.employee`) - update user account lock status (`is_blocked`)
 - `POST /users/add_other_type_account` (`RegisteredUserController@add_other_type_account`, `web`, `auth.employee_and_client`) - add another account type
 - `GET /clients/list` (`ClientsController@index`, `web`, `auth.employee`) - list clients
 - `GET /clients/show_user_id` (`ClientsController@showClients`, `web`, `auth.employee_and_client`) - get client data by `user_id`
@@ -102,6 +111,7 @@ Below is a list of all endpoints defined in the application routes file (along w
 - `GET /employee/list` (`RestApiEmployeeController@index`, `web`, `auth.employee`) - list employees
 
 ### Products and Categories
+
 - `GET /products/filter` (`RestApiProductController@products_filter`) - filter, search by phrase, sort, and paginate products
 - `GET /products/list` (`RestApiProductController@index`, `web`, `auth.employee`) - list all products
 - `GET /products/{id}` (`RestApiProductController@show`) - get single product details
@@ -114,7 +124,7 @@ Below is a list of all endpoints defined in the application routes file (along w
 - `POST /products/update_photo/{id}` (`RestApiProductController@update_photo`, `web`, `auth.seller`) - update, add, remove, and reorder product photos
 - `GET /products/count_product/seller` (`RestApiProductController@count_all_product_by_seller_id`) - count seller's products
 - `GET /product/filter/seller` (`RestApiProductController@filter_product_seller_id`) - filter products by `seller_id`
-- `GET /prodcts/cookie` (`RestApiProductController@product_is_exist_cookie`) - read product cookie
+- `GET /products/cookie` (`RestApiProductController@product_is_exist_cookie`) - read product cookie
 - `POST /products/change_size_quantity/down` (`RestApiProductController@change_size_quantity_down`) - decrease quantity
 - `POST /products/change_size_quantity/up` (`RestApiProductController@change_size_quantity_up`) - increase quantity
 - `GET /categories/list` (`RestApiCategoryController@index`) - list categories
@@ -136,6 +146,7 @@ Below is a list of all endpoints defined in the application routes file (along w
 - `GET /categories/all_categories_in_seller` (`RestApiCategoryController@get_sub_category`) - get categories assigned in seller context
 
 ### Product and Seller Ratings & Favorites
+
 - `GET /rating_products/list` (`RestApiProductRatingController@index`, `web`, `auth.employee`) - list product ratings
 - `POST /rating_products/add` (`RestApiProductRatingController@store`, `web`, `auth.employee_and_client`) - add product rating/review
 - `GET /rating_products/show/{id}` (`RestApiProductRatingController@show`) - get product rating by ID
@@ -158,6 +169,7 @@ Below is a list of all endpoints defined in the application routes file (along w
 - `GET /favorites/show` (`RestApiFavoriteController@show`, `web`, `auth.client`) - get favorites by `user_id`
 
 ### Cart, Orders, Payments, and Shipping
+
 - `GET /basket/count/{id}` (`RestApiBasketController@count_product_in_basket`, `web`, `auth.client`) - item count in cart
 - `GET /basket/list` (`RestApiBasketController@index`, `web`, `auth.employee`) - list carts
 - `POST /basket/add` (`RestApiBasketController@store`, `web`, `auth.client`) - add to cart or update contents
@@ -184,13 +196,14 @@ Below is a list of all endpoints defined in the application routes file (along w
 - `PUT /shipping_address/update` (`RestApiShippingAddressListController@update`, `web`, `auth.client`) - update shipping address by ID
 - `PATCH /shipping_address/update` (`RestApiShippingAddressListController@update`, `web`, `auth.client`) - partially update shipping address by ID
 - `GET /shipping_address/show_by_user_id` (`RestApiShippingAddressListController@show_by_user_id`, `web`, `auth.employee_and_client`) - get shipping addresses by user ID
-- `GET package/list` (`RestApiPackageController@index`, `web`, `auth.employee`) - list package/parcel types
-- `POST package/store` (`RestApiPackageController@store`, `web`, `auth.employee`) - add package/parcel type
-- `PUT package/update` (`RestApiPackageController@update`, `web`, `auth.employee`) - update package/parcel type
-- `DELETE package/delete` (`RestApiPackageController@destroy`, `web`, `auth.employee`) - delete package/parcel type
+- `GET /package/list` (`RestApiPackageController@index`, `web`, `auth.employee`) - list package/parcel types
+- `POST /package/store` (`RestApiPackageController@store`, `web`, `auth.employee`) - add package/parcel type
+- `PUT /package/update` (`RestApiPackageController@update`, `web`, `auth.employee`) - update package/parcel type
+- `DELETE /package/delete` (`RestApiPackageController@destroy`, `web`, `auth.employee`) - delete package/parcel type
 - `GET /package/calculating_package_size` (`RestApiDeliveryController@calculatePackageSize`, `web`, `auth.all`) - calculate package size
 
 ### Loyalty Program (Rewards, Points, Rules)
+
 - `GET /prizes/list` (`RestApiPrizesController@index`, `web`, `auth.employee`) - list rewards
 - `POST /prizes/add` (`RestApiPrizesController@store`, `web`, `auth.seller`) - add reward
 - `DELETE /prizes/delete/{id}` (`RestApiPrizesController@destroy`, `web`, `auth.employee_and_seller`) - delete reward
@@ -214,6 +227,7 @@ Below is a list of all endpoints defined in the application routes file (along w
 - `GET /conditions_for_awarding_points/show_seller/{id}` (`RestApiConditionsForAwardingPointsController@show_by_seller`) - point-awarding rules by `id_seller`
 
 ### Messages and Archiving
+
 - `GET /messages/list` (`RestApiMessageController@index`, `web`, `auth.employee`) - list messages
 - `POST /messages/add` (`RestApiMessageController@store`, `web`, `auth.all`) - send a message (with attachment support)
 - `DELETE /messages/delete/{id}` (`RestApiMessageController@destroy`, `web`, `auth.employee`) - delete message by ID
@@ -293,6 +307,7 @@ The **PostgreSQL** relational database ensures data integrity (primary and forei
 ## 🛠️ Technologies and Setup
 
 ### Tech Stack and Tools
+
 - **Backend and Business Logic:** PHP 8.x, Laravel (MVC architecture, Eloquent ORM, Artisan CLI, Laravel Breeze for registration and authentication, Laravel Sanctum for API authorization)
 - **Frontend and Client Communication:** JavaScript (ES6+), React, HTML5, CSS3, Axios (asynchronous HTTP requests to the REST API)
 - **Database and Media Processing:** PostgreSQL (relational database with ACID transaction support), Intervention Image / GD (automatic conversion of uploaded product photos to `.webp`)
